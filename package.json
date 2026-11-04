@@ -4,12 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack -p 3000",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/prepare-cloudflare.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "build:cf": "npx vinext build",
     "preview:cf": "npx wrangler dev",
-    "deploy:cf": "npx vinext deploy",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

@@ -3,10 +3,9 @@
   "name": "railquick-web",
   "compatibility_date": "2026-04-01",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "vinext/server/app-router-entry",
+  "main": "worker.js",
   "assets": {
-    "directory": "dist/client",
-    "not_found_handling": "none",
+    "directory": ".cloudflare/assets",
     "binding": "ASSETS"
   },
   "observability": {

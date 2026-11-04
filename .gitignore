@@ -10,6 +10,7 @@
 /.next
 /out
 .turbo
+/.cloudflare
 
 # Production
 /build
