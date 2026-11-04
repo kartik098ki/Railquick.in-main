@@ -430,21 +430,23 @@ export default function ArticleClientWrapper({
                 </div>
               </div>
 
-              {/* Article Keywords */}
-              {article.keywords.length > 0 && (
+              {/* Article Keywords (Visible English only; Hindi & Hinglish retained in SEO metadata/schema) */}
+              {article.keywords.filter((kw) => !/[\u0900-\u097F]|\b(kaise|mangaye|saman|yatra|zaroori|mein|ke|liye|par|kare|hinglish)\b/i.test(kw)).length > 0 && (
                 <div className="pt-6">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                     Topics &amp; Keywords
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {article.keywords.map((kw, idx) => (
-                      <span
-                        key={idx}
-                        className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition-colors"
-                      >
-                        #{kw}
-                      </span>
-                    ))}
+                    {article.keywords
+                      .filter((kw) => !/[\u0900-\u097F]|\b(kaise|mangaye|saman|yatra|zaroori|mein|ke|liye|par|kare|hinglish)\b/i.test(kw))
+                      .map((kw, idx) => (
+                        <span
+                          key={idx}
+                          className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition-colors"
+                        >
+                          #{kw}
+                        </span>
+                      ))}
                   </div>
                 </div>
               )}

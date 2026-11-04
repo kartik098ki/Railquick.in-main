@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { configure, getTrainInfo } from "railkit";
 import { TRAIN_DIRECTORY, resolveTrainInfo } from "@/lib/trainDatabase";
+import {
+  CACHE_TTLS,
+  railkitCache,
+  deduplicateRequest,
+  checkRateLimit,
+} from "@/lib/railkitCacheAndLimiter";
 
 const API_KEY =
   process.env.RAILKIT_API_KEY || "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
@@ -19,25 +25,32 @@ const POPULAR_TRAINS = Object.values(TRAIN_DIRECTORY).map((t) => ({
 }));
 
 async function fetchDirectTrainInfo(trainNo: string) {
-  try {
-    const res = await fetch(`https://api.railkit.in/api/v1/trains/${trainNo}/info`, {
-      method: "GET",
-      headers: {
-        "x-api-key": API_KEY,
-        "accept": "application/json",
-      },
-      next: { revalidate: 60 },
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.success !== false && json.data?.trainInfo) {
-        return json.data.trainInfo;
+  const cacheKey = `direct_train_info:${trainNo}`;
+  const cached = railkitCache.get(cacheKey);
+  if (cached) return cached;
+
+  return deduplicateRequest(cacheKey, async () => {
+    try {
+      const res = await fetch(`https://api.railkit.in/api/v1/trains/${trainNo}/info`, {
+        method: "GET",
+        headers: {
+          "x-api-key": API_KEY,
+          accept: "application/json",
+        },
+        next: { revalidate: 3600 },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.success !== false && json.data?.trainInfo) {
+          railkitCache.set(cacheKey, json.data.trainInfo, CACHE_TTLS.TRAIN_INFO_MS);
+          return json.data.trainInfo;
+        }
       }
+    } catch {
+      // Network or key error
     }
-  } catch {
-    // Network or key error
-  }
-  return null;
+    return null;
+  });
 }
 
 export async function GET(request: Request) {

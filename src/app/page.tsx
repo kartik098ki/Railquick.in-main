@@ -143,10 +143,10 @@ const testimonials = [
 ];
 
 const stats = [
-  { value: '100+', numericValue: 100, suffix: '+', label: 'Deliveries in Just 2-Day Pilot Test' },
-  { value: '500+', numericValue: 500, suffix: '+', label: 'Testers' },
-  { value: '12000+', numericValue: 12000, suffix: '+', label: 'Customers Waitlist' },
-  { value: '10000+', numericValue: 10000, suffix: '+', label: 'Interactions' },
+  { value: 'Live', numericValue: 0, suffix: '', displayText: 'Real', label: 'We Delivered in Actual on Trains' },
+  { value: '500+', numericValue: 500, suffix: '+', displayText: '', label: 'Testers' },
+  { value: '17K+', numericValue: 17, suffix: 'K+', displayText: '', label: 'Customers Waitlist' },
+  { value: '10000+', numericValue: 10000, suffix: '+', displayText: '', label: 'Interactions' },
 ];
 
 
@@ -464,8 +464,25 @@ export default function HomePage() {
     { question: 'What happens if my train is delayed?', answer: 'Our logistics platform tracks your train\'s live running status in real-time. Our station delivery runners coordinate automatically to meet your exact coach when your train arrives.' },
   ];
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       {/* Responsive Preloads for LCP Hero Images */}
       <link
         rel="preload"
@@ -1167,7 +1184,7 @@ export default function HomePage() {
                 className="group bg-white border border-slate-200/70 rounded-[2rem] p-6 sm:p-8 lg:p-10 text-center hover:bg-blue-600 hover:border-blue-600 transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 flex flex-col items-center justify-center min-h-[130px] sm:min-h-[180px]"
               >
                 <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 group-hover:text-white mb-2 transition-colors duration-300 tabular-nums">
-                  {animatedValues[index]}{stat.suffix}
+                  {stat.displayText ? stat.displayText : `${animatedValues[index]}${stat.suffix}`}
                 </div>
                 <div className="text-xs sm:text-sm text-slate-500 group-hover:text-blue-100 uppercase tracking-wider font-extrabold transition-colors duration-300 max-w-[195px] mx-auto leading-snug">
                   {stat.label}

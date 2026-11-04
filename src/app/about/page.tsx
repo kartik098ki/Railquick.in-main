@@ -23,9 +23,9 @@ const team = [
   {
     name: 'Harshit Sinha',
     role: 'Founder & Ops Head',
-    tagline: 'Station Operations & Logistics Fleet',
+    tagline: 'Operations & Passenger Fulfilment',
     image: '/images/harshit.png',
-    description: 'Logistics mastermind ensuring every 2-minute halt handoff happens with zero delay. Scaled station runner delivery networks across high-traffic junctions.',
+    description: 'Focused on seamless journey experiences ensuring every scheduled station halt handoff happens smoothly and reliably.',
     linkedin: 'https://www.linkedin.com/in/harshit-sinha-3833172a1/',
   },
   {
@@ -33,16 +33,16 @@ const team = [
     role: 'Founder & CMO',
     tagline: 'Customer Experience & Brand Vision',
     image: '/images/avni_latest.jpg',
-    description: 'Creating seamless, empathetic experiences for train passengers. Championing customer delight, partner trust, and brand growth across India.',
+    description: 'Creating seamless, empathetic experiences for train passengers. Championing customer delight, trust, and brand growth across India.',
     linkedin: 'https://www.linkedin.com/in/avni-porwal-1974a5379/',
   },
   {
     isMoreCard: true,
     name: '+ 5 Core Members',
-    role: 'OPERATIONS & ENGINEERING',
-    tagline: '24/7 Junction Runner Network',
+    role: 'PRODUCT & OPERATIONS',
+    tagline: 'Engineering & Passenger Support',
     image: '',
-    description: 'Dedicated platform runners, IRCTC vendor coordinators, and full-stack software engineers keeping train handoffs running on time 24/7.',
+    description: 'Dedicated software engineers and operations specialists building a reliable on-journey convenience experience for train travellers.',
     linkedin: '',
   }
 ];
@@ -54,8 +54,8 @@ const values = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
       </svg>
     ),
-    title: 'Real-Time Motion',
-    description: 'We track trains live and coordinate with vendors to deliver directly to your seat without delay.',
+    title: 'Real-Time Journey Sync',
+    description: 'We align with your train journey schedule so your everyday essentials reach you smoothly during scheduled halts.',
     color: 'text-amber-600',
     bg: 'bg-amber-50',
   },
@@ -65,8 +65,8 @@ const values = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
       </svg>
     ),
-    title: '100% Genuine',
-    description: 'Only verified local brands and authentic items. No fake or overpriced platform products.',
+    title: '100% Genuine MRP',
+    description: 'Authentic everyday essentials at standard printed retail pricing — with zero platform overpricing.',
     color: 'text-blue-600',
     bg: 'bg-blue-50',
   },
@@ -76,8 +76,8 @@ const values = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     ),
-    title: 'On-Seat Guarantee',
-    description: 'Direct coach & seat delivery so you never have to get off at crowded, busy platforms.',
+    title: 'On-Seat Convenience',
+    description: 'Stay comfortable on your train without rushing across crowded platforms during brief station stops.',
     color: 'text-indigo-600',
     bg: 'bg-indigo-50',
   },
@@ -87,17 +87,17 @@ const milestones = [
   {
     year: '2025',
     title: 'The Idea',
-    description: 'Kartik faced a problem getting essential medicines during a train journey. The frustration sparked the vision for RailQuick Private Limited.',
+    description: 'Kartik faced a problem getting essential items during a train journey. That personal experience sparked the vision for RailQuick Private Limited.',
   },
   {
     year: '2025',
     title: 'Team Formation',
-    description: 'Harshit and Avni joined to build the solution. Together, we formed a passionate team with complementary skills.',
+    description: 'Harshit and Avni joined to build the solution. Together, we formed a passionate founder team.',
   },
   {
-    year: '2025',
-    title: 'Test Phase Completed',
-    description: 'Conducted extensive testing with 200+ testers and 500+ interactions at Delhi stations to validate our model.',
+    year: '2026',
+    title: 'We Delivered in Actual',
+    description: 'Completed real-world validation where we actually delivered real orders to passengers on running trains, with Delhi Railway Stations coming soon.',
   },
 ];
 
@@ -208,11 +208,11 @@ export default function AboutPage() {
               <div className="bg-gradient-to-br from-slate-100 to-white rounded-[2.5rem] p-8 lg:p-14 border border-slate-100 shadow-2xl shadow-slate-200/50 lg:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
                   <div className="bg-white rounded-3xl p-6 lg:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] lg:hover:-translate-y-1 transition-all duration-300">
-                    <div className="text-4xl lg:text-5xl font-bold text-blue-600 mb-2">1000+</div>
-                    <div className="text-sm lg:text-base font-medium text-slate-500 uppercase tracking-wide">Early Testers</div>
+                    <div className="text-3xl lg:text-4xl font-bold text-blue-600 mb-2">Real</div>
+                    <div className="text-sm lg:text-base font-medium text-slate-500 uppercase tracking-wide">Delivered in Actual</div>
                   </div>
                   <div className="bg-white rounded-3xl p-6 lg:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] lg:hover:-translate-y-1 transition-all duration-300">
-                    <div className="text-4xl lg:text-5xl font-bold text-blue-600 mb-2">12000+</div>
+                    <div className="text-4xl lg:text-5xl font-bold text-blue-600 mb-2">17K+</div>
                     <div className="text-sm lg:text-base font-medium text-slate-500 uppercase tracking-wide">Waitlist Users</div>
                   </div>
                   <div className="bg-white rounded-3xl p-6 lg:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] lg:hover:-translate-y-1 transition-all duration-300">
@@ -220,8 +220,8 @@ export default function AboutPage() {
                     <div className="text-sm lg:text-base font-medium text-slate-500 uppercase tracking-wide">Interactions</div>
                   </div>
                   <div className="bg-white rounded-3xl p-6 lg:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] lg:hover:-translate-y-1 transition-all duration-300">
-                    <div className="text-4xl lg:text-5xl font-bold text-blue-600 mb-2">2+</div>
-                    <div className="text-sm lg:text-base font-medium text-slate-500 uppercase tracking-wide">Cities Covered</div>
+                    <div className="text-2xl lg:text-3xl font-bold text-blue-600 mb-2">Coming Soon</div>
+                    <div className="text-sm lg:text-base font-medium text-slate-500 uppercase tracking-wide">Delhi Railway Stations</div>
                   </div>
                 </div>
               </div>

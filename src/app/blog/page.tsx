@@ -10,16 +10,22 @@ import {
   Search,
   BookOpen,
   Clock,
+  Calendar,
   ArrowRight,
   Train,
   X,
   Flame,
+  ChevronDown,
 } from "lucide-react";
+
+const INITIAL_PAGE_SIZE = 9;
+const LOAD_MORE_STEP = 6;
 
 export default function BlogPage() {
   const [isCheckPnrOpen, setIsCheckPnrOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_PAGE_SIZE);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -27,27 +33,59 @@ export default function BlogPage() {
     return ["All", ...Array.from(set)];
   }, []);
 
-  // Filter articles based on category and search query
+  // Filter articles based on category and search query (sorted Latest First)
   const filteredArticles = useMemo(() => {
-    return BLOG_ARTICLES.filter((article) => {
-      const matchesCategory =
-        selectedCategory === "All" || article.category === selectedCategory;
+    return [...BLOG_ARTICLES]
+      .sort((a, b) => b.id - a.id)
+      .filter((article) => {
+        const matchesCategory =
+          selectedCategory === "All" || article.category === selectedCategory;
 
-      const query = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        !query ||
-        article.title.toLowerCase().includes(query) ||
-        article.excerpt.toLowerCase().includes(query) ||
-        article.keywords.some((k) => k.toLowerCase().includes(query));
+        const query = searchQuery.toLowerCase().trim();
+        const matchesSearch =
+          !query ||
+          article.title.toLowerCase().includes(query) ||
+          article.excerpt.toLowerCase().includes(query) ||
+          article.keywords.some((k) => k.toLowerCase().includes(query));
 
-      return matchesCategory && matchesSearch;
-    });
+        return matchesCategory && matchesSearch;
+      });
   }, [selectedCategory, searchQuery]);
 
+  const blogCollectionSchema = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "RailQuick Train Travel Guides, Station Checklists & Passenger Stories",
+      description:
+        "Multilingual Indian railway travel guides, Delhi station checklists (NDLS, NZM, DLI, ANVT), and train essentials delivery insights in English, Hindi, and Hinglish.",
+      url: "https://railquick.in/blog",
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: BLOG_ARTICLES.slice(0, 15).map((art, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: `https://railquick.in/blog/${art.slug}`,
+          name: art.title,
+        })),
+      },
+    }),
+    []
+  );
+
   const featuredArticle = filteredArticles[0] || BLOG_ARTICLES[0];
+  const visibleArticles = useMemo(
+    () => filteredArticles.slice(0, visibleCount),
+    [filteredArticles, visibleCount]
+  );
+  const hasMoreArticles = visibleCount < filteredArticles.length;
 
   return (
     <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-slate-950 font-sans">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionSchema) }}
+      />
       <CheckPnrModal isOpen={isCheckPnrOpen} onClose={() => setIsCheckPnrOpen(false)} />
       <Navbar onOpenPnrModal={() => setIsCheckPnrOpen(true)} />
 
@@ -70,12 +108,18 @@ export default function BlogPage() {
                 type="text"
                 placeholder="Search articles, checklists, travel hacks..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setVisibleCount(INITIAL_PAGE_SIZE);
+                }}
                 className="w-full h-13 pl-12 pr-11 bg-white border border-slate-200 rounded-2xl text-sm sm:text-base text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-all"
               />
               {searchQuery && (
                 <button
-                  onClick={() => setSearchQuery("")}
+                  onClick={() => {
+                    setSearchQuery("");
+                    setVisibleCount(INITIAL_PAGE_SIZE);
+                  }}
                   className="absolute right-3.5 p-1 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
                   aria-label="Clear search"
                 >
@@ -93,7 +137,10 @@ export default function BlogPage() {
             return (
               <button
                 key={category}
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setVisibleCount(INITIAL_PAGE_SIZE);
+                }}
                 className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
                     ? "bg-slate-900 text-white shadow-sm"
@@ -114,11 +161,15 @@ export default function BlogPage() {
                 <img
                   src={featuredArticle.image}
                   alt={featuredArticle.imageAlt || featuredArticle.title}
+                  width={900}
+                  height={560}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
                 />
                 <div className="absolute top-4 left-4 bg-amber-500 text-slate-950 font-black text-xs uppercase px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5" />
-                  <span>Featured Story</span>
+                  <span>Latest Release &bull; {featuredArticle.date}</span>
                 </div>
               </div>
 
@@ -127,6 +178,9 @@ export default function BlogPage() {
                   <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 mb-3 flex-wrap">
                     <span className="px-2.5 py-1 bg-amber-50 text-amber-900 rounded-lg border border-amber-200/70 font-black">
                       {featuredArticle.category}
+                    </span>
+                    <span className="flex items-center gap-1 font-semibold text-slate-600">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" /> {featuredArticle.date}
                     </span>
                     <span className="flex items-center gap-1 font-semibold text-slate-600">
                       <Clock className="w-3.5 h-3.5 text-slate-400" /> {featuredArticle.readTime}
@@ -175,7 +229,8 @@ export default function BlogPage() {
               {searchQuery ? `Search Results for "${searchQuery}"` : "All Travel Guides & Stories"}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 font-medium">
-              Showing {filteredArticles.length} {filteredArticles.length === 1 ? "story" : "stories"}
+              Showing {visibleArticles.length} of {filteredArticles.length}{" "}
+              {filteredArticles.length === 1 ? "story" : "stories"}
             </p>
           </div>
         </div>
@@ -192,6 +247,7 @@ export default function BlogPage() {
               onClick={() => {
                 setSelectedCategory("All");
                 setSearchQuery("");
+                setVisibleCount(INITIAL_PAGE_SIZE);
               }}
               className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
             >
@@ -199,65 +255,103 @@ export default function BlogPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredArticles.map((article) => (
-              <article
-                key={article.id}
-                className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl hover:border-slate-300 transition-all duration-300 flex flex-col justify-between group"
-              >
-                <div>
-                  {/* Thumbnail Image (Clean — No "Coming 13 Oct" / "Coming 15 Oct" badges) */}
-                  <Link href={`/blog/${article.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    <img
-                      src={article.image}
-                      alt={article.imageAlt || article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-slate-900 text-[11px] font-black px-2.5 py-1 rounded-lg border border-slate-100 shadow-2xs">
-                      {article.category}
-                    </div>
-                  </Link>
-
-                  {/* Card Content */}
-                  <div className="p-5 sm:p-6">
-                    {/* Meta: read time */}
-                    <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 mb-2.5">
-                      <span className="flex items-center gap-1 text-slate-500">
-                        <Clock className="w-3.5 h-3.5 text-amber-600" /> {article.readTime}
-                      </span>
-                    </div>
-
-                    {/* Title */}
-                    <Link href={`/blog/${article.slug}`}>
-                      <h3 className="text-lg sm:text-xl font-black text-slate-950 group-hover:text-amber-600 transition-colors tracking-tight leading-snug line-clamp-2 mb-2.5">
-                        {article.title}
-                      </h3>
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {visibleArticles.map((article) => (
+                <article
+                  key={article.id}
+                  className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl hover:border-slate-300 transition-all duration-300 flex flex-col justify-between group"
+                >
+                  <div>
+                    {/* Thumbnail Image */}
+                    <Link href={`/blog/${article.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-slate-100">
+                      <img
+                        src={article.image}
+                        alt={article.imageAlt || article.title}
+                        width={600}
+                        height={375}
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                        <span className="bg-white/95 backdrop-blur-xs text-slate-900 text-[11px] font-black px-2.5 py-1 rounded-lg border border-slate-100 shadow-2xs">
+                          {article.category}
+                        </span>
+                        {article.id >= 25 && (
+                          <span className="bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg shadow-2xs">
+                            Latest
+                          </span>
+                        )}
+                      </div>
                     </Link>
 
-                    {/* Excerpt */}
-                    <p className="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                      {article.excerpt}
-                    </p>
-                  </div>
-                </div>
+                    {/* Card Content */}
+                    <div className="p-5 sm:p-6">
+                      {/* Meta: publication date + read time */}
+                      <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 mb-2.5">
+                        <span className="flex items-center gap-1 text-slate-700 font-bold">
+                          <Calendar className="w-3.5 h-3.5 text-amber-600" /> {article.date}
+                        </span>
+                        <span className="flex items-center gap-1 text-slate-500">
+                          <Clock className="w-3.5 h-3.5 text-amber-600" /> {article.readTime}
+                        </span>
+                      </div>
 
-                {/* Card Footer: Author + Link */}
-                <div className="p-5 sm:p-6 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-500 font-medium">
-                    By {article.authorName || "RailQuick Desk"}
+                      {/* Title */}
+                      <Link href={`/blog/${article.slug}`}>
+                        <h3 className="text-lg sm:text-xl font-black text-slate-950 group-hover:text-amber-600 transition-colors tracking-tight leading-snug line-clamp-2 mb-2.5">
+                          {article.title}
+                        </h3>
+                      </Link>
+
+                      {/* Excerpt */}
+                      <p className="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                        {article.excerpt}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Card Footer: Author + Link */}
+                  <div className="p-5 sm:p-6 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      By {article.authorName || "RailQuick Desk"}
+                    </span>
+                    <Link
+                      href={`/blog/${article.slug}`}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-800 hover:text-amber-900 group/btn transition-colors pt-1"
+                    >
+                      <span>Read</span>
+                      <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Load More Stories / Pagination Control */}
+            {hasMoreArticles && (
+              <div className="mt-12 flex flex-col items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((prev) =>
+                      Math.min(filteredArticles.length, prev + LOAD_MORE_STEP)
+                    )
+                  }
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all active:scale-98 cursor-pointer"
+                >
+                  <span>
+                    Load More Articles ({filteredArticles.length - visibleCount} remaining)
                   </span>
-                  <Link
-                    href={`/blog/${article.slug}`}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-800 hover:text-amber-900 group/btn transition-colors pt-1"
-                  >
-                    <span>Read</span>
-                    <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <ChevronDown className="w-4 h-4 text-amber-400" />
+                </button>
+                <span className="text-xs text-slate-400 font-medium">
+                  Viewing {visibleArticles.length} of {filteredArticles.length} travel guides
+                </span>
+              </div>
+            )}
+          </>
         )}
 
         {/* Bottom Banner - RailQuick Pilot CTA */}
@@ -282,10 +376,10 @@ export default function BlogPage() {
               Check PNR Status
             </button>
             <Link
-              href="/vendor"
+              href="/delhi-railway-station-delivery"
               className="px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-2xl text-sm border border-white/25 transition-all text-center"
             >
-              Become a Vendor
+              Delhi Stations (Coming Soon)
             </Link>
           </div>
         </div>

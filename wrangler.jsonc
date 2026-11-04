@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "railquick-web",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "vinext/server/app-router-entry",
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "none",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // Free-tier compatible: no paid KV, R2, Durable Objects, or Cloudflare Images bindings required.
+  // Secret keys (RAILKIT_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) are read from
+  // Cloudflare Workers Environment Variables / Secrets at runtime via process.env.
+}

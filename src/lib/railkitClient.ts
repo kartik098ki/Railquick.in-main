@@ -1,5 +1,11 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { configure as configureRailkitSDK } from "railkit";
+import {
+  railkitCache,
+  deduplicateRequest,
+  getUpstreamPathCacheKey,
+  getUpstreamPathTtlMs,
+} from "@/lib/railkitCacheAndLimiter";
 
 const BASE_URL = "https://api.railkit.in";
 const SDK_VERSION = "1";
@@ -138,61 +144,81 @@ function updateClockOffsetFromHeader(dateHeader: string | null): boolean {
 
 /**
  * Performs a signed GET request to https://api.railkit.in{path} using the official
- * RailKit v6 SDK HMAC-SHA256 headers, rotating across available API keys and
- * automatically correcting for any local machine clock offset.
+ * RailKit v6 SDK HMAC-SHA256 headers, rotating across available API keys,
+ * automatically correcting for any local machine clock offset, and applying
+ * smart TTL caching + in-flight request deduplication.
  */
 export async function railkitSignedGet(
   path: string,
-  timeoutMs = 6500
+  timeoutMs = 6500,
+  forceRefresh = false
 ): Promise<any | null> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const cacheKey = getUpstreamPathCacheKey(cleanPath);
+  const ttlMs = getUpstreamPathTtlMs(cleanPath);
 
-  for (const apiKey of RAILKIT_API_KEYS) {
-    try {
-      const securityHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey);
-      const res = await fetch(`${BASE_URL}${cleanPath}`, {
-        method: "GET",
-        headers: {
-          "x-api-key": apiKey.trim(),
-          Accept: "application/json",
-          ...securityHeaders,
-        },
-        signal: AbortSignal.timeout(timeoutMs),
-        cache: "no-store",
-      });
+  if (!forceRefresh) {
+    const cached = railkitCache.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+  }
 
-      const clockShifted = updateClockOffsetFromHeader(res.headers.get("date"));
-      const json = await res.json().catch(() => null);
-
-      if (res.ok && json && json.success !== false) {
-        return json;
-      }
-
-      // If the first request failed due to local clock skew (e.g. machine date set to future/past),
-      // immediately retry once with the synced server timestamp!
-      if (clockShifted || (!res.ok && res.headers.get("date"))) {
-        const retryHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey, "", getServerNowMs());
-        const retryRes = await fetch(`${BASE_URL}${cleanPath}`, {
+  return deduplicateRequest(cacheKey, async () => {
+    for (const apiKey of RAILKIT_API_KEYS) {
+      try {
+        const securityHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey);
+        const res = await fetch(`${BASE_URL}${cleanPath}`, {
           method: "GET",
           headers: {
             "x-api-key": apiKey.trim(),
             Accept: "application/json",
-            ...retryHeaders,
+            ...securityHeaders,
           },
           signal: AbortSignal.timeout(timeoutMs),
           cache: "no-store",
         });
-        const retryJson = await retryRes.json().catch(() => null);
-        if (retryRes.ok && retryJson && retryJson.success !== false) {
-          return retryJson;
-        }
-      }
-    } catch {
-      // Try next key
-    }
-  }
 
-  return null;
+        // Respect upstream 429 rate-limit without infinite retry loops
+        if (res.status === 429) {
+          continue;
+        }
+
+        const clockShifted = updateClockOffsetFromHeader(res.headers.get("date"));
+        const json = await res.json().catch(() => null);
+
+        if (res.ok && json && json.success !== false) {
+          railkitCache.set(cacheKey, json, ttlMs);
+          return json;
+        }
+
+        // If the first request failed due to local clock skew (e.g. machine date set to future/past),
+        // immediately retry once with the synced server timestamp!
+        if (clockShifted || (!res.ok && res.headers.get("date"))) {
+          const retryHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey, "", getServerNowMs());
+          const retryRes = await fetch(`${BASE_URL}${cleanPath}`, {
+            method: "GET",
+            headers: {
+              "x-api-key": apiKey.trim(),
+              Accept: "application/json",
+              ...retryHeaders,
+            },
+            signal: AbortSignal.timeout(timeoutMs),
+            cache: "no-store",
+          });
+          const retryJson = await retryRes.json().catch(() => null);
+          if (retryRes.ok && retryJson && retryJson.success !== false) {
+            railkitCache.set(cacheKey, retryJson, ttlMs);
+            return retryJson;
+          }
+        }
+      } catch {
+        // Try next key
+      }
+    }
+
+    return null;
+  });
 }
 
 export function isClockSynced(): boolean {

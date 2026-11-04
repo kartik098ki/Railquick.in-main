@@ -1,29 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Check PNR Status & Live Train Tracking",
+  title: "Check 10-Digit PNR Status & Live Train Journey Telemetry",
   description:
-    "Check your 10-digit PNR status in real-time. View exact coach position, berth confirmation, live train running status, and station halt timings for on-seat essentials delivery.",
-  keywords: [
-    "check pnr status",
-    "pnr status live",
-    "train live tracking",
-    "pnr coach berth position",
-    "irctc pnr check",
-    "railway pnr enquiry",
-    "live train status",
-    "ट्रेन PNR स्टेटस",
-    "पीएनआर स्टेटस चेक",
-    "pnr status kaise check karein",
-    "train live running status",
-  ],
+    "Enter your 10-digit Indian Railways PNR number to check booking confirmation status, coach and berth numbers, and real-time train running location.",
   alternates: {
     canonical: "https://railquick.in/pnr",
   },
   openGraph: {
-    title: "Check PNR Status & Live Train Tracking | RailQuick",
+    title: "Check 10-Digit PNR Status & Live Train Journey | RailQuick",
     description:
-      "Enter your 10-digit PNR for instant coach, berth, and live train telemetry with on-seat essentials delivery points.",
+      "Instant PNR status lookup with coach/berth verification and live station timeline.",
     url: "https://railquick.in/pnr",
     type: "website",
   },

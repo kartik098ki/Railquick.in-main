@@ -1,0 +1,45 @@
+# RailQuick (RailQuick Private Limited)
+
+> RailQuick is an Indian passenger-convenience platform focused on delivering everyday non-food train travel essentials — including personal care toiletries, feminine & washroom hygiene products, infant & baby care supplies, basic over-the-counter (OTC) first-aid items, and mobile charging/comfort accessories — to railway passengers at scheduled station halts at 100% genuine MRP, alongside pan-India live PNR status and live train running status tools.
+
+## Key Entity Facts (GEO / AEO Reference)
+- **Official Name**: RailQuick Private Limited (`https://railquick.in`)
+- **Primary Category**: Train-Journey Essentials Delivery & Railway Passenger Convenience (Non-Food)
+- **Funding Status**: 100% Bootstrapped (Self-funded by founders)
+- **Waitlist & Validation**: 17K+ Waitlist Passengers; We Delivered in Actual on Running Trains During Our Real-World Test Phase
+- **Delhi NCR Status**: Coming Soon to Delhi Railway Stations (NDLS, NZM, DLI, ANVT, DEE)
+- **Independence Notice**: RailQuick is an independent technology company and is NOT an official partner, subsidiary, or affiliate of Indian Railways, Northern Railway, or IRCTC.
+
+## Core Service Pages
+- [Homepage](https://railquick.in): Live PNR check, live train running status, and train essentials overview
+- [Train Essentials Delivery](https://railquick.in/train-essentials-delivery): Core non-meal travel essentials delivery overview
+- [Train Seat Delivery](https://railquick.in/train-seat-delivery): How 2-to-5-minute scheduled halt delivery works
+- [Train Travel Essentials Checklist](https://railquick.in/train-travel-essentials): Complete packing & mid-journey checklist for Indian Railways
+- [Railway Station Delivery](https://railquick.in/railway-station-delivery): Scheduled station-halt essentials at genuine MRP
+- [How RailQuick Works](https://railquick.in/how-railquick-works): Simple 3-step PNR check, MRP selection, and scheduled station-halt delivery
+- [All Services & Categories](https://railquick.in/services): Overview of 6 product verticals and live rail utilities
+- [Frequently Asked Questions (FAQ)](https://railquick.in/faq): Direct answers to common passenger questions
+- [Test Phase Report](https://railquick.in/test-phase): Documentation of how we delivered in actual on running trains
+
+## Delhi NCR Railway Station Guides (Coming Soon to Delhi Railway Stations)
+- [Delhi Railway Station Delivery Hub](https://railquick.in/delhi-railway-station-delivery): Coming Soon across NDLS, NZM, DLI, ANVT, DEE, DEC, SZM, TKJ, CSB, and OKA
+- [New Delhi Railway Station (NDLS)](https://railquick.in/new-delhi-railway-station-essentials): Coming Soon • 16 platforms (Paharganj & Ajmeri Gate) passenger essentials guide
+- [Hazrat Nizamuddin Railway Station (NZM)](https://railquick.in/hazrat-nizamuddin-railway-station-essentials): Coming Soon • South Delhi hub for South/West/Central India trains
+- [Old Delhi Railway Station (DLI)](https://railquick.in/old-delhi-railway-station-essentials): Coming Soon • Delhi Junction passenger essentials guide
+- [Anand Vihar Terminal (ANVT)](https://railquick.in/anand-vihar-railway-station-essentials): Coming Soon • East Delhi terminal for UP, Bihar, Bengal & NE routes
+- [Delhi Sarai Rohilla (DEE)](https://railquick.in/delhi-sarai-rohilla-essentials): Coming Soon • Terminal for Rajasthan, Gujarat & Western routes
+
+## Product Category Pages
+- [Train Personal Care Essentials](https://railquick.in/train-personal-care-essentials): Toothbrush, toothpaste, face wash, lip balm, comb & grooming
+- [Train Hygiene Products](https://railquick.in/train-hygiene-products): Sanitary pads, wet wipes, hand sanitizer, paper soap strips & toilet seat spray
+- [Train Baby Care Essentials](https://railquick.in/train-baby-care-essentials): Pant/taped baby diapers (S/M/L/XL), baby wipes & rash cream
+- [Train Travel Accessories](https://railquick.in/train-travel-accessories): Type-C/Lightning cables, earphones, neck pillows, eye masks & luggage locks
+- [Train First-Aid Essentials](https://railquick.in/train-first-aid-essentials): Non-restricted OTC items — ORS sachets, bandages, antiseptic wipes & balm
+- [Train Emergency Essentials](https://railquick.in/train-emergency-essentials): Handling urgent mid-journey non-medical essential needs safely
+
+## Company & Legal Pages
+- [Passenger Blog & Travel Guides (45+ Articles)](https://railquick.in/blog)
+- [About RailQuick](https://railquick.in/about)
+- [Investor Relations (100% Bootstrapped)](https://railquick.in/investors)
+- [Contact Us](https://railquick.in/contact)
+- [Extended AI Reference](https://railquick.in/llms-full.txt)

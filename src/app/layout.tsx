@@ -5,8 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  themeColor: "#0f172a",
 };
 
 export const metadata: Metadata = {
@@ -82,6 +81,10 @@ export const metadata: Metadata = {
     "train mein saman order karna",
     "train seat delivery India",
     "train me delivery kaha milegi",
+    "New Delhi Railway Station train essentials delivery",
+    "Hazrat Nizamuddin train travel essentials",
+    "Northern India train seat delivery",
+    "check PNR status live train tracking",
   ],
   authors: [{ name: "RailQuick Private Limited" }],
   creator: "RailQuick Private Limited",
@@ -160,6 +163,9 @@ export default function RootLayout({
           "RailQuick Private Limited connects Indian Railways passengers with essential products — including sealed drinking water, mobile chargers, emergency OTC medicines, hygiene kits, baby care, and travel comfort accessories — delivered directly to their coach and seat during scheduled train halts.",
         sameAs: [
           "https://www.instagram.com/railquick/",
+          "https://www.linkedin.com/company/railquick/",
+          "https://www.youtube.com/@Railquick",
+          "https://x.com/railquick",
         ],
         contactPoint: [
           {

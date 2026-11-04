@@ -1,25 +1,49 @@
-# RailQuick Robots.txt
+# RailQuick (https://railquick.in) — Search & AI Crawler Policy
+# Search & Answer Engine Citation Bots: Allowed on all public pages
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /pnr/result
+Disallow: /_next/
+
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
+Disallow: /pnr/result
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
+Disallow: /pnr/result
 
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: Applebot
+User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /pnr/result
 
-User-agent: *
+User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
+Disallow: /pnr/result
 
-# Sitemaps
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /pnr/result
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /pnr/result
+
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /pnr/result
+
 Sitemap: https://railquick.in/sitemap.xml
+Host: https://railquick.in

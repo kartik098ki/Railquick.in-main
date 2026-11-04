@@ -198,20 +198,51 @@ function CheckTrainContent() {
   const todayFormatted = formatDateDisplay(now);
   const tomorrowFormatted = formatDateDisplay(tom);
 
-  // Fetch train telemetry
-  const fetchTelemetry = async (trainNo: string, date: string) => {
+  // Fetch train telemetry (with client sessionStorage cache to avoid duplicate API calls on re-renders)
+  const fetchTelemetry = async (trainNo: string, date: string, forceRefresh = false) => {
     setLoading(true);
     setErrorMessage(null);
 
+    const sessionKey = `rq_train_live_v1:${trainNo.toLowerCase()}:${(date || "today").toLowerCase()}`;
+    if (typeof window !== "undefined") {
+      try {
+        const cachedRaw = window.sessionStorage.getItem(sessionKey);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          const ageMs = Date.now() - (parsed?.timestamp || 0);
+          if (parsed?.data && ((!forceRefresh && ageMs < 45_000) || (forceRefresh && ageMs < 20_000))) {
+            setData(parsed.data);
+            setSecondsSinceUpdate(Math.floor(ageMs / 1000));
+            setErrorMessage(null);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {}
+    }
+
     try {
-      const endpoint = `/api/railkit/train?trainNumber=${encodeURIComponent(trainNo)}&date=${encodeURIComponent(date)}`;
+      const endpoint = `/api/railkit/train?trainNumber=${encodeURIComponent(trainNo)}&date=${encodeURIComponent(date)}${forceRefresh ? "&refresh=true" : ""}`;
       const res = await fetch(endpoint);
       const json = await res.json();
 
       if (json.success && json.data) {
         setData(json.data);
-        setSecondsSinceUpdate(0);
+        const ageSecs = typeof json.ageSeconds === "number" ? json.ageSeconds : 0;
+        setSecondsSinceUpdate(ageSecs);
         setErrorMessage(null);
+
+        if (typeof window !== "undefined") {
+          try {
+            window.sessionStorage.setItem(
+              sessionKey,
+              JSON.stringify({
+                data: json.data,
+                timestamp: Date.now() - ageSecs * 1000,
+              })
+            );
+          } catch {}
+        }
       } else {
         setErrorMessage(
           json.error || `Live location isn't available for Train ${trainNo} right now. Please check the train number.`
@@ -231,10 +262,10 @@ function CheckTrainContent() {
     setSelectedDate(dateParam);
     setHasUserTyped(false);
     setSuggestions([]);
-    fetchTelemetry(trainParam, dateParam);
+    fetchTelemetry(trainParam, dateParam, false);
   }, [trainParam, dateParam]);
 
-  // Section 29: Auto-refresh live train API every 60 seconds
+  // Section 29: Auto-refresh live train API every 60 seconds ONLY while browser tab is visible
   useEffect(() => {
     if (!trainParam) return;
 
@@ -243,13 +274,16 @@ function CheckTrainContent() {
     }, 1000);
 
     const refresh = setInterval(async () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        return;
+      }
       try {
         const endpoint = `/api/railkit/train?trainNumber=${encodeURIComponent(trainParam)}&date=${encodeURIComponent(selectedDate)}`;
         const res = await fetch(endpoint);
         const json = await res.json();
         if (json.success && json.data?.live) {
           setData((prev) => (prev ? { ...prev, live: json.data.live } : json.data));
-          setSecondsSinceUpdate(0);
+          setSecondsSinceUpdate(typeof json.ageSeconds === "number" ? json.ageSeconds : 0);
         }
       } catch {
         // Silently preserve current telemetry
@@ -325,8 +359,11 @@ function CheckTrainContent() {
     // If numeric (4 or 5 digits)
     if (/^\d{4,5}$/.test(clean)) {
       setSuggestions([]);
-      fetchTelemetry(clean, selectedDate);
-      router.push(`/check-train?train=${clean}&date=${encodeURIComponent(selectedDate)}`);
+      if (clean === trainParam) {
+        fetchTelemetry(clean, selectedDate);
+      } else {
+        router.push(`/check-train?train=${clean}&date=${encodeURIComponent(selectedDate)}`);
+      }
       return;
     }
 
@@ -335,8 +372,11 @@ function CheckTrainContent() {
       const selected = suggestions[0];
       setSuggestions([]);
       setSearchInput(selected.trainNo);
-      fetchTelemetry(selected.trainNo, selectedDate);
-      router.push(`/check-train?train=${selected.trainNo}&date=${encodeURIComponent(selectedDate)}`);
+      if (selected.trainNo === trainParam) {
+        fetchTelemetry(selected.trainNo, selectedDate);
+      } else {
+        router.push(`/check-train?train=${selected.trainNo}&date=${encodeURIComponent(selectedDate)}`);
+      }
       return;
     }
 
@@ -348,8 +388,11 @@ function CheckTrainContent() {
         const top = trains[0];
         setSuggestions([]);
         setSearchInput(top.trainNo);
-        fetchTelemetry(top.trainNo, selectedDate);
-        router.push(`/check-train?train=${top.trainNo}&date=${encodeURIComponent(selectedDate)}`);
+        if (top.trainNo === trainParam) {
+          fetchTelemetry(top.trainNo, selectedDate);
+        } else {
+          router.push(`/check-train?train=${top.trainNo}&date=${encodeURIComponent(selectedDate)}`);
+        }
         return;
       }
     } catch {
@@ -365,14 +408,20 @@ function CheckTrainContent() {
     setHasUserTyped(false);
     setSearchInput(trainNo);
     setSuggestions([]);
-    fetchTelemetry(trainNo, selectedDate);
-    router.push(`/check-train?train=${trainNo}&date=${encodeURIComponent(selectedDate)}`);
+    if (trainNo === trainParam) {
+      fetchTelemetry(trainNo, selectedDate);
+    } else {
+      router.push(`/check-train?train=${trainNo}&date=${encodeURIComponent(selectedDate)}`);
+    }
   };
 
   const handleSelectDate = (dateVal: string) => {
     setSelectedDate(dateVal);
-    fetchTelemetry(trainParam, dateVal);
-    router.push(`/check-train?train=${trainParam}&date=${encodeURIComponent(dateVal)}`);
+    if (dateVal === dateParam) {
+      fetchTelemetry(trainParam, dateVal);
+    } else {
+      router.push(`/check-train?train=${trainParam}&date=${encodeURIComponent(dateVal)}`);
+    }
   };
 
   const scheduleStatus = checkTrainOperationOnDate(trainParam, selectedDate);
@@ -427,9 +476,20 @@ function CheckTrainContent() {
       <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-900 border border-emerald-300 text-[10px] font-black uppercase tracking-wider mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              Live Train Radar
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-900 border border-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                Live Train Radar
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
+                <span className="relative flex h-1.5 w-1.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                </span>
+                <span>
+                  <strong className="font-extrabold text-slate-900">40,000+ users</strong> checked live train &amp; delivery availability
+                </span>
+              </div>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Live Train Status
@@ -916,7 +976,10 @@ function CheckTrainContent() {
               </div>
               <button
                 type="button"
-                onClick={() => fetchTelemetry(trainParam, selectedDate)}
+                onClick={() => {
+                  if (secondsSinceUpdate < 15 && data) return;
+                  fetchTelemetry(trainParam, selectedDate, true);
+                }}
                 title="Refresh Status"
                 className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shadow-2xs"
               >

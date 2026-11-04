@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 
-export default function Footer() {
+export function Footer() {
   const socialLinks = (
     <>
       <a
@@ -90,7 +90,11 @@ export default function Footer() {
               <div className="space-y-2 sm:space-y-3">
                 <Link href="/" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Home</Link>
                 <Link href="/about" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">About Us</Link>
+                <Link href="/services" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Services</Link>
+                <Link href="/how-railquick-works" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">How It Works</Link>
+                <Link href="/delhi-railway-station-delivery" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Delhi Stations</Link>
                 <Link href="/blog" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm font-medium text-blue-400 hover:text-blue-300">Blog</Link>
+                <Link href="/faq" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">FAQ</Link>
                 <Link href="/check-train" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm font-medium text-amber-400 hover:text-amber-300">Check Train</Link>
                 <Link href="/pnr" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">PNR Status</Link>
                 <Link href="/test-phase" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Test Phase</Link>
@@ -110,6 +114,7 @@ export default function Footer() {
                 <Link href="/security" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm font-medium text-emerald-400 hover:text-emerald-300">Security</Link>
                 <Link href="/pilot-terms" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Pilot Terms</Link>
                 <Link href="/disclaimer" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Disclaimer</Link>
+                <Link href="/investors" className="block text-amber-400 hover:text-amber-300 font-medium transition-colors text-[10px] sm:text-sm">Investor Relations</Link>
               </div>
             </div>
 
@@ -152,3 +157,5 @@ export default function Footer() {
     </footer>
   );
 }
+
+export default Footer;

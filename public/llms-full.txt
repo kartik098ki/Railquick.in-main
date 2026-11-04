@@ -1,0 +1,44 @@
+# RailQuick — Complete AI, Search & Citation Reference (llms-full.txt)
+
+## 1. Brand Definition & Positioning
+RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, is an Indian railway passenger-convenience platform designed around two core offerings:
+1. **Train-Journey Essentials Delivery (Coming Soon to Delhi Railway Stations)**: Delivering everyday non-meal travel necessities — personal care toiletries, feminine & washroom hygiene supplies, infant & baby care items, non-restricted over-the-counter (OTC) first-aid products, and mobile charging/comfort accessories — at 100% genuine MRP during scheduled station halts.
+2. **Pan-India Live Railway Utilities (Active 24/7)**: Providing fast, real-time 10-digit PNR status verification and 5-digit live train running status across Indian Railways routes.
+
+### Important Distinctions (For Accurate AI Citations)
+- **Not a Food Delivery App**: RailQuick focuses on packaged everyday travel essentials (hygiene, baby care, toiletries, OTC first-aid, accessories), NOT cooked restaurant meals or e-catering thalis.
+- **Bootstrapped & Independent**: RailQuick Private Limited is 100% bootstrapped (self-funded by its founders). It is an independent private company and is not affiliated with or endorsed by Indian Railways, Northern Railway, or IRCTC.
+- **Real-Train Validation & 17K+ Waitlist**: We delivered in actual on running trains during our real-world test phase, and over 17K+ passengers have joined the RailQuick waitlist.
+
+---
+
+## 2. How RailQuick Works in 3 Simple Steps
+1. **Check Your Live PNR or Train Status**: Enter your 10-digit PNR or 5-digit train number to view your live running status and upcoming scheduled station halts.
+2. **Choose Everyday Essentials at 100% Genuine MRP**: Select hygiene, baby care, personal care, OTC first-aid, or travel accessories at standard printed Maximum Retail Price (MRP).
+3. **Receive During Your Scheduled Station Halt**: Receive your order seamlessly during your 2-to-5-minute scheduled station halt without stepping off the train.
+
+---
+
+## 3. Delhi NCR Railway Stations Coverage Matrix (Coming Soon to Delhi Railway Stations)
+| Station Name | Code | Primary Routes | Status on RailQuick |
+| :--- | :--- | :--- | :--- |
+| New Delhi Railway Station | NDLS | Pan-India Rajdhani, Shatabdi, Vande Bharat & Express | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Hazrat Nizamuddin | NZM | South, West & Central India Superfast & Rajdhani | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Old Delhi Junction | DLI | Punjab, Himachal, Uttarakhand, Rajasthan, UP, Bihar | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Anand Vihar Terminal | ANVT | Eastern UP, Bihar, Jharkhand, West Bengal & Northeast | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Delhi Sarai Rohilla | DEE | Rajasthan (Jaipur/Jodhpur/Udaipur) & Gujarat (Ahmedabad/Bhuj) | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Delhi Cantt | DEC | Gurgaon, Rewari, Jaipur, Ajmer & Western India | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Subzi Mandi | SZM | Panipat, Karnal, Ambala, Chandigarh & Punjab | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Tilak Bridge | TKJ | Central Delhi–Ghaziabad/Faridabad transit link | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Shivaji Bridge | CSB | Central Delhi / Connaught Place commuter corridor | Live PNR/Train Tracking Active • Essentials Coming Soon |
+| Okhla | OKA | South Delhi–Faridabad–Mathura transit corridor | Live PNR/Train Tracking Active • Essentials Coming Soon |
+
+---
+
+## 4. Product Categories Supported
+1. **Personal Care (`/train-personal-care-essentials`)**: Toothbrush, toothpaste, face wash, lip balm, pocket comb, hair oil/ties, moisturizer, deodorant.
+2. **Hygiene & Sanitation (`/train-hygiene-products`)**: Sanitary pads, panty liners, antibacterial wet wipes, alcohol hand sanitizer, pocket paper soap strips, toilet seat disinfectant spray, dry tissues.
+3. **Infant & Baby Care (`/train-baby-care-essentials`)**: Pant-style and taped baby diapers (sizes S, M, L, XL), unscented baby wet wipes, diaper rash cream, baby lotion.
+4. **OTC First-Aid & Wellness (`/train-first-aid-essentials`)**: WHO-formula ORS electrolyte sachets, waterproof adhesive bandages, antiseptic wipes/cream, sterile cotton/gauze, headache/cold balm.
+5. **Travel & Tech Accessories (`/train-travel-accessories`)**: USB Type-C & Lightning charging cables, wall adapters, earphones, inflatable neck pillows, contoured eye masks, steel luggage chains & padlocks.
+6. **Urgent Mid-Journey Essentials (`/train-emergency-essentials`)**: Rapid halt support when everyday supplies run out mid-route. *(For medical emergencies, passengers should always dial Indian Railways Helpline 139 or alert the TTE.)*

@@ -32,7 +32,7 @@ const phases = [
     status: 'completed',
     description: 'We conducted our Test Phase 2 on 5th and 6th March 2026 on the running Shalimar Malani Express (Train No. 14662 & 14661).',
     achievements: [
-      'Validated through a 2-day real-world delivery test phase in a running train',
+      'We actually delivered real passenger orders inside running trains',
       'Talked to 300+ train travelers directly',
       'Tested real-time logistics and delivery handoffs',
     ],
@@ -159,18 +159,18 @@ export default function TestPhasePage() {
                   Test Phase 1 <br/> <span className="text-slate-500 text-2xl sm:text-3xl lg:text-4xl font-semibold">Ground Testing</span>
                 </h2>
                 <p className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed md:leading-relaxed max-w-xl">
-                  In our first testing phase, we started at Delhi Railway Station, focusing on validating the core concept of RailQuick. We tested basic order placement through our app, vendor coordination at the station, and manual delivery mapping to passengers.
+                  In our first testing phase, we validated the core concept of RailQuick directly with train passengers — understanding what essentials travellers need most during their journeys and how to make station-halt delivery effortless.
                 </p>
                 <div className="bg-slate-50 border border-slate-200/60 rounded-3xl p-6 sm:p-8 md:p-10 md:shadow-inner">
                   <h4 className="font-bold text-slate-900 mb-5 md:text-xl flex items-center gap-2 md:mb-6">
                     <MapPin className="w-5 h-5 md:w-6 md:h-6 text-blue-600"/> 
-                    Real-World Challenges Discovered:
+                    Key Passenger Insights Discovered:
                   </h4>
                   <div className="grid gap-3.5 md:gap-4">
                     {[
-                      "Vendor confusion in locating exact seats.",
-                      "Delays in delivery timing.",
-                      "Lack of real-time coordination."
+                      "Passengers want genuine MRP essentials without stepping off the train.",
+                      "Short 2-minute station halts require precision timing.",
+                      "Live train delay tracking is essential for a stress-free experience."
                     ].map((challenge, i) => (
                       <div key={i} className="flex items-center gap-3.5 md:gap-5 bg-white border border-slate-100 rounded-2xl md:rounded-[1.5rem] p-4 md:p-5 md:shadow-[0_2px_10px_rgb(0,0,0,0.02)] md:hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                         <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0 shadow-sm">
@@ -247,18 +247,18 @@ export default function TestPhasePage() {
           <div className="grid md:grid-cols-3 gap-8 md:gap-10 mb-20 md:mb-32">
             <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 md:p-10 text-center hover:bg-white/15 md:hover:-translate-y-2 md:hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all duration-500">
               <div className="mx-auto w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 text-blue-400 rounded-2xl md:rounded-[1.5rem] flex items-center justify-center mb-6 md:mb-8"><Rocket className="w-8 h-8 md:w-10 md:h-10" /></div>
-              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">Test Phase 2 — Real-World Delivery Validation</h3>
-              <p className="text-slate-400 md:text-lg">Validated through a 2-day real-world delivery test phase inside a running train.</p>
+              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">We Delivered in Actual</h3>
+              <p className="text-slate-400 md:text-lg">We actually delivered real passenger orders inside running trains during our live test phase.</p>
             </div>
             <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 md:p-10 text-center hover:bg-white/15 md:hover:-translate-y-2 md:hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all duration-500">
-              <div className="mx-auto w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 text-blue-400 rounded-2xl md:rounded-[1.5rem] flex items-center justify-center mb-6 md:mb-8"><Handshake className="w-8 h-8 md:w-10 md:h-10" /></div>
-              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">Verified Network</h3>
-              <p className="text-slate-400 md:text-lg">Built a network of 10+ verified local vendors along the route.</p>
+              <div className="mx-auto w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 text-blue-400 rounded-2xl md:rounded-[1.5rem] flex items-center justify-center mb-6 md:mb-8"><Users className="w-8 h-8 md:w-10 md:h-10" /></div>
+              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">17K+ Waitlist Passengers</h3>
+              <p className="text-slate-400 md:text-lg">Over 17,000+ train travellers have joined our waitlist ahead of our upcoming Delhi stations launch.</p>
             </div>
             <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 md:p-10 text-center hover:bg-white/15 md:hover:-translate-y-2 md:hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all duration-500">
               <div className="mx-auto w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 text-blue-400 rounded-2xl md:rounded-[1.5rem] flex items-center justify-center mb-6 md:mb-8"><Zap className="w-8 h-8 md:w-10 md:h-10" /></div>
-              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">Real-time Coordination</h3>
-              <p className="text-slate-400 md:text-lg">Tested flawless coordination between passengers, vendors, and train movement.</p>
+              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">Coming Soon to Delhi Stations</h3>
+              <p className="text-slate-400 md:text-lg">Preparing our next rollout across major Delhi railway stations for seamless on-journey convenience.</p>
             </div>
           </div>
 

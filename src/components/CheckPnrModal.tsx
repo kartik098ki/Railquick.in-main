@@ -628,6 +628,17 @@ export default function CheckPnrModal({
                     </button>
                   </form>
                 )}
+
+                {/* Live Trust Micro-Copy: 40K+ Users Checked */}
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-500 text-center">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  </span>
+                  <span>
+                    <strong className="font-extrabold text-slate-800">40,000+ users</strong> checked live train &amp; delivery availability
+                  </span>
+                </div>
               </div>
             </div>
           </motion.div>

@@ -246,6 +246,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     "@type": "BlogPosting",
     headline: article.title,
     description: article.metaDescription,
+    keywords: article.keywords.join(", "),
     image: [
       article.image.startsWith("http")
         ? article.image

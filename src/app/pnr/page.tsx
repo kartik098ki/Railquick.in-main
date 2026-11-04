@@ -14,10 +14,25 @@ export default function PnrPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleCheckPnr = async (pnr: string) => {
+    if (isLoading) return;
     setIsLoading(true);
     setErrorMessage(null);
 
     try {
+      // Reuse client sessionStorage cache if this exact PNR was checked within the last 90 seconds
+      if (typeof window !== "undefined") {
+        try {
+          const cachedRaw = window.sessionStorage.getItem(`rq_pnr_result_v1:${pnr}`);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (parsed?.data && Date.now() - (parsed.timestamp || 0) < 90_000) {
+              router.push(`/pnr/result?pnr=${pnr}`);
+              return;
+            }
+          }
+        } catch {}
+      }
+
       const res = await fetch(`/api/railkit/pnr?pnr=${pnr}`);
       const json = await res.json();
 
@@ -27,6 +42,19 @@ export default function PnrPage() {
         );
         setIsLoading(false);
         return;
+      }
+
+      // Store verified response in sessionStorage so /pnr/result renders instantaneously without a 2nd API call
+      if (typeof window !== "undefined" && json.data) {
+        try {
+          window.sessionStorage.setItem(
+            `rq_pnr_result_v1:${pnr}`,
+            JSON.stringify({
+              data: json.data,
+              timestamp: Date.now(),
+            })
+          );
+        } catch {}
       }
 
       // Navigate to dedicated result dashboard with verified PNR
@@ -59,8 +87,19 @@ export default function PnrPage() {
           </p>
 
           {/* Large 10-Digit PNR Input Form */}
-          <div className="mb-6">
+          <div className="mb-4">
             <PNRInput onCheck={handleCheckPnr} isLoading={isLoading} />
+          </div>
+
+          {/* Live Trust Micro-Copy: 40K+ Users Checked */}
+          <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-semibold text-slate-600 mb-6">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span>
+              <strong className="font-extrabold text-slate-900">40,000+ users</strong> checked live train &amp; delivery availability
+            </span>
           </div>
 
           {/* Loading Skeleton State (Section 3) */}

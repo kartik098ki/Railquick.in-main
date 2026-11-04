@@ -1,26 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About RailQuick | Revolutionizing Train Travel Essentials in India",
+  title: "About RailQuick Private Limited — Our Story & Mission",
   description:
-    "Learn about RailQuick Private Limited, our founding story, operational team, and mission to deliver essential goods to 24 million Indian train passengers daily.",
-  keywords: [
-    "about railquick",
-    "railquick founders",
-    "kartik guleria",
-    "harshit sinha",
-    "avni porwal",
-    "railquick story",
-    "indian railways travel convenience",
-    "train passenger platform",
-  ],
+    "Learn how RailQuick Private Limited is building a station-linked convenience platform to deliver everyday travel essentials to train coach gates during scheduled halts.",
   alternates: {
     canonical: "https://railquick.in/about",
   },
   openGraph: {
-    title: "About RailQuick | Revolutionizing Train Travel Essentials in India",
+    title: "About RailQuick Private Limited — Our Story & Mission",
     description:
-      "The founding vision, operations network, and technological innovation behind RailQuick on-seat delivery.",
+      "Meet the team behind RailQuick and learn how we are solving mid-journey forgotten essentials for Indian train passengers.",
     url: "https://railquick.in/about",
     type: "website",
   },

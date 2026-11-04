@@ -35,16 +35,35 @@ function PnrResultContent() {
   const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
   const [secondsSinceUpdate, setSecondsSinceUpdate] = useState(0);
 
-  // Fetch PNR and connected live train data
-  const fetchData = async () => {
+  // Fetch PNR and connected live train data (with sessionStorage handoff & smart refresh cooldown)
+  const fetchData = async (forceRefresh = false) => {
     if (!pnr || pnr.length !== 10) {
       setError("Please provide a valid 10-digit PNR.");
       setIsLoading(false);
       return;
     }
 
+    // 1. Check client-side sessionStorage handoff unless manual refresh was requested after >=25s
+    if (typeof window !== "undefined") {
+      try {
+        const cachedRaw = window.sessionStorage.getItem(`rq_pnr_result_v1:${pnr}`);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          const ageMs = Date.now() - (parsed?.timestamp || 0);
+          if (parsed?.data && ((!forceRefresh && ageMs < 90_000) || (forceRefresh && ageMs < 25_000))) {
+            setData(parsed.data);
+            setSecondsSinceUpdate(Math.floor(ageMs / 1000));
+            setError(null);
+            setIsLoading(false);
+            return;
+          }
+        }
+      } catch {}
+    }
+
     try {
-      const res = await fetch(`/api/railkit/pnr?pnr=${pnr}`);
+      const url = `/api/railkit/pnr?pnr=${pnr}${forceRefresh ? "&refresh=true" : ""}`;
+      const res = await fetch(url);
       const json = await res.json();
 
       if (!res.ok || !json.success) {
@@ -54,8 +73,20 @@ function PnrResultContent() {
       }
 
       setData(json.data);
-      setSecondsSinceUpdate(0);
+      setSecondsSinceUpdate(typeof json.ageSeconds === "number" ? json.ageSeconds : 0);
       setError(null);
+
+      if (typeof window !== "undefined" && json.data) {
+        try {
+          window.sessionStorage.setItem(
+            `rq_pnr_result_v1:${pnr}`,
+            JSON.stringify({
+              data: json.data,
+              timestamp: Date.now() - (typeof json.ageSeconds === "number" ? json.ageSeconds * 1000 : 0),
+            })
+          );
+        } catch {}
+      }
     } catch {
       setError("We're having trouble checking your journey right now. Please try again.");
     } finally {
@@ -64,10 +95,10 @@ function PnrResultContent() {
   };
 
   useEffect(() => {
-    fetchData();
+    fetchData(false);
   }, [pnr]);
 
-  // Section 29: Auto-refresh live train API every 60 seconds while tracking page is active
+  // Section 29: Auto-refresh live train API every 60 seconds ONLY while browser tab is visible
   useEffect(() => {
     if (!data) return;
 
@@ -76,8 +107,11 @@ function PnrResultContent() {
       setSecondsSinceUpdate((prev) => prev + 1);
     }, 1000);
 
-    // Refresh live train telemetry every 60s
+    // Refresh live train telemetry every 60s when tab is active
     const refreshInterval = setInterval(async () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        return;
+      }
       if (data?.train?.number) {
         try {
           const res = await fetch(
@@ -88,7 +122,7 @@ function PnrResultContent() {
             setData((prev) =>
               prev ? { ...prev, live: liveJson.data.live } : liveJson.data
             );
-            setSecondsSinceUpdate(0);
+            setSecondsSinceUpdate(typeof liveJson.ageSeconds === "number" ? liveJson.ageSeconds : 0);
           }
         } catch {
           // Keep existing telemetry if background tick fails
@@ -180,6 +214,17 @@ function PnrResultContent() {
           <ArrowLeft className="w-4 h-4" /> Back to PNR
         </Link>
 
+        {/* Live Trust Micro-Copy: 40K+ Users Checked */}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-[11px] font-semibold text-emerald-950">
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          </span>
+          <span>
+            <strong className="font-extrabold">40,000+ users</strong> checked live train &amp; delivery availability
+          </span>
+        </div>
+
         {/* Section 29: Auto-refresh indicator */}
         <div className="flex items-center gap-3">
           <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
@@ -188,8 +233,11 @@ function PnrResultContent() {
           </span>
           <button
             onClick={() => {
+              if (secondsSinceUpdate < 15 && data) {
+                return;
+              }
               setIsLoading(true);
-              fetchData();
+              fetchData(true);
             }}
             title="Refresh Live Telemetry"
             className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center border border-slate-200 transition-all active:scale-95 shadow-2xs"

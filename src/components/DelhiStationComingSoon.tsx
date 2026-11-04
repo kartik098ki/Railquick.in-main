@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Bell, CheckCircle2, ArrowRight, ShieldCheck, Train, Clock, MapPin } from "lucide-react";
+import Link from "next/link";
+import { Bell, CheckCircle2, ArrowRight, ShieldCheck, Train, Clock, MapPin, FileCheck2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 interface DelhiStationComingSoonProps {

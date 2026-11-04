@@ -6,6 +6,12 @@ import {
   trackTrain as railkitTrackTrain,
 } from "railkit";
 import { resolveTrainInfo, TRAIN_DIRECTORY } from "@/lib/trainDatabase";
+import {
+  railkitCache,
+  deduplicateRequest,
+  getUpstreamPathCacheKey,
+  getUpstreamPathTtlMs,
+} from "@/lib/railkitCacheAndLimiter";
 
 const API_KEY =
   process.env.RAILKIT_API_KEY || "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
@@ -16,28 +22,38 @@ try {
   console.warn("RailKit configure warning:", e);
 }
 
-// Direct REST API fetcher as per enterprise documentation
+// Direct REST API fetcher as per enterprise documentation (with smart caching & deduplication)
 async function fetchDirectRailKit(path: string) {
-  try {
-    const res = await fetch(`https://api.railkit.in${path}`, {
-      method: "GET",
-      headers: {
-        "x-api-key": API_KEY,
-        "accept": "application/json",
-      },
-      signal: AbortSignal.timeout(10000), // 10s timeout to allow IRCTC upstream response
-      next: { revalidate: 30 },
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.success !== false) {
-        return json;
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const cacheKey = getUpstreamPathCacheKey(cleanPath);
+  const ttlMs = getUpstreamPathTtlMs(cleanPath);
+
+  const cached = railkitCache.get(cacheKey);
+  if (cached) return cached;
+
+  return deduplicateRequest(cacheKey, async () => {
+    try {
+      const res = await fetch(`https://api.railkit.in${cleanPath}`, {
+        method: "GET",
+        headers: {
+          "x-api-key": API_KEY,
+          accept: "application/json",
+        },
+        signal: AbortSignal.timeout(10000),
+        next: { revalidate: 30 },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.success !== false) {
+          railkitCache.set(cacheKey, json, ttlMs);
+          return json;
+        }
       }
+    } catch {
+      // Network or server error
     }
-  } catch {
-    // Network or server error
-  }
-  return null;
+    return null;
+  });
 }
 
 // Convert any date format to DD-MM-YYYY
