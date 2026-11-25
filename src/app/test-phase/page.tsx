@@ -252,8 +252,8 @@ export default function TestPhasePage() {
             </div>
             <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 md:p-10 text-center hover:bg-white/15 md:hover:-translate-y-2 md:hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all duration-500">
               <div className="mx-auto w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 text-blue-400 rounded-2xl md:rounded-[1.5rem] flex items-center justify-center mb-6 md:mb-8"><Users className="w-8 h-8 md:w-10 md:h-10" /></div>
-              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">17K+ Waitlist Passengers</h3>
-              <p className="text-slate-400 md:text-lg">Over 17,000+ train travellers have joined our waitlist ahead of our upcoming Delhi stations launch.</p>
+              <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">20K+ Waitlist Passengers</h3>
+              <p className="text-slate-400 md:text-lg">Over 20,000+ train travellers have joined our waitlist ahead of our upcoming Delhi stations launch.</p>
             </div>
             <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 md:p-10 text-center hover:bg-white/15 md:hover:-translate-y-2 md:hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] transition-all duration-500">
               <div className="mx-auto w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 text-blue-400 rounded-2xl md:rounded-[1.5rem] flex items-center justify-center mb-6 md:mb-8"><Zap className="w-8 h-8 md:w-10 md:h-10" /></div>

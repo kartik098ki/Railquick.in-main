@@ -192,7 +192,7 @@ export default function SeoLandingTemplate({ data }: SeoLandingTemplateProps) {
               className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all"
             >
               <BookOpen className="w-4 h-4 text-blue-600" />
-              <span>Join 17K+ Waitlist</span>
+              <span>Join 20K+ Waitlist</span>
             </Link>
           </div>
         </section>
@@ -201,7 +201,7 @@ export default function SeoLandingTemplate({ data }: SeoLandingTemplateProps) {
         <section className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-9 mb-10 shadow-lg border border-slate-800">
           <div className="flex items-center gap-2 text-amber-400 text-xs font-extrabold uppercase tracking-widest mb-2">
             <ShieldCheck className="w-4 h-4" />
-            <span>RailQuick Overview &bull; 17K+ Waitlist &bull; Coming Soon to Delhi Railway Stations</span>
+            <span>RailQuick Overview &bull; 20K+ Waitlist &bull; Coming Soon to Delhi Railway Stations</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white mb-3">
             {data.directAnswerTitle}

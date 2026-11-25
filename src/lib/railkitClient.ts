@@ -12,14 +12,42 @@ const SDK_VERSION = "1";
 const DEFAULT_SDK_SIGNING_SECRET =
   "97c56e08b27b161124f88acd4f24d1bd50f48075f11dc23b9ea6c0bc9b2f8794";
 
+export const IRCTC_DEV_API_KEY =
+  process.env.IRCTC_DEV_API_KEY ||
+  process.env.RAILKIT_API_KEY ||
+  "re_live_5ac9de93f841f9062511bfa2eb91266f";
+
+export async function irctcDevGet(path: string, timeoutMs = 10000): Promise<any | null> {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const res = await fetch(`https://api.irctc.dev${cleanPath}`, {
+      method: "GET",
+      headers: {
+        "x-api-key": IRCTC_DEV_API_KEY,
+        accept: "application/json",
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 export const PRIMARY_RAILKIT_KEY =
   process.env.RAILKIT_API_KEY ||
-  "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
+  "re_live_5ac9de93f841f9062511bfa2eb91266f";
 
 export const RAILKIT_API_KEYS = Array.from(
   new Set(
     [
       process.env.RAILKIT_API_KEY,
+      "re_live_5ac9de93f841f9062511bfa2eb91266f",
       "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722",
       "irctc_20451835ee7fa9026d90f263d327df7aa7e866c0cd585aee",
       "irctc_d2736176c9ea10f80fb61dc03c41522e7553930a39941cdb",

@@ -17,8 +17,25 @@ export const metadata: Metadata = {
     template: "%s | RailQuick - India's Train Delivery App",
   },
   description:
-    "Get essential items delivered directly to your train seat across Indian Railways. Sealed drinking water, fast phone chargers, emergency OTC medicines, hygiene products, baby-care essentials, and travel security locks delivered during station halts at printed retail MRP.",
+    "Order travel essentials delivered to your train seat in minutes across Indian Railways. Sealed drinking water, fast phone chargers, emergency OTC medicines, hygiene products, baby-care essentials, and travel security locks delivered during station halts at printed retail MRP.",
   keywords: [
+    // Rapid 10-Minute Train Quick-Commerce Intent (Trains Only)
+    "10 minute train delivery",
+    "order delivered in 10 minutes in train",
+    "10 min delivery in train",
+    "instant delivery in train",
+    "quick commerce on trains India",
+    "rapid train seat delivery",
+    "fast delivery inside train",
+    "instant train essentials delivery",
+    "10 minute delivery at railway station",
+    "blinkit style delivery in train",
+    "quick delivery to train coach",
+    "train me 10 minute me delivery",
+    "train me instant saman delivery",
+    "train me fast delivery",
+    "ट्रेन में 10 मिनट में डिलीवरी",
+    "ट्रेन में तुरंत सामान मंगाएं",
     // English Primary Intent
     "train essentials delivery",
     "train delivery service",
@@ -114,10 +131,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/blog/blog-1.jpg",
-        width: 1200,
-        height: 630,
-        alt: "RailQuick Train On-Seat Essentials Delivery Service",
+        url: "/images/hero-railquick-desktop.jpg",
+        width: 1920,
+        height: 1072,
+        alt: "RailQuick On-Seat Train Essentials Delivery Service",
       },
     ],
   },
@@ -126,7 +143,7 @@ export const metadata: Metadata = {
     title: "RailQuick - India's Train Delivery App",
     description:
       "Delivering drinking water, phone chargers, OTC medicines, baby care & hygiene essentials to your train seat.",
-    images: ["/images/blog/blog-1.jpg"],
+    images: ["/images/hero-railquick-desktop.jpg"],
   },
   robots: {
     index: true,

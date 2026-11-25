@@ -52,7 +52,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "train-essentials-delivery": {
     slug: "train-essentials-delivery",
     categoryBadge: "Core RailQuick Service",
-    statusBadge: "17K+ Waitlist • Coming Soon to Delhi Stations",
+    statusBadge: "20K+ Waitlist • Coming Soon to Delhi Stations",
     h1: "Train Essentials Delivery in India — Hygiene, Baby Care & Travel Necessities",
     subtitle:
       "Forgot an everyday essential after boarding your train? Discover how RailQuick brings personal care, hygiene, baby supplies, OTC first-aid, and charging accessories to train passengers.",
@@ -70,11 +70,11 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     ],
     directAnswerTitle: "What is Train Essentials Delivery by RailQuick?",
     directAnswerText:
-      "RailQuick is an Indian train-journey convenience platform built for delivering non-meal everyday travel essentials — including hygiene supplies, sanitary pads, baby diapers, wet wipes, basic OTC first-aid items, and mobile charging accessories — during scheduled station halts. We have already delivered in actual inside running trains during our validation phase, with 17K+ passengers on our waitlist and Delhi Railway Stations coming soon.",
+      "RailQuick is an Indian train-journey convenience platform built for delivering non-meal everyday travel essentials — including hygiene supplies, sanitary pads, baby diapers, wet wipes, basic OTC first-aid items, and mobile charging accessories — during scheduled station halts. We have already delivered in actual inside running trains during our validation phase, with 20K+ passengers on our waitlist and Delhi Railway Stations coming soon.",
     keyFacts: [
       { label: "Service Category", value: "Everyday Train Travel Essentials (Non-Food)" },
       { label: "Real Validation", value: "We Delivered in Actual on Running Trains" },
-      { label: "Passenger Demand", value: "17K+ Passengers Joined Waitlist" },
+      { label: "Passenger Demand", value: "20K+ Passengers Joined Waitlist" },
       { label: "Next Launch Hub", value: "Coming Soon to Delhi Railway Stations" },
     ],
     sections: [
@@ -131,7 +131,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       {
         question: "Has RailQuick been tested on real trains?",
         answer:
-          "Yes. We actually delivered real passenger orders on running trains during our live test phase, and over 17K+ passengers have joined our waitlist ahead of our upcoming Delhi Railway Stations launch.",
+          "Yes. We actually delivered real passenger orders on running trains during our live test phase, and over 20K+ passengers have joined our waitlist ahead of our upcoming Delhi Railway Stations launch.",
         lang: "en",
       },
       {
@@ -164,7 +164,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "train-seat-delivery": {
     slug: "train-seat-delivery",
     categoryBadge: "On-Seat Convenience",
-    statusBadge: "Delivered in Actual • 17K+ Waitlist",
+    statusBadge: "Delivered in Actual • 20K+ Waitlist",
     h1: "Train Seat Delivery in India — Stress-Free Essentials During Your Journey",
     subtitle:
       "Never risk missing your train during a 2-minute halt. Discover how RailQuick brings everyday essentials to your train during scheduled stops.",
@@ -180,11 +180,11 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     ],
     directAnswerTitle: "Why Train Seat Delivery Changes the Rail Experience",
     directAnswerText:
-      "On Indian Railways, intermediate station stops are often just 2 to 5 minutes long — making it unsafe to leave your coach with luggage or children. RailQuick is designed so passengers can order everyday essentials and receive them during scheduled station halts without stepping off the train. We have already delivered in actual on running trains, with 17K+ waitlist users and Delhi Railway Stations coming soon.",
+      "On Indian Railways, intermediate station stops are often just 2 to 5 minutes long — making it unsafe to leave your coach with luggage or children. RailQuick is designed so passengers can order everyday essentials and receive them during scheduled station halts without stepping off the train. We have already delivered in actual on running trains, with 20K+ waitlist users and Delhi Railway Stations coming soon.",
     keyFacts: [
       { label: "Halt Window", value: "Designed for Brief 2–5 Min Station Stops" },
       { label: "Real Track Record", value: "We Delivered in Actual on Running Trains" },
-      { label: "Waitlist Community", value: "17K+ Passengers Waiting for Launch" },
+      { label: "Waitlist Community", value: "20K+ Passengers Waiting for Launch" },
       { label: "Delhi Rollout", value: "Coming Soon to Delhi Railway Stations" },
     ],
     sections: [
@@ -346,7 +346,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       "Discover how RailQuick is making everyday travel essentials accessible at major railway junctions — with Delhi Railway Stations coming soon.",
     seoTitle: "Railway Station Delivery | Essentials at Train Halts | RailQuick",
     metaDescription:
-      "Learn about railway station delivery for train passengers. Join 17K+ passengers on the RailQuick waitlist as we prepare to launch across Delhi railway stations.",
+      "Learn about railway station delivery for train passengers. Join 20K+ passengers on the RailQuick waitlist as we prepare to launch across Delhi railway stations.",
     keywords: [
       "railway station delivery",
       "essentials delivery at railway station",
@@ -356,10 +356,10 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     ],
     directAnswerTitle: "What Is Railway Station Delivery on RailQuick?",
     directAnswerText:
-      "Railway station delivery on RailQuick allows train passengers to receive everyday non-food travel essentials during scheduled station halts without leaving the train. Having delivered in actual during our live test phase and grown to a 17K+ passenger waitlist, RailQuick is coming soon to major Delhi railway stations.",
+      "Railway station delivery on RailQuick allows train passengers to receive everyday non-food travel essentials during scheduled station halts without leaving the train. Having delivered in actual during our live test phase and grown to a 20K+ passenger waitlist, RailQuick is coming soon to major Delhi railway stations.",
     keyFacts: [
       { label: "Real Proof", value: "We Delivered in Actual on Running Trains" },
-      { label: "Waitlist", value: "17K+ Passengers Joined" },
+      { label: "Waitlist", value: "20K+ Passengers Joined" },
       { label: "Next Launch", value: "Coming Soon to Delhi Railway Stations" },
       { label: "Pricing", value: "100% Genuine Printed MRP" },
     ],
@@ -387,14 +387,14 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     hinglishSummary: {
       heading: "Railway Station Par Saman Delivery — Coming Soon to Delhi",
       paragraphs: [
-        "17K+ passengers RailQuick waitlist join kar chuke hain aur Delhi ke railway stations par hamari service jald aa rahi hai.",
+        "20K+ passengers RailQuick waitlist join kar chuke hain aur Delhi ke railway stations par hamari service jald aa rahi hai.",
       ],
     },
     faqs: [
       {
         question: "When is RailQuick launching at Delhi railway stations?",
         answer:
-          "RailQuick is coming soon to major Delhi railway stations! Over 17K+ passengers have already joined our waitlist, and you can sign up on our homepage for priority launch alerts.",
+          "RailQuick is coming soon to major Delhi railway stations! Over 20K+ passengers have already joined our waitlist, and you can sign up on our homepage for priority launch alerts.",
         lang: "en",
       },
       {
@@ -415,7 +415,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "delhi-railway-station-delivery": {
     slug: "delhi-railway-station-delivery",
     categoryBadge: "Delhi NCR Railway Hub",
-    statusBadge: "Coming Soon to Delhi Railway Stations • 17K+ Waitlist",
+    statusBadge: "Coming Soon to Delhi Railway Stations • 20K+ Waitlist",
     h1: "Delhi Railway Station Essentials Delivery — Coming Soon Across Delhi Stations",
     subtitle:
       "Travelling from, to, or through Delhi NCR? Explore our complete passenger guide to all 10 Delhi railway stations — where RailQuick on-seat essential delivery is coming soon!",
@@ -433,12 +433,12 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     ],
     directAnswerTitle: "Coming Soon to Delhi Railway Stations — All 10 Stations Guide",
     directAnswerText:
-      "Delhi NCR is India's largest passenger rail hub, anchored by five major terminals — New Delhi (NDLS), Hazrat Nizamuddin (NZM), Old Delhi Junction (DLI), Anand Vihar Terminal (ANVT), and Delhi Sarai Rohilla (DEE) — plus five key transit stations (Delhi Cantt DEC, Subzi Mandi SZM, Tilak Bridge TKJ, Shivaji Bridge CSB, and Okhla OKA). After delivering in actual on running trains and reaching a 17K+ waitlist, RailQuick is coming soon to Delhi railway stations!",
+      "Delhi NCR is India's largest passenger rail hub, anchored by five major terminals — New Delhi (NDLS), Hazrat Nizamuddin (NZM), Old Delhi Junction (DLI), Anand Vihar Terminal (ANVT), and Delhi Sarai Rohilla (DEE) — plus five key transit stations (Delhi Cantt DEC, Subzi Mandi SZM, Tilak Bridge TKJ, Shivaji Bridge CSB, and Okhla OKA). After delivering in actual on running trains and reaching a 20K+ waitlist, RailQuick is coming soon to Delhi railway stations!",
     keyFacts: [
       { label: "Major Terminals (5)", value: "NDLS, NZM, Old Delhi (DLI), Anand Vihar (ANVT), Sarai Rohilla (DEE)" },
       { label: "Transit Stations (5)", value: "Delhi Cantt (DEC), Subzi Mandi (SZM), Tilak Bridge, Shivaji Bridge, Okhla" },
       { label: "Delhi Launch Status", value: "Coming Soon to Delhi Railway Stations" },
-      { label: "Waitlist & Proof", value: "17K+ Waitlist • Delivered in Actual on Trains" },
+      { label: "Waitlist & Proof", value: "20K+ Waitlist • Delivered in Actual on Trains" },
     ],
     sections: [
       {
@@ -487,7 +487,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     hindiSummary: {
       heading: "दिल्ली के प्रमुख रेलवे स्टेशनों पर जल्द आ रहा है RailQuick (Coming Soon)",
       paragraphs: [
-        "नई दिल्ली (NDLS), हजरत निजामुद्दीन (NZM), पुरानी दिल्ली (DLI), आनंद विहार टर्मिनल (ANVT) और दिल्ली सराय रोहिल्ला (DEE) पर RailQuick की ट्रेन एसेंशियल डिलीवरी सेवा जल्द शुरू हो रही है। 17K+ यात्री पहले ही वेटलिस्ट में जुड़ चुके हैं।",
+        "नई दिल्ली (NDLS), हजरत निजामुद्दीन (NZM), पुरानी दिल्ली (DLI), आनंद विहार टर्मिनल (ANVT) और दिल्ली सराय रोहिल्ला (DEE) पर RailQuick की ट्रेन एसेंशियल डिलीवरी सेवा जल्द शुरू हो रही है। 20K+ यात्री पहले ही वेटलिस्ट में जुड़ चुके हैं।",
       ],
     },
     hinglishSummary: {
@@ -506,7 +506,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       {
         question: "Is RailQuick launching at Delhi railway stations soon?",
         answer:
-          "Yes! Essential delivery is coming soon to Delhi railway stations. Over 17K+ passengers have joined our waitlist, and live PNR and train status tracking is already active for all Delhi trains.",
+          "Yes! Essential delivery is coming soon to Delhi railway stations. Over 20K+ passengers have joined our waitlist, and live PNR and train status tracking is already active for all Delhi trains.",
         lang: "en",
       },
       {
@@ -527,7 +527,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "new-delhi-railway-station-essentials": {
     slug: "new-delhi-railway-station-essentials",
     categoryBadge: "Station Guide • Station Code: NDLS",
-    statusBadge: "Coming Soon to New Delhi (NDLS) • 17K+ Waitlist",
+    statusBadge: "Coming Soon to New Delhi (NDLS) • 20K+ Waitlist",
     h1: "New Delhi Railway Station (NDLS) Passenger Essentials & Train Halt Guide",
     subtitle:
       "Boarding or halting at New Delhi Railway Station (NDLS)? Learn how to navigate Paharganj & Ajmeri Gate sides, 16 platforms, and forgotten travel essentials — Coming Soon on RailQuick.",
@@ -580,7 +580,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     hinglishSummary: {
       heading: "New Delhi Station (NDLS) Par Train Essentials — Coming Soon",
       paragraphs: [
-        "NDLS par RailQuick essential delivery jald launch ho rahi hai. Abhi apna PNR status check karein aur 17K+ waitlist mein shamil hon.",
+        "NDLS par RailQuick essential delivery jald launch ho rahi hai. Abhi apna PNR status check karein aur 20K+ waitlist mein shamil hon.",
       ],
     },
     faqs: [
@@ -593,7 +593,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       {
         question: "When will RailQuick be available at New Delhi Railway Station (NDLS)?",
         answer:
-          "RailQuick on-seat essential delivery is coming soon to New Delhi Railway Station (NDLS). Join our 17K+ waitlist for launch notifications!",
+          "RailQuick on-seat essential delivery is coming soon to New Delhi Railway Station (NDLS). Join our 20K+ waitlist for launch notifications!",
         lang: "en",
       },
       {
@@ -614,7 +614,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "hazrat-nizamuddin-railway-station-essentials": {
     slug: "hazrat-nizamuddin-railway-station-essentials",
     categoryBadge: "Station Guide • Station Code: NZM",
-    statusBadge: "Coming Soon to Hazrat Nizamuddin (NZM) • 17K+ Waitlist",
+    statusBadge: "Coming Soon to Hazrat Nizamuddin (NZM) • 20K+ Waitlist",
     h1: "Hazrat Nizamuddin Railway Station (NZM) Passenger Essentials & Halt Guide",
     subtitle:
       "Starting or passing through Hazrat Nizamuddin (NZM) on a South, West, or Central India train? Here is your complete guide to travel essentials — Coming Soon on RailQuick.",
@@ -667,7 +667,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     hinglishSummary: {
       heading: "Nizamuddin Station (NZM) Par Train Essentials — Coming Soon",
       paragraphs: [
-        "NZM station par RailQuick essential delivery jald aa rahi hai. Abhi live train status check karein aur 17K+ waitlist join karein.",
+        "NZM station par RailQuick essential delivery jald aa rahi hai. Abhi live train status check karein aur 20K+ waitlist join karein.",
       ],
     },
     faqs: [
@@ -695,7 +695,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "old-delhi-railway-station-essentials": {
     slug: "old-delhi-railway-station-essentials",
     categoryBadge: "Station Guide • Station Code: DLI",
-    statusBadge: "Coming Soon to Old Delhi (DLI) • 17K+ Waitlist",
+    statusBadge: "Coming Soon to Old Delhi (DLI) • 20K+ Waitlist",
     h1: "Old Delhi Railway Station (DLI / Delhi Junction) Passenger Essentials Guide",
     subtitle:
       "Travelling through historic Old Delhi Junction (DLI)? Discover essential packing checklists, platform navigation tips, and RailQuick's upcoming station services.",
@@ -775,7 +775,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "anand-vihar-railway-station-essentials": {
     slug: "anand-vihar-railway-station-essentials",
     categoryBadge: "Station Guide • Station Code: ANVT",
-    statusBadge: "Coming Soon to Anand Vihar (ANVT) • 17K+ Waitlist",
+    statusBadge: "Coming Soon to Anand Vihar (ANVT) • 20K+ Waitlist",
     h1: "Anand Vihar Terminal (ANVT) Passenger Essentials & East-Bound Train Guide",
     subtitle:
       "Boarding an East-bound or Northeast-bound express from Anand Vihar Terminal (ANVT)? Explore essential packing tips — Coming Soon on RailQuick.",
@@ -827,7 +827,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     hinglishSummary: {
       heading: "Anand Vihar Station (ANVT) Train Travel Essentials — Coming Soon",
       paragraphs: [
-        "ANVT station par RailQuick jald launch ho raha hai. Safar se pehle apna PNR status check karein aur 17K+ waitlist join karein.",
+        "ANVT station par RailQuick jald launch ho raha hai. Safar se pehle apna PNR status check karein aur 20K+ waitlist join karein.",
       ],
     },
     faqs: [
@@ -855,7 +855,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "delhi-sarai-rohilla-essentials": {
     slug: "delhi-sarai-rohilla-essentials",
     categoryBadge: "Station Guide • Station Code: DEE",
-    statusBadge: "Coming Soon to Delhi Sarai Rohilla (DEE) • 17K+ Waitlist",
+    statusBadge: "Coming Soon to Delhi Sarai Rohilla (DEE) • 20K+ Waitlist",
     h1: "Delhi Sarai Rohilla (DEE) Passenger Essentials & Western Route Guide",
     subtitle:
       "Travelling from Delhi Sarai Rohilla (DEE) toward Rajasthan, Gujarat, Haryana, or Punjab? Read our passenger guide — Coming Soon on RailQuick.",
@@ -1412,7 +1412,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "how-railquick-works": {
     slug: "how-railquick-works",
     categoryBadge: "Simple 3-Step Experience",
-    statusBadge: "Delivered in Actual • 17K+ Waitlist • Delhi Coming Soon",
+    statusBadge: "Delivered in Actual • 20K+ Waitlist • Delhi Coming Soon",
     h1: "How RailQuick Works — Simple, Fast On-Journey Convenience",
     subtitle:
       "Discover how RailQuick makes getting everyday travel essentials effortless during your train journey.",
@@ -1428,12 +1428,12 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     ],
     directAnswerTitle: "How Does RailQuick Work?",
     directAnswerText:
-      "RailQuick is built around a simple 3-step passenger experience: (1) Enter your 10-digit PNR or 5-digit train number to view your live journey status and upcoming halts; (2) Select everyday non-food travel essentials (hygiene, baby care, personal care, OTC first-aid, and accessories) at 100% genuine printed MRP; and (3) Receive your sealed order at your coach during your scheduled station halt. We have already delivered in actual on running trains, have 17K+ passengers on our waitlist, and are coming soon to Delhi Railway Stations!",
+      "RailQuick is built around a simple 3-step passenger experience: (1) Enter your 10-digit PNR or 5-digit train number to view your live journey status and upcoming halts; (2) Select everyday non-food travel essentials (hygiene, baby care, personal care, OTC first-aid, and accessories) at 100% genuine printed MRP; and (3) Receive your sealed order at your coach during your scheduled station halt. We have already delivered in actual on running trains, have 20K+ passengers on our waitlist, and are coming soon to Delhi Railway Stations!",
     keyFacts: [
       { label: "Step 1", value: "Enter PNR or Train Number" },
       { label: "Step 2", value: "Choose Everyday Essentials at Printed MRP" },
       { label: "Step 3", value: "Receive at Your Coach During Scheduled Halt" },
-      { label: "Launch Status", value: "17K+ Waitlist • Coming Soon to Delhi Stations" },
+      { label: "Launch Status", value: "20K+ Waitlist • Coming Soon to Delhi Stations" },
     ],
     sections: [
       {
@@ -1460,7 +1460,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       headers: ["Highlight", "What It Means for You"],
       rows: [
         ["We Delivered in Actual", "Proven through real passenger orders delivered inside running trains during our live test phase"],
-        ["17K+ Customers Waitlist", "Over 17,000+ rail passengers signed up for early access"],
+        ["20K+ Customers Waitlist", "Over 20,000+ rail passengers signed up for early access"],
         ["Coming Soon to Delhi Stations", "Preparing our upcoming launch across major Delhi NCR railway terminals"],
         ["100% Genuine Printed MRP", "Authentic packaged products with zero platform price inflation"],
       ],
@@ -1474,7 +1474,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     hinglishSummary: {
       heading: "RailQuick Kaise Kaam Karta Hai",
       paragraphs: [
-        "PNR check karein, MRP par travel essentials chunein, aur scheduled halt par apne coach par order payein. 17K+ waitlist joined, coming soon to Delhi Railway Stations.",
+        "PNR check karein, MRP par travel essentials chunein, aur scheduled halt par apne coach par order payein. 20K+ waitlist joined, coming soon to Delhi Railway Stations.",
       ],
     },
     faqs: [
@@ -1502,7 +1502,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "services": {
     slug: "services",
     categoryBadge: "Platform Capabilities & Categories",
-    statusBadge: "17K+ Waitlist • Coming Soon to Delhi Railway Stations",
+    statusBadge: "20K+ Waitlist • Coming Soon to Delhi Railway Stations",
     h1: "RailQuick Services — Train Essentials Categories & Live Passenger Tools",
     subtitle:
       "Explore everything RailQuick offers for Indian railway passengers: 6 essential product verticals, live PNR & train status tracking, and upcoming Delhi station coverage.",
@@ -1522,7 +1522,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     keyFacts: [
       { label: "Essential Verticals", value: "6 Non-Food Product Categories at Genuine MRP" },
       { label: "Live Passenger Tools", value: "10-Digit PNR Check & Live Train Running Status" },
-      { label: "Waitlist & Proof", value: "17K+ Waitlist • Delivered in Actual on Trains" },
+      { label: "Waitlist & Proof", value: "20K+ Waitlist • Delivered in Actual on Trains" },
       { label: "Next Launch", value: "Coming Soon to Delhi Railway Stations" },
     ],
     sections: [
@@ -1579,7 +1579,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       {
         question: "How many passengers are on the RailQuick waitlist?",
         answer:
-          "Over 17K+ passengers have joined the RailQuick waitlist ahead of our upcoming launch across Delhi railway stations.",
+          "Over 20K+ passengers have joined the RailQuick waitlist ahead of our upcoming launch across Delhi railway stations.",
         lang: "en",
       },
     ],
@@ -1588,6 +1588,95 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       { title: "How RailQuick Works", href: "/how-railquick-works", tag: "Process" },
       { title: "Delhi Railway Stations (Coming Soon)", href: "/delhi-railway-station-delivery", tag: "Delhi Hub" },
       { title: "Our Test Phase Journey", href: "/test-phase", tag: "Real Proof" },
+    ],
+  },
+  "10-minute-train-delivery": {
+    slug: "10-minute-train-delivery",
+    seoTitle: "10-Minute Train Delivery — Order Essentials to Your Train Seat | RailQuick",
+    metaDescription:
+      "Need urgent travel essentials inside a running train? RailQuick brings rapid 10-minute-style quick commerce exclusively for train passengers — water, chargers, medicines, baby care & hygiene delivered to your coach at genuine MRP.",
+    keywords: [
+      "10 minute train delivery",
+      "order delivered in 10 minutes in train",
+      "instant delivery in train",
+      "quick commerce on trains",
+      "blinkit style delivery in train",
+      "fast train seat delivery",
+      "train me 10 minute me saman delivery",
+      "train essentials delivery India",
+    ],
+    h1: "10-Minute Train Delivery — Rapid Essentials at Your Seat",
+    categoryBadge: "Rapid Train Quick Commerce",
+    statusBadge: "Rapid Quick Commerce for Trains • 20K+ Waitlist",
+    subtitle:
+      "Quick commerce built exclusively for Indian Railways. Order forgotten chargers, sealed drinking water, OTC medicines, baby diapers, and hygiene essentials delivered to your coach during scheduled halts at 100% MRP.",
+    hindiSummary: {
+      heading: "ट्रेन में 10-मिनट जैसी तेज़ डिलीवरी (हिंदी सारांश)",
+      paragraphs: [
+        "RailQuick भारतीय रेल यात्रियों के लिए 10-मिनट जैसी तेज़ ऑन-सीट डिलीवरी लेकर आता है — चार्जर, पानी, दवाइयाँ और बेबी केयर 100% MRP पर सीधे आपके कोच तक।",
+      ],
+    },
+    hinglishSummary: {
+      heading: "Train Mein 10-Minute Style Fast Delivery (Hinglish)",
+      paragraphs: [
+        "Train mein 10-minute style fast delivery! Charger, sealed water, OTC medicines aur baby diapers 100% MRP par seedhe aapke coach door par.",
+      ],
+    },
+    directAnswerTitle: "How 10-Minute-Style Rapid Delivery Works Inside Running Trains",
+    directAnswerText:
+      "City quick-commerce apps stop at the station gate, but RailQuick is engineered specifically for running trains. By syncing with your 10-digit PNR and live train tracking, our station-side runners prepare your sealed essentials kit before your train arrives and hand it over at your exact coach door during your scheduled 2-to-10-minute halt — at genuine printed MRP.",
+    keyFacts: [
+      { label: "Delivery Window", value: "Synced to 2–10 Min Scheduled Station Halts" },
+      { label: "Pricing", value: "100% Genuine Printed MRP Only" },
+      { label: "Coverage", value: "Exclusively for Train Passengers" },
+      { label: "Validation", value: "20K+ Waitlist • Delivered in Actual on Trains" },
+    ],
+    sections: [
+      {
+        heading: "Why Quick Commerce on Trains Needs Train-First Engineering",
+        paragraphs: [
+          "Standard 10-minute delivery apps cannot enter railway platforms or track moving coaches. When you are inside an AC or Sleeper coach and realise you forgot a Type-C charger, baby diapers, sanitary pads, or ORS sachets, stepping off during a 2-minute halt risks missing your train.",
+          "RailQuick solves this exclusively for rail travellers: our runners operate right at the station concourse, track your train's live platform arrival, and deliver directly to your coach door.",
+        ],
+        bullets: [
+          "Live PNR & coach-position sync so the runner knows your exact coach",
+          "Zero surge pricing or arbitrary platform vendor markups — strict MRP",
+          "OTP-verified, tamper-evident sealed packaging at your coach door",
+        ],
+      },
+      {
+        heading: "What You Can Order in Minutes on Your Train Journey",
+        paragraphs: [
+          "RailQuick focuses on high-urgency, non-meal travel essentials that passengers most often forget or run out of mid-journey.",
+        ],
+        bullets: [
+          "Power & Tech: Fast Type-C & Lightning cables, 20W adapters, wired earphones",
+          "Hygiene & Care: Sanitary pads, wet wipes, hand sanitizer, paper soap, toothbrush",
+          "Baby Care: Pant & taped diapers (S/M/L/XL), baby wipes, rash cream",
+          "OTC & Hydration: Sealed drinking water, ORS sachets, adhesive bandages, pain relief balm",
+          "Travel Security: TSA/number luggage locks, inflatable neck pillows, eye masks",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I really get essentials delivered during a short 2 to 10 minute train halt?",
+        answer:
+          "Yes. Because your order is packed before your train reaches the station and our runner waits near your coach position, the actual handoff at the coach door takes under a minute.",
+        lang: "en",
+      },
+      {
+        question: "Kya RailQuick sirf trains ke liye quick delivery karta hai?",
+        answer:
+          "Haan, RailQuick 100% train passengers ke liye bana hai. Hum live PNR aur train running status ke hisaab se aapke coach par 100% MRP par travel essentials deliver karte hain.",
+        lang: "hinglish",
+      },
+    ],
+    relatedLinks: [
+      { title: "Train Seat Delivery", href: "/train-seat-delivery", tag: "How It Works" },
+      { title: "Train Essentials Delivery", href: "/train-essentials-delivery", tag: "Core Service" },
+      { title: "Check Live PNR Status", href: "/pnr", tag: "Live Tool" },
+      { title: "Delhi Railway Stations", href: "/delhi-railway-station-delivery", tag: "Coming Soon" },
     ],
   },
 };

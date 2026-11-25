@@ -7,6 +7,7 @@ import {
   buildFallbackJourneyFromDirectory,
 } from "@/lib/railkitNormalizer";
 import { railkitSignedGet, formatDateForRailKit } from "@/lib/railkitClient";
+import { fetchPnrWithIrctcApi } from "@/lib/irctcClient";
 import {
   CACHE_TTLS,
   railkitCache,
@@ -15,6 +16,36 @@ import {
   checkRateLimit,
   getPrivatePnrHeaders,
 } from "@/lib/railkitCacheAndLimiter";
+
+const IRCTC_DEV_API_KEY =
+  process.env.IRCTC_DEV_API_KEY ||
+  process.env.RAILKIT_API_KEY ||
+  "re_live_5ac9de93f841f9062511bfa2eb91266f";
+
+async function fetchIrctcDevPnr(cleanPnr: string): Promise<any | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const res = await fetch(`https://api.irctc.dev/api/v1/pnr/${cleanPnr}`, {
+      method: "GET",
+      headers: {
+        "x-api-key": IRCTC_DEV_API_KEY,
+        accept: "application/json",
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json && (json.data || json.train_number || json.pnr_number || json.pnr)) {
+      return json.data ? json : { data: json };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -75,8 +106,19 @@ export async function GET(request: Request) {
   try {
     // 4. Deduplicate concurrent requests for the same PNR
     const resultData = await deduplicateRequest(pnrCacheKey, async () => {
-      // Call signed RailKit PNR API (/api/v1/pnr/{pnr})
-      let pnrJson = await railkitSignedGet(`/api/v1/pnr/${cleanPnr}`, 15000, forceRefresh);
+      // Primary: Official irctc-api SDK (IrctcApi.pnr.check)
+      const irctcNormalized = await fetchPnrWithIrctcApi(cleanPnr);
+      if (irctcNormalized) {
+        return irctcNormalized;
+      }
+
+      // Secondary: Direct https://api.irctc.dev/api/v1/pnr/{pnr} with x-api-key
+      let pnrJson = await fetchIrctcDevPnr(cleanPnr);
+
+      // Fallback: Call signed RailKit PNR API (/api/v1/pnr/{pnr})
+      if (!pnrJson || !pnrJson.data) {
+        pnrJson = await railkitSignedGet(`/api/v1/pnr/${cleanPnr}`, 15000, forceRefresh);
+      }
 
       if (!pnrJson || !pnrJson.data) {
         try {

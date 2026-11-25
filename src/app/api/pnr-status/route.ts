@@ -14,7 +14,7 @@ import {
 } from "@/lib/railkitCacheAndLimiter";
 
 const API_KEY =
-  process.env.RAILKIT_API_KEY || "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
+  process.env.RAILKIT_API_KEY || "re_live_74e047717a01dad1839dcf2e981ea3c7";
 
 try {
   configure(API_KEY);

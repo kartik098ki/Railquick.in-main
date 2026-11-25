@@ -161,8 +161,10 @@ function CheckTrainContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  const hasExplicitTrain = Boolean(searchParams.get("train") || searchParams.get("trainNumber"));
   const trainParam = searchParams.get("train") || searchParams.get("trainNumber") || "12004";
   const dateParam = searchParams.get("date") || "today";
+  const [showSearchPanel, setShowSearchPanel] = useState(!hasExplicitTrain);
 
   // Search Mode: Train Number vs Train Name (Section 11)
   const [searchMode, setSearchMode] = useState<"number" | "name">("number");
@@ -472,44 +474,65 @@ function CheckTrainContent() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* ─── SEARCH & CONTROLS SECTION (SECTIONS 11 & 12) ─── */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm">
+      {/* ─── SEARCH & CONTROLS SECTION ─── */}
+      {!showSearchPanel && hasExplicitTrain ? (
+        <div className="bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+              {trainNumber} · {trainName}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowSearchPanel(true)}
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+            >
+              Change Train
+            </button>
+            <Link
+              href="/pnr"
+              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors"
+            >
+              Check PNR
+            </Link>
+          </div>
+        </div>
+      ) : (
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-900 border border-emerald-300 text-[10px] font-black uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                Live Train Radar
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                Live Running Status
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
-                <span className="relative flex h-1.5 w-1.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                </span>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-600">
                 <span>
-                  <strong className="font-extrabold text-slate-900">40,000+ users</strong> checked live train &amp; delivery availability
+                  <strong className="font-bold text-slate-900">60,000+ users</strong> checked live train &amp; delivery availability
                 </span>
               </div>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Live Train Status
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Check Live Train Status
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-              Track real-time coach telemetry, speed, delays & station halts.
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              See current station location, delay updates, and upcoming platform halts.
             </p>
           </div>
 
           <Link
             href="/pnr"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl border border-emerald-200 transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl border border-blue-200 transition-colors shrink-0"
           >
-            <span>Have a PNR? Check PNR</span>
+            <span>Check PNR Status</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {/* Option 1 & Option 2 Mode Toggle (Section 11) */}
-        <div className="flex items-center gap-2 mb-3">
+        {/* Clean Segmented Mode Toggle */}
+        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 mb-3">
           <button
             type="button"
             onClick={() => {
@@ -520,13 +543,13 @@ function CheckTrainContent() {
                 setSearchInput("");
               }
             }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               searchMode === "number"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Option 1: Train Number
+            By Train Number
           </button>
           <button
             type="button"
@@ -538,13 +561,13 @@ function CheckTrainContent() {
                 setSearchInput("");
               }
             }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               searchMode === "name"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Option 2: Train Name
+            By Train Name
           </button>
         </div>
 
@@ -750,6 +773,7 @@ function CheckTrainContent() {
           ))}
         </div>
       </div>
+      )}
 
       {/* ─── LIVE TRACKING DASHBOARD RESULTS (SECTIONS 13, 14, 15) ─── */}
       {loading ? (
@@ -768,7 +792,7 @@ function CheckTrainContent() {
                   {trainNumber}
                 </span>
                 <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
-                  Not Operating on {scheduleStatus.currentShort}
+                  Not Operating on {scheduleStatus.weekdayShort}
                 </span>
                 <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
                   {trainType}
@@ -948,29 +972,36 @@ function CheckTrainContent() {
         </div>
       ) : (
         <>
-          {/* Header Card: Live Status & Route (Section 13) */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Header Card: Live Status & Route */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="font-mono text-xs font-black bg-slate-900 text-white px-2.5 py-0.5 rounded-lg">
+                <span className="text-xs font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-lg">
                   {data.train.number}
                 </span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                  {data.train.type || "Superfast Express"}
+                <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  {data.train.type || "Express"}
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                 {data.train.name}
               </h2>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                {data.journey.source} ({data.journey.sourceCode}) ⇄ {data.journey.destination} ({data.journey.destinationCode})
+              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                {data.journey.source}
+                {data.journey.sourceCode && data.journey.sourceCode !== data.journey.source
+                  ? ` (${data.journey.sourceCode})`
+                  : ""}{" "}
+                ⇄ {data.journey.destination}
+                {data.journey.destinationCode && data.journey.destinationCode !== data.journey.destination
+                  ? ` (${data.journey.destinationCode})`
+                  : ""}
               </p>
             </div>
 
             <div className="flex items-center gap-3 text-right">
               <div>
-                <span className="text-[10px] text-slate-400 font-mono block">Active Telemetry</span>
-                <span className="text-xs font-mono font-bold text-emerald-700 flex items-center justify-end gap-1">
+                <span className="text-[11px] text-slate-400 font-semibold block">Live Status</span>
+                <span className="text-xs font-semibold text-emerald-700 flex items-center justify-end gap-1">
                   <Clock className="w-3 h-3" /> Updated {secondsSinceUpdate}s ago
                 </span>
               </div>
@@ -981,7 +1012,7 @@ function CheckTrainContent() {
                   fetchTelemetry(trainParam, selectedDate, true);
                 }}
                 title="Refresh Status"
-                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shadow-2xs"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
               >
                 <RotateCw className="w-4 h-4" />
               </button>
@@ -1048,7 +1079,7 @@ export default function CheckTrainPage() {
         <Suspense
           fallback={
             <div className="max-w-4xl mx-auto py-12 text-center text-slate-400 font-bold">
-              Loading live train radar...
+              Loading live train status...
             </div>
           }
         >

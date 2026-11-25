@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import TicketPnrButton from "@/components/TicketPnrButton";
-import FestiveToran from "@/components/FestiveToran";
 import { toast } from "@/hooks/use-toast";
 import HowItWorksFlow from "@/components/HowItWorksFlow";
 import WhatWeDeliverSection from "@/components/WhatWeDeliverSection";
@@ -145,7 +144,7 @@ const testimonials = [
 const stats = [
   { value: 'Live', numericValue: 0, suffix: '', displayText: 'Real', label: 'We Delivered in Actual on Trains' },
   { value: '500+', numericValue: 500, suffix: '+', displayText: '', label: 'Testers' },
-  { value: '17K+', numericValue: 17, suffix: 'K+', displayText: '', label: 'Customers Waitlist' },
+  { value: '20K+', numericValue: 20, suffix: 'K+', displayText: '', label: 'Customers Waitlist' },
   { value: '10000+', numericValue: 10000, suffix: '+', displayText: '', label: 'Interactions' },
 ];
 
@@ -487,14 +486,14 @@ export default function HomePage() {
       <link
         rel="preload"
         as="image"
-        href="/images/hero-diwali-mobile-v2.webp"
+        href="/images/hero-railquick-mobile.webp?v=3"
         type="image/webp"
         media="(max-width: 767px)"
       />
       <link
         rel="preload"
         as="image"
-        href="/images/hero-diwali-desktop-v2.webp"
+        href="/images/hero-railquick-desktop.webp?v=4"
         type="image/webp"
         media="(min-width: 768px)"
       />
@@ -680,31 +679,31 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="relative bg-white">
-        {/* Mobile Hero — Clean Top White Fog, Shifted-Up Festive Scene, Laptop-Style Compact Badges & Typography */}
+        {/* Mobile Hero — Clean Top White Fog, RailQuick On-Seat Delivery Scene, Compact Badge & Typography */}
         <div className="md:hidden relative bg-[#070b14] overflow-hidden rounded-b-[40px] flex flex-col pt-[128px] sm:pt-[136px] pb-5 sm:pb-7 px-5 shadow-[0_12px_30px_rgba(15,23,42,0.18)]">
 
-          {/* Full-bleed HD portrait festive train platform delivery scene: shifted down so people's faces are clear of pills */}
+          {/* Full-bleed HD portrait RailQuick train platform delivery scene */}
           <div className="absolute inset-0 z-0">
             <picture>
-              <source srcSet="/images/hero-diwali-mobile-v2.webp" type="image/webp" />
+              <source srcSet="/images/hero-railquick-mobile.webp?v=3" type="image/webp" />
               <img
-                src="/images/hero-diwali-mobile-v2.jpg"
-                alt="RailQuick Festive Diwali On-Seat Train Delivery"
+                src="/images/hero-railquick-mobile.jpg?v=3"
+                alt="RailQuick On-Seat Train Delivery"
                 width={1024}
                 height={1820}
                 fetchPriority="high"
                 decoding="async"
-                className="w-full h-full object-cover object-[86%_top] translate-y-7 sm:translate-y-8"
+                className="w-full h-full object-cover object-center translate-y-4 sm:translate-y-5"
               />
             </picture>
-            {/* Clean Soft White Fog/Glow gradient at the very top (for RailQuick, Check PNR & Top Marigold Arch readability) */}
+            {/* Clean Soft White Fog gradient at the top for navbar readability */}
             <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-white via-white/85 via-40% to-transparent z-10 pointer-events-none" />
             {/* Bottom dark smoky vignette for crisp headline & CTA button readability */}
             <div
-              className="absolute inset-x-0 bottom-0 h-[58%] z-10 pointer-events-none"
+              className="absolute inset-x-0 bottom-0 h-[56%] z-10 pointer-events-none"
               style={{
                 background:
-                  "linear-gradient(0deg, rgba(24,29,39,0.98) 0%, rgba(10,14,24,0.96) 55%, rgba(15,23,42,0.52) 80%, rgba(15,23,42,0) 100%)",
+                  "linear-gradient(0deg, rgba(11,17,32,0.98) 0%, rgba(11,17,32,0.92) 52%, rgba(15,23,42,0.48) 78%, rgba(15,23,42,0) 100%)",
               }}
             />
           </div>
@@ -712,22 +711,8 @@ export default function HomePage() {
           {/* Mobile Hero Content Layout */}
           <div className="relative z-20 flex flex-col w-full">
 
-            {/* Top Badges Stack — Comfortable gap below fixed mobile navbar */}
+            {/* Top Badge — Comfortable gap below fixed mobile navbar */}
             <div className="flex flex-col items-start gap-2 pt-0.5">
-              {/* Pill 1: Compact Metallic Gold Oval Pill */}
-              <div className="w-fit p-[1.5px] rounded-full bg-gradient-to-r from-[#fae29c] via-[#c8912e] to-[#fae29c] shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#c48b2a] via-[#ecc76d] to-[#c48b2a] px-3.5 py-1">
-                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z" fill="#fffbeb" />
-                    <path d="M19 15L19.8 17.5L22.3 18.3L19.8 19.1L19 21.6L18.2 19.1L15.7 18.3L18.2 17.5L19 15Z" fill="#fef08a" />
-                  </svg>
-                  <span className="text-[#1a1104] text-[11px] sm:text-xs font-extrabold tracking-tight">
-                    Celebrating the Festival of Lights
-                  </span>
-                </div>
-              </div>
-
-              {/* Pill 2: Compact w-fit On-Seat Train Delivery Pill (matching Laptop style) */}
               <div className="w-fit inline-flex items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full px-3.5 py-1.5 shadow-md">
                 <span className="flex h-2 w-2 relative shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
@@ -739,10 +724,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Center visible window — keeps the festive coach door handoff, family & rangoli completely unobstructed */}
-            <div className="h-[205px] sm:h-[225px] shrink-0" />
+            {/* Center visible window — keeps the coach door handoff completely unobstructed */}
+            <div className="h-[232px] sm:h-[252px] shrink-0" />
 
-            {/* Headline + Centered Premium Buttons — Positioned Directly Beneath the Rangoli (Above, Not at the Bottom) */}
+            {/* Headline + Centered Premium Buttons */}
             <div className="pt-1">
               <div className="flex flex-col items-start gap-1 mb-3.5 text-left">
                 <div
@@ -752,7 +737,7 @@ export default function HomePage() {
                   <span className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">Order</span>
                   <span className="inline-flex items-center font-black">
                     <span
-                      className="bg-gradient-to-b from-[#4f86f7] via-[#2b63d9] to-[#1d4ed8] bg-clip-text text-transparent"
+                      className="bg-gradient-to-b from-[#60a5fa] via-[#3b82f6] to-[#2563eb] bg-clip-text text-transparent"
                       style={{
                         filter: "drop-shadow(0px 3px 4px rgba(0, 0, 0, 0.45))",
                       }}
@@ -773,9 +758,9 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Centered Premium Mobile CTA Buttons — Comfortable Wider Width & Earlier Ultra-Premium Aesthetic */}
+              {/* Centered Premium Mobile CTA Buttons */}
               <div className="flex flex-col items-center gap-2.5 w-full max-w-[345px] sm:max-w-[365px] mx-auto text-center">
-                {/* Button 1: Specular Royal Sapphire Pill Button */}
+                {/* Button 1: Royal Sapphire Pill Button */}
                 <button
                   onClick={handleTestNow}
                   className="w-full py-3.5 px-6 bg-gradient-to-b from-[#2575fc] via-[#105ded] to-[#073fa8] hover:from-[#1d65e5] hover:to-[#093596] border border-white/40 text-white rounded-full text-[15.5px] font-black tracking-tight shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.6),0_10px_28px_rgba(13,89,242,0.55)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 group cursor-pointer"
@@ -784,12 +769,12 @@ export default function HomePage() {
                   <ArrowRight className="w-4 h-4 stroke-[2.8] group-hover:translate-x-1 transition-transform" />
                 </button>
 
-                {/* Button 2: Metallic Champagne-Gold Rim + Dark Smoky Slate Pill */}
+                {/* Button 2: Clean Frosted Slate Pill */}
                 <Link href="/test-phase" className="w-full block">
-                  <div className="p-[1.5px] rounded-full bg-gradient-to-r from-[#fae29c] via-[#b5934c] to-[#fae29c] shadow-[0_8px_24px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-all">
-                    <button className="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#12161f]/95 via-[#222836]/94 to-[#3c4558]/92 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.22)] text-white text-[14px] font-black tracking-tight flex items-center justify-center gap-2 group cursor-pointer">
+                  <div className="p-[1.5px] rounded-full bg-gradient-to-r from-white/45 via-blue-300/40 to-white/45 shadow-[0_8px_24px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-all">
+                    <button className="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#12161f]/95 via-[#1e293b]/94 to-[#334155]/92 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.22)] text-white text-[14px] font-black tracking-tight flex items-center justify-center gap-2 group cursor-pointer">
                       <span>Learn About Test Phase</span>
-                      <ArrowRight className="w-4 h-4 stroke-[2.5] text-[#fae29c] group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-4 h-4 stroke-[2.5] text-blue-300 group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>
                 </Link>
@@ -799,15 +784,15 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Desktop Hero — Festive Diwali Edition (Exact vw-locked Layout matching Laptop Reference 1:1) */}
+        {/* Desktop Hero — Clean RailQuick On-Seat Delivery Edition */}
         <div className="hidden md:flex relative h-[48.5vw] min-h-[540px] max-h-[760px] items-start overflow-hidden rounded-b-[44px] bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-          {/* Background Festive Train Platform Delivery Image with Baked Top-Left Photorealistic Marigold Toran (Cache-Busted v2) */}
+          {/* Background RailQuick Train Platform Delivery Image */}
           <div className="absolute inset-0 z-0">
             <picture>
-              <source srcSet="/images/hero-diwali-desktop-v2.webp" type="image/webp" />
+              <source srcSet="/images/hero-railquick-desktop.webp?v=4" type="image/webp" />
               <img
-                src="/images/hero-diwali-desktop-v2.jpg"
-                alt="RailQuick Festive Diwali On-Seat Train Delivery"
+                src="/images/hero-railquick-desktop.jpg?v=4"
+                alt="RailQuick On-Seat Train Delivery"
                 width={2048}
                 height={1143}
                 fetchPriority="high"
@@ -817,25 +802,11 @@ export default function HomePage() {
             </picture>
           </div>
 
-          {/* Left Content Block — vw-aligned so it sits right below the first marigold swag & between the hanging strings */}
-          <div className="relative w-full pl-[8%] pr-6 pt-[12.8vw] lg:pt-[13.4vw] z-20">
+          {/* Left Content Block */}
+          <div className="relative w-full pl-[8%] pr-6 pt-[13.5vw] lg:pt-[14vw] z-20">
             <div className="max-w-[540px] text-left">
-              {/* Stacked Festive Gold Oval Pill + White On-Seat Delivery Oval Pill */}
+              {/* White Oval Pill: India's First On-Seat Train Delivery */}
               <div className="flex flex-col items-start gap-3 mb-5 lg:mb-6">
-                {/* Gold Metallic Oval Pill: Celebrating the Festival of Lights */}
-                <div className="p-[2px] rounded-full bg-gradient-to-r from-[#fae4a3] via-[#b88228] to-[#fae4a3] shadow-[0_6px_18px_rgba(184,130,40,0.32)]">
-                  <div className="inline-flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-gradient-to-r from-[#c48b2a] via-[#ecc76d] to-[#c48b2a]">
-                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
-                      <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z" fill="#fffbeb" />
-                      <path d="M19 15L19.8 17.5L22.3 18.3L19.8 19.1L19 21.6L18.2 19.1L15.7 18.3L18.2 17.5L19 15Z" fill="#fef08a" />
-                    </svg>
-                    <span className="text-xs lg:text-[15px] font-extrabold text-[#1a1104] tracking-tight">
-                      Celebrating the Festival of Lights
-                    </span>
-                  </div>
-                </div>
-
-                {/* White Oval Pill: India's First On-Seat Train Delivery */}
                 <div className="inline-flex items-center gap-2.5 px-4.5 py-2 bg-white/95 backdrop-blur-md rounded-full border border-slate-200/90 shadow-[0_4px_16px_rgba(15,23,42,0.08)]">
                   <span className="flex h-2.5 w-2.5 relative">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
@@ -867,23 +838,23 @@ export default function HomePage() {
                 Delivered to Your Seat
               </p>
 
-              {/* Festive Metallic Gold-Bordered CTA Buttons matching Image 2 — shifted below for comfortable luxury spacing */}
+              {/* Clean RailQuick Bordered CTA Buttons */}
               <div className="flex items-center gap-4 mt-1 lg:mt-2">
-                {/* Open App Button with 2px Metallic Gold Rim & Dark Navy Fill */}
-                <div className="p-[2px] rounded-[20px] bg-gradient-to-br from-[#fae49f] via-[#b88a38] to-[#f7df96] shadow-[0_12px_28px_rgba(15,23,42,0.35)] transition-transform duration-300 hover:scale-[1.02]">
+                {/* Open App Button with 2px Royal-Blue Gradient Rim & Deep Sapphire Fill */}
+                <div className="p-[2px] rounded-[20px] bg-gradient-to-br from-[#60a5fa] via-[#2563eb] to-[#1e3a8a] shadow-[0_12px_28px_rgba(37,99,235,0.32)] transition-transform duration-300 hover:scale-[1.02]">
                   <button
                     onClick={handleTestNow}
-                    className="px-7 lg:px-8 py-3.5 lg:py-4 rounded-[18px] bg-gradient-to-b from-[#1d2638] via-[#101725] to-[#080c14] hover:from-[#263249] hover:to-[#0f172a] text-white text-base lg:text-lg font-bold flex items-center gap-3 group"
+                    className="px-7 lg:px-8 py-3.5 lg:py-4 rounded-[18px] bg-gradient-to-b from-[#1e3a8a] via-[#172554] to-[#0f172a] hover:from-[#2563eb] hover:to-[#1e3a8a] text-white text-base lg:text-lg font-bold flex items-center gap-3 group cursor-pointer"
                   >
                     <span>Open App</span>
-                    <ArrowRight className="w-5 h-5 text-[#e5b85c] group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-5 h-5 text-[#60a5fa] group-hover:translate-x-1 transition-transform" />
                   </button>
                 </div>
 
-                {/* Test Phase Button with 2px Metallic Gold Rim & Champagne Pearl Fill */}
+                {/* Test Phase Button with 2px Cool-Slate/Blue Rim & Crisp Pearl Fill */}
                 <Link href="/test-phase">
-                  <div className="p-[2px] rounded-[20px] bg-gradient-to-br from-[#fff3c4] via-[#c7a052] to-[#fbe5a2] shadow-[0_10px_24px_rgba(180,145,75,0.25)] transition-transform duration-300 hover:scale-[1.02]">
-                    <button className="px-8 lg:px-9 py-3.5 lg:py-4 rounded-[18px] bg-gradient-to-r from-[#d5ccb6] via-[#f4efe6] to-[#d5ccb6] hover:from-[#e2dac7] hover:to-[#e2dac7] text-[#1e293b] text-base lg:text-lg font-bold">
+                  <div className="p-[2px] rounded-[20px] bg-gradient-to-br from-[#cbd5e1] via-[#93c5fd] to-[#94a3b8] shadow-[0_10px_24px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.02]">
+                    <button className="px-8 lg:px-9 py-3.5 lg:py-4 rounded-[18px] bg-gradient-to-r from-[#ffffff] via-[#f8fafc] to-[#f1f5f9] hover:from-[#f8fafc] hover:to-[#e2e8f0] text-[#0f172a] text-base lg:text-lg font-bold cursor-pointer">
                       Test Phase
                     </button>
                   </div>
@@ -931,7 +902,7 @@ export default function HomePage() {
             ].map((item, idx) => (
               <div
                 key={idx}
-                className="p-[2px] rounded-[26px] bg-gradient-to-b from-[#d8b872] via-[#b89756] to-[#cda960] shadow-[0_12px_32px_rgba(15,23,42,0.10)] hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
+                className="p-[2px] rounded-[26px] bg-gradient-to-br from-white via-emerald-300/80 to-emerald-500/60 shadow-[0_12px_32px_rgba(16,185,129,0.10)] hover:shadow-[0_18px_40px_rgba(16,185,129,0.16)] transition-all duration-300 hover:-translate-y-1"
               >
                 <div className="bg-white rounded-[24px] p-4 lg:p-5 h-full flex flex-col justify-between">
                   <div>

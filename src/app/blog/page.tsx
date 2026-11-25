@@ -74,11 +74,18 @@ export default function BlogPage() {
   );
 
   const featuredArticle = filteredArticles[0] || BLOG_ARTICLES[0];
-  const visibleArticles = useMemo(
-    () => filteredArticles.slice(0, visibleCount),
-    [filteredArticles, visibleCount]
+  const gridArticles = useMemo(
+    () =>
+      !searchQuery.trim() && selectedCategory === "All" && filteredArticles.length > 1
+        ? filteredArticles.slice(1)
+        : filteredArticles,
+    [filteredArticles, searchQuery, selectedCategory]
   );
-  const hasMoreArticles = visibleCount < filteredArticles.length;
+  const visibleArticles = useMemo(
+    () => gridArticles.slice(0, visibleCount),
+    [gridArticles, visibleCount]
+  );
+  const hasMoreArticles = visibleCount < gridArticles.length;
 
   return (
     <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-slate-950 font-sans">
@@ -155,9 +162,9 @@ export default function BlogPage() {
 
         {/* Featured Big Spotlight Card */}
         {!searchQuery && featuredArticle && (
-          <div className="mb-14">
-            <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-xl shadow-slate-200/40 hover:shadow-2xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 group">
-              <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[380px] lg:min-h-[440px] overflow-hidden bg-slate-100">
+          <div className="mb-12">
+            <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg shadow-slate-200/40 hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 group">
+              <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px] overflow-hidden bg-slate-100">
                 <img
                   src={featuredArticle.image}
                   alt={featuredArticle.imageAlt || featuredArticle.title}
@@ -165,7 +172,7 @@ export default function BlogPage() {
                   height={560}
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
+                  className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-700"
                 />
                 <div className="absolute top-4 left-4 bg-amber-500 text-slate-950 font-black text-xs uppercase px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5" />
@@ -271,7 +278,7 @@ export default function BlogPage() {
                         width={600}
                         height={375}
                         decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
                       />
                       <div className="absolute top-3 left-3 flex items-center gap-1.5">

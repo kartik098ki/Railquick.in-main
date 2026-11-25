@@ -62,7 +62,7 @@ const ALL_FAQS: FaqItem[] = [
     category: "Delhi Stations",
     question: "Is RailQuick available at Delhi railway stations?",
     answer:
-      "RailQuick is Coming Soon to Delhi Railway Stations — including New Delhi Railway Station (NDLS), Hazrat Nizamuddin (NZM), Old Delhi Junction (DLI), Anand Vihar Terminal (ANVT), and Delhi Sarai Rohilla (DEE). Passengers can already use live PNR and train status tools across all routes and join our 17K+ passenger waitlist.",
+      "RailQuick is Coming Soon to Delhi Railway Stations — including New Delhi Railway Station (NDLS), Hazrat Nizamuddin (NZM), Old Delhi Junction (DLI), Anand Vihar Terminal (ANVT), and Delhi Sarai Rohilla (DEE). Passengers can already use live PNR and train status tools across all routes and join our 20K+ passenger waitlist.",
   },
   {
     id: 6,
@@ -70,7 +70,7 @@ const ALL_FAQS: FaqItem[] = [
     category: "Company & Trust",
     question: "Has RailQuick delivered on real trains?",
     answer:
-      "Yes — we delivered in actual on running trains during our real-world station test phase, validating fast, reliable handoffs during brief 2-minute scheduled halts and building a community of 17K+ waitlist passengers.",
+      "Yes — we delivered in actual on running trains during our real-world station test phase, validating fast, reliable handoffs during brief 2-minute scheduled halts and building a community of 20K+ waitlist passengers.",
   },
   {
     id: 7,
@@ -128,7 +128,7 @@ const ALL_FAQS: FaqItem[] = [
     category: "Delhi Stations",
     question: "नई दिल्ली स्टेशन (NDLS) पर ट्रेन में सामान की सेवा कब शुरू होगी?",
     answer:
-      "RailQuick जल्द ही दिल्ली के प्रमुख रेलवे स्टेशनों (New Delhi NDLS, Hazrat Nizamuddin NZM, Old Delhi DLI, Anand Vihar ANVT, और Sarai Rohilla DEE) पर आ रहा है (Coming Soon to Delhi Railway Stations)। 17K+ यात्री पहले ही हमारी वेटलिस्ट से जुड़ चुके हैं।",
+      "RailQuick जल्द ही दिल्ली के प्रमुख रेलवे स्टेशनों (New Delhi NDLS, Hazrat Nizamuddin NZM, Old Delhi DLI, Anand Vihar ANVT, और Sarai Rohilla DEE) पर आ रहा है (Coming Soon to Delhi Railway Stations)। 20K+ यात्री पहले ही हमारी वेटलिस्ट से जुड़ चुके हैं।",
   },
 
   // Hinglish FAQs (Included in JSON-LD Schema for Hinglish Search SEO)
@@ -154,7 +154,7 @@ const ALL_FAQS: FaqItem[] = [
     category: "Delhi Stations",
     question: "New Delhi station par RailQuick kab aa raha hai?",
     answer:
-      "RailQuick is Coming Soon to Delhi Railway Stations (NDLS, NZM, DLI, ANVT, DEE). Aap abhi RailQuick par apni train ka live status aur PNR check kar sakte hain aur 17K+ passengers ki waitlist join kar sakte hain.",
+      "RailQuick is Coming Soon to Delhi Railway Stations (NDLS, NZM, DLI, ANVT, DEE). Aap abhi RailQuick par apni train ka live status aur PNR check kar sakte hain aur 20K+ passengers ki waitlist join kar sakte hain.",
   },
   {
     id: 204,
@@ -257,7 +257,7 @@ export default function FaqPage() {
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-sm mb-8 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-extrabold uppercase tracking-wider mb-4">
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>Passenger Help Center &bull; 17K+ Waitlist</span>
+            <span>Passenger Help Center &bull; 20K+ Waitlist</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight leading-tight mb-3">
@@ -310,7 +310,7 @@ export default function FaqPage() {
             </span>
           </div>
           <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-            <strong>RailQuick</strong> is a 100% bootstrapped passenger-convenience platform built for Indian train travellers. <strong>We delivered in actual</strong> on running trains during our test phase, have over <strong>17K+ passengers on our waitlist</strong>, and are <strong>coming soon to Delhi Railway Stations</strong> alongside live pan-India PNR and train status tools.
+            <strong>RailQuick</strong> is a 100% bootstrapped passenger-convenience platform built for Indian train travellers. <strong>We delivered in actual</strong> on running trains during our test phase, have over <strong>20K+ passengers on our waitlist</strong>, and are <strong>coming soon to Delhi Railway Stations</strong> alongside live pan-India PNR and train status tools.
           </p>
         </div>
 

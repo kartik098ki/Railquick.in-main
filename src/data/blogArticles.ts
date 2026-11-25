@@ -55,12 +55,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "6 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-20.webp",
+    "image": "/images/blog/blog-1.webp",
     "imageAlt": "Passenger guide to Delhi railway stations NDLS, NZM, DLI, and ANVT",
     "excerpt": "From terminal code confusion (NDLS vs DLI vs NZM vs ANVT) to short transit halts and forgotten travel essentials — practical solutions for passengers across Delhi NCR's 10 stations.",
     "introduction": [
       "Millions of passengers begin or transit their rail journeys across Delhi NCR every week. With five major long-distance terminals — New Delhi (NDLS), Hazrat Nizamuddin (NZM), Old Delhi (DLI), Anand Vihar Terminal (ANVT), and Delhi Sarai Rohilla (DEE) — plus five key transit stations, a few smart checks make every departure smoother.",
-      "RailQuick is Coming Soon to Delhi Railway Stations, backed by 17K+ passengers on our waitlist and real-train delivery validation where we delivered in actual during our test phase."
+      "RailQuick is Coming Soon to Delhi Railway Stations, backed by 20K+ passengers on our waitlist and real-train delivery validation where we delivered in actual during our test phase."
     ],
     "sections": [
       {
@@ -90,7 +90,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         "question": "When is RailQuick launching at Delhi railway stations?",
-        "answer": "RailQuick is Coming Soon to Delhi Railway Stations. Over 17K+ passengers have already joined our waitlist, and our live PNR and train status tools are available now across all routes."
+        "answer": "RailQuick is Coming Soon to Delhi Railway Stations. Over 20K+ passengers have already joined our waitlist, and our live PNR and train status tools are available now across all routes."
       }
     ],
     "relatedSlugs": [
@@ -100,7 +100,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "keyTakeaways": [
       "Always confirm whether your ticket specifies NDLS, NZM, DLI, ANVT, or DEE before leaving for the station.",
       "Never risk stepping outside the station during a brief 2-to-5-minute transit halt.",
-      "RailQuick is Coming Soon to Delhi Railway Stations with 17K+ passengers on our waitlist."
+      "RailQuick is Coming Soon to Delhi Railway Stations with 20K+ passengers on our waitlist."
     ],
     "edition": "Latest Featured Guide",
     "isPublishedNow": true,
@@ -127,7 +127,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-14.webp",
+    "image": "/images/blog/blog-16.webp",
     "imageAlt": "Overnight train journey packing checklist for Indian Railways passengers",
     "excerpt": "Boarding at 9 PM and arriving at 7 AM? Here is how to organize your overnight berth pouch, manage the 11 PM charging cutoff, and wake up refreshed.",
     "introduction": [
@@ -182,7 +182,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Family Travel",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-13.webp",
+    "image": "/images/blog/blog-18.webp",
     "imageAlt": "Family and children enjoying a comfortable Indian train journey",
     "excerpt": "Smart packing and station-halt tips to keep train journeys stress-free when travelling with infants, toddlers, and elderly family members.",
     "introduction": [
@@ -235,7 +235,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Train Essentials",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-3.webp",
+    "image": "/images/blog/blog-20.webp",
     "imageAlt": "Seamless station-halt essentials delivery for train passengers",
     "excerpt": "How do you get everyday travel essentials during a brief 2-to-5-minute scheduled station halt without stepping off the train? Here is the simple 3-step experience.",
     "introduction": [
@@ -255,7 +255,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "faqs": [
       {
         "question": "Has RailQuick tested deliveries on real running trains?",
-        "answer": "Yes — we delivered in actual on running trains during our real-world station test phase and have over 17K+ passengers on our waitlist."
+        "answer": "Yes — we delivered in actual on running trains during our real-world station test phase and have over 20K+ passengers on our waitlist."
       }
     ],
     "relatedSlugs": [
@@ -291,7 +291,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-10.webp",
+    "image": "/images/delhi-station-vande-bharat.webp",
     "imageAlt": "Essential items packed for a 24-hour long-distance Indian train journey",
     "excerpt": "Travelling for 24+ hours on a Rajdhani, Duronto, or Superfast Express? Here are the four essential pillars that keep multi-day rail trips comfortable.",
     "introduction": [
@@ -345,11 +345,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-16.webp",
+    "image": "/images/blog/blog-13.webp",
     "imageAlt": "New Delhi Railway Station NDLS passenger pre-boarding checklist",
     "excerpt": "Paharganj side or Ajmeri Gate? How to navigate New Delhi Railway Station's 16 platforms smoothly and check your travel essentials before boarding.",
     "introduction": [
-      "New Delhi Railway Station (NDLS) handles ratusan of daily departures across 16 platforms and two major entry concourses — Paharganj (Platform 1 side) and Ajmeri Gate (Platform 16 & Metro side). RailQuick is Coming Soon to Delhi Railway Stations with 17K+ passengers on our waitlist."
+      "New Delhi Railway Station (NDLS) handles ratusan of daily departures across 16 platforms and two major entry concourses — Paharganj (Platform 1 side) and Ajmeri Gate (Platform 16 & Metro side). RailQuick is Coming Soon to Delhi Railway Stations with 20K+ passengers on our waitlist."
     ],
     "sections": [
       {
@@ -405,7 +405,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-2.webp",
+    "image": "/images/blog/blog-10.webp",
     "imageAlt": "Safe solutions when you forget an essential item on a train journey",
     "excerpt": "If you realize after departure that an important daily item was left at home, never risk stepping outside the station during a brief 2-minute halt.",
     "introduction": [
@@ -465,7 +465,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-9.webp",
+    "image": "/images/blog/blog-17.webp",
     "imageAlt": "Complete berth-pouch essentials checklist for Indian train travellers",
     "excerpt": "Which everyday items should stay in your small berth pouch rather than locked inside your main suitcase? Use this easy pre-boarding checklist.",
     "introduction": [
@@ -525,7 +525,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Train Essentials",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-7.webp",
+    "image": "/images/blog/blog-12.webp",
     "imageAlt": "10 smart compact travel accessories for Indian Railways passengers",
     "excerpt": "Ten lightweight, space-saving travel accessories that double your comfort in Sleeper, Chair Car, Vande Bharat, and AC coaches.",
     "introduction": [
@@ -578,7 +578,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Passenger Innovation",
     "readTime": "5 min read",
     "date": "4 November 2026",
-    "image": "/images/blog/blog-18.webp",
+    "image": "/images/blog/blog-11.webp",
     "imageAlt": "Delivering everyday travel essentials during a scheduled train station halt",
     "excerpt": "A simple look at how live PNR tracking and scheduled station-halt handoffs bring everyday essentials to train passengers.",
     "introduction": [
@@ -607,7 +607,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     "keyTakeaways": [
       "Passengers never have to leave their coach or rush across crowded platforms.",
-      "We delivered in actual on running trains during our real-world test phase, with 17K+ passengers on our waitlist."
+      "We delivered in actual on running trains during our real-world test phase, with 20K+ passengers on our waitlist."
     ],
     "edition": "Passenger Innovation",
     "isPublishedNow": true,
@@ -633,7 +633,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Hygiene & Wellness",
     "readTime": "5 min read",
     "date": "3 November 2026",
-    "image": "/images/blog/blog-6.webp",
+    "image": "/images/blog/blog-19.webp",
     "imageAlt": "Personal and washroom hygiene kit for long-distance train travel",
     "excerpt": "Whether travelling in Sleeper or AC classes, these 7 simple hygiene habits keep you and your family fresh throughout a long rail journey.",
     "introduction": [
@@ -686,7 +686,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Family Travel",
     "readTime": "5 min read",
     "date": "3 November 2026",
-    "image": "/images/blog/blog-13.webp",
+    "image": "/images/blog/blog-15.webp",
     "imageAlt": "Parent packing baby care essentials for an Indian train journey",
     "excerpt": "How parents can plan diaper buffers, baby wipes, and feeding supplies for a calm, comfortable family train trip.",
     "introduction": [
@@ -738,7 +738,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "5 min read",
     "date": "3 November 2026",
-    "image": "/images/blog/blog-17.webp",
+    "image": "/images/blog/blog-2.webp",
     "imageAlt": "Hazrat Nizamuddin Railway Station NZM passenger guide",
     "excerpt": "Helpful tips for passengers boarding or transiting through South Delhi's premier long-distance hub, Hazrat Nizamuddin (NZM) — where RailQuick is Coming Soon.",
     "introduction": [
@@ -765,7 +765,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     "keyTakeaways": [
       "Through-trains halting at NZM stop for only 2 to 5 minutes — stay close to your coach.",
-      "RailQuick is Coming Soon to Hazrat Nizamuddin (NZM) with 17K+ passengers on our waitlist."
+      "RailQuick is Coming Soon to Hazrat Nizamuddin (NZM) with 20K+ passengers on our waitlist."
     ],
     "edition": "Delhi NCR Edition",
     "isPublishedNow": true,
@@ -791,7 +791,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "5 min read",
     "date": "3 November 2026",
-    "image": "/images/blog/blog-16.webp",
+    "image": "/images/blog/blog-3.webp",
     "imageAlt": "New Delhi Railway Station NDLS platforms and passenger guide",
     "excerpt": "How to navigate New Delhi Railway Station's 16 platforms, choose between Ajmeri Gate and Paharganj, and prepare your travel essentials.",
     "introduction": [
@@ -845,7 +845,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "5 min read",
     "date": "3 November 2026",
-    "image": "/images/blog/blog-1.webp",
+    "image": "/images/blog/blog-4.webp",
     "imageAlt": "Safe ways for train passengers to manage forgotten travel essentials",
     "excerpt": "If you realize after your train departs that an essential item was left behind, stay calm and follow these safe, practical steps.",
     "introduction": [
@@ -905,7 +905,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "6 min read",
     "date": "3 November 2026",
-    "image": "/images/blog/blog-4.webp",
+    "image": "/images/blog/blog-5.webp",
     "imageAlt": "25 essential items checklist for a long-distance Indian train journey",
     "excerpt": "A complete 25-item checklist organized into 4 simple categories — hygiene, family & baby care, OTC first-aid, and power & comfort — for stress-free rail travel.",
     "introduction": [
@@ -978,7 +978,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "5 min read",
     "date": "2 November 2026",
-    "image": "/images/blog/blog-12.webp",
+    "image": "/images/blog/blog-6.webp",
     "imageAlt": "Checking train coach position and platform halt timing on smartphone",
     "excerpt": "Understanding rake coach order (from locomotive to guard van) saves you from last-minute sprints across 24-coach platforms.",
     "introduction": [
@@ -1028,7 +1028,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "RailQuick Insights",
     "readTime": "5 min read",
     "date": "2 November 2026",
-    "image": "/images/blog/blog-3.webp",
+    "image": "/images/blog/blog-7.webp",
     "imageAlt": "Comparison between train food delivery and packaged train essentials delivery",
     "excerpt": "You can already order a thali to your berth — but what happens when you need baby diapers, sanitary pads, wet wipes, toothbrush, or a charging cable?",
     "introduction": [
@@ -1130,7 +1130,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "4 min read",
     "date": "1 November 2026",
-    "image": "/images/blog/blog-11.webp",
+    "image": "/images/blog/blog-9.webp",
     "imageAlt": "Smartphone charging and power bank setup on an Indian train berth",
     "excerpt": "Did you know railway coach charging sockets are switched off between 11 PM and 5 AM for safety? Here is how to keep your phone charged throughout your journey.",
     "introduction": [
@@ -1181,7 +1181,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Hygiene & Wellness",
     "readTime": "5 min read",
     "date": "1 November 2026",
-    "image": "/images/blog/blog-5.webp",
+    "image": "/images/delhi-station-vande-bharat.webp",
     "imageAlt": "Compact feminine hygiene and washroom care pouch for train travel",
     "excerpt": "How women passengers can build a compact washroom and feminine hygiene pouch for stress-free 12-to-36 hour journeys on Indian Railways.",
     "introduction": [
@@ -1232,7 +1232,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "5 min read",
     "date": "1 November 2026",
-    "image": "/images/blog/blog-19.webp",
+    "image": "/images/delhi-station-coming-soon.webp",
     "imageAlt": "Delhi Sarai Rohilla DEE and Delhi Cantt DEC passenger guide",
     "excerpt": "Why passengers travelling toward Jaipur, Jodhpur, Udaipur, Bikaner, and Ahmedabad love the Sarai Rohilla (DEE) and Delhi Cantt (DEC) corridor — and what to carry.",
     "introduction": [
@@ -1282,7 +1282,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "5 min read",
     "date": "1 November 2026",
-    "image": "/images/blog/blog-18.webp",
+    "image": "/images/delivered-to-seat-real.webp",
     "imageAlt": "Anand Vihar Terminal ANVT express train passenger guide",
     "excerpt": "How families and long-distance travellers departing from Anand Vihar Terminal (ANVT) can navigate the multimodal hub and pack for 20-to-36 hour journeys.",
     "introduction": [
@@ -1332,7 +1332,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "5 min read",
     "date": "31 October 2026",
-    "image": "/images/blog/blog-17.webp",
+    "image": "/images/order-essentials-real.webp",
     "imageAlt": "Old Delhi Railway Station DLI passenger travel guide",
     "excerpt": "Everything passengers need to know when boarding or halting at historic Old Delhi Junction (DLI) near Chandni Chowk.",
     "introduction": [
@@ -1390,7 +1390,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Delhi Stations",
     "readTime": "7 min read",
     "date": "31 October 2026",
-    "image": "/images/blog/blog-16.webp",
+    "image": "/images/hero-train.webp",
     "imageAlt": "Passenger guide to Delhi NCR railway terminals and platforms",
     "excerpt": "Understand the difference between New Delhi (NDLS), Hazrat Nizamuddin (NZM), Old Delhi (DLI), Anand Vihar (ANVT), Sarai Rohilla (DEE), and 5 key transit stations across Delhi.",
     "introduction": [
@@ -1461,7 +1461,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Guide",
     "readTime": "6 min read",
     "date": "30 October 2026",
-    "image": "/images/blog/blog-20.webp",
+    "image": "/images/mobile-hero-train.webp",
     "excerpt": "From winter fog delays in the Indo-Gangetic plains to high-speed Vande Bharat and Rajdhani runs across UP, Punjab, and Jammu — here is how to prepare for Northern India rail routes.",
     "introduction": [
       "Northern India's railway network connects some of the country's most heavily travelled corridors — linking New Delhi with Lucknow, Kanpur, Prayagraj, Varanasi, Ludhiana, Amritsar, Jammu Tawi, Dehradun, and Jaipur.",
@@ -1545,7 +1545,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Train Essentials",
     "readTime": "5 min read",
     "date": "28 October 2026",
-    "image": "/images/blog/blog-19.webp",
+    "image": "/images/hero-railquick-desktop.webp",
     "excerpt": "When traveling with infants, elderly parents, or on overnight routes, running out of diapers, sanitary pads, or basic ORS packets mid-journey is a major headache. Here is how to prepare.",
     "introduction": [
       "Most platform kiosks at Indian railway stations are stocked primarily with chips, biscuits, bottled water, and newspapers. While those cover casual snacking, passengers on 15-to-36-hour journeys frequently encounter non-food needs that standard food stalls simply do not carry.",
@@ -1630,11 +1630,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Passenger Innovation",
     "readTime": "5 min read",
     "date": "26 October 2026",
-    "image": "/images/blog/blog-18.webp",
+    "image": "/images/hero-railquick-mobile.webp",
     "excerpt": "Delivering to a moving train's schedule is completely different from home delivery. Here is how live PNR tracking and scheduled station-halt handoffs make train travel effortless.",
     "introduction": [
       "In city quick-commerce, a delivery rider heads to a fixed building address. On a train journey, your window at an intermediate station is often just 2 to 5 minutes.",
-      "During our real-world test phase, we delivered in actual on running trains and built a community of 17K+ waitlist passengers — proving that everyday essentials can be handed over smoothly during brief scheduled halts."
+      "During our real-world test phase, we delivered in actual on running trains and built a community of 20K+ waitlist passengers — proving that everyday essentials can be handed over smoothly during brief scheduled halts."
     ],
     "sections": [
       {
@@ -1656,7 +1656,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ]
       }
     ],
-    "cta": "See our real-train test phase results and join our 17K+ waitlist at railquick.in/test-phase.",
+    "cta": "See our real-train test phase results and join our 20K+ waitlist at railquick.in/test-phase.",
     "faqs": [
       {
         "question": "Has RailQuick delivered on real running trains?",
@@ -1699,7 +1699,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "5 min read",
     "date": "24 October 2026",
-    "image": "/images/blog/blog-17.webp",
+    "image": "/images/blog/blog-1.webp",
     "excerpt": "Hazrat Nizamuddin (NZM) handles some of India's longest train routes toward Central, Western, and Southern India. Here is how to prepare for a smooth 15-to-40-hour journey.",
     "introduction": [
       "Hazrat Nizamuddin Railway Station (station code: NZM) serves as Delhi's southern rail gateway, originating and hosting major Rajdhani, Duronto, Sampark Kranti, and superfast express trains bound for Agra, Gwalior, Jhansi, Bhopal, Mumbai, Goa, Bengaluru, Chennai, and Thiruvananthapuram.",
@@ -1863,7 +1863,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "About RailQuick",
     "readTime": "4 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-15.webp",
+    "image": "/images/blog/blog-18.webp",
     "excerpt": "Learn about RailQuick's vision to make train journeys more convenient by helping passengers access everyday essentials during their journey.",
     "introduction": [
       "Train journeys can be long, and passengers sometimes need everyday essentials they did not carry or",
@@ -1967,7 +1967,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "5 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-14.webp",
+    "image": "/images/blog/blog-20.webp",
     "excerpt": "Taking an overnight train? Use this practical packing list covering comfort, hygiene, charging, documents and other essentials.",
     "introduction": [
       "Overnight journeys require more preparation than short trips because you need to think about sleeping,",
@@ -2078,7 +2078,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Family Travel",
     "readTime": "5 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-13.webp",
+    "image": "/images/blog/blog-14.webp",
     "excerpt": "Travelling with children by train? Use this practical checklist of baby-care, hygiene and comfort essentials to keep nearby.",
     "introduction": [
       "Travelling with children can be a great experience, but parents know that a missing item can quickly",
@@ -2173,7 +2173,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Insights",
     "readTime": "4 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-12.webp",
+    "image": "/images/blog/blog-13.webp",
     "excerpt": "Explore how train shopping could evolve from station purchases to convenient seat delivery for passengers across India.",
     "introduction": [
       "For years, passengers have depended on railway stations and onboard services for many travel needs.",
@@ -2271,7 +2271,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Innovation",
     "readTime": "5 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-11.webp",
+    "image": "/images/blog/blog-10.webp",
     "excerpt": "From digital tickets to journey information and delivery services, explore how technology is improving the train travel experience.",
     "introduction": [
       "Technology has become part of almost every stage of modern train travel. Passengers can book tickets,",
@@ -2372,7 +2372,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "5 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-10.webp",
+    "image": "/images/blog/blog-17.webp",
     "excerpt": "From forgotten essentials to short station halts, discover five common challenges passengers face during long-distance train journeys.",
     "introduction": [
       "Long train journeys can be enjoyable, but small problems can become frustrating when they continue for",
@@ -2472,7 +2472,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Guide",
     "readTime": "6 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-9.webp",
+    "image": "/images/blog/blog-12.webp",
     "excerpt": "Planning a long-distance train journey in India? Learn how to prepare, pack smartly and make the journey more comfortable.",
     "introduction": [
       "Long-distance trains remain an important way to travel across India. A little planning can make journeys",
@@ -2573,7 +2573,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Train Essentials",
     "readTime": "4 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-8.webp",
+    "image": "/images/blog/blog-11.webp",
     "excerpt": "Learn how train-seat delivery could help passengers access everyday essentials without leaving their train during long-distance journeys.",
     "introduction": [
       "Long-distance journeys can last many hours. During that time, passengers may need products that were",
@@ -2671,7 +2671,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "5 min read",
     "date": "15 October 2026",
-    "image": "/images/blog/blog-7.webp",
+    "image": "/images/blog/blog-19.webp",
     "excerpt": "Use this practical train journey checklist before boarding to avoid forgetting important essentials on short and long-distance trips.",
     "introduction": [
       "A few minutes of preparation can make a long train journey much easier. Instead of packing randomly, use",
@@ -2797,7 +2797,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Insights",
     "readTime": "5 min read",
     "date": "13 October 2026",
-    "image": "/images/blog/blog-6.webp",
+    "image": "/images/blog/blog-15.webp",
     "excerpt": "Explore why everyday essentials can be difficult to access during train journeys and the logistics challenges behind train delivery.",
     "introduction": [
       "India's rail network moves millions of passengers across long distances. Yet a surprisingly simple problem",
@@ -2903,7 +2903,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Tips",
     "readTime": "4 min read",
     "date": "13 October 2026",
-    "image": "/images/blog/blog-5.webp",
+    "image": "/images/blog/blog-2.webp",
     "excerpt": "Forgot an important travel essential before boarding? Follow these practical steps to reduce inconvenience during your train journey.",
     "introduction": [
       "The train is about to leave and you suddenly remember the one thing you forgot to pack. It happens to",
@@ -3009,7 +3009,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Packing & Checklist",
     "readTime": "6 min read",
     "date": "13 October 2026",
-    "image": "/images/blog/blog-4.webp",
+    "image": "/images/blog/blog-3.webp",
     "excerpt": "Planning a long-distance train journey? Use this practical checklist of everyday essentials to pack before boarding.",
     "introduction": [
       "Long-distance train travel becomes much easier when the items you need are organised before boarding.",
@@ -3145,7 +3145,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Innovation",
     "readTime": "5 min read",
     "date": "11 October 2026",
-    "image": "/images/blog/blog-3.webp",
+    "image": "/images/blog/blog-4.webp",
     "excerpt": "Discover how train-seat delivery and station-linked commerce could change the way passengers access essentials during long-distance journeys.",
     "introduction": [
       "Train travel is already becoming more digital. Tickets, journey information and payments can be handled",
@@ -3254,7 +3254,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Travel Guide",
     "readTime": "4 min read",
     "date": "11 October 2026",
-    "image": "/images/blog/blog-2.webp",
+    "image": "/images/blog/blog-5.webp",
     "excerpt": "Need everyday essentials while travelling by train? Explore practical options and learn how train-focused delivery can improve passenger convenience.",
     "introduction": [
       "Indian train journeys can range from a few hours to overnight or multi-day trips. Most passengers prepare",
@@ -3367,7 +3367,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "category": "Train Essentials",
     "readTime": "5 min read",
     "date": "11 October 2026",
-    "image": "/images/blog/blog-1.webp",
+    "image": "/images/blog/blog-6.webp",
     "excerpt": "Forgot an essential during your train journey? Learn practical ways to get everyday travel essentials while travelling by train in India.",
     "introduction": [
       "Train journeys are often planned carefully, but even organised travellers can forget a small item before",
@@ -3478,6 +3478,175 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "Examine upcoming station halt timings; never jump off during short stops as safety and train departures take priority.",
       "RailQuick is developing route-coordinated on-seat essential delivery at eligible stations across India.",
       "Preparation remains your best defence: pack regular medicines, hygiene basics, and chargers in accessible hand luggage."
+    ],
+    "edition": "Live Now",
+    "isPublishedNow": true,
+    "authorName": "Vikram Mehra",
+    "authorRole": "Senior Railway Desk Editor",
+    "authorAvatar": "VM"
+  },
+  {
+    "id": 46,
+    "slug": "10-minute-delivery-inside-running-trains-railquick-quick-commerce",
+    "title": "10-Minute Delivery Inside Running Trains: How RailQuick Brings Quick Commerce to Indian Railways",
+    "seoTitle": "10-Minute Delivery Inside Running Trains | RailQuick Quick Commerce",
+    "metaDescription": "City quick-commerce apps stop at the station gate. Discover how RailQuick delivers chargers, sealed water, OTC medicines, baby diapers, and hygiene essentials to your train seat in minutes.",
+    "keywords": [
+      "10 minute train delivery",
+      "order delivered in 10 minutes in train",
+      "quick commerce on trains India",
+      "instant delivery in train",
+      "RailQuick train seat delivery"
+    ],
+    "category": "RailQuick Guide",
+    "readTime": "5 min read",
+    "date": "18 November 2026",
+    "image": "/images/blog/blog-7.webp",
+    "imageAlt": "RailQuick runner delivering sealed travel essentials to a smiling train passenger",
+    "excerpt": "Quick commerce changed how India orders at home—now RailQuick brings 10-minute-style station-halt delivery exclusively to running train coaches at 100% genuine MRP.",
+    "introduction": [
+      "In Indian cities, getting a phone charger, ORS sachet, or pack of baby diapers in 10 minutes feels effortless. Yet the moment you board an express train, conventional quick-commerce apps stop working because delivery partners cannot track moving coaches or enter railway platforms.",
+      "RailQuick was built exclusively for train passengers to bridge this exact gap—combining live PNR and train-running sync with station-concourse runners who hand over sealed essentials directly at your coach door."
+    ],
+    "sections": [
+      {
+        "heading": "Why Train Quick Commerce Requires PNR & Halt Synchronization",
+        "paragraphs": [
+          "Unlike a static apartment address, a train coach moves at 90–130 km/h and pauses at intermediate stations for just 2 to 10 minutes. RailQuick syncs your 10-digit PNR with real-time train tracking so your order is packed before your train reaches the platform.",
+          "Our runner waits near your exact coach position and completes a quick, OTP-verified handoff right at the coach doorway—so you never have to leave your luggage or risk missing your train."
+        ]
+      },
+      {
+        "heading": "100% Genuine Printed MRP — Zero Station Overpricing",
+        "paragraphs": [
+          "Platform kiosks often charge steep markups on water bottles, charging cables, and emergency basics. Every item on RailQuick is billed at standard printed retail MRP with tamper-evident sealed packaging."
+        ]
+      }
+    ],
+    "cta": "Check your live PNR and join 20K+ passengers on the RailQuick waitlist at railquick.in.",
+    "faqs": [
+      {
+        "question": "How fast does RailQuick deliver inside a train?",
+        "answer": "Orders are pre-packed ahead of your train's arrival and handed over at your coach door during your scheduled 2-to-10-minute station halt."
+      },
+      {
+        "question": "Does RailQuick deliver outside trains?",
+        "answer": "No — RailQuick is built exclusively for Indian Railways passengers travelling on trains."
+      }
+    ],
+    "relatedSlugs": [
+      "delhi-stations-par-train-passengers-ki-common-problems-aur-solutions",
+      "train-mein-charger-paani-medicine-2-minute-halt-seat-delivery"
+    ],
+    "keyTakeaways": [
+      "City 10-minute delivery apps cannot enter platforms or track moving train coaches.",
+      "RailQuick syncs with your PNR and live train status to pre-pack essentials before arrival.",
+      "Verified coach-door handoffs happen safely within brief 2-to-10-minute halts at 100% MRP."
+    ],
+    "edition": "Live Now",
+    "isPublishedNow": true,
+    "authorName": "Aarav Sharma",
+    "authorRole": "RailQuick Operations Desk",
+    "authorAvatar": "AS"
+  },
+  {
+    "id": 47,
+    "slug": "train-mein-charger-paani-medicine-2-minute-halt-seat-delivery",
+    "title": "Train Mein Charger, Paani Ya Medicine Bhool Gaye? 2-Minute Halt Par Seat Delivery Kaise Payein",
+    "seoTitle": "Train Mein Charger, Paani Ya Medicine Kaise Mangaye | RailQuick Hinglish Guide",
+    "metaDescription": "Safar ke dauran charger, drinking water, baby diapers ya OTC medicine bhool gaye? Jaaniye kaise RailQuick 2-minute station halt par aapke coach tak essentials pahunchata hai.",
+    "keywords": [
+      "train me saman kaise mangaye",
+      "train me charger kaise mangaye",
+      "train me 10 minute me delivery",
+      "train seat delivery India",
+      "RailQuick"
+    ],
+    "category": "Passenger Tips",
+    "readTime": "4 min read",
+    "date": "20 November 2026",
+    "image": "/images/blog/blog-8.webp",
+    "imageAlt": "Indian Railways passenger checking live train status and essentials delivery",
+    "excerpt": "Lambi train journey mein agar phone charger, sealed water ya baby care item ghar par chhoot gaya hai, toh bina platform par bhage seat par delivery kaise lein.",
+    "introduction": [
+      "Train chalne ke kuch der baad hi aksar yaad aata hai ki Type-C cable, wet wipes, ya headache balm bag mein rakhna bhool gaye. Chhoti halts par luggage chhodkar platform par utarna risky hota hai.",
+      "RailQuick ke saath aap apna 10-digit PNR enter karke agle eligible station par 100% MRP par sealed essentials seedhe apne coach gate par manga sakte hain."
+    ],
+    "sections": [
+      {
+        "heading": "3 Simple Steps Mein Train Seat Delivery",
+        "paragraphs": [
+          "1. RailQuick par apna 10-digit PNR ya train number daalkar live route aur agla halt dekhein.",
+          "2. Travel essentials — jaise fast charger, sealed water, sanitary pads, diapers ya OTC first-aid — genuine MRP par select karein.",
+          "3. Scheduled halt par hamare runner se coach door par OTP verify karke apna sealed order lein."
+        ]
+      }
+    ],
+    "cta": "Apna live PNR check karein aur 20K+ passengers ki RailQuick waitlist join karein.",
+    "faqs": [
+      {
+        "question": "Kya 2 minute ke halt par delivery safely ho jaati hai?",
+        "answer": "Haan, aapka order train aane se pehle hi pack ho jaata hai aur runner aapke coach ke paas wait karta hai."
+      }
+    ],
+    "relatedSlugs": [
+      "10-minute-delivery-inside-running-trains-railquick-quick-commerce"
+    ],
+    "keyTakeaways": [
+      "2-minute halts par train se utarne ki zaroorat nahi — luggage aur seat safe rakhein.",
+      "Har item genuine printed MRP par sealed packaging mein milta hai.",
+      "Live PNR tracking se agle station ka exact halt time pehle hi pata chal jaata hai."
+    ],
+    "edition": "Live Now",
+    "isPublishedNow": true,
+    "authorName": "Priya Nair",
+    "authorRole": "Passenger Experience Lead",
+    "authorAvatar": "PN"
+  },
+  {
+    "id": 48,
+    "slug": "why-city-quick-commerce-stops-at-station-gate-railquick",
+    "title": "Why City Quick-Commerce Stops at the Station Gate — And How RailQuick Solves Last-Berth Delivery",
+    "seoTitle": "Why Quick-Commerce Stops at Railway Gates & How RailQuick Solves It",
+    "metaDescription": "Explore the operational engineering behind delivering everyday travel essentials directly to moving Indian Railways coaches within brief station halts.",
+    "keywords": [
+      "quick commerce on trains",
+      "train delivery service India",
+      "last berth delivery",
+      "RailQuick Delhi stations"
+    ],
+    "category": "Operations & Tech",
+    "readTime": "5 min read",
+    "date": "22 November 2026",
+    "image": "/images/blog/blog-9.webp",
+    "imageAlt": "Modern Indian railway platform and coach-side delivery coordination",
+    "excerpt": "From platform entry logistics to coach-position prediction and 60-second handoffs — inside the tech powering RailQuick's on-train essentials network.",
+    "introduction": [
+      "Delivering to a home takes a pin on a map. Delivering to a train passenger requires knowing which platform a 22-coach train will arrive on, whether it is running 12 minutes late, and exactly where coach B4 will stop.",
+      "During RailQuick's real-world test phase, we proved that station-side micro-fulfilment combined with live PNR telemetry makes on-seat essentials delivery fast, predictable, and safe."
+    ],
+    "sections": [
+      {
+        "heading": "Built Exclusively for Rail Travellers",
+        "paragraphs": [
+          "Every workflow inside RailQuick—from PNR-linked coach detection to sealed non-food essential kits—is purpose-built for Indian Railways journeys, backed by 20K+ waitlist passengers ahead of our Delhi stations rollout."
+        ]
+      }
+    ],
+    "cta": "Explore our real-train test phase results at railquick.in/test-phase.",
+    "faqs": [
+      {
+        "question": "Which stations is RailQuick launching at first?",
+        "answer": "RailQuick is coming soon to major Delhi railway stations including NDLS, NZM, DLI, ANVT, and DEE."
+      }
+    ],
+    "relatedSlugs": [
+      "10-minute-delivery-inside-running-trains-railquick-quick-commerce"
+    ],
+    "keyTakeaways": [
+      "Platform-aware runners eliminate gate handoff delays.",
+      "Real-time train telemetry keeps delivery windows accurate even during minor delays.",
+      "20K+ passengers have already joined the RailQuick waitlist."
     ],
     "edition": "Live Now",
     "isPublishedNow": true,

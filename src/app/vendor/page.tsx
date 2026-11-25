@@ -109,7 +109,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
       "Instant Payout Direct to Bank Account",
       "Dedicated RailQuick Station Runner Support",
     ],
-    waitlistBadge: "17K+ Customers on Early Waitlist!",
+    waitlistBadge: "20K+ Customers on Early Waitlist!",
   },
   hi: {
     badge: "रेलक्विक वेंडर पार्टनर नेटवर्क",
@@ -151,7 +151,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
       "डिलीवरी पूरा होते ही तुरंत बैंक ट्रांसफर",
       "हर स्टेशन पर रेलक्विक सपोर्ट एग्जीक्यूटिव",
     ],
-    waitlistBadge: "17K+ ग्राहक वेटलिस्ट में शामिल!",
+    waitlistBadge: "20K+ ग्राहक वेटलिस्ट में शामिल!",
   },
   hinglish: {
     badge: "RailQuick Vendor Partner Network",
@@ -193,7 +193,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
       "Instant Payment Direct Direct Bank Account Mein",
       "Har Station Par RailQuick Partner Support",
     ],
-    waitlistBadge: "17K+ Customers Waitlist Joined!",
+    waitlistBadge: "20K+ Customers Waitlist Joined!",
   },
   mr: {
     badge: "रेलक्विक व्हेंडर पार्टनर नेटवर्क",
@@ -319,7 +319,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
       "நேரடி வங்கி கணக்கில் உடனடி பணம் செலுத்துதல்",
       "24/7 ஆதரவு சேவை",
     ],
-    waitlistBadge: "17K+ வாடிக்கையாளர்கள் காத்திருப்பு பட்டியலில்!",
+    waitlistBadge: "20K+ வாடிக்கையாளர்கள் காத்திருப்பு பட்டியலில்!",
   },
   gu: {
     badge: "રેલક્વિક વેન્ડર પાર્ટનર નેટવર્ક",

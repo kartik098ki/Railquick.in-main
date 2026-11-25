@@ -636,7 +636,7 @@ export default function CheckPnrModal({
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                   </span>
                   <span>
-                    <strong className="font-extrabold text-slate-800">40,000+ users</strong> checked live train &amp; delivery availability
+                    <strong className="font-extrabold text-slate-800">60,000+ users</strong> checked live train &amp; delivery availability
                   </span>
                 </div>
               </div>

@@ -7,7 +7,8 @@ import {
   buildJourneyFromTrainInfo,
   buildFallbackJourneyFromDirectory,
 } from "@/lib/railkitNormalizer";
-import { railkitSignedGet, formatDateForRailKit } from "@/lib/railkitClient";
+import { irctcDevGet, railkitSignedGet, formatDateForRailKit } from "@/lib/railkitClient";
+import { fetchLiveTrainWithIrctcApi } from "@/lib/irctcClient";
 import {
   CACHE_TTLS,
   railkitCache,
@@ -69,22 +70,41 @@ export async function GET(request: Request) {
 
   try {
     const resultData = await deduplicateRequest(trainCacheKey, async () => {
-      // 1A. When date is "today" (or empty), RailKit V1 accepts literal "today" and resolves it on server clock
+      // 0. Primary: Official irctc-api SDK (IrctcApi.live.getStatus / IrctcApi.trains.getSchedule)
+      const irctcTrain = await fetchLiveTrainWithIrctcApi(trainNumber, rawDate);
+      if (irctcTrain) {
+        return irctcTrain;
+      }
+
+      // 1A. When date is "today" (or empty), try api.irctc.dev first, then RailKit V1
       if (!rawDate || rawDate === "today") {
+        const irctcToday = await irctcDevGet(`/api/v1/trains/${trainNumber}/live/today`, 6500);
+        formattedDate = formatDateForRailKit(rawDate);
+        if (irctcToday?.data) {
+          const normalized = normalizeLiveTrainResponse(irctcToday, trainNumber, formattedDate);
+          if (normalized) return normalized;
+        }
         const todayJson = await railkitSignedGet(
           `/api/v1/trains/${trainNumber}/live/today`,
           6500,
           forceRefresh
         );
-        formattedDate = formatDateForRailKit(rawDate);
         if (todayJson?.success && todayJson?.data) {
           const normalized = normalizeLiveTrainResponse(todayJson, trainNumber, formattedDate);
           if (normalized) return normalized;
         }
       }
 
-      // 1B. Try V1 live endpoint with DD-MM-YYYY date
+      // 1B. Try api.irctc.dev & V1 live endpoint with DD-MM-YYYY date
       const initialDate = formattedDate;
+      const irctcV1 = await irctcDevGet(
+        `/api/v1/trains/${trainNumber}/live/${encodeURIComponent(initialDate)}`,
+        6500
+      );
+      if (irctcV1?.data) {
+        const normalized = normalizeLiveTrainResponse(irctcV1, trainNumber, initialDate);
+        if (normalized) return normalized;
+      }
       const v1Json = await railkitSignedGet(
         `/api/v1/trains/${trainNumber}/live/${encodeURIComponent(initialDate)}`,
         6500,

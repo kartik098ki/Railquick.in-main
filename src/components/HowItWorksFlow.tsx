@@ -118,7 +118,8 @@ export default function HowItWorksFlow() {
                       width={1200}
                       height={896}
                       className="w-full h-full object-contain block select-none"
-                      loading="lazy"
+                      loading="eager"
+                      fetchPriority="high"
                       decoding="async"
                     />
                   </picture>
@@ -197,7 +198,8 @@ export default function HowItWorksFlow() {
                         width={1200}
                         height={896}
                         className="w-full h-auto object-contain block select-none"
-                        loading="lazy"
+                        loading="eager"
+                        fetchPriority="high"
                         decoding="async"
                       />
                     </picture>

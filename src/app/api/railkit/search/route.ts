@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { TRAIN_DIRECTORY, resolveTrainInfo } from "@/lib/trainDatabase";
 import { railkitSignedGet } from "@/lib/railkitClient";
+import { searchTrainsWithIrctcApi } from "@/lib/irctcClient";
 import {
   CACHE_TTLS,
   railkitCache,
@@ -82,7 +83,11 @@ export async function GET(request: Request) {
           ];
         }
 
-        // 1B. For 5-digit train numbers, /info returns exact train name + origin & destination stations
+        // 1B. Try IrctcApi SDK first, then RailKit V1 /info for 5-digit train numbers
+        const irctcMatches = await searchTrainsWithIrctcApi(query);
+        if (irctcMatches.length > 0) {
+          return irctcMatches;
+        }
         if (query.length === 5) {
           const infoJson = await railkitSignedGet(`/api/v1/trains/${query}/info`, 5500);
           const info = infoJson?.data?.trainInfo;

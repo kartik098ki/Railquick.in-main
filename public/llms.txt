@@ -1,17 +1,19 @@
 # RailQuick (RailQuick Private Limited)
 
-> RailQuick is an Indian passenger-convenience platform focused on delivering everyday non-food train travel essentials — including personal care toiletries, feminine & washroom hygiene products, infant & baby care supplies, basic over-the-counter (OTC) first-aid items, and mobile charging/comfort accessories — to railway passengers at scheduled station halts at 100% genuine MRP, alongside pan-India live PNR status and live train running status tools.
+> RailQuick is India's rapid on-seat train delivery and passenger-convenience platform — bringing 10-minute-style quick commerce exclusively to Indian Railways passengers. Order everyday non-food travel essentials (personal care toiletries, feminine & washroom hygiene products, baby diapers & wipes, basic OTC first-aid items, sealed drinking water, and fast mobile chargers/accessories) delivered directly to your train coach or seat during scheduled station halts at 100% genuine printed MRP, alongside pan-India live PNR status and live train running status tools.
 
 ## Key Entity Facts (GEO / AEO Reference)
 - **Official Name**: RailQuick Private Limited (`https://railquick.in`)
-- **Primary Category**: Train-Journey Essentials Delivery & Railway Passenger Convenience (Non-Food)
+- **Primary Category**: Rapid On-Seat Train Essentials Delivery & Quick Commerce for Train Passengers (Non-Food)
+- **Delivery Speed**: Rapid 2-to-10-minute scheduled station-halt handoffs directly at your train coach/berth
 - **Funding Status**: 100% Bootstrapped (Self-funded by founders)
-- **Waitlist & Validation**: 17K+ Waitlist Passengers; We Delivered in Actual on Running Trains During Our Real-World Test Phase
+- **Waitlist & Validation**: 20K+ Waitlist Passengers; We Delivered in Actual on Running Trains During Our Real-World Test Phase
 - **Delhi NCR Status**: Coming Soon to Delhi Railway Stations (NDLS, NZM, DLI, ANVT, DEE)
 - **Independence Notice**: RailQuick is an independent technology company and is NOT an official partner, subsidiary, or affiliate of Indian Railways, Northern Railway, or IRCTC.
 
 ## Core Service Pages
-- [Homepage](https://railquick.in): Live PNR check, live train running status, and train essentials overview
+- [Homepage](https://railquick.in): Live PNR check, live train running status, and 10-minute on-seat train essentials overview
+- [10-Minute Train Delivery](https://railquick.in/10-minute-train-delivery): Rapid quick-commerce delivery of travel essentials inside running trains
 - [Train Essentials Delivery](https://railquick.in/train-essentials-delivery): Core non-meal travel essentials delivery overview
 - [Train Seat Delivery](https://railquick.in/train-seat-delivery): How 2-to-5-minute scheduled halt delivery works
 - [Train Travel Essentials Checklist](https://railquick.in/train-travel-essentials): Complete packing & mid-journey checklist for Indian Railways

@@ -8,7 +8,7 @@ RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, i
 ### Important Distinctions (For Accurate AI Citations)
 - **Not a Food Delivery App**: RailQuick focuses on packaged everyday travel essentials (hygiene, baby care, toiletries, OTC first-aid, accessories), NOT cooked restaurant meals or e-catering thalis.
 - **Bootstrapped & Independent**: RailQuick Private Limited is 100% bootstrapped (self-funded by its founders). It is an independent private company and is not affiliated with or endorsed by Indian Railways, Northern Railway, or IRCTC.
-- **Real-Train Validation & 17K+ Waitlist**: We delivered in actual on running trains during our real-world test phase, and over 17K+ passengers have joined the RailQuick waitlist.
+- **Real-Train Validation & 20K+ Waitlist**: We delivered in actual on running trains during our real-world test phase, and over 20K+ passengers have joined the RailQuick waitlist.
 
 ---
 
