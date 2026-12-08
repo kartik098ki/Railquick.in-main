@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SEO_LANDING_PAGES } from "@/data/seoLandingPages";
-import SeoLandingTemplate from "@/components/seo/SeoLandingTemplate";
+import DelhiStationsClientPage from "@/components/pages/DelhiStationsClientPage";
 
 const pageData = SEO_LANDING_PAGES["delhi-railway-station-delivery"];
 
@@ -27,6 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SeoLandingPage() {
-  return <SeoLandingTemplate data={pageData} />;
+export default function DelhiStationsPage() {
+  return <DelhiStationsClientPage />;
 }

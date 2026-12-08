@@ -1,0 +1,582 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import OpenAppModal from "@/components/OpenAppModal";
+import CheckPnrModal from "@/components/CheckPnrModal";
+import HowItWorksFlow from "@/components/HowItWorksFlow";
+import {
+  ArrowRight,
+  ChevronRight,
+  ChevronDown,
+  Train,
+  BellRing,
+  X,
+  Star,
+  ShieldCheck,
+  Clock3,
+  MapPin,
+} from "lucide-react";
+
+const SERVICE_SCOPE_CARDS = [
+  {
+    title: "Fast Chargers & Cables",
+    tag: "Tech & Comfort",
+    desc: "20W USB-C adapters, power banks & braided cables on seat.",
+    image: "/images/cat-electronics-sharp.jpg",
+    contain: false,
+  },
+  {
+    title: "Medicines & OTC Relief",
+    tag: "Emergency Care",
+    desc: "First-aid kits, cough relief syrup, ORS & tablets at MRP.",
+    image: "/images/cutout-medicines-real.png",
+    contain: true,
+  },
+  {
+    title: "Chilled Drinks & Hydration",
+    tag: "Hydration & Cold",
+    desc: "Sealed 1L mineral water, ORS drinks & cold beverages at MRP.",
+    image: "/images/cat-drinks-sharp.jpg",
+    contain: false,
+  },
+  {
+    title: "Crispy Snacks & Munchies",
+    tag: "On-Seat Packs",
+    desc: "Trail mix, biscuit packs, chocolates & ready-to-eat snacks.",
+    image: "/images/cat-snacks-sharp.jpg",
+    contain: false,
+  },
+  {
+    title: "City Special Items",
+    tag: "Regional Favs",
+    desc: "Regional sweets, besan laddoos, Agra petha & crispy namkeen.",
+    image: "/images/cutout-city-real.png",
+    contain: true,
+  },
+  {
+    title: "Wipes & Personal Hygiene",
+    tag: "Clean Transit",
+    desc: "Sanitizers, travel wipes, relief balm & personal essentials.",
+    image: "/images/cat-hygiene-sharp.jpg",
+    contain: false,
+  },
+];
+
+const TRUSTED_RUNNERS_CARDS = [
+  {
+    eyebrow: "TRAINED WORKFORCE",
+    title: "Uniformed Platform Runners",
+    desc: "Background-verified runners positioned cleanly along your arrival platform.",
+    image: "/images/hero-v12-desktop.jpg",
+    contain: false,
+  },
+  {
+    eyebrow: "TRANSPARENT BILLING",
+    title: "100% Printed MRP & Sealed Bags",
+    desc: "Factory-sealed hydration, snacks, meds & chargers inside tamper-evident kraft bags.",
+    image: "/images/hero-clean-desktop.jpg",
+    contain: false,
+  },
+  {
+    eyebrow: "DELHI STATIONS",
+    title: "Delhi Coaching Terminals",
+    desc: "Serving New Delhi (NDLS), Anand Vihar (ANVT), Hazrat Nizamuddin (NZM) & Old Delhi.",
+    image: "/images/ndls-platform-real.jpg",
+    contain: false,
+  },
+];
+
+const DELHI_STATION_CODES = [
+  { code: "NDLS", name: "New Delhi" },
+  { code: "ANVT", name: "Anand Vihar" },
+  { code: "NZM", name: "Nizamuddin" },
+  { code: "DLI", name: "Old Delhi" },
+];
+
+const EXPANDING_CITIES = [
+  {
+    name: "Mumbai",
+    corridor: "CSMT · Mumbai Central · LTT",
+    landmarkImg: "/images/landmark-mumbai.png",
+  },
+  {
+    name: "Bengaluru",
+    corridor: "KSR Bengaluru · Yesvantpur",
+    landmarkImg: "/images/landmark-bengaluru.png",
+  },
+  {
+    name: "Pune",
+    corridor: "Pune Junction Railway Hub",
+    landmarkImg: "/images/landmark-pune.png",
+  },
+];
+
+const DELHI_FAQS = [
+  {
+    q: "How does RailQuick deliver to trains in New Delhi?",
+    a: "Enter your PNR or train details inside the RailQuick app, select your travel essentials, and our uniformed station runner awaits your exact coach door with your sealed order.",
+  },
+  {
+    q: "Do I have to step down onto the platform to collect my order?",
+    a: "Never — your sealed order is brought directly to your coach doorway and handed right to your berth during the station halt.",
+  },
+  {
+    q: "Are products sold at exact printed MRP?",
+    a: "Yes. All bottled mineral water, biscuits, chips, phone cables, and OTC wellness items follow strict 100% printed retail MRP.",
+  },
+  {
+    q: "Which cities are launching next after Delhi?",
+    a: "We are actively preparing station operations for Mumbai, Bengaluru, and Pune hubs across Indian Railways.",
+  },
+];
+
+export default function CitiesPage() {
+  const [showOpenAppModal, setShowOpenAppModal] = useState(false);
+  const [showPnrModal, setShowPnrModal] = useState(false);
+  const [comingSoonCity, setComingSoonCity] = useState<(typeof EXPANDING_CITIES)[number] | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [showMobileDock, setShowMobileDock] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowMobileDock(window.scrollY > 300);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <CheckPnrModal isOpen={showPnrModal} onClose={() => setShowPnrModal(false)} />
+      <OpenAppModal
+        isOpen={showOpenAppModal}
+        onClose={() => setShowOpenAppModal(false)}
+        defaultCity="Delhi"
+      />
+
+      <Navbar onOpenPnrModal={() => setShowPnrModal(true)} />
+
+      <main className="pt-[118px] md:pt-[84px]">
+        {/* Top Breadcrumb + City Selector Pill Bar (Snabbit Style) */}
+        <div className="bg-[#f4fbf7] border-b border-emerald-100/70">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <nav className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <Link href="/" className="hover:text-[#16a34a] transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-slate-500">Cities</span>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+              <span className="font-extrabold text-[#15803d]">Delhi</span>
+            </nav>
+
+            <div className="grid grid-cols-4 sm:flex items-center gap-1 bg-white p-1 rounded-2xl border border-emerald-100 shadow-2xs w-full sm:w-auto">
+              <span className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-xl bg-[#16a34a] text-white text-[11px] sm:text-xs font-extrabold whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-pulse shrink-0" />
+                Delhi
+              </span>
+              {EXPANDING_CITIES.map((city) => (
+                <button
+                  key={city.name}
+                  type="button"
+                  onClick={() => setComingSoonCity(city)}
+                  className="inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-emerald-50/80 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  <span>{city.name}</span>
+                  <span className="hidden lg:inline text-[9px] text-slate-400">Soon</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* 1. SNABBIT DELHI HERO — Clean 2-Column Editorial Hero + Trust Metrics (NO Cart / NO "Live at ANVT") */}
+        <section className="py-8 sm:py-14 px-4 sm:px-6 bg-gradient-to-b from-[#f4fbf7] via-white to-white">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            {/* Left Value Prop + Trust Bar + Primary CTA */}
+            <div className="lg:col-span-6 text-left">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200 text-[#15803d] text-[10.5px] font-black uppercase tracking-[0.16em] mb-3.5 shadow-2xs">
+                <MapPin className="w-3 h-3" /> RailQuick Service · New Delhi
+              </span>
+
+              <h1 className="text-[34px] sm:text-5xl lg:text-[56px] font-black text-[#09090b] tracking-[-0.04em] leading-[1.03] mb-4">
+                Train Essentials in{" "}
+                <span className="text-[#16a34a] inline-block border-b-[4px] border-[#16a34a] pb-0.5">
+                  Delhi
+                </span>
+              </h1>
+
+              <p className="text-[14.5px] sm:text-[16.5px] text-slate-600 font-medium leading-relaxed mb-6 max-w-lg">
+                Get <strong className="font-black text-[#09090b]">chilled water</strong>,{" "}
+                <strong className="font-black text-[#09090b]">emergency OTC medicines</strong>,{" "}
+                <strong className="font-black text-[#09090b]">fast chargers</strong> &amp; travel bites handed cleanly right at your train seat at{" "}
+                <strong className="font-black text-[#15803d]">100% printed MRP</strong>.
+              </p>
+
+              {/* Inline Snabbit-Style Trust Proof Pills */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6 max-w-md">
+                <div className="rounded-2xl bg-white border border-emerald-100/90 p-2.5 sm:p-3 shadow-[0_4px_14px_rgba(15,23,42,0.035)]">
+                  <div className="flex items-center gap-1 text-[#16a34a] font-black text-sm sm:text-base">
+                    <Star className="w-3.5 h-3.5 fill-[#16a34a]" />
+                    <span>4.8 / 5</span>
+                  </div>
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5">
+                    Passenger rating
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-emerald-100/90 p-2.5 sm:p-3 shadow-[0_4px_14px_rgba(15,23,42,0.035)]">
+                  <p className="font-black text-slate-900 text-sm sm:text-base">600+</p>
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5">
+                    Orders delivered
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-emerald-100/90 p-2.5 sm:p-3 shadow-[0_4px_14px_rgba(15,23,42,0.035)]">
+                  <p className="font-black text-[#15803d] text-sm sm:text-base">100% MRP</p>
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5">
+                    Zero coach markup
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowOpenAppModal(true)}
+                  className="group inline-flex items-center justify-center gap-3 h-[50px] sm:h-[54px] pl-6 pr-2 rounded-full bg-gradient-to-r from-[#22c55e] via-[#16a34a] to-[#15803d] hover:from-[#4ade80] hover:to-[#16a34a] text-white font-black text-sm sm:text-base shadow-[0_14px_34px_rgba(22,163,74,0.34)] transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <span>Order in App</span>
+                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#15803d] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                    <ArrowRight className="w-4 h-4 stroke-[2.8]" />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowPnrModal(true)}
+                  className="h-[50px] sm:h-[54px] px-5 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-800 font-bold text-sm transition-colors cursor-pointer"
+                >
+                  Check PNR Status
+                </button>
+              </div>
+            </div>
+
+            {/* Right Real New Delhi (NDLS) Railway Station Photograph + Hub Switcher */}
+            <div className="lg:col-span-6">
+              <div className="relative rounded-[26px] sm:rounded-[30px] overflow-hidden border border-emerald-200/90 shadow-[0_22px_52px_rgba(15,23,42,0.1)] bg-white p-2.5 sm:p-3.5">
+                <div className="relative rounded-[20px] sm:rounded-[22px] overflow-hidden aspect-[16/10] bg-slate-900">
+                  <img
+                    src="/images/ndls-station-real.jpg"
+                    alt="New Delhi Railway Station (NDLS) main terminal entry gate and building"
+                    className="w-full h-full object-cover object-center"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 flex items-center justify-between gap-2 text-white">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10.5px] sm:text-xs font-extrabold">
+                      <span className="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse" />
+                      New Delhi Railway Station (NDLS)
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#16a34a] text-white text-[10px] sm:text-[11px] font-black shadow-sm">
+                      <Clock3 className="w-3 h-3" /> Halt-Timed
+                    </span>
+                  </div>
+                </div>
+
+                {/* Bold Station Code Terminal Bar */}
+                <div className="mt-2.5 grid grid-cols-4 gap-1.5 sm:gap-2">
+                  {DELHI_STATION_CODES.map((st) => (
+                    <div
+                      key={st.code}
+                      className="rounded-xl bg-[#f4fbf7] border border-emerald-100 px-2 py-2 text-center"
+                    >
+                      <p className="text-[11px] sm:text-xs font-black text-[#15803d] tracking-wider">
+                        {st.code}
+                      </p>
+                      <p className="text-[9.5px] sm:text-[10.5px] font-bold text-slate-700 truncate">
+                        {st.name}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. SNABBIT SCOPE GRID — Clean Showcase Cards Without Add-to-Cart */}
+        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-white border-t border-slate-100">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-11">
+              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#16a34a] mb-1.5">
+                Everything On Board
+              </p>
+              <h2 className="text-[28px] sm:text-4xl font-black text-[#09090b] tracking-[-0.035em] leading-tight">
+                One Quick Order for{" "}
+                <span className="text-[#16a34a] font-black">Every Train Need</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
+              {SERVICE_SCOPE_CARDS.map((card) => (
+                <button
+                  key={card.title}
+                  type="button"
+                  onClick={() => setShowOpenAppModal(true)}
+                  className="group rounded-[22px] bg-[#fafafa] hover:bg-white border border-slate-200/80 hover:border-emerald-300 p-3 sm:p-3.5 text-left shadow-[0_6px_20px_rgba(15,23,42,0.035)] hover:shadow-[0_16px_36px_rgba(15,23,42,0.08)] transition-all duration-200 flex flex-col justify-between cursor-pointer active:scale-[0.985]"
+                >
+                  <div
+                    className={`w-full aspect-[3/2] rounded-2xl overflow-hidden flex items-center justify-center mb-3 ${
+                      card.contain ? "bg-white border border-slate-100" : "bg-slate-100"
+                    }`}
+                  >
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className={
+                        card.contain
+                          ? "max-h-[86%] max-w-[86%] w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                          : "w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-[#15803d] text-[9.5px] font-black uppercase tracking-wider mb-1.5">
+                      {card.tag}
+                    </span>
+                    <div className="flex items-center justify-between gap-1">
+                      <h3 className="text-[13.5px] sm:text-base font-black text-slate-900 leading-tight">
+                        {card.title}
+                      </h3>
+                      <ChevronRight className="w-4 h-4 text-[#16a34a] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1 leading-snug line-clamp-2">
+                      {card.desc}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Trained Runners & Delhi Station Coverage — Compact Cursive Mobile Cards */}
+        <section className="py-10 sm:py-16 px-4 sm:px-6 bg-[#f7faf8] border-t border-b border-emerald-100/80 relative overflow-hidden">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
+              <div className="text-left">
+                <p className="text-[10.5px] sm:text-[11px] font-black uppercase tracking-[0.22em] text-[#15803d] mb-1">
+                  On-Ground Quality &amp; Speed
+                </p>
+                <h2 className="text-[24px] sm:text-4xl font-black text-[#09090b] tracking-[-0.03em] leading-tight">
+                  Trained Runners &amp;{" "}
+                  <span className="text-[#16a34a] font-serif italic md:font-sans md:not-italic font-bold md:font-black">
+                    Delhi Station Coverage
+                  </span>
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium max-w-sm leading-snug text-left">
+                Background-checked runners synced to live train platforms so your order reaches your seat seamlessly.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
+              {TRUSTED_RUNNERS_CARDS.map((card) => (
+                <button
+                  key={card.title}
+                  type="button"
+                  onClick={() => setShowOpenAppModal(true)}
+                  className="group bg-white rounded-[18px] sm:rounded-[26px] overflow-hidden border border-slate-200/85 hover:border-emerald-300 shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_40px_rgba(22,163,74,0.12)] transition-all duration-200 text-left flex flex-row md:flex-col justify-between items-stretch cursor-pointer active:scale-[0.99]"
+                >
+                  <div className="w-[104px] sm:w-[140px] md:w-full h-auto md:aspect-[16/10] bg-slate-100 overflow-hidden shrink-0">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+
+                  <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-center md:justify-between">
+                    <div>
+                      <span className="inline-block text-[9px] sm:text-[10px] font-black uppercase tracking-[0.16em] text-[#16a34a] mb-0.5 sm:mb-1.5">
+                        {card.eyebrow}
+                      </span>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h3 className="text-[15px] sm:text-lg font-serif italic md:font-sans md:not-italic font-bold md:font-black text-slate-900 tracking-tight leading-snug">
+                          {card.title}
+                        </h3>
+                        <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-50 group-hover:bg-[#16a34a] text-[#16a34a] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                          <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </span>
+                      </div>
+                      <p className="text-[11px] sm:text-[13px] text-slate-600 font-medium leading-snug line-clamp-2">
+                        {card.desc}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. HOW IT WORKS — Identical 3 Titanium iPhone Interactive Showcase */}
+        <HowItWorksFlow />
+
+        {/* 5. EXPANDING ACROSS INDIA + FAQ */}
+        <section className="pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 bg-[#f7fbf8] rounded-t-[28px] sm:rounded-t-[44px] border-t border-emerald-100/80">
+          <div className="max-w-6xl mx-auto space-y-12">
+            <div>
+              <div className="text-center mb-7">
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  Expanding Across <span className="text-[#16a34a]">Indian Railways</span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {EXPANDING_CITIES.map((city) => (
+                  <button
+                    key={city.name}
+                    type="button"
+                    onClick={() => setComingSoonCity(city)}
+                    className="group bg-white rounded-[18px] border border-emerald-100/90 hover:border-emerald-300 shadow-[0_6px_22px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(22,163,74,0.12)] transition-all overflow-hidden flex items-center justify-between h-[108px] sm:h-[118px] pl-5 text-left cursor-pointer"
+                  >
+                    <div className="pr-2 shrink-0">
+                      <div className="flex items-center gap-1">
+                        <span className="text-base sm:text-lg font-extrabold text-slate-900 whitespace-nowrap">
+                          {city.name}
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-[#16a34a] transition-transform group-hover:translate-x-0.5" />
+                      </div>
+                      <span className="inline-block text-[10.5px] font-bold text-slate-400 mt-0.5">
+                        Coming Soon
+                      </span>
+                    </div>
+
+                    <div className="h-full w-[58%] flex items-end justify-end shrink-0 pointer-events-none pr-1">
+                      <img
+                        src={city.landmarkImg}
+                        alt={city.name}
+                        className="h-[92%] w-auto object-contain object-right-bottom"
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Clean Concise Delhi FAQ */}
+            <div className="max-w-3xl mx-auto">
+              <div className="bg-white rounded-[26px] border border-emerald-100/90 p-5 sm:p-8 shadow-xs">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-5 text-center">
+                  Delhi Delivery FAQs
+                </h2>
+                <div className="space-y-3">
+                  {DELHI_FAQS.map((item, idx) => (
+                    <div
+                      key={item.q}
+                      className="rounded-2xl border border-slate-100 bg-[#fbfdfb] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                        className="w-full flex items-center justify-between p-4 text-left font-bold text-slate-900 text-sm cursor-pointer"
+                      >
+                        <span className="pr-3">{item.q}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#16a34a] transition-transform shrink-0 ${
+                            openFaq === idx ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {openFaq === idx && (
+                        <p className="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {item.a}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Coming Soon Modal */}
+      {comingSoonCity && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md"
+          onClick={() => setComingSoonCity(null)}
+        >
+          <div
+            className="bg-white rounded-[28px] max-w-md w-full overflow-hidden shadow-2xl border border-emerald-100 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setComingSoonCity(null)}
+              aria-label="Close modal"
+              className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/90 border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="bg-gradient-to-b from-[#f2fbf6] to-white pt-8 pb-4 px-6 text-center border-b border-emerald-100/70">
+              <div className="w-52 h-26 mx-auto mb-2 flex items-center justify-center">
+                <img
+                  src={comingSoonCity.landmarkImg}
+                  alt={comingSoonCity.name}
+                  className="max-h-full w-auto object-contain"
+                />
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#15803d] text-[11px] font-black uppercase tracking-wider">
+                <BellRing className="w-3 h-3" /> {comingSoonCity.name}
+              </span>
+            </div>
+
+            <div className="p-6 text-center">
+              <h3 className="text-2xl font-black text-slate-900 tracking-tight mb-1.5">
+                We Are Coming Soon
+              </h3>
+              <p className="text-xs font-bold text-[#16a34a] mb-3">
+                {comingSoonCity.corridor}
+              </p>
+              <p className="text-sm text-slate-600 font-medium leading-relaxed mb-6">
+                RailQuick seat-side train delivery is rolling out soon in{" "}
+                <strong className="text-slate-900">{comingSoonCity.name}</strong>. Right now, service is active across New Delhi rail corridors.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setComingSoonCity(null)}
+                className="w-full h-11 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm transition-colors cursor-pointer"
+              >
+                Back to Delhi Service
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Clean Floating Mobile App Pill CTA */}
+      {showMobileDock && (
+        <div className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[90]">
+          <button
+            type="button"
+            onClick={() => setShowOpenAppModal(true)}
+            className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#16a34a] hover:bg-[#15803d] active:scale-95 text-white text-sm font-extrabold shadow-[0_12px_32px_rgba(22,163,74,0.42)] ring-2 ring-white/85 transition-transform cursor-pointer whitespace-nowrap"
+          >
+            <span>Open RailQuick App</span>
+            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+          </button>
+        </div>
+      )}
+
+      <Footer />
+    </div>
+  );
+}

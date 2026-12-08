@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { insertSubmission, sendEmail } from '@/lib/services';
+import { buildRailQuickEmailHtml, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,9 +27,9 @@ export async function POST(request: NextRequest) {
     try {
       await insertSubmission({
         form_type: 'contact',
-        name: name,
-        email: email,
-        inquiry: inquiry,
+        name: sanitizeHeaderInput(name, 120),
+        email: sanitizeHeaderInput(email, 254),
+        inquiry: String(inquiry).trim().slice(0, 4000),
       });
     } catch (dbError: any) {
       if (dbError.message?.includes('23505') || dbError.message?.includes('duplicate key')) {
@@ -43,20 +43,57 @@ export async function POST(request: NextRequest) {
     // 2. Send automatic email via Resend (failsafe)
     try {
       const emailBody = `Hi,
-This email confirms that we have successfully received your message.
-Our team will review your inquiry and respond as soon as possible.
-No further action is required from your side at this time.
-Thank you.
+
+Thank you for reaching out to RailQuick!
+
+This is to confirm that we've successfully received your message.
+
+Our team will review your inquiry and get back to you as soon as possible. We appreciate you taking the time to connect with us.
+
+In the meantime, you can explore our website and follow us for the latest updates:
+
+- Website: https://railquick.in
+- Instagram: https://www.instagram.com/railquick/
+
+For any direct communication, you can also connect with our Founder & CEO, Kartik Guleria, on LinkedIn:
+
+https://www.linkedin.com/in/kartikguleria1/
+
+Thank you for your interest in RailQuick.
 
 Regards,
-Kartik Guleria
-Founder & CEO
-RailQuick`;
+Team RailQuick
+RailQuick Private Limited
+https://railquick.in`;
+
+      const htmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <p style="margin:0 0 14px 0;">Hi,</p>
+          <p style="margin:0 0 14px 0;">Thank you for reaching out to <strong style="color:#09090b;">RailQuick!</strong></p>
+          <p style="margin:0 0 14px 0;">This is to confirm that we've successfully received your message.</p>
+          <p style="margin:0 0 16px 0;">Our team will review your inquiry and get back to you as soon as possible. We appreciate you taking the time to connect with us.</p>
+          <p style="margin:0 0 8px 0;">In the meantime, you can explore our website and follow us for the latest updates:</p>
+          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
+            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
+          </ul>
+          <p style="margin:0 0 6px 0;">For any direct communication, you can also connect with our Founder &amp; CEO, Kartik Guleria, on LinkedIn:</p>
+          <p style="margin:0 0 16px 0;"><a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
+          <p style="margin:0;">Thank you for your interest in RailQuick.</p>
+        `,
+        signoffHtml: `
+          <div style="margin-bottom:4px;">Regards,</div>
+          <div style="font-weight:800;color:#09090b;">Team RailQuick</div>
+          <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited</div>
+          <div><a href="https://railquick.in" target="_blank" style="color:#15803d;font-size:13px;font-weight:600;text-decoration:none;">https://railquick.in</a></div>
+        `,
+      });
 
       await sendEmail({
         to: email,
-        subject: "Message Received – RailQuick",
+        subject: "We've Received Your Message | RailQuick",
         body: emailBody,
+        html: htmlBody,
       });
     } catch (emailError) {
       console.error('Failed to send contact email via Resend:', emailError);

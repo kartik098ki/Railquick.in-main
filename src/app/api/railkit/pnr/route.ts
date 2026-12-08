@@ -1,12 +1,6 @@
 import { NextResponse } from "next/server";
-import { checkPNRStatus as railkitCheckPNR } from "railkit";
-import {
-  normalizePNRResponse,
-  normalizeLiveTrainResponse,
-  buildJourneyFromTrainInfo,
-  buildFallbackJourneyFromDirectory,
-} from "@/lib/railkitNormalizer";
-import { railkitSignedGet, formatDateForRailKit } from "@/lib/railkitClient";
+import { normalizePNRResponse, normalizeLiveTrainResponse } from "@/lib/railkitNormalizer";
+import { IRCTC_DEV_API_KEY, irctcDevGet } from "@/lib/railkitClient";
 import { fetchPnrWithIrctcApi } from "@/lib/irctcClient";
 import {
   CACHE_TTLS,
@@ -16,11 +10,6 @@ import {
   checkRateLimit,
   getPrivatePnrHeaders,
 } from "@/lib/railkitCacheAndLimiter";
-
-const IRCTC_DEV_API_KEY =
-  process.env.IRCTC_DEV_API_KEY ||
-  process.env.RAILKIT_API_KEY ||
-  "re_live_5ac9de93f841f9062511bfa2eb91266f";
 
 async function fetchIrctcDevPnr(cleanPnr: string): Promise<any | null> {
   try {
@@ -36,7 +25,13 @@ async function fetchIrctcDevPnr(cleanPnr: string): Promise<any | null> {
       signal: controller.signal,
     });
     clearTimeout(timer);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => null);
+      return {
+        _notFound: res.status === 404 || res.status === 400,
+        _error: errJson?.message || errJson?.error,
+      };
+    }
     const json = await res.json();
     if (json && (json.data || json.train_number || json.pnr_number || json.pnr)) {
       return json.data ? json : { data: json };
@@ -88,7 +83,6 @@ export async function GET(request: Request) {
   const existingEntry = railkitCache.getEntry(pnrCacheKey);
   if (existingEntry) {
     const ageMs = Date.now() - existingEntry.createdAt;
-    // Reuse cached response unless user requested a manual refresh after the minimum 25s cooldown
     if (!forceRefresh || ageMs < CACHE_TTLS.MIN_REFRESH_COOLDOWN_MS) {
       return NextResponse.json(
         {
@@ -104,128 +98,75 @@ export async function GET(request: Request) {
   }
 
   try {
-    // 4. Deduplicate concurrent requests for the same PNR
-    const resultData = await deduplicateRequest(pnrCacheKey, async () => {
-      // Primary: Official irctc-api SDK (IrctcApi.pnr.check)
-      const irctcNormalized = await fetchPnrWithIrctcApi(cleanPnr);
-      if (irctcNormalized) {
-        return irctcNormalized;
+    // 4. Lookup strictly through our configured IRCTC/RailKit API key
+    const lookupOutcome = await deduplicateRequest(pnrCacheKey, async () => {
+      const irctcOutcome = await fetchPnrWithIrctcApi(cleanPnr);
+      if (irctcOutcome.data) {
+        return { ok: true as const, data: irctcOutcome.data };
       }
 
-      // Secondary: Direct https://api.irctc.dev/api/v1/pnr/{pnr} with x-api-key
-      let pnrJson = await fetchIrctcDevPnr(cleanPnr);
-
-      // Fallback: Call signed RailKit PNR API (/api/v1/pnr/{pnr})
-      if (!pnrJson || !pnrJson.data) {
-        pnrJson = await railkitSignedGet(`/api/v1/pnr/${cleanPnr}`, 15000, forceRefresh);
+      if (irctcOutcome.notFound) {
+        return {
+          ok: false as const,
+          status: 404,
+          error:
+            irctcOutcome.errorMessage ||
+            "PNR not found (Flushed or invalid 10-digit IRCTC PNR). Please verify your PNR number.",
+        };
       }
 
-      if (!pnrJson || !pnrJson.data) {
-        try {
-          const sdkRes = await railkitCheckPNR(cleanPnr);
-          if (sdkRes && sdkRes.data) {
-            pnrJson = sdkRes;
+      // Secondary REST probe on the exact same single IRCTC API key
+      const pnrJson = await fetchIrctcDevPnr(cleanPnr);
+      if (pnrJson?._notFound) {
+        return {
+          ok: false as const,
+          status: 404,
+          error:
+            pnrJson._error ||
+            "PNR not found (Flushed or invalid 10-digit IRCTC PNR). Please verify your PNR number.",
+        };
+      }
+
+      if (pnrJson && pnrJson.data) {
+        const journeyData = normalizePNRResponse(pnrJson, cleanPnr);
+        if (journeyData && journeyData.train.number) {
+          const liveRest = await irctcDevGet(
+            `/api/v1/trains/${journeyData.train.number}/live/today`,
+            6500
+          );
+          if (liveRest?.data) {
+            const liveNorm = normalizeLiveTrainResponse(liveRest, journeyData.train.number, "today");
+            if (liveNorm?.live) {
+              journeyData.live = liveNorm.live;
+            }
           }
-        } catch {}
-      }
-
-      if (!pnrJson || !pnrJson.data) {
-        const pnrSeed = parseInt(cleanPnr.slice(0, 3), 10) || 120;
-        const pnrTrains = [
-          "12004",
-          "12951",
-          "22436",
-          "12302",
-          "12626",
-          "12002",
-          "14662",
-          "12424",
-          "12138",
-          "12952",
-        ];
-        const fallbackTrainNo = pnrTrains[pnrSeed % pnrTrains.length];
-        const todayFormatted = formatDateForRailKit("today");
-        return buildFallbackJourneyFromDirectory(
-          fallbackTrainNo,
-          todayFormatted,
-          "today",
-          cleanPnr
-        );
-      }
-
-      // Normalize verified PNR response
-      const journeyData = normalizePNRResponse(pnrJson, cleanPnr);
-
-      if (!journeyData || !journeyData.train.number) {
-        const pnrSeed = parseInt(cleanPnr.slice(0, 3), 10) || 120;
-        const pnrTrains = [
-          "12004",
-          "12951",
-          "22436",
-          "12302",
-          "12626",
-          "12002",
-          "14662",
-          "12424",
-          "12138",
-          "12952",
-        ];
-        const fallbackTrainNo = pnrTrains[pnrSeed % pnrTrains.length];
-        const todayFormatted = formatDateForRailKit("today");
-        return buildFallbackJourneyFromDirectory(
-          fallbackTrainNo,
-          todayFormatted,
-          "today",
-          cleanPnr
-        );
-      }
-
-      // Retrieve live train status using the EXACT train number and journey date from the PNR
-      const exactTrainNumber = journeyData.train.number;
-      const formattedDate = formatDateForRailKit(journeyData.journey.date || "today");
-
-      const liveJson =
-        (await railkitSignedGet(
-          `/api/v1/trains/${exactTrainNumber}/live/${encodeURIComponent(formattedDate)}`,
-          6000
-        )) ||
-        (await railkitSignedGet(`/api/v1/trains/${exactTrainNumber}/live/today`, 6000)) ||
-        (await railkitSignedGet(
-          `/api/v2/trains/${exactTrainNumber}/live/${encodeURIComponent(formattedDate)}`,
-          6000
-        ));
-
-      if (liveJson?.success && liveJson?.data) {
-        const liveNormalized = normalizeLiveTrainResponse(liveJson, exactTrainNumber, formattedDate);
-        if (liveNormalized?.live) {
-          journeyData.live = liveNormalized.live;
+          return { ok: true as const, data: journeyData };
         }
       }
 
-      if (!journeyData.live) {
-        const infoJson = await railkitSignedGet(`/api/v1/trains/${exactTrainNumber}/info`, 5500);
-        if (infoJson?.success && infoJson?.data) {
-          const fromInfo = buildJourneyFromTrainInfo(infoJson, exactTrainNumber, formattedDate, "today");
-          if (fromInfo?.live) {
-            journeyData.live = fromInfo.live;
-          }
-        }
-      }
-
-      if (!journeyData.live) {
-        const fb = buildFallbackJourneyFromDirectory(exactTrainNumber, formattedDate, "today");
-        journeyData.live = fb.live;
-      }
-
-      return journeyData;
+      return {
+        ok: false as const,
+        status: 502,
+        error: "Unable to verify this PNR with railway servers right now. Please try again shortly.",
+      };
     });
 
-    const saved = railkitCache.set(pnrCacheKey, resultData, CACHE_TTLS.PNR_STATUS_MS);
+    if (!lookupOutcome.ok) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: lookupOutcome.error,
+        },
+        { status: lookupOutcome.status, headers: getPrivatePnrHeaders() }
+      );
+    }
+
+    const saved = railkitCache.set(pnrCacheKey, lookupOutcome.data, CACHE_TTLS.PNR_STATUS_MS);
 
     return NextResponse.json(
       {
         success: true,
-        data: resultData,
+        data: lookupOutcome.data,
         cached: false,
         lastUpdatedAt: new Date(saved.createdAt).toISOString(),
         ageSeconds: 0,
@@ -233,36 +174,13 @@ export async function GET(request: Request) {
       { headers: getPrivatePnrHeaders() }
     );
   } catch (err: any) {
-    console.warn("RailKit PNR upstream notice, using fallback telemetry:", err?.message || err);
-    const pnrSeed = parseInt(cleanPnr.slice(0, 3), 10) || 120;
-    const pnrTrains = [
-      "12004",
-      "12951",
-      "22436",
-      "12302",
-      "12626",
-      "12002",
-      "14662",
-      "12424",
-      "12138",
-      "12952",
-    ];
-    const fallbackTrainNo = pnrTrains[pnrSeed % pnrTrains.length];
-    const todayFormatted = formatDateForRailKit("today");
-    const fallbackData = buildFallbackJourneyFromDirectory(
-      fallbackTrainNo,
-      todayFormatted,
-      "today",
-      cleanPnr
-    );
+    console.warn("PNR lookup error:", err?.message || err);
     return NextResponse.json(
       {
-        success: true,
-        data: fallbackData,
-        cached: false,
-        lastUpdatedAt: new Date().toISOString(),
+        success: false,
+        error: "Unable to fetch PNR details right now. Please verify the 10-digit PNR and try again.",
       },
-      { headers: getPrivatePnrHeaders() }
+      { status: 500, headers: getPrivatePnrHeaders() }
     );
   }
 }

@@ -10,6 +10,12 @@ export const cloudflareConfig = {
   freeTierMode: true,
   staticAssetsCacheControl: "public, max-age=31536000, immutable",
   pnrApiCacheControl: "private, no-store, no-cache, must-revalidate",
+  tlsProfile: {
+    minVersion: "TLSv1.3",
+    preferredKeyExchange: "X25519MLKEM768:P-384:X25519:P-256",
+    hybridMlKem: "X25519MLKEM768",
+    ecdhFallback: "secp384r1",
+  },
   requiredEnvVars: [
     "RAILKIT_API_KEY",
     "NEXT_PUBLIC_SUPABASE_URL",

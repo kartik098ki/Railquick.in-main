@@ -6,6 +6,8 @@
     "dev": "next dev --webpack -p 3000",
     "build": "next build --webpack && node scripts/prepare-cloudflare.mjs",
     "start": "next start",
+    "start:tls": "node scripts/start-tls.mjs",
+    "verify:tls": "node scripts/verify-tls.mjs",
     "lint": "eslint .",
     "preview:cf": "npx wrangler dev",
     "db:push": "prisma db push",

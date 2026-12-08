@@ -13,8 +13,10 @@ import {
   getUpstreamPathTtlMs,
 } from "@/lib/railkitCacheAndLimiter";
 
+import { PRIMARY_RAILKIT_KEY } from "@/lib/railkitClient";
+
 const API_KEY =
-  process.env.RAILKIT_API_KEY || "re_live_74e047717a01dad1839dcf2e981ea3c7";
+  process.env.RAILKIT_API_KEY || PRIMARY_RAILKIT_KEY;
 
 try {
   configure(API_KEY);

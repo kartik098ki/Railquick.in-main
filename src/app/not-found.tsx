@@ -68,15 +68,15 @@ export default function NotFound() {
             </Link>
 
             <Link
-              href="/test-phase"
-              className="p-4 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all flex items-center gap-3 group"
+              href="/cities"
+              className="p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all flex items-center gap-3 group"
             >
-              <div className="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
                 <Rocket className="w-5 h-5 text-slate-700 group-hover:text-white" />
               </div>
               <div>
-                <div className="text-sm font-bold text-slate-900">Test Phase</div>
-                <div className="text-xs text-slate-500">Live Delivery Pilot &amp; Results</div>
+                <div className="text-sm font-bold text-slate-900">Cities &amp; Stations</div>
+                <div className="text-xs text-slate-500">ANVT Live &amp; New Delhi Stations</div>
               </div>
             </Link>
           </div>

@@ -30,6 +30,38 @@ const PRIVATE_PNR_HEADERS: Record<string, string> = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
+const EDGE_SECURITY_HEADERS: Record<string, string> = {
+  "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-DNS-Prefetch-Control": "on",
+  "X-TLS-Key-Exchange": "X25519MLKEM768, P-384",
+};
+
+const IMMUTABLE_ASSET_PREFIXES = ["/_next/static/", "/images/", "/videos/", "/reels/"];
+
+function withEdgeBoostHeaders(response: Response, pathname: string): Response {
+  const headers = new Headers(response.headers);
+  Object.entries(EDGE_SECURITY_HEADERS).forEach(([k, v]) => {
+    if (!headers.has(k)) headers.set(k, v);
+  });
+
+  if (IMMUTABLE_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (headers.get("content-type")?.includes("text/html")) {
+    headers.append("Link", "</images/logo-full.png>; rel=preload; as=image");
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx?: any): Promise<Response> {
     // Populate process.env secrets from Cloudflare Worker env bindings if available
@@ -274,7 +306,7 @@ export default {
       // 1. Try fetching exact asset / page directly
       const assetResponse = await env.ASSETS.fetch(request);
       if (assetResponse.status !== 404) {
-        return assetResponse;
+        return withEdgeBoostHeaders(assetResponse, pathname);
       }
 
       // 2. Clean URL fallback (e.g. /about -> /about.html or /about/index.html)
@@ -283,14 +315,14 @@ export default {
         const htmlRequest = new Request(new URL(cleanPathHtml, request.url).toString(), request);
         const htmlResponse = await env.ASSETS.fetch(htmlRequest);
         if (htmlResponse.status !== 404) {
-          return htmlResponse;
+          return withEdgeBoostHeaders(htmlResponse, pathname);
         }
 
         const indexPathHtml = `${pathname.replace(/\/$/, "")}/index.html`;
         const indexRequest = new Request(new URL(indexPathHtml, request.url).toString(), request);
         const indexResponse = await env.ASSETS.fetch(indexRequest);
         if (indexResponse.status !== 404) {
-          return indexResponse;
+          return withEdgeBoostHeaders(indexResponse, pathname);
         }
       }
 
@@ -298,14 +330,17 @@ export default {
       const notFoundRequest = new Request(new URL("/404.html", request.url).toString(), request);
       const notFoundResponse = await env.ASSETS.fetch(notFoundRequest);
       if (notFoundResponse.status !== 404) {
-        return new Response(notFoundResponse.body, {
-          status: 404,
-          statusText: "Not Found",
-          headers: notFoundResponse.headers,
-        });
+        return withEdgeBoostHeaders(
+          new Response(notFoundResponse.body, {
+            status: 404,
+            statusText: "Not Found",
+            headers: notFoundResponse.headers,
+          }),
+          pathname
+        );
       }
 
-      return assetResponse;
+      return withEdgeBoostHeaders(assetResponse, pathname);
     }
 
     // Fallback if no ASSETS binding is present

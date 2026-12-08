@@ -58,9 +58,9 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  --primary: #16a34a;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
+  --secondary: #f0fdf4;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
@@ -69,7 +69,7 @@
   --destructive: #ef4444;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #2563eb;
+  --ring: #16a34a;
   --chart-1: #2563eb;
   --chart-2: #f97316;
   --chart-3: #22c55e;
@@ -165,15 +165,18 @@
   background: #94a3b8;
 }
 
-/* Smooth Scroll */
+/* Smooth Scroll & App-Like Mobile Feel (no pinch/overscroll glitches) */
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  overscroll-behavior-x: none;
+  -webkit-tap-highlight-color: transparent;
   width: 100%;
 }
 
 body {
   overflow-x: hidden;
+  overscroll-behavior-x: none;
   width: 100%;
   position: relative;
 }
@@ -785,6 +788,57 @@ section {
   }
 }
 
+@keyframes hero-kenburns {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+.animate-hero-kenburns {
+  animation: hero-kenburns 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes rq-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-33.333333%, 0, 0);
+  }
+}
+
+@keyframes rq-marquee-right {
+  0% {
+    transform: translate3d(-33.333333%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-rq-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: rq-marquee-left 48s linear infinite;
+  will-change: transform;
+}
+
+.animate-rq-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: rq-marquee-right 52s linear infinite;
+  will-change: transform;
+}
+
+.marquee-pause-hover:hover .animate-rq-marquee-left,
+.marquee-pause-hover:hover .animate-rq-marquee-right {
+  animation-play-state: paused;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
 
@@ -796,4 +850,42 @@ section {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@keyframes railquick-ticker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-railquick-ticker {
+  display: flex;
+  width: max-content;
+  animation: railquick-ticker 28s linear infinite;
+  will-change: transform;
+}
+
+/* Subtle video-like smooth Ken-Burns card pan for station showcase cards */
+@keyframes rq-card-motion {
+  0% {
+    transform: scale(1.0) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.0) translate3d(0, 0, 0);
+  }
+}
+
+.animate-rq-card-motion {
+  animation: rq-card-motion 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-railquick-ticker:hover {
+  animation-play-state: paused;
 }

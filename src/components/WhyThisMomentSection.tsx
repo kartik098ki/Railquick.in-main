@@ -1,0 +1,90 @@
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+
+const REASONS = [
+  {
+    sticker: "/images/sticker-no-overpricing.png",
+    alt: "Zero overpricing printed MRP sticker",
+    shortLine: "Zero coach markup, fair retail rate",
+    boldPart: "No Overpricing",
+  },
+  {
+    sticker: "/images/sticker-no-platform-rush.png",
+    alt: "Relaxed passenger seated inside train coach sticker",
+    shortLine: "Stay seated while we run your order",
+    boldPart: "Zero Platform Rush",
+  },
+  {
+    sticker: "/images/sticker-sealed-pack.png",
+    alt: "Tamper-sealed kraft parcel verified shield sticker",
+    shortLine: "Factory-sealed brands in kraft packs",
+    boldPart: "Genuine Quality",
+  },
+];
+
+export default function WhyThisMomentSection() {
+  return (
+    <section className="pt-12 pb-10 sm:pt-18 sm:pb-14 bg-white rounded-t-[28px] sm:rounded-t-[44px] -mt-4 relative overflow-hidden">
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
+        {/* Clean Editorial Header */}
+        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-2.5">
+            <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] text-[#15803d] leading-none">
+              WHY CHOOSE US
+            </p>
+            <span className="text-slate-300">·</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f0fdf4] border border-emerald-200/90 text-[10.5px] sm:text-[11px] font-black text-[#0f172a] tracking-tight">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+              23M+ passengers travel every day
+            </span>
+          </div>
+          <h2 className="text-[25px] sm:text-4xl lg:text-[44px] font-black text-[#09090b] tracking-[-0.035em] leading-[1.08]">
+            Solved for{" "}
+            <span className="text-[#16a34a] font-serif italic font-bold">
+              Real Train Struggles
+            </span>
+          </h2>
+          <p className="mt-2.5 text-[12px] sm:text-[15px] text-slate-600 font-medium leading-relaxed max-w-xl mx-auto">
+            Brief station halts leave no safe time to step out for{" "}
+            <strong className="font-black text-[#09090b]">water, meds, or a charger</strong>{" "}
+            — RailQuick hands them right to your berth at{" "}
+            <strong className="font-black text-[#15803d]">100% MRP</strong>.
+          </p>
+        </div>
+
+        {/* Always 1 Horizontal Row (grid-cols-3) on BOTH Mobile & Desktop */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-5 items-stretch">
+          {REASONS.map((item, i) => (
+            <motion.div
+              key={item.boldPart}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: i * 0.06 }}
+              className="group bg-[#fafcf9] rounded-[18px] sm:rounded-[26px] border border-slate-200/80 px-2 py-3.5 sm:p-6 shadow-[0_6px_20px_rgba(15,23,42,0.035)] hover:shadow-[0_18px_38px_rgba(22,163,74,0.12)] hover:border-emerald-300 transition-all flex flex-col items-center justify-between text-center"
+            >
+              <div className="h-[60px] sm:h-[112px] flex items-center justify-center mb-2 sm:mb-4">
+                <img
+                  src={item.sticker}
+                  alt={item.alt}
+                  className="max-h-full w-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_14px_rgba(15,23,42,0.08)]"
+                />
+              </div>
+
+              <div className="leading-tight">
+                <p className="text-[10.5px] sm:text-[15.5px] font-black text-[#09090b] tracking-tight">
+                  {item.boldPart}
+                </p>
+                <p className="text-[8.8px] sm:text-xs text-slate-500 font-semibold mt-1 leading-snug">
+                  {item.shortLine}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

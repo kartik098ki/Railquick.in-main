@@ -32,7 +32,7 @@ var __toESM = (mod, isNodeMode, target) => {
 };
 var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/i18n/detect-domain-locale.js
+// node_modules/next/dist/shared/lib/i18n/detect-domain-locale.js
 var require_detect_domain_locale = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -58,7 +58,7 @@ var require_detect_domain_locale = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/remove-trailing-slash.js
+// node_modules/next/dist/shared/lib/router/utils/remove-trailing-slash.js
 var require_remove_trailing_slash = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -74,7 +74,7 @@ var require_remove_trailing_slash = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/parse-path.js
+// node_modules/next/dist/shared/lib/router/utils/parse-path.js
 var require_parse_path = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -104,7 +104,7 @@ var require_parse_path = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/add-path-prefix.js
+// node_modules/next/dist/shared/lib/router/utils/add-path-prefix.js
 var require_add_path_prefix = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -125,7 +125,7 @@ var require_add_path_prefix = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/add-path-suffix.js
+// node_modules/next/dist/shared/lib/router/utils/add-path-suffix.js
 var require_add_path_suffix = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -146,7 +146,7 @@ var require_add_path_suffix = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/path-has-prefix.js
+// node_modules/next/dist/shared/lib/router/utils/path-has-prefix.js
 var require_path_has_prefix = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -167,7 +167,7 @@ var require_path_has_prefix = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/add-locale.js
+// node_modules/next/dist/shared/lib/router/utils/add-locale.js
 var require_add_locale = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -194,7 +194,7 @@ var require_add_locale = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/format-next-pathname-info.js
+// node_modules/next/dist/shared/lib/router/utils/format-next-pathname-info.js
 var require_format_next_pathname_info = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -222,7 +222,7 @@ var require_format_next_pathname_info = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/get-hostname.js
+// node_modules/next/dist/shared/lib/get-hostname.js
 var require_get_hostname = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -245,7 +245,7 @@ var require_get_hostname = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/i18n/normalize-locale-path.js
+// node_modules/next/dist/shared/lib/i18n/normalize-locale-path.js
 var require_normalize_locale_path = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -288,7 +288,7 @@ var require_normalize_locale_path = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/remove-path-prefix.js
+// node_modules/next/dist/shared/lib/router/utils/remove-path-prefix.js
 var require_remove_path_prefix = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -312,7 +312,7 @@ var require_remove_path_prefix = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/router/utils/get-next-pathname-info.js
+// node_modules/next/dist/shared/lib/router/utils/get-next-pathname-info.js
 var require_get_next_pathname_info = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -361,7 +361,7 @@ var require_get_next_pathname_info = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/next-url.js
+// node_modules/next/dist/server/web/next-url.js
 var require_next_url = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -558,7 +558,7 @@ var require_next_url = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/lib/constants.js
+// node_modules/next/dist/lib/constants.js
 var require_constants = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -873,7 +873,7 @@ var require_constants = __commonJS(function(exports) {
   };
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/utils.js
+// node_modules/next/dist/server/web/utils.js
 var require_utils = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1011,7 +1011,7 @@ var require_utils = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/error.js
+// node_modules/next/dist/server/web/error.js
 var require_error = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1065,7 +1065,7 @@ var require_error = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/compiled/@edge-runtime/cookies/index.js
+// node_modules/next/dist/compiled/@edge-runtime/cookies/index.js
 var require_cookies = __commonJS(function(exports, module) {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -1356,7 +1356,7 @@ var require_cookies = __commonJS(function(exports, module) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/cookies.js
+// node_modules/next/dist/server/web/spec-extension/cookies.js
 var require_cookies2 = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1382,7 +1382,7 @@ var require_cookies2 = __commonJS(function(exports) {
   var _cookies = require_cookies();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/request.js
+// node_modules/next/dist/server/web/spec-extension/request.js
 var require_request = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1469,7 +1469,7 @@ var require_request = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/adapters/reflect.js
+// node_modules/next/dist/server/web/spec-extension/adapters/reflect.js
 var require_reflect = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1501,7 +1501,7 @@ var require_reflect = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/response.js
+// node_modules/next/dist/server/web/spec-extension/response.js
 var require_response = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1637,7 +1637,7 @@ var require_response = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/image-response.js
+// node_modules/next/dist/server/web/spec-extension/image-response.js
 var require_image_response = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1657,9 +1657,9 @@ var require_image_response = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/compiled/ua-parser-js/ua-parser.js
+// node_modules/next/dist/compiled/ua-parser-js/ua-parser.js
 var require_ua_parser = __commonJS(function(exports, module) {
-  var __dirname = "/Users/kartikguleria/Downloads/Railquick-4.in-main-main/node_modules/next/dist/compiled/ua-parser-js";
+  var __dirname = "/Users/kartikguleria/Downloads/kartikguleria/Railquick.in-main/node_modules/next/dist/compiled/ua-parser-js";
   (() => {
     var i = { 226: function(i, e) {
       (function(o, a) {
@@ -1882,7 +1882,7 @@ var require_ua_parser = __commonJS(function(exports, module) {
   })();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/user-agent.js
+// node_modules/next/dist/server/web/spec-extension/user-agent.js
 var require_user_agent = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1925,7 +1925,7 @@ var require_user_agent = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/web/spec-extension/url-pattern.js
+// node_modules/next/dist/server/web/spec-extension/url-pattern.js
 var require_url_pattern = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -1939,7 +1939,7 @@ var require_url_pattern = __commonJS(function(exports) {
   var GlobalURLPattern = typeof URLPattern === "undefined" ? undefined : URLPattern;
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/async-local-storage.js
+// node_modules/next/dist/server/app-render/async-local-storage.js
 var require_async_local_storage = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2011,7 +2011,7 @@ var require_async_local_storage = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/work-async-storage-instance.js
+// node_modules/next/dist/server/app-render/work-async-storage-instance.js
 var require_work_async_storage_instance = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2026,7 +2026,7 @@ var require_work_async_storage_instance = __commonJS(function(exports) {
   var workAsyncStorageInstance = (0, _asynclocalstorage.createAsyncLocalStorage)();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/work-async-storage.external.js
+// node_modules/next/dist/server/app-render/work-async-storage.external.js
 var require_work_async_storage_external = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2040,7 +2040,7 @@ var require_work_async_storage_external = __commonJS(function(exports) {
   var _workasyncstorageinstance = require_work_async_storage_instance();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/after/after.js
+// node_modules/next/dist/server/after/after.js
 var require_after = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2066,7 +2066,7 @@ var require_after = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/after/index.js
+// node_modules/next/dist/server/after/index.js
 var require_after2 = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2087,7 +2087,7 @@ var require_after2 = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/work-unit-async-storage-instance.js
+// node_modules/next/dist/server/app-render/work-unit-async-storage-instance.js
 var require_work_unit_async_storage_instance = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2102,7 +2102,7 @@ var require_work_unit_async_storage_instance = __commonJS(function(exports) {
   var workUnitAsyncStorageInstance = (0, _asynclocalstorage.createAsyncLocalStorage)();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/client/components/app-router-headers.js
+// node_modules/next/dist/client/components/app-router-headers.js
 var require_app_router_headers = __commonJS(function(exports, module) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2209,7 +2209,7 @@ var require_app_router_headers = __commonJS(function(exports, module) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/invariant-error.js
+// node_modules/next/dist/shared/lib/invariant-error.js
 var require_invariant_error = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2229,7 +2229,7 @@ var require_invariant_error = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/work-unit-async-storage.external.js
+// node_modules/next/dist/server/app-render/work-unit-async-storage.external.js
 var require_work_unit_async_storage_external = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -2453,7 +2453,7 @@ var require_work_unit_async_storage_external = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/react/cjs/react.development.js
+// node_modules/react/cjs/react.development.js
 var require_react_development = __commonJS(function(exports, module) {
   (function() {
     function defineDeprecationWarning(methodName, info) {
@@ -3271,12 +3271,12 @@ See https://react.dev/link/invalid-hook-call for tips about how to debug and fix
     exports.useTransition = function() {
       return resolveDispatcher().useTransition();
     };
-    exports.version = "19.2.3";
+    exports.version = "19.2.4";
     typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ !== "undefined" && typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop === "function" && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
   })();
 });
 
-// ../Railquick-4.in-main-main/node_modules/react/index.js
+// node_modules/react/index.js
 var require_react = __commonJS(function(exports, module) {
   var react_development = __toESM(require_react_development());
   if (false) {} else {
@@ -3284,7 +3284,7 @@ var require_react = __commonJS(function(exports, module) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/client/components/hooks-server-context.js
+// node_modules/next/dist/client/components/hooks-server-context.js
 var require_hooks_server_context = __commonJS(function(exports, module) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -3324,7 +3324,7 @@ var require_hooks_server_context = __commonJS(function(exports, module) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/client/components/static-generation-bailout.js
+// node_modules/next/dist/client/components/static-generation-bailout.js
 var require_static_generation_bailout = __commonJS(function(exports, module) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -3364,7 +3364,7 @@ var require_static_generation_bailout = __commonJS(function(exports, module) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/dynamic-rendering-utils.js
+// node_modules/next/dist/server/dynamic-rendering-utils.js
 var require_dynamic_rendering_utils = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -3441,7 +3441,7 @@ var require_dynamic_rendering_utils = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/lib/framework/boundary-constants.js
+// node_modules/next/dist/lib/framework/boundary-constants.js
 var require_boundary_constants = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -3473,7 +3473,7 @@ var require_boundary_constants = __commonJS(function(exports) {
   var ROOT_LAYOUT_BOUNDARY_NAME = "__next_root_layout_boundary__";
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/lib/scheduler.js
+// node_modules/next/dist/lib/scheduler.js
 var require_scheduler = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -3527,7 +3527,7 @@ var require_scheduler = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/lazy-dynamic/bailout-to-csr.js
+// node_modules/next/dist/shared/lib/lazy-dynamic/bailout-to-csr.js
 var require_bailout_to_csr = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -3562,7 +3562,7 @@ var require_bailout_to_csr = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/dynamic-rendering.js
+// node_modules/next/dist/server/app-render/dynamic-rendering.js
 var require_dynamic_rendering = __commonJS(function(exports) {
   var react = __toESM(require_react());
   Object.defineProperty(exports, "__esModule", {
@@ -4213,7 +4213,7 @@ ${stack}`;
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/after-task-async-storage-instance.js
+// node_modules/next/dist/server/app-render/after-task-async-storage-instance.js
 var require_after_task_async_storage_instance = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -4228,7 +4228,7 @@ var require_after_task_async_storage_instance = __commonJS(function(exports) {
   var afterTaskAsyncStorageInstance = (0, _asynclocalstorage.createAsyncLocalStorage)();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/after-task-async-storage.external.js
+// node_modules/next/dist/server/app-render/after-task-async-storage.external.js
 var require_after_task_async_storage_external = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -4242,7 +4242,7 @@ var require_after_task_async_storage_external = __commonJS(function(exports) {
   var _aftertaskasyncstorageinstance = require_after_task_async_storage_instance();
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/request/utils.js
+// node_modules/next/dist/server/request/utils.js
 var require_utils2 = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -4290,7 +4290,7 @@ var require_utils2 = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/shared/lib/promise-with-resolvers.js
+// node_modules/next/dist/shared/lib/promise-with-resolvers.js
 var require_promise_with_resolvers = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -4316,7 +4316,7 @@ var require_promise_with_resolvers = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/app-render/staged-rendering.js
+// node_modules/next/dist/server/app-render/staged-rendering.js
 var require_staged_rendering = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -4539,7 +4539,7 @@ var require_staged_rendering = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/dist/server/request/connection.js
+// node_modules/next/dist/server/request/connection.js
 var require_connection = __commonJS(function(exports) {
   Object.defineProperty(exports, "__esModule", {
     value: true
@@ -4631,7 +4631,7 @@ var require_connection = __commonJS(function(exports) {
   }
 });
 
-// ../Railquick-4.in-main-main/node_modules/next/server.js
+// node_modules/next/server.js
 var require_server = __commonJS(function(exports, module) {
   var serverExports = {
     NextRequest: require_request().NextRequest,
@@ -4654,6 +4654,295 @@ var require_server = __commonJS(function(exports, module) {
   exports.connection = serverExports.connection;
 });
 
+// node_modules/irctc-api/errors.js
+var require_errors = __commonJS(function(exports, module) {
+  class IrctcApiError extends Error {
+    constructor(message, status = 500, data = null, code = "IRCTC_API_ERROR") {
+      super(message);
+      this.name = "IrctcApiError";
+      this.status = status;
+      this.data = data;
+      this.code = code;
+      Error.captureStackTrace(this, this.constructor);
+    }
+  }
+
+  class AuthenticationError extends IrctcApiError {
+    constructor(message = "Invalid or missing API key", data = null) {
+      super(message, 401, data, "AUTHENTICATION_ERROR");
+      this.name = "AuthenticationError";
+    }
+  }
+
+  class NotFoundError extends IrctcApiError {
+    constructor(message = "Resource not found", data = null) {
+      super(message, 404, data, "NOT_FOUND");
+      this.name = "NotFoundError";
+    }
+  }
+
+  class RateLimitError extends IrctcApiError {
+    constructor(message = "Rate limit exceeded. Please wait.", data = null) {
+      super(message, 429, data, "RATE_LIMIT_EXCEEDED");
+      this.name = "RateLimitError";
+    }
+  }
+
+  class TimeoutError extends IrctcApiError {
+    constructor(message = "Request timed out", data = null) {
+      super(message, 504, data, "REQUEST_TIMEOUT");
+      this.name = "TimeoutError";
+    }
+  }
+  module.exports = {
+    IrctcApiError,
+    AuthenticationError,
+    NotFoundError,
+    RateLimitError,
+    TimeoutError
+  };
+});
+
+// node_modules/irctc-api/index.js
+var require_irctc_api = __commonJS(function(exports, module) {
+  var {
+    IrctcApiError,
+    AuthenticationError,
+    NotFoundError,
+    RateLimitError,
+    TimeoutError
+  } = require_errors();
+
+  class IrctcApi {
+    constructor(options = {}) {
+      this.apiKey = options.apiKey || process.env.IRCTC_API_KEY || null;
+      this.baseUrl = (options.baseUrl || process.env.IRCTC_API_BASE_URL || "https://api.irctc.dev").replace(/\/+$/, "");
+      this.timeout = options.timeout || 30000;
+      this.customHeaders = options.headers || {};
+      this.trains = {
+        search: async (params) => {
+          if (!params || !params.from || !params.to) {
+            throw new IrctcApiError('Both "from" and "to" station codes are required for train search.', 400);
+          }
+          const query = {
+            from: params.from.toUpperCase(),
+            to: params.to.toUpperCase()
+          };
+          if (params.date)
+            query.date = params.date;
+          const res = await this._request("GET", "/api/v1/trains/search", { query });
+          return res.data || [];
+        },
+        searchByName: async (name) => {
+          if (!name || String(name).trim().length < 2) {
+            return [];
+          }
+          const res = await this._request("GET", "/api/v1/trains/search/name", {
+            query: { name: String(name).trim() }
+          });
+          return res.data || [];
+        },
+        getSchedule: async (trainNo) => {
+          if (!trainNo) {
+            throw new IrctcApiError("Train number is required.", 400);
+          }
+          const res = await this._request("GET", `/api/v1/trains/${encodeURIComponent(trainNo)}`);
+          return res.data;
+        },
+        getFare: async (trainNo, params = {}) => {
+          if (!trainNo) {
+            throw new IrctcApiError("Train number is required for fare calculation.", 400);
+          }
+          if (!params || !params.from || !params.to) {
+            throw new IrctcApiError('Both "from" and "to" station codes are required for fare calculation.', 400);
+          }
+          const query = {
+            from: params.from.toUpperCase(),
+            to: params.to.toUpperCase(),
+            class: params.class || "all",
+            quota: params.quota || "GN"
+          };
+          const res = await this._request("GET", `/api/v1/trains/${encodeURIComponent(trainNo)}/fare`, { query });
+          return res;
+        },
+        getCancelledTrains: async () => {
+          const res = await this._request("GET", "/api/v1/trains/cancelled");
+          return res;
+        },
+        getAvailability: async (trainNo, params = {}) => {
+          if (!trainNo) {
+            throw new IrctcApiError("Train number is required for seat availability check.", 400);
+          }
+          if (!params || !params.from || !params.to) {
+            throw new IrctcApiError('Both "from" and "to" station codes are required for seat availability check.', 400);
+          }
+          const query = {
+            from: params.from.toUpperCase(),
+            to: params.to.toUpperCase(),
+            date: params.date || "",
+            class: params.class || "3A",
+            quota: params.quota || "GN"
+          };
+          const res = await this._request("GET", `/api/v1/trains/${encodeURIComponent(trainNo)}/availability`, { query });
+          return res;
+        },
+        getChartVacant: async (trainNo, params = {}) => {
+          if (!trainNo) {
+            throw new IrctcApiError("Train number is required for chart vacant query.", 400);
+          }
+          if (!params || !params.boardingStation) {
+            throw new IrctcApiError('"boardingStation" is required for chart vacant query.', 400);
+          }
+          const query = {
+            boardingStation: params.boardingStation.toUpperCase(),
+            date: params.date || "",
+            class: params.class || "ALL"
+          };
+          const res = await this._request("GET", `/api/v1/trains/${encodeURIComponent(trainNo)}/chart-vacant`, { query });
+          return res;
+        }
+      };
+      this.stations = {
+        search: async (query) => {
+          if (!query || String(query).trim().length < 2) {
+            return [];
+          }
+          const res = await this._request("GET", "/api/v1/trains/stations", {
+            query: { q: String(query).trim() }
+          });
+          return res.data || [];
+        },
+        getTimetable: async (code, date) => {
+          if (!code) {
+            throw new IrctcApiError("Station code is required.", 400);
+          }
+          const cleanCode = encodeURIComponent(code).toUpperCase();
+          const cleanDate = date || new Date().toISOString().split("T")[0];
+          const res = await this._request("GET", `/api/v1/trains/stations/${cleanCode}/timetable/${encodeURIComponent(cleanDate)}`);
+          return res.data;
+        },
+        getByCode: async (code) => {
+          if (!code) {
+            throw new IrctcApiError("Station code is required.", 400);
+          }
+          const res = await this._request("GET", `/api/v1/trains/stations/${encodeURIComponent(code).toUpperCase()}`);
+          return res.data;
+        }
+      };
+      this.live = {
+        getStatus: async (trainNo, options = {}) => {
+          if (!trainNo) {
+            throw new IrctcApiError("Train number is required for live status.", 400);
+          }
+          const query = {};
+          if (options.date)
+            query.date = options.date;
+          const res = await this._request("GET", `/api/v1/live/${encodeURIComponent(trainNo)}`, { query });
+          return res.data;
+        },
+        getStation: async (stationCode, options = {}) => {
+          if (!stationCode) {
+            throw new IrctcApiError("Station code is required for live station board.", 400);
+          }
+          const query = {};
+          if (options.hours)
+            query.hours = options.hours;
+          if (options.toStation)
+            query.toStation = options.toStation.toUpperCase();
+          const res = await this._request("GET", `/api/v1/live/station/${encodeURIComponent(stationCode.toUpperCase())}`, { query });
+          return res;
+        }
+      };
+      this.pnr = {
+        check: async (pnrNumber) => {
+          const cleanPnr = String(pnrNumber || "").trim();
+          if (!/^\d{10}$/.test(cleanPnr)) {
+            throw new IrctcApiError("Invalid PNR. Must be exactly 10 digits.", 400);
+          }
+          const res = await this._request("GET", `/api/v1/pnr/${cleanPnr}`);
+          return res.data;
+        }
+      };
+    }
+    async health() {
+      return this._request("GET", "/health");
+    }
+    async _request(method, endpoint, options = {}) {
+      let url;
+      try {
+        url = new URL(this.baseUrl + endpoint);
+      } catch {
+        throw new IrctcApiError("Invalid API Base URL configuration.", 400);
+      }
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        throw new IrctcApiError("Security Violation: API protocol must be https: or http:", 400);
+      }
+      if (options.query) {
+        Object.entries(options.query).forEach(([k, v]) => {
+          if (v !== undefined && v !== null) {
+            url.searchParams.append(k, String(v));
+          }
+        });
+      }
+      const headers = {
+        Accept: "application/json",
+        ...this.customHeaders
+      };
+      if (this.apiKey) {
+        headers["x-api-key"] = this.apiKey;
+      }
+      const controller = new AbortController;
+      const timeoutTimer = setTimeout(() => controller.abort(), this.timeout);
+      try {
+        const response = await fetch(url.toString(), {
+          method,
+          headers,
+          signal: controller.signal
+        });
+        clearTimeout(timeoutTimer);
+        let body = null;
+        const text = await response.text();
+        try {
+          body = text ? JSON.parse(text) : {};
+        } catch (err) {
+          body = { raw: text };
+        }
+        if (!response.ok) {
+          const errMsg = body?.error || body?.message || `HTTP ${response.status} ${response.statusText}`;
+          if (response.status === 401 || response.status === 403) {
+            throw new AuthenticationError(errMsg, body);
+          }
+          if (response.status === 404) {
+            throw new NotFoundError(errMsg, body);
+          }
+          if (response.status === 429) {
+            throw new RateLimitError(errMsg, body);
+          }
+          throw new IrctcApiError(errMsg, response.status, body);
+        }
+        return body;
+      } catch (err) {
+        clearTimeout(timeoutTimer);
+        if (err.name === "AbortError") {
+          throw new TimeoutError(`Request to ${endpoint} timed out after ${this.timeout}ms`);
+        }
+        if (err instanceof IrctcApiError) {
+          throw err;
+        }
+        throw new IrctcApiError(err.message, 500);
+      }
+    }
+  }
+  module.exports = IrctcApi;
+  module.exports.IrctcApi = IrctcApi;
+  module.exports.default = IrctcApi;
+  module.exports.IrctcApiError = IrctcApiError;
+  module.exports.AuthenticationError = AuthenticationError;
+  module.exports.NotFoundError = NotFoundError;
+  module.exports.RateLimitError = RateLimitError;
+  module.exports.TimeoutError = TimeoutError;
+});
+
 // src/app/api/route.ts
 var import_server = __toESM(require_server());
 async function GET() {
@@ -4663,118 +4952,21 @@ async function GET() {
 // src/app/api/railkit/pnr/route.ts
 var import_server2 = __toESM(require_server());
 
-// ../Railquick-4.in-main-main/node_modules/railkit/index.obfuscated.js
-import { createHash, createHmac, randomBytes } from "node:crypto";
-var a0_0x5826b4 = a0_0x20dc;
-(function(_0x501499, _0x182e0f) {
-  const _0x59b5dc = a0_0x20dc, _0x3fc01f = _0x501499();
-  while (true) {
-    try {
-      const _0x124143 = parseInt(_0x59b5dc(454)) / 1 + parseInt(_0x59b5dc(443)) / 2 * (parseInt(_0x59b5dc(479)) / 3) + -parseInt(_0x59b5dc(440)) / 4 + parseInt(_0x59b5dc(470)) / 5 * (parseInt(_0x59b5dc(484)) / 6) + parseInt(_0x59b5dc(445)) / 7 * (-parseInt(_0x59b5dc(449)) / 8) + parseInt(_0x59b5dc(450)) / 9 + parseInt(_0x59b5dc(442)) / 10 * (-parseInt(_0x59b5dc(447)) / 11);
-      if (_0x124143 === _0x182e0f)
-        break;
-      else
-        _0x3fc01f["push"](_0x3fc01f["shift"]());
-    } catch (_0xc6d7fe) {
-      _0x3fc01f["push"](_0x3fc01f["shift"]());
-    }
-  }
-})(a0_0x172d, 747843);
-var _baseUrl = a0_0x5826b4(467);
-var _sdkVersion = "1";
-var _defaultSdkSigningSecret = "97c56e08b27b161124f88acd4f24d1bd50f48075f11dc23b9ea6c0bc9b2f8794";
-var _apiKey = "";
-var _sdkSigningSecret = _defaultSdkSigningSecret;
-function configure(_0x103079) {
-  const _0x13e35a = a0_0x5826b4;
-  if (!_0x103079 || typeof _0x103079 !== "string")
-    throw new Error(_0x13e35a(481));
-  _apiKey = _0x103079[_0x13e35a(486)]();
-}
-function _hashPayload(_0x1d6f3f) {
-  const _0x197f3a = a0_0x5826b4;
-  return createHash(_0x197f3a(472))[_0x197f3a(457)](_0x1d6f3f)[_0x197f3a(465)](_0x197f3a(482));
-}
-function _buildSignature({ method: _0x4b50a9, path: _0x517482, timestamp: _0x58a32a, nonce: _0x133dd7, payloadHash: _0x20be2a }) {
-  const _0x59d80b = a0_0x5826b4, _0x677db3 = [_0x4b50a9[_0x59d80b(471)](), _0x517482, _0x58a32a, _0x133dd7, _0x20be2a, _apiKey][_0x59d80b(477)](`
-`);
-  return createHmac(_0x59d80b(472), _sdkSigningSecret)[_0x59d80b(457)](_0x677db3)[_0x59d80b(465)]("hex");
-}
-function _getSdkSecurityHeaders(_0x2c1dd0, _0x9918c1, _0x24214 = "") {
-  const _0x408e9b = a0_0x5826b4, _0x5edf44 = String(Date["now"]()), _0x184536 = randomBytes(32)[_0x408e9b(468)](_0x408e9b(482)), _0x21b4d0 = _hashPayload(_0x24214), _0x1ffd8c = _buildSignature({ method: _0x2c1dd0, path: _0x9918c1, timestamp: _0x5edf44, nonce: _0x184536, payloadHash: _0x21b4d0 });
-  return { "x-irctc-sdk-ts": _0x5edf44, "x-irctc-sdk-nonce": _0x184536, "x-irctc-sdk-payload-sha256": _0x21b4d0, "x-irctc-sdk-signature": _0x1ffd8c, "x-irctc-sdk-version": _sdkVersion };
-}
-async function _get(_0x190236) {
-  const _0x5ca5f5 = a0_0x5826b4;
-  if (!_apiKey)
-    return { success: false, error: _0x5ca5f5(490) };
-  try {
-    const _0x5caf3c = _getSdkSecurityHeaders(_0x5ca5f5(446), _0x190236, ""), _0x1108f8 = await fetch("" + _baseUrl + _0x190236, { method: _0x5ca5f5(446), headers: { "x-api-key": _apiKey, Accept: _0x5ca5f5(475), ..._0x5caf3c } }), _0x2ae4c7 = await _0x1108f8[_0x5ca5f5(492)]();
-    return _0x2ae4c7 && typeof _0x2ae4c7 === _0x5ca5f5(499) && !Array[_0x5ca5f5(452)](_0x2ae4c7) && Object["defineProperty"](_0x2ae4c7, _0x5ca5f5(496), { value: _0x1108f8[_0x5ca5f5(462)], enumerable: false }), _0x2ae4c7;
-  } catch (_0x52c071) {
-    return { success: false, error: "Request failed: " + _0x52c071["message"] };
-  }
-}
-async function checkPNRStatus(_0x32251c) {
-  const _0x6c4cc = a0_0x5826b4;
-  if (!_0x32251c || typeof _0x32251c !== _0x6c4cc(493))
-    return { success: false, error: _0x6c4cc(478) };
-  const _0x350110 = _0x32251c[_0x6c4cc(486)]()[_0x6c4cc(448)](/\D/g, "");
-  if (_0x350110[_0x6c4cc(474)] !== 10)
-    return { success: false, error: "PNR number must be exactly 10 digits." };
-  return _get(_0x6c4cc(501) + _0x350110);
-}
-async function getTrainInfo(_0x34e9ea) {
-  const _0x1e004a = a0_0x5826b4;
-  if (!_0x34e9ea || typeof _0x34e9ea !== _0x1e004a(493) || _0x34e9ea[_0x1e004a(486)]()["length"] !== 5)
-    return { success: false, error: "Invalid train number. It must be a 5-character string." };
-  return _get(_0x1e004a(483) + _0x34e9ea[_0x1e004a(486)]() + _0x1e004a(459));
-}
-function a0_0x172d() {
-  const _0x3dcf9a = ["mtrrAuPSsMO", "r0vu", "ndq5ntCZm3nttwPYCa", "CMvWBgfJzq", "mtm1mJq4ofbduefbqG", "mJCZodGYnMDVsezcwq", "Aw5JBhvKzxm", "AxnbCNjHEq", "DgvZDa", "mta4oti4mfDgBND5Aa", "l2fWAs92ms9ZDgf0Aw9UCY8", "sM91CM5LEsbKyxrLigLZihjLCxvPCMvKigfUzcbTDxn0igjLigLUierelu1nlvLzwvKGzM9YBwf0lG", "DxbKyxrL", "sw52ywXPzcaNAg91CNmNihzHBhvLlIbbBgXVD2vKihzHBhvLCZOGmIWGncWGoc4", "l2LUzM8", "u3rHDgLVBIbJB2rLigLZihjLCxvPCMvKigfUzcbTDxn0igjLigeGC3rYAw5NlG", "rgf0zsbPCYbYzxf1AxjLzcbHBMqGBxvZDcbIzsbHihn0CMLUzY4", "C3rHDhvZ", "u3rHDgLVBIbUyw1Lig11C3qGy29UDgfPBIbHDcbSzwfZDcaYignOyxjHy3rLCNmU", "l2fWAs92ms9Zzwf0CY8", "zgLNzxn0", "l2fWAs92mI90CMfPBNmV", "Ahr0Chm6lY9HCgKUCMfPBgTPDc5PBG", "Dg9tDhjPBMC", "vhjHAw4GBMfTzsbTDxn0ignVBNrHAw4GyxqGBgvHC3qGmIbJAgfYywn0zxjZlG", "nJqYmZiWnvbHvgzeuG", "Dg9vChbLCKnHC2u", "C2HHmJu2", "u3rHDgLVBIbJB2rLig11C3qGyMuGms01igXLDhrLCNmGB3iGzgLNAxrZlG", "BgvUz3rO", "yxbWBgLJyxrPB24VANnVBG", "l2fWAs92ms90CMfPBNmVyMv0D2vLBI8", "AM9PBG", "ue5sig51BwjLCIbPCYbYzxf1AxjLzcbHBMqGBxvZDcbIzsbHihn0CMLUzY4", "mJu1ndqXy2znANb2", "vhjHAw4GBNvTyMvYig11C3qGyMuGzxHHy3rSEsa1igrPz2L0CY4", "w3jHAwXRAxrDignVBMzPz3vYzsGPihjLCxvPCMvZigeGDMfSAwqGqvbjigTLEsbZDhjPBMCU", "Agv4", "l2fWAs92ms90CMfPBNmV", "nMLnD0jsrq", "rgf0zsbTDxn0igjLigLUierelu1nlvLzwvKGzM9YBwf0lG", "DhjPBq", "l2XPDMuV", "l2fWAs92ms9MyxjLlW", "sw5JB21WBgv0zsbKyxrHlIbqBgvHC2uGChjVDMLKzsbHBgWGCMvXDwLYzwqGzMLLBgrZlG", "CMfPBgTPDcbPCYbUB3qGy29UzMLNDxjLzc4Gq2fSBcbJB25MAwD1CMuOyxbPs2v5ksbMAxjZDc4", "p2rHDgu9", "ANnVBG", "C3rYAw5N", "sw52ywXPzcb0CMfPBIbUDw1IzxiUieL0ig11C3qGyMuGysa1lwnOyxjHy3rLCIbZDhjPBMCU", "rgf0zsbTDxn0igjLigLUierelu1nlvLzwvKGzM9YBwf0ig9Yicj0B2rHEsiU", "C3rHDhvZq29Kzq", "l2fWAs92ms90CMfPBNmVy2fUy2vSBgvK", "Dg9KyxK", "B2jQzwn0", "l2XPDMu", "l2fWAs92ms9WBNiV", "qM90AcbMCM9TigfUzcb0BYbZDgf0Aw9UignVzgvZigfYzsbYzxf1AxjLzcbHBMqGBxvZDcbIzsbZDhjPBMDZlG", "l2HPC3rVCNKV", "nta3ndG1nLbsvNHgzW", "l3rPBwv0ywjSzq", "mtbssMvyt1q", "mKHpAKf1BG", "l2fWAs92ms90CMfPBNmVC2vHCMnOp25HBwu9"];
-  a0_0x172d = function() {
-    return _0x3dcf9a;
-  };
-  return a0_0x172d();
-}
-function a0_0x20dc(_0x4a4903, _0x36967c) {
-  _0x4a4903 = _0x4a4903 - 438;
-  const _0x172d51 = a0_0x172d();
-  let _0x20dc44 = _0x172d51[_0x4a4903];
-  if (a0_0x20dc["tjMDhe"] === undefined) {
-    var _0x3fac8c = function(_0x23ae64) {
-      const _0x2694a7 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
-      let _0x37c37c = "", _0x103079 = "";
-      for (let _0x1d6f3f = 0, _0x4b50a9, _0x517482, _0x58a32a = 0;_0x517482 = _0x23ae64["charAt"](_0x58a32a++); ~_0x517482 && (_0x4b50a9 = _0x1d6f3f % 4 ? _0x4b50a9 * 64 + _0x517482 : _0x517482, _0x1d6f3f++ % 4) ? _0x37c37c += String["fromCharCode"](255 & _0x4b50a9 >> (-2 * _0x1d6f3f & 6)) : 0) {
-        _0x517482 = _0x2694a7["indexOf"](_0x517482);
-      }
-      for (let _0x133dd7 = 0, _0x20be2a = _0x37c37c["length"];_0x133dd7 < _0x20be2a; _0x133dd7++) {
-        _0x103079 += "%" + ("00" + _0x37c37c["charCodeAt"](_0x133dd7)["toString"](16))["slice"](-2);
-      }
-      return decodeURIComponent(_0x103079);
-    };
-    a0_0x20dc["qrYVHY"] = _0x3fac8c, a0_0x20dc["swmdZu"] = {}, a0_0x20dc["tjMDhe"] = true;
-  }
-  const _0xd578ef = _0x172d51[0];
-  a0_0x20dc["VIjNHy"] !== _0xd578ef && (a0_0x20dc["swmdZu"] = {}, a0_0x20dc["VIjNHy"] = _0xd578ef);
-  const _0x48a7be = a0_0x20dc["swmdZu"][_0x4a4903];
-  return _0x48a7be === undefined ? (_0x20dc44 = a0_0x20dc["qrYVHY"](_0x20dc44), a0_0x20dc["swmdZu"][_0x4a4903] = _0x20dc44) : _0x20dc44 = _0x48a7be, _0x20dc44;
-}
-async function trackTrain(_0x19c64f, _0x5c670e) {
-  const _0x462eb6 = a0_0x5826b4;
-  if (!_0x19c64f || typeof _0x19c64f !== _0x462eb6(493) || _0x19c64f["trim"]()[_0x462eb6(474)] !== 5)
-    return { success: false, error: _0x462eb6(494) };
-  if (!_0x5c670e || typeof _0x5c670e !== _0x462eb6(493))
-    return { success: false, error: _0x462eb6(461) };
-  const _0x3ea444 = _0x5c670e["trim"]();
-  if (_0x3ea444["toLowerCase"]() !== _0x462eb6(498) && !/^\d{2}-\d{2}-\d{4}$/[_0x462eb6(453)](_0x3ea444))
-    return { success: false, error: _0x462eb6(495) };
-  return _get(_0x462eb6(483) + _0x19c64f[_0x462eb6(486)]() + _0x462eb6(487) + encodeURIComponent(_0x3ea444));
-}
-
 // src/lib/railquickAvailability.ts
-var SUPPORTED_DELIVERY_TRAINS = new Set([]);
-var SUPPORTED_DELIVERY_STATIONS = new Set([]);
+var SUPPORTED_DELIVERY_TRAINS = new Set([
+  "12505",
+  "12506",
+  "12581",
+  "12582",
+  "12487",
+  "12488",
+  "22436",
+  "14662",
+  "14661"
+]);
+var SUPPORTED_DELIVERY_STATIONS = new Set([
+  "ANVT"
+]);
 function isRailQuickAvailable(trainNumber, stationCode) {
   if (!trainNumber)
     return false;
@@ -5074,7 +5266,7 @@ var TRAIN_DIRECTORY = {
     to: { code: "SVDK", name: "Shri Mata Vaishno Devi Katra" },
     travelTime: "08:00 hrs",
     totalDistance: "655 km",
-    runningDays: "Except Tuesday",
+    runningDays: "Except Wednesday",
     stops: [
       { code: "NDLS", name: "New Delhi", halt: "Origin", arr: "--", dep: "06:00", platform: "2" },
       { code: "UMB", name: "Ambala Cantt Jn", halt: "2 min", arr: "08:10", dep: "08:12", platform: "1" },
@@ -5091,7 +5283,7 @@ var TRAIN_DIRECTORY = {
     to: { code: "NDLS", name: "New Delhi" },
     travelTime: "08:00 hrs",
     totalDistance: "655 km",
-    runningDays: "Except Tuesday",
+    runningDays: "Except Wednesday",
     stops: [
       { code: "SVDK", name: "SMVD Katra", halt: "Origin", arr: "--", dep: "15:00", platform: "1" },
       { code: "JAT", name: "Jammu Tawi", halt: "2 min", arr: "16:13", dep: "16:15", platform: "1" },
@@ -6203,107 +6395,6 @@ function normalizeLiveTrainResponse(raw, trainNumber, date) {
     live: liveTelemetry
   };
 }
-function buildJourneyFromTrainInfo(rawInfo, trainNumber, formattedDate, rawDate) {
-  const data = rawInfo?.data || rawInfo;
-  const trainInfo = data?.trainInfo;
-  const route = Array.isArray(data?.route) ? data.route : [];
-  if (!trainInfo || route.length === 0) {
-    return null;
-  }
-  const stops = route.map((stn, idx) => ({
-    code: stn.stnCode || stn.code || "",
-    name: stn.stnName || stn.name || "",
-    halt: stn.halt || (idx === 0 ? "Origin" : idx === route.length - 1 ? "Destination" : "2 min"),
-    arr: stn.arrival || "--",
-    dep: stn.departure || "--",
-    platform: String(stn.platform || "1"),
-    distanceKm: stn.distance ? parseInt(String(stn.distance), 10) : idx * 65
-  }));
-  const first = stops[0];
-  const last = stops[stops.length - 1];
-  const totalDist = last?.distanceKm || stops.length * 65;
-  const baseEntry = {
-    trainNo: String(trainInfo.train_no || trainNumber),
-    trainName: String(trainInfo.train_name || `Train ${trainNumber}`),
-    trainType: String(trainInfo.type || "Express"),
-    from: {
-      code: trainInfo.from_stn_code || first.code,
-      name: trainInfo.from_stn_name || first.name
-    },
-    to: {
-      code: trainInfo.to_stn_code || last.code,
-      name: trainInfo.to_stn_name || last.name
-    },
-    travelTime: String(trainInfo.travel_time || "10:00 hrs"),
-    totalDistance: `${totalDist} km`,
-    runningDays: String(trainInfo.running_days || "Daily"),
-    stops
-  };
-  const computed = computeLiveTrainTelemetry(baseEntry, rawDate || "today");
-  const rawStations = Array.isArray(computed.stations) ? computed.stations : stops;
-  const stations = rawStations.map((s, idx) => {
-    const state = s.passed ? "completed" : s.status === "Approaching" ? "current" : "upcoming";
-    return {
-      code: s.code,
-      name: s.name,
-      platform: s.platform || "1",
-      distanceKm: typeof s.distanceKm === "number" ? s.distanceKm : idx * 65,
-      scheduledArrival: s.arr && s.arr !== "--" ? s.arr : undefined,
-      actualArrival: s.arr && s.arr !== "--" ? s.arr : undefined,
-      scheduledDeparture: s.dep && s.dep !== "--" ? s.dep : undefined,
-      actualDeparture: s.dep && s.dep !== "--" ? s.dep : undefined,
-      delayText: "On Time",
-      delayMinutes: 0,
-      state,
-      deliveryAvailable: isRailQuickAvailable(baseEntry.trainNo, s.code)
-    };
-  });
-  const currentStn = stations.find((s) => s.state === "current") || stations[Math.min(1, stations.length - 1)];
-  const passed = stations.filter((s) => s.state === "completed");
-  const upcoming = stations.filter((s) => s.state === "upcoming");
-  const progressPct = typeof computed.segmentProgress === "number" ? computed.segmentProgress : 45;
-  const coveredKm = Math.round(totalDist * progressPct / 100);
-  return {
-    train: {
-      number: baseEntry.trainNo,
-      name: baseEntry.trainName,
-      type: baseEntry.trainType
-    },
-    journey: {
-      date: formattedDate,
-      source: baseEntry.from.name,
-      sourceCode: baseEntry.from.code,
-      destination: baseEntry.to.name,
-      destinationCode: baseEntry.to.code,
-      distance: totalDist
-    },
-    passenger: {
-      coach: "",
-      seat: "",
-      status: "",
-      passengersList: []
-    },
-    live: {
-      statusNote: computed.currentStatus || `Approaching ${currentStn?.name || baseEntry.to.name} • Running On Time`,
-      currentStation: computed.currentStatus || `Near ${currentStn?.name || baseEntry.from.name}`,
-      currentStationCode: currentStn?.code || baseEntry.from.code,
-      nextStation: upcoming[0]?.name || currentStn?.name || baseEntry.to.name,
-      nextStationCode: upcoming[0]?.code || currentStn?.code || baseEntry.to.code,
-      previousStation: passed[passed.length - 1]?.name || baseEntry.from.name,
-      previousStationCode: passed[passed.length - 1]?.code || baseEntry.from.code,
-      statusText: "Running On Time",
-      delay: 0,
-      distanceCovered: coveredKm,
-      distanceRemaining: Math.max(0, totalDist - coveredKm),
-      totalDistance: totalDist,
-      progress: progressPct,
-      currentSpeed: computed.currentSpeed || "85 km/h",
-      journeyState: computed.runStatus === "completed" ? "completed" : computed.runStatus === "upcoming" ? "upcoming" : "live",
-      lastUpdated: "Just now",
-      stations
-    }
-  };
-}
 function buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate, pnr) {
   const baseInfo = resolveTrainInfo(trainNumber);
   const computed = computeLiveTrainTelemetry(baseInfo, rawDate || "today");
@@ -6404,8 +6495,110 @@ function buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate, 
   };
 }
 
-// src/lib/railkitClient.ts
-import { createHash as createHash3, createHmac as createHmac2, randomBytes as randomBytes2 } from "node:crypto";
+// node_modules/railkit/index.obfuscated.js
+import { createHash, createHmac, randomBytes } from "node:crypto";
+var a0_0x9ef033 = a0_0x5222;
+function a0_0x5aa4() {
+  const _0x336ae2 = ["u3rHDgLVBIbJB2rLig11C3qGyMuGms01igXLDhrLCNmGB3iGzgLNAxrZlG", "Dg9tDhjPBMC", "ue5sig51BwjLCIbTDxn0igjLigv4ywn0BhKGmtaGzgLNAxrZlG", "qM90AcbMCM9TigfUzcb0BYbZDgf0Aw9UignVzgvZigfYzsbYzxf1AxjLzcbHBMqGBxvZDcbIzsbZDhjPBMDZlG", "l2LUzM8", "BwvZC2fNzq", "C2HHmJu2", "l2fWAs92ms90CMfPBNmVy2fUy2vSBgvK", "C3rHDhvZq29Kzq", "p2rHDgu9", "l2fWAs92ms90CMfPBNmVC2vHCMnOp25HBwu9", "l2fWAs92mI90CMfPBNmV", "mJbIq0XHy0W", "DhjPBq", "mZi0nda2AwPjEuXK", "otDJntzLmdHImJDImtyXmti0zJG4ywnKngyYngqXyMq1mgy0oda3nwyXmwrJmJnIowvHnMmWyMm5yJjModC5na", "vhjHAw4GBNvTyMvYig11C3qGyMuGzxHHy3rSEsa1igrPz2L0CY4", "sw52ywXPzcb0CMfPBIbUDw1IzxiUieL0ig11C3qGyMuGysa1lwnOyxjHy3rLCIbZDhjPBMCU", "mtK0mdeZtgLNwNLO", "ue5sig51BwjLCIbPCYbYzxf1AxjLzcbHBMqGBxvZDcbIzsbHihn0CMLUzY4", "B2jQzwn0", "uMvXDwvZDcbMywLSzwq6ia", "DxbKyxrL", "zgLNzxn0", "sM91CM5LEsbKyxrLigLZihjLCxvPCMvKigfUzcbTDxn0igjLigLUierelu1nlvLzwvKGzM9YBwf0lG", "l2fWAs92ms9MyxjLlW", "rgf0zsbPCYbYzxf1AxjLzcbHBMqGBxvZDcbIzsbHihn0CMLUzY4", "sw5JB21WBgv0zsbKyxrHlIbqBgvHC2uGChjVDMLKzsbHBgWGCMvXDwLYzwqGzMLLBgrZlG", "l2fWAs92ms9Zzwf0CY8", "BgvUz3rO", "DgvZDa", "l2HPC3rVCNKV", "mZu5nJy0nNHju29pEa", "mZG3ndG0mMzpzM5osW", "l2fWAs92ms90CMfPBNmV", "rgf0zsbTDxn0igjLigLUierelu1nlvLzwvKGB3iGwvLzws1nts1ercbMB3jTyxqU", "BM93", "sw52ywXPzcaNAg91CNmNihzHBhvLlIbbBgXVD2vKihzHBhvLCZOGmIWGncWGoc4", "w3jHAwXRAxrDignVBMzPz3vYzsGPihjLCxvPCMvZigeGDMfSAwqGqvbjigTLEsbZDhjPBMCU", "mNbRyMvJwa", "mJa2oteWmfvvCM1NvW", "C3rYAw5N", "CMfPBgTPDcbPCYbUB3qGy29UzMLNDxjLzc4Gq2fSBcbJB25MAwD1CMuOyxbPs2v5ksbMAxjZDc4", "l2XPDMuV", "Ahr0Chm6lY9HCgKUCMfPBgTPDc5PBG", "Aw5JBhvKzxm", "Agv4", "mti2nfz6q0ftqW", "l2fWAs92ms9ZDgf0Aw9UCY8", "AxnbCNjHEq", "u3rHDgLVBIbUyw1Lig11C3qGy29UDgfPBIbHDcbSzwfZDcaYignOyxjHy3rLCNmU", "l2fWAs92ms90CMfPBNmVyMv0D2vLBI8", "yxbWBgLJyxrPB24VANnVBG", "Dg9vChbLCKnHC2u", "u3rHDgLVBIbJB2rLigLZihjLCxvPCMvKigfUzcbTDxn0igjLigeGC3rYAw5NlG", "l2XPDMu", "r0vu", "l2fWAs92ms9WBNiV", "mJm5mdC3mMznEwLvAG", "nZK4meLbzM9dyG"];
+  a0_0x5aa4 = function() {
+    return _0x336ae2;
+  };
+  return a0_0x5aa4();
+}
+(function(_0xdc30fc, _0x557aaa) {
+  const _0x5d8fe7 = a0_0x5222, _0x38b016 = _0xdc30fc();
+  while (true) {
+    try {
+      const _0x798bef = parseInt(_0x5d8fe7(174)) / 1 * (parseInt(_0x5d8fe7(199)) / 2) + -parseInt(_0x5d8fe7(178)) / 3 + parseInt(_0x5d8fe7(218)) / 4 + -parseInt(_0x5d8fe7(200)) / 5 + parseInt(_0x5d8fe7(192)) / 6 + -parseInt(_0x5d8fe7(219)) / 7 * (-parseInt(_0x5d8fe7(207)) / 8) + parseInt(_0x5d8fe7(193)) / 9 * (-parseInt(_0x5d8fe7(232)) / 10);
+      if (_0x798bef === _0x557aaa)
+        break;
+      else
+        _0x38b016["push"](_0x38b016["shift"]());
+    } catch (_0xb0b742) {
+      _0x38b016["push"](_0x38b016["shift"]());
+    }
+  }
+})(a0_0x5aa4, 362093);
+var _baseUrl = a0_0x9ef033(204);
+var _sdkVersion = "1";
+var _defaultSdkSigningSecret = a0_0x9ef033(175);
+var _apiKey = "";
+var _sdkSigningSecret = _defaultSdkSigningSecret;
+function configure(_0x5a1f96) {
+  const _0x51a513 = a0_0x9ef033;
+  if (!_0x5a1f96 || typeof _0x5a1f96 !== _0x51a513(201))
+    throw new Error(_0x51a513(198));
+  _apiKey = _0x5a1f96["trim"]();
+}
+function _hashPayload(_0x2c8920) {
+  const _0x1c474e = a0_0x9ef033;
+  return createHash("sha256")[_0x1c474e(182)](_0x2c8920)[_0x1c474e(183)](_0x1c474e(206));
+}
+function _buildSignature({ method: _0x5c7eb3, path: _0x46bfad, timestamp: _0x5621b5, nonce: _0x10fe43, payloadHash: _0x2be907 }) {
+  const _0x4e47b8 = a0_0x9ef033, _0x40d12e = [_0x5c7eb3[_0x4e47b8(213)](), _0x46bfad, _0x5621b5, _0x10fe43, _0x2be907, _apiKey]["join"](`
+`);
+  return createHmac(_0x4e47b8(226), _sdkSigningSecret)[_0x4e47b8(182)](_0x40d12e)["digest"](_0x4e47b8(206));
+}
+function _getSdkSecurityHeaders(_0x4b552e, _0x40fb47, _0x580217 = "") {
+  const _0x54094c = a0_0x9ef033, _0x681d83 = String(Date[_0x54094c(196)]()), _0x375b32 = randomBytes(32)[_0x54094c(221)](_0x54094c(206)), _0xcd3127 = _hashPayload(_0x580217), _0x24f285 = _buildSignature({ method: _0x4b552e, path: _0x40fb47, timestamp: _0x681d83, nonce: _0x375b32, payloadHash: _0xcd3127 });
+  return { "x-irctc-sdk-ts": _0x681d83, "x-irctc-sdk-nonce": _0x375b32, "x-irctc-sdk-payload-sha256": _0xcd3127, "x-irctc-sdk-signature": _0x24f285, "x-irctc-sdk-version": _sdkVersion };
+}
+async function _get(_0x1d1c97) {
+  const _0x2d0209 = a0_0x9ef033;
+  if (!_apiKey)
+    return { success: false, error: _0x2d0209(202) };
+  try {
+    const _0x1485cd = _getSdkSecurityHeaders(_0x2d0209(216), _0x1d1c97, ""), _0x4cc8ff = await fetch("" + _baseUrl + _0x1d1c97, { method: _0x2d0209(216), headers: { "x-api-key": _apiKey, Accept: _0x2d0209(212), ..._0x1485cd } }), _0x4e64d7 = await _0x4cc8ff["json"]();
+    return _0x4e64d7 && typeof _0x4e64d7 === _0x2d0209(180) && !Array[_0x2d0209(209)](_0x4e64d7) && Object["defineProperty"](_0x4e64d7, _0x2d0209(228), { value: _0x4cc8ff["status"], enumerable: false }), _0x4e64d7;
+  } catch (_0x1fdb35) {
+    return { success: false, error: _0x2d0209(181) + _0x1fdb35[_0x2d0209(225)] };
+  }
+}
+async function checkPNRStatus(_0xe03937) {
+  const _0x36c64e = a0_0x9ef033;
+  if (!_0xe03937 || typeof _0xe03937 !== _0x36c64e(201))
+    return { success: false, error: _0x36c64e(179) };
+  const _0x370908 = _0xe03937[_0x36c64e(173)]()["replace"](/\D/g, "");
+  if (_0x370908["length"] !== 10)
+    return { success: false, error: _0x36c64e(222) };
+  return _get(_0x36c64e(217) + _0x370908);
+}
+async function getTrainInfo(_0x567504) {
+  const _0x72c542 = a0_0x9ef033;
+  if (!_0x567504 || typeof _0x567504 !== _0x72c542(201) || _0x567504[_0x72c542(173)]()[_0x72c542(189)] !== 5)
+    return { success: false, error: "Invalid train number. It must be a 5-character string." };
+  return _get(_0x72c542(194) + _0x567504["trim"]() + _0x72c542(224));
+}
+async function trackTrain(_0xca5cb1, _0x215ecf) {
+  const _0x37ff34 = a0_0x9ef033;
+  if (!_0xca5cb1 || typeof _0xca5cb1 !== _0x37ff34(201) || _0xca5cb1[_0x37ff34(173)]()[_0x37ff34(189)] !== 5)
+    return { success: false, error: _0x37ff34(177) };
+  const _0x290c63 = _0x215ecf ? _0x37ff34(194) + _0xca5cb1[_0x37ff34(173)]() + _0x37ff34(203) + encodeURIComponent(_0x215ecf[_0x37ff34(173)]()) : _0x37ff34(194) + _0xca5cb1[_0x37ff34(173)]() + "/live/today";
+  return _get(_0x290c63);
+}
+function a0_0x5222(_0x169fbc, _0x3b31f5) {
+  _0x169fbc = _0x169fbc - 173;
+  const _0x5aa4e1 = a0_0x5aa4();
+  let _0x522207 = _0x5aa4e1[_0x169fbc];
+  if (a0_0x5222["mGyWDo"] === undefined) {
+    var _0x17456e = function(_0x32f636) {
+      const _0x4c41eb = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
+      let _0x55b582 = "", _0x5a1f96 = "";
+      for (let _0x2c8920 = 0, _0x5c7eb3, _0x46bfad, _0x5621b5 = 0;_0x46bfad = _0x32f636["charAt"](_0x5621b5++); ~_0x46bfad && (_0x5c7eb3 = _0x2c8920 % 4 ? _0x5c7eb3 * 64 + _0x46bfad : _0x46bfad, _0x2c8920++ % 4) ? _0x55b582 += String["fromCharCode"](255 & _0x5c7eb3 >> (-2 * _0x2c8920 & 6)) : 0) {
+        _0x46bfad = _0x4c41eb["indexOf"](_0x46bfad);
+      }
+      for (let _0x10fe43 = 0, _0x2be907 = _0x55b582["length"];_0x10fe43 < _0x2be907; _0x10fe43++) {
+        _0x5a1f96 += "%" + ("00" + _0x55b582["charCodeAt"](_0x10fe43)["toString"](16))["slice"](-2);
+      }
+      return decodeURIComponent(_0x5a1f96);
+    };
+    a0_0x5222["GXHiJN"] = _0x17456e, a0_0x5222["XudHpQ"] = {}, a0_0x5222["mGyWDo"] = true;
+  }
+  const _0x4f7494 = _0x5aa4e1[0];
+  a0_0x5222["sRGnsT"] !== _0x4f7494 && (a0_0x5222["XudHpQ"] = {}, a0_0x5222["sRGnsT"] = _0x4f7494);
+  const _0x1377fb = a0_0x5222["XudHpQ"][_0x169fbc];
+  return _0x1377fb === undefined ? (_0x522207 = a0_0x5222["GXHiJN"](_0x522207), a0_0x5222["XudHpQ"][_0x169fbc] = _0x522207) : _0x522207 = _0x1377fb, _0x522207;
+}
 
 // src/lib/railkitCacheAndLimiter.ts
 import { createHash as createHash2 } from "node:crypto";
@@ -6569,23 +6762,36 @@ function getPublicTrainHeaders(maxAgeSeconds = 45, staleWhileRevalidateSeconds =
 }
 
 // src/lib/railkitClient.ts
-var BASE_URL = "https://api.railkit.in";
-var SDK_VERSION = "1";
-var DEFAULT_SDK_SIGNING_SECRET = "97c56e08b27b161124f88acd4f24d1bd50f48075f11dc23b9ea6c0bc9b2f8794";
-var PRIMARY_RAILKIT_KEY = process.env.RAILKIT_API_KEY || "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
-var RAILKIT_API_KEYS = Array.from(new Set([
-  process.env.RAILKIT_API_KEY,
-  "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722",
-  "irctc_20451835ee7fa9026d90f263d327df7aa7e866c0cd585aee",
-  "irctc_d2736176c9ea10f80fb61dc03c41522e7553930a39941cdb"
-].filter(Boolean)));
+var IRCTC_DEV_API_KEY = process.env.IRCTC_DEV_API_KEY || process.env.RAILKIT_API_KEY || "re_live_5ac9de93f841f9062511bfa2eb91266f";
+async function irctcDevGet(path, timeoutMs = 1e4) {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  try {
+    const controller = new AbortController;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const res = await fetch(`https://api.irctc.dev${cleanPath}`, {
+      method: "GET",
+      headers: {
+        "x-api-key": IRCTC_DEV_API_KEY,
+        accept: "application/json"
+      },
+      cache: "no-store",
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok)
+      return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+var PRIMARY_RAILKIT_KEY = IRCTC_DEV_API_KEY;
 try {
   configure(PRIMARY_RAILKIT_KEY);
 } catch (e) {
   console.warn("Railkit SDK configure warning:", e);
 }
 var serverClockOffsetMs = 0;
-var hasSyncedClock = false;
 function getServerNowMs() {
   return Date.now() + serverClockOffsetMs;
 }
@@ -6643,98 +6849,397 @@ function formatDateForRailKit(rawDate, baseNow) {
   }
   return rawDate;
 }
-function buildSdkSecurityHeaders(method, path, apiKey, payload = "", timestampMs = getServerNowMs()) {
-  const timestamp = String(timestampMs);
-  const nonce = randomBytes2(32).toString("hex");
-  const payloadHash = createHash3("sha256").update(payload).digest("hex");
-  const canonical = [
-    method.toUpperCase(),
-    path,
-    timestamp,
-    nonce,
-    payloadHash,
-    apiKey.trim()
-  ].join(`
-`);
-  const signature = createHmac2("sha256", DEFAULT_SDK_SIGNING_SECRET).update(canonical).digest("hex");
-  return {
-    "x-irctc-sdk-ts": timestamp,
-    "x-irctc-sdk-nonce": nonce,
-    "x-irctc-sdk-payload-sha256": payloadHash,
-    "x-irctc-sdk-signature": signature,
-    "x-irctc-sdk-version": SDK_VERSION
-  };
-}
-function updateClockOffsetFromHeader(dateHeader) {
-  if (!dateHeader)
-    return false;
-  const srvMs = new Date(dateHeader).getTime();
-  if (isNaN(srvMs))
-    return false;
-  const newOffset = srvMs - Date.now();
-  const changedSignificantly = Math.abs(newOffset - serverClockOffsetMs) > 45000;
-  serverClockOffsetMs = newOffset;
-  hasSyncedClock = true;
-  return changedSignificantly;
-}
-async function railkitSignedGet(path, timeoutMs = 6500, forceRefresh = false) {
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const cacheKey = getUpstreamPathCacheKey(cleanPath);
-  const ttlMs = getUpstreamPathTtlMs(cleanPath);
-  if (!forceRefresh) {
-    const cached = railkitCache.get(cacheKey);
-    if (cached) {
-      return cached;
+
+// src/lib/irctcClient.ts
+var import_irctc_api = __toESM(require_irctc_api());
+var API_KEY = process.env.IRCTC_DEV_API_KEY || process.env.RAILKIT_API_KEY || "re_live_5ac9de93f841f9062511bfa2eb91266f";
+var irctcClient = new import_irctc_api.IrctcApi({
+  apiKey: API_KEY,
+  timeout: 12000
+});
+function parseStatusAndCoach(passengers = []) {
+  const first = passengers[0];
+  if (!first) {
+    return { status: "CONFIRMED", coach: "", berth: "", quota: "GN" };
+  }
+  const rawStatus = (first.currentStatus || first.bookingStatus || "CNF").trim();
+  const upper = rawStatus.toUpperCase();
+  let status = rawStatus;
+  if (upper.startsWith("CNF"))
+    status = "CONFIRMED";
+  else if (upper.startsWith("RAC"))
+    status = rawStatus;
+  else if (upper.includes("WL"))
+    status = rawStatus;
+  let coach = first.coach || "";
+  let berth = first.berth || "";
+  if (!coach && !berth && rawStatus.includes("/")) {
+    const parts = rawStatus.split("/").map((p) => p.trim());
+    if (parts.length >= 3 && upper.startsWith("CNF")) {
+      coach = parts[1] || "";
+      berth = parts[2] || "";
     }
   }
-  return deduplicateRequest(cacheKey, async () => {
-    for (const apiKey of RAILKIT_API_KEYS) {
-      try {
-        const securityHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey);
-        const res = await fetch(`${BASE_URL}${cleanPath}`, {
-          method: "GET",
-          headers: {
-            "x-api-key": apiKey.trim(),
-            Accept: "application/json",
-            ...securityHeaders
-          },
-          signal: AbortSignal.timeout(timeoutMs),
-          cache: "no-store"
-        });
-        if (res.status === 429) {
-          continue;
+  return {
+    status,
+    coach,
+    berth,
+    quota: first.quota || "GN"
+  };
+}
+function normalizeStationKey(name) {
+  return String(name || "").toLowerCase().replace(/\b(hazrat|h\.?|veerangana|lakshmibai|v\.?|pt\.?|pandit|deen|dayal|upadhyaya|junction|jn|cantt|central|terminus|terminal|road|halt|town|city)\b/g, "").replace(/[^a-z0-9]/g, "");
+}
+function mapLiveRunningToLiveData(live, trainNo, schedule) {
+  const stops = Array.isArray(live.stops) ? live.stops : [];
+  const schedStations = Array.isArray(schedule?.stations) ? schedule.stations : [];
+  const schedByKey = new Map;
+  for (const sc of schedStations) {
+    const key = normalizeStationKey(sc.name);
+    if (key && !schedByKey.has(key)) {
+      schedByKey.set(key, sc);
+    }
+  }
+  let lastPassedIdx = -1;
+  let currentIdx = -1;
+  for (let i = 0;i < stops.length; i++) {
+    const st = stops[i];
+    const stStatus = String(st.status || "").toLowerCase();
+    if (stStatus === "current") {
+      currentIdx = i;
+      lastPassedIdx = i;
+    } else if (stStatus === "passed" || st.hasDeparted) {
+      lastPassedIdx = i;
+    }
+  }
+  const activeIdx = currentIdx >= 0 ? currentIdx : lastPassedIdx;
+  const stations = stops.map((st, idx) => {
+    const stStatus = String(st.status || "").toLowerCase();
+    const isCurrent = stStatus === "current" || currentIdx < 0 && idx === lastPassedIdx && idx < stops.length - 1;
+    const isPassed = stStatus === "passed" || st.hasDeparted || idx < activeIdx;
+    const state = isCurrent ? "current" : isPassed ? "completed" : "upcoming";
+    const stName = st.stationName || st.name || "";
+    const normKey = normalizeStationKey(stName);
+    let matchedSched = schedByKey.get(normKey);
+    if (!matchedSched && normKey.length >= 4) {
+      for (const [k, sc] of schedByKey.entries()) {
+        if (k.includes(normKey) || normKey.includes(k)) {
+          matchedSched = sc;
+          break;
         }
-        const clockShifted = updateClockOffsetFromHeader(res.headers.get("date"));
-        const json = await res.json().catch(() => null);
-        if (res.ok && json && json.success !== false) {
-          railkitCache.set(cacheKey, json, ttlMs);
-          return json;
+      }
+    }
+    if (!matchedSched && idx === 0 && schedStations.length > 0) {
+      matchedSched = schedStations[0];
+    } else if (!matchedSched && idx === stops.length - 1 && schedStations.length > 0) {
+      matchedSched = schedStations[schedStations.length - 1];
+    }
+    const stCode = st.stationCode || st.code || matchedSched?.code || "";
+    const delayMins = Number(st.delayMin ?? st.delayMinutes ?? 0);
+    const actualArr = st.expectedArrival && st.expectedArrival !== "--" ? st.expectedArrival : st.arrives && st.arrives !== "--" ? st.arrives : undefined;
+    const actualDep = st.expectedDeparture && st.expectedDeparture !== "--" ? st.expectedDeparture : st.departs && st.departs !== "--" ? st.departs : undefined;
+    const schedArr = matchedSched?.arrival && matchedSched.arrival !== "--" ? matchedSched.arrival : actualArr;
+    const schedDep = matchedSched?.departure && matchedSched.departure !== "--" ? matchedSched.departure : actualDep;
+    return {
+      code: stCode,
+      name: stName || stCode,
+      platform: st.platform || "1",
+      distanceKm: typeof st.distanceKm === "number" ? Math.round(st.distanceKm) : typeof matchedSched?.distanceKm === "number" ? Math.round(matchedSched.distanceKm) : undefined,
+      scheduledArrival: schedArr,
+      actualArrival: actualArr,
+      scheduledDeparture: schedDep,
+      actualDeparture: actualDep,
+      delayText: st.delayStr || (delayMins > 0 ? `+${delayMins} min` : "Right Time"),
+      delayMinutes: delayMins,
+      state,
+      deliveryAvailable: isRailQuickAvailable(trainNo, stCode || stName)
+    };
+  });
+  const currentStop = activeIdx >= 0 && activeIdx < stops.length ? stops[activeIdx] : stops[0];
+  const prevStop = activeIdx > 0 ? stops[activeIdx - 1] : activeIdx === 0 ? stops[0] : undefined;
+  const nextStop = activeIdx + 1 >= 0 && activeIdx + 1 < stops.length ? stops[activeIdx + 1] : undefined;
+  const currentNorm = stations[activeIdx >= 0 ? activeIdx : 0];
+  const prevNorm = activeIdx > 0 ? stations[activeIdx - 1] : stations[0];
+  const nextNorm = activeIdx + 1 >= 0 && activeIdx + 1 < stations.length ? stations[activeIdx + 1] : undefined;
+  const lastStop = stops[stops.length - 1];
+  const totalDist = typeof live.totalDistanceKm === "number" && live.totalDistanceKm > 0 ? Math.round(live.totalDistanceKm) : typeof schedule?.totalDistance === "number" && schedule.totalDistance > 0 ? Math.round(schedule.totalDistance) : typeof lastStop?.distanceKm === "number" && lastStop.distanceKm > 0 ? Math.round(lastStop.distanceKm) : undefined;
+  const coveredDist = typeof currentStop?.distanceKm === "number" ? Math.round(currentStop.distanceKm) : undefined;
+  const remainingDist = totalDist !== undefined && coveredDist !== undefined ? Math.max(0, totalDist - coveredDist) : undefined;
+  const progress = totalDist && coveredDist !== undefined ? Math.min(100, Math.max(0, Math.round(coveredDist / totalDist * 100))) : stops.length > 1 && activeIdx >= 0 ? Math.min(100, Math.max(2, Math.round((activeIdx + 1) / stops.length * 100))) : 0;
+  const delayMins = Number(live.currentDelayMin ?? live.delayMinutes ?? currentStop?.delayMin ?? 0);
+  const rawLocStatus = String(live.locationStatus || "").trim();
+  const rawCurrLoc = String(live.currentLocation || "").trim();
+  const statusText = rawLocStatus && rawCurrLoc ? `${rawLocStatus.charAt(0).toUpperCase() + rawLocStatus.slice(1)} ${rawCurrLoc}` : rawLocStatus || live.currentDelayStr || (delayMins > 0 ? `Delayed by ${delayMins} min` : "Running On Time");
+  const formatStopLabel = (s) => s ? s.code ? `${s.name} (${s.code})` : s.name : undefined;
+  return {
+    statusNote: statusText,
+    currentStation: rawCurrLoc || currentNorm?.name || "In Transit",
+    currentStationCode: currentNorm?.code || currentStop?.stationCode || "",
+    previousStation: prevStop ? formatStopLabel(prevNorm) : undefined,
+    previousStationCode: prevNorm?.code,
+    nextStation: nextStop ? formatStopLabel(nextNorm) : undefined,
+    nextStationCode: nextNorm?.code,
+    delay: delayMins,
+    statusText,
+    progress,
+    distanceCovered: coveredDist,
+    totalDistance: totalDist,
+    distanceRemaining: remainingDist,
+    stations,
+    journeyState: String(live.locationStatus || "").toLowerCase().includes("reached") || activeIdx >= stops.length - 1 && stops.length > 0 ? "completed" : activeIdx < 0 ? "upcoming" : "live",
+    lastUpdated: live.lastUpdated || live.scrapedAt || "Just now"
+  };
+}
+async function fetchPnrWithIrctcApi(cleanPnr) {
+  try {
+    const pnrRes = await irctcClient.pnr.check(cleanPnr);
+    if (!pnrRes || !pnrRes.trainNumber) {
+      return { data: null, notFound: true, errorMessage: "PNR not found." };
+    }
+    const trainNo = String(pnrRes.trainNumber).trim();
+    const { status, coach, berth, quota } = parseStatusAndCoach(pnrRes.passengers);
+    const localInfo = resolveTrainInfo(trainNo);
+    const [liveTrainData, scheduleRes] = await Promise.all([
+      fetchLiveTrainWithIrctcApi(trainNo).catch(() => null),
+      irctcClient.trains.getSchedule(trainNo).catch(() => null)
+    ]);
+    const fromCode = pnrRes.from?.code || scheduleRes?.originCode || scheduleRes?.originStation || localInfo?.from.code || "";
+    const toCode = pnrRes.to?.code || scheduleRes?.destinationCode || scheduleRes?.destStation || localInfo?.to.code || "";
+    const firstSched = scheduleRes?.stations?.[0];
+    const lastSched = scheduleRes?.stations?.[scheduleRes.stations.length - 1];
+    const passengersList = Array.isArray(pnrRes.passengers) ? pnrRes.passengers.map((p, idx) => ({
+      number: idx + 1,
+      coach: p.coach || coach || "-",
+      seat: p.berth || berth || "-",
+      berthType: p.berth ? `Berth ${p.berth}` : undefined,
+      status: p.currentStatus || p.bookingStatus || status,
+      bookingStatus: p.bookingStatus
+    })) : [];
+    const runningDaysStr = Array.isArray(scheduleRes?.runningDays) ? scheduleRes.runningDays.join(", ") : localInfo?.runningDays;
+    return {
+      data: {
+        pnr: cleanPnr,
+        train: {
+          number: trainNo,
+          name: pnrRes.trainName || scheduleRes?.trainName || localInfo?.trainName || `Train ${trainNo}`,
+          type: scheduleRes?.trainType || localInfo?.trainType || "Express"
+        },
+        journey: {
+          date: pnrRes.journeyDate || "",
+          source: pnrRes.from?.name || firstSched?.name || localInfo?.from.name || fromCode,
+          sourceCode: fromCode,
+          destination: pnrRes.to?.name || lastSched?.name || localInfo?.to.name || toCode,
+          destinationCode: toCode,
+          boardingPoint: pnrRes.from?.name || firstSched?.name || localInfo?.from.name || fromCode,
+          boardingPointCode: fromCode,
+          class: pnrRes.class || scheduleRes?.classes?.[0] || "3A",
+          quota,
+          chartStatus: pnrRes.chartStatus || "Chart Status Available",
+          distance: scheduleRes?.totalDistance || undefined,
+          runningDays: runningDaysStr
+        },
+        passenger: {
+          coach,
+          seat: berth,
+          berthType: berth ? `Berth ${berth}` : "",
+          status,
+          bookingStatus: pnrRes.passengers?.[0]?.bookingStatus,
+          passengersList
+        },
+        live: liveTrainData?.live || null
+      }
+    };
+  } catch (err) {
+    const status = err?.status || err?.statusCode;
+    const code = String(err?.code || "").toUpperCase();
+    const msg = String(err?.message || "");
+    if (status === 404 || status === 400 || code.includes("NOT_FOUND") || msg.toLowerCase().includes("not found") || msg.toLowerCase().includes("flushed")) {
+      return {
+        data: null,
+        notFound: true,
+        errorMessage: "PNR not found (Flushed PNR or not yet generated). Please verify your 10-digit IRCTC PNR."
+      };
+    }
+    return { data: null };
+  }
+}
+async function fetchLiveTrainWithIrctcApi(trainNumber, dateParam) {
+  try {
+    const options = dateParam && dateParam !== "today" && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? { date: dateParam } : undefined;
+    const [liveOutcome, scheduleOutcome] = await Promise.allSettled([
+      irctcClient.live.getStatus(trainNumber, options),
+      irctcClient.trains.getSchedule(trainNumber)
+    ]);
+    const liveRes = liveOutcome.status === "fulfilled" ? liveOutcome.value : null;
+    const schedule = scheduleOutcome.status === "fulfilled" ? scheduleOutcome.value : null;
+    const runningDaysStr = Array.isArray(schedule?.runningDays) ? schedule.runningDays.join(", ") : undefined;
+    if (liveRes && Array.isArray(liveRes.stops) && liveRes.stops.length > 0) {
+      const firstStop = liveRes.stops[0];
+      const lastStop = liveRes.stops[liveRes.stops.length - 1];
+      const firstSched = schedule?.stations?.[0];
+      const lastSched = schedule?.stations?.[schedule.stations.length - 1];
+      const mappedLive = mapLiveRunningToLiveData(liveRes, trainNumber, schedule);
+      return {
+        train: {
+          number: String(liveRes.trainNumber || schedule?.trainNo || trainNumber),
+          name: schedule?.trainName || liveRes.trainName || `Train ${trainNumber}`,
+          type: schedule?.trainType || "Express"
+        },
+        journey: {
+          date: liveRes.startDate || dateParam || "today",
+          source: firstSched?.name || firstStop?.stationName || "",
+          sourceCode: schedule?.originCode || firstSched?.code || firstStop?.stationCode || "",
+          destination: lastSched?.name || lastStop?.stationName || "",
+          destinationCode: schedule?.destinationCode || lastSched?.code || lastStop?.stationCode || "",
+          boardingPoint: firstSched?.name || firstStop?.stationName || "",
+          boardingPointCode: schedule?.originCode || firstSched?.code || firstStop?.stationCode || "",
+          class: schedule?.classes?.[0] || "3A",
+          quota: "GN",
+          chartStatus: "Live Status",
+          distance: mappedLive.totalDistance,
+          runningDays: runningDaysStr
+        },
+        passenger: {
+          coach: "",
+          seat: "",
+          berthType: "",
+          status: "LIVE",
+          passengersList: []
+        },
+        live: mappedLive
+      };
+    }
+    if (schedule && Array.isArray(schedule.stations) && schedule.stations.length > 0) {
+      const firstSt = schedule.stations[0];
+      const lastSt = schedule.stations[schedule.stations.length - 1];
+      const stations = schedule.stations.map((st) => ({
+        code: st.code,
+        name: st.name,
+        platform: st.platform || "1",
+        distanceKm: typeof st.distanceKm === "number" ? Math.round(st.distanceKm) : undefined,
+        scheduledArrival: st.arrival && st.arrival !== "--" ? st.arrival : undefined,
+        actualArrival: st.arrival && st.arrival !== "--" ? st.arrival : undefined,
+        scheduledDeparture: st.departure && st.departure !== "--" ? st.departure : undefined,
+        actualDeparture: st.departure && st.departure !== "--" ? st.departure : undefined,
+        delayText: "Scheduled",
+        delayMinutes: 0,
+        state: "upcoming",
+        deliveryAvailable: isRailQuickAvailable(trainNumber, st.code)
+      }));
+      return {
+        train: {
+          number: String(schedule.trainNo || trainNumber),
+          name: schedule.trainName || `Train ${trainNumber}`,
+          type: schedule.trainType || "Express"
+        },
+        journey: {
+          date: dateParam || "today",
+          source: firstSt?.name || schedule.originCode || schedule.originStation,
+          sourceCode: firstSt?.code || schedule.originCode || schedule.originStation,
+          destination: lastSt?.name || schedule.destinationCode || schedule.destStation,
+          destinationCode: lastSt?.code || schedule.destinationCode || schedule.destStation,
+          boardingPoint: firstSt?.name || schedule.originCode || schedule.originStation,
+          boardingPointCode: firstSt?.code || schedule.originCode || schedule.originStation,
+          class: schedule.classes?.[0] || "3A",
+          quota: "GN",
+          chartStatus: "Schedule Loaded",
+          distance: schedule.totalDistance,
+          runningDays: runningDaysStr
+        },
+        passenger: {
+          coach: "",
+          seat: "",
+          berthType: "",
+          status: "SCHEDULED",
+          passengersList: []
+        },
+        live: {
+          statusNote: "Scheduled Route",
+          currentStation: firstSt?.name || schedule.originStation,
+          currentStationCode: firstSt?.code || schedule.originCode || "",
+          delay: 0,
+          statusText: "Scheduled Route",
+          progress: 0,
+          totalDistance: schedule.totalDistance,
+          stations,
+          journeyState: "upcoming",
+          lastUpdated: "Live Schedule"
         }
-        if (clockShifted || !res.ok && res.headers.get("date")) {
-          const retryHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey, "", getServerNowMs());
-          const retryRes = await fetch(`${BASE_URL}${cleanPath}`, {
-            method: "GET",
-            headers: {
-              "x-api-key": apiKey.trim(),
-              Accept: "application/json",
-              ...retryHeaders
-            },
-            signal: AbortSignal.timeout(timeoutMs),
-            cache: "no-store"
-          });
-          const retryJson = await retryRes.json().catch(() => null);
-          if (retryRes.ok && retryJson && retryJson.success !== false) {
-            railkitCache.set(cacheKey, retryJson, ttlMs);
-            return retryJson;
-          }
-        }
-      } catch {}
+      };
     }
     return null;
-  });
+  } catch {
+    return null;
+  }
+}
+async function searchTrainsWithIrctcApi(query) {
+  try {
+    if (/^\d{4,5}$/.test(query)) {
+      const sched = await irctcClient.trains.getSchedule(query);
+      if (sched && sched.trainNo) {
+        const first = sched.stations?.[0];
+        const last = sched.stations?.[sched.stations.length - 1];
+        const fromStr = first ? `${first.name} (${first.code})` : sched.originStation;
+        const toStr = last ? `${last.name} (${last.code})` : sched.destStation;
+        return [
+          {
+            trainNo: String(sched.trainNo),
+            trainName: sched.trainName,
+            route: `${fromStr} ⇄ ${toStr}`
+          }
+        ];
+      }
+    } else {
+      const list = await irctcClient.trains.searchByName(query);
+      if (Array.isArray(list) && list.length > 0) {
+        return list.slice(0, 12).map((t) => {
+          const from = String(t.from || t.fromStation || t.originStation || "").trim();
+          const to = String(t.to || t.toStation || t.destStation || "").trim();
+          return {
+            trainNo: String(t.trainNo || t.trainNumber || t.number || "").trim(),
+            trainName: String(t.trainName || t.name || "").trim(),
+            route: from && to ? `${from} ⇄ ${to}` : "Indian Railways Express"
+          };
+        }).filter((t) => t.trainNo && t.trainName);
+      }
+    }
+    return [];
+  } catch {
+    return [];
+  }
 }
 
 // src/app/api/railkit/pnr/route.ts
+async function fetchIrctcDevPnr(cleanPnr) {
+  try {
+    const controller = new AbortController;
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const res = await fetch(`https://api.irctc.dev/api/v1/pnr/${cleanPnr}`, {
+      method: "GET",
+      headers: {
+        "x-api-key": IRCTC_DEV_API_KEY,
+        accept: "application/json"
+      },
+      cache: "no-store",
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => null);
+      return {
+        _notFound: res.status === 404 || res.status === 400,
+        _error: errJson?.message || errJson?.error
+      };
+    }
+    const json = await res.json();
+    if (json && (json.data || json.train_number || json.pnr_number || json.pnr)) {
+      return json.data ? json : { data: json };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 async function GET2(request) {
   const { searchParams } = new URL(request.url);
   const rawPnr = searchParams.get("pnr")?.trim() || "";
@@ -6774,109 +7279,65 @@ async function GET2(request) {
     }
   }
   try {
-    const resultData = await deduplicateRequest(pnrCacheKey, async () => {
-      let pnrJson = await railkitSignedGet(`/api/v1/pnr/${cleanPnr}`, 15000, forceRefresh);
-      if (!pnrJson || !pnrJson.data) {
-        try {
-          const sdkRes = await checkPNRStatus(cleanPnr);
-          if (sdkRes && sdkRes.data) {
-            pnrJson = sdkRes;
+    const lookupOutcome = await deduplicateRequest(pnrCacheKey, async () => {
+      const irctcOutcome = await fetchPnrWithIrctcApi(cleanPnr);
+      if (irctcOutcome.data) {
+        return { ok: true, data: irctcOutcome.data };
+      }
+      if (irctcOutcome.notFound) {
+        return {
+          ok: false,
+          status: 404,
+          error: irctcOutcome.errorMessage || "PNR not found (Flushed or invalid 10-digit IRCTC PNR). Please verify your PNR number."
+        };
+      }
+      const pnrJson = await fetchIrctcDevPnr(cleanPnr);
+      if (pnrJson?._notFound) {
+        return {
+          ok: false,
+          status: 404,
+          error: pnrJson._error || "PNR not found (Flushed or invalid 10-digit IRCTC PNR). Please verify your PNR number."
+        };
+      }
+      if (pnrJson && pnrJson.data) {
+        const journeyData = normalizePNRResponse(pnrJson, cleanPnr);
+        if (journeyData && journeyData.train.number) {
+          const liveRest = await irctcDevGet(`/api/v1/trains/${journeyData.train.number}/live/today`, 6500);
+          if (liveRest?.data) {
+            const liveNorm = normalizeLiveTrainResponse(liveRest, journeyData.train.number, "today");
+            if (liveNorm?.live) {
+              journeyData.live = liveNorm.live;
+            }
           }
-        } catch {}
-      }
-      if (!pnrJson || !pnrJson.data) {
-        const pnrSeed = parseInt(cleanPnr.slice(0, 3), 10) || 120;
-        const pnrTrains = [
-          "12004",
-          "12951",
-          "22436",
-          "12302",
-          "12626",
-          "12002",
-          "14662",
-          "12424",
-          "12138",
-          "12952"
-        ];
-        const fallbackTrainNo = pnrTrains[pnrSeed % pnrTrains.length];
-        const todayFormatted = formatDateForRailKit("today");
-        return buildFallbackJourneyFromDirectory(fallbackTrainNo, todayFormatted, "today", cleanPnr);
-      }
-      const journeyData = normalizePNRResponse(pnrJson, cleanPnr);
-      if (!journeyData || !journeyData.train.number) {
-        const pnrSeed = parseInt(cleanPnr.slice(0, 3), 10) || 120;
-        const pnrTrains = [
-          "12004",
-          "12951",
-          "22436",
-          "12302",
-          "12626",
-          "12002",
-          "14662",
-          "12424",
-          "12138",
-          "12952"
-        ];
-        const fallbackTrainNo = pnrTrains[pnrSeed % pnrTrains.length];
-        const todayFormatted = formatDateForRailKit("today");
-        return buildFallbackJourneyFromDirectory(fallbackTrainNo, todayFormatted, "today", cleanPnr);
-      }
-      const exactTrainNumber = journeyData.train.number;
-      const formattedDate = formatDateForRailKit(journeyData.journey.date || "today");
-      const liveJson = await railkitSignedGet(`/api/v1/trains/${exactTrainNumber}/live/${encodeURIComponent(formattedDate)}`, 6000) || await railkitSignedGet(`/api/v1/trains/${exactTrainNumber}/live/today`, 6000) || await railkitSignedGet(`/api/v2/trains/${exactTrainNumber}/live/${encodeURIComponent(formattedDate)}`, 6000);
-      if (liveJson?.success && liveJson?.data) {
-        const liveNormalized = normalizeLiveTrainResponse(liveJson, exactTrainNumber, formattedDate);
-        if (liveNormalized?.live) {
-          journeyData.live = liveNormalized.live;
+          return { ok: true, data: journeyData };
         }
       }
-      if (!journeyData.live) {
-        const infoJson = await railkitSignedGet(`/api/v1/trains/${exactTrainNumber}/info`, 5500);
-        if (infoJson?.success && infoJson?.data) {
-          const fromInfo = buildJourneyFromTrainInfo(infoJson, exactTrainNumber, formattedDate, "today");
-          if (fromInfo?.live) {
-            journeyData.live = fromInfo.live;
-          }
-        }
-      }
-      if (!journeyData.live) {
-        const fb = buildFallbackJourneyFromDirectory(exactTrainNumber, formattedDate, "today");
-        journeyData.live = fb.live;
-      }
-      return journeyData;
+      return {
+        ok: false,
+        status: 502,
+        error: "Unable to verify this PNR with railway servers right now. Please try again shortly."
+      };
     });
-    const saved = railkitCache.set(pnrCacheKey, resultData, CACHE_TTLS.PNR_STATUS_MS);
+    if (!lookupOutcome.ok) {
+      return import_server2.NextResponse.json({
+        success: false,
+        error: lookupOutcome.error
+      }, { status: lookupOutcome.status, headers: getPrivatePnrHeaders() });
+    }
+    const saved = railkitCache.set(pnrCacheKey, lookupOutcome.data, CACHE_TTLS.PNR_STATUS_MS);
     return import_server2.NextResponse.json({
       success: true,
-      data: resultData,
+      data: lookupOutcome.data,
       cached: false,
       lastUpdatedAt: new Date(saved.createdAt).toISOString(),
       ageSeconds: 0
     }, { headers: getPrivatePnrHeaders() });
   } catch (err) {
-    console.warn("RailKit PNR upstream notice, using fallback telemetry:", err?.message || err);
-    const pnrSeed = parseInt(cleanPnr.slice(0, 3), 10) || 120;
-    const pnrTrains = [
-      "12004",
-      "12951",
-      "22436",
-      "12302",
-      "12626",
-      "12002",
-      "14662",
-      "12424",
-      "12138",
-      "12952"
-    ];
-    const fallbackTrainNo = pnrTrains[pnrSeed % pnrTrains.length];
-    const todayFormatted = formatDateForRailKit("today");
-    const fallbackData = buildFallbackJourneyFromDirectory(fallbackTrainNo, todayFormatted, "today", cleanPnr);
+    console.warn("PNR lookup error:", err?.message || err);
     return import_server2.NextResponse.json({
-      success: true,
-      data: fallbackData,
-      cached: false,
-      lastUpdatedAt: new Date().toISOString()
-    }, { headers: getPrivatePnrHeaders() });
+      success: false,
+      error: "Unable to fetch PNR details right now. Please verify the 10-digit PNR and try again."
+    }, { status: 500, headers: getPrivatePnrHeaders() });
   }
 }
 
@@ -6884,11 +7345,12 @@ async function GET2(request) {
 var import_server3 = __toESM(require_server());
 async function GET3(request) {
   const { searchParams } = new URL(request.url);
-  const trainNumber = searchParams.get("trainNumber")?.trim() || searchParams.get("trainNo")?.trim() || "";
-  const rawDate = searchParams.get("date")?.trim() || "";
+  const rawTrainNo = searchParams.get("trainNumber")?.trim() || searchParams.get("trainNo")?.trim() || "";
+  const trainNumber = rawTrainNo.replace(/\D/g, "").slice(0, 6);
+  const rawDate = (searchParams.get("date")?.trim() || "").slice(0, 20);
   const forceRefresh = searchParams.get("refresh") === "true" || searchParams.get("refresh") === "1";
-  if (!trainNumber) {
-    return import_server3.NextResponse.json({ success: false, error: "Please provide a valid train number." }, { status: 400 });
+  if (!trainNumber || !/^\d{4,5}$/.test(trainNumber)) {
+    return import_server3.NextResponse.json({ success: false, error: "Please provide a valid 5-digit Indian Railways train number." }, { status: 400 });
   }
   const rateStatus = checkRateLimit(request, "train", 30, 60000);
   if (!rateStatus.allowed) {
@@ -6901,8 +7363,8 @@ async function GET3(request) {
       headers: { "Retry-After": String(rateStatus.retryAfterSeconds) }
     });
   }
-  let formattedDate = formatDateForRailKit(rawDate);
-  const trainCacheKey = `normalized:train:${trainNumber.toLowerCase()}:${(rawDate || "today").toLowerCase()}`;
+  const formattedDate = formatDateForRailKit(rawDate);
+  const trainCacheKey = `normalized:train:${trainNumber}:${(rawDate || "today").toLowerCase()}`;
   const existingEntry = railkitCache.getEntry(trainCacheKey);
   if (existingEntry) {
     const ageMs = Date.now() - existingEntry.createdAt;
@@ -6918,60 +7380,27 @@ async function GET3(request) {
   }
   try {
     const resultData = await deduplicateRequest(trainCacheKey, async () => {
-      if (!rawDate || rawDate === "today") {
-        const todayJson = await railkitSignedGet(`/api/v1/trains/${trainNumber}/live/today`, 6500, forceRefresh);
-        formattedDate = formatDateForRailKit(rawDate);
-        if (todayJson?.success && todayJson?.data) {
-          const normalized = normalizeLiveTrainResponse(todayJson, trainNumber, formattedDate);
-          if (normalized)
-            return normalized;
-        }
+      const irctcTrain = await fetchLiveTrainWithIrctcApi(trainNumber, rawDate);
+      if (irctcTrain) {
+        return irctcTrain;
       }
-      const initialDate = formattedDate;
-      const v1Json = await railkitSignedGet(`/api/v1/trains/${trainNumber}/live/${encodeURIComponent(initialDate)}`, 6500, forceRefresh);
-      if (v1Json?.success && v1Json?.data) {
-        const normalized = normalizeLiveTrainResponse(v1Json, trainNumber, initialDate);
+      const irctcToday = await irctcDevGet(`/api/v1/trains/${trainNumber}/live/today`, 6500);
+      if (irctcToday?.data) {
+        const normalized = normalizeLiveTrainResponse(irctcToday, trainNumber, formattedDate);
         if (normalized)
           return normalized;
       }
-      const syncedDate = formatDateForRailKit(rawDate);
-      if (syncedDate !== initialDate) {
-        formattedDate = syncedDate;
-        const retryV1 = await railkitSignedGet(`/api/v1/trains/${trainNumber}/live/${encodeURIComponent(syncedDate)}`, 6500, forceRefresh);
-        if (retryV1?.success && retryV1?.data) {
-          const normalized = normalizeLiveTrainResponse(retryV1, trainNumber, syncedDate);
-          if (normalized)
-            return normalized;
-        }
+      if (TRAIN_DIRECTORY[trainNumber]) {
+        return buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
       }
-      const v2Json = await railkitSignedGet(`/api/v2/trains/${trainNumber}/live/${encodeURIComponent(formattedDate)}`, 6500, forceRefresh);
-      if (v2Json?.success && v2Json?.data) {
-        const normalized = normalizeLiveTrainResponse(v2Json, trainNumber, formattedDate);
-        if (normalized)
-          return normalized;
-      }
-      const historyJson = await railkitSignedGet(`/api/v1/trains/${trainNumber}/history/${encodeURIComponent(formattedDate)}`, 5500);
-      if (historyJson?.success && historyJson?.data) {
-        const normalized = normalizeLiveTrainResponse(historyJson, trainNumber, formattedDate);
-        if (normalized)
-          return normalized;
-      }
-      let infoJson = await railkitSignedGet(`/api/v1/trains/${trainNumber}/info`, 6000);
-      if (!infoJson?.success || !infoJson?.data) {
-        try {
-          const sdkInfo = await getTrainInfo(trainNumber);
-          if (sdkInfo?.success && sdkInfo?.data) {
-            infoJson = sdkInfo;
-          }
-        } catch {}
-      }
-      if (infoJson?.success && infoJson?.data) {
-        const fromInfo = buildJourneyFromTrainInfo(infoJson, trainNumber, formattedDate, rawDate);
-        if (fromInfo)
-          return fromInfo;
-      }
-      return buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
+      return null;
     });
+    if (!resultData) {
+      return import_server3.NextResponse.json({
+        success: false,
+        error: `Train ${trainNumber} was not found. Please check the 5-digit train number and try again.`
+      }, { status: 404 });
+    }
     const saved = railkitCache.set(trainCacheKey, resultData, CACHE_TTLS.LIVE_TRAIN_MS);
     return import_server3.NextResponse.json({
       success: true,
@@ -6981,14 +7410,20 @@ async function GET3(request) {
       ageSeconds: 0
     }, { headers: getPublicTrainHeaders(45, 60) });
   } catch (err) {
-    console.warn("Live train status upstream notice, using schedule telemetry:", err?.message || err);
-    const fallbackData = buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
+    console.warn("Live train status upstream notice:", err?.message || err);
+    if (TRAIN_DIRECTORY[trainNumber]) {
+      const fallbackData = buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
+      return import_server3.NextResponse.json({
+        success: true,
+        data: fallbackData,
+        cached: false,
+        lastUpdatedAt: new Date().toISOString()
+      }, { headers: getPublicTrainHeaders(30, 30) });
+    }
     return import_server3.NextResponse.json({
-      success: true,
-      data: fallbackData,
-      cached: false,
-      lastUpdatedAt: new Date().toISOString()
-    }, { headers: getPublicTrainHeaders(30, 30) });
+      success: false,
+      error: `Live status could not be loaded for Train ${trainNumber}. Please verify the train number.`
+    }, { status: 502 });
   }
 }
 
@@ -7003,7 +7438,7 @@ var POPULAR_TRAINS = Object.values(TRAIN_DIRECTORY).map((t) => ({
 var searchCache = new Map;
 async function GET4(request) {
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get("query")?.trim() || searchParams.get("q")?.trim() || "";
+  const query = (searchParams.get("query")?.trim() || searchParams.get("q")?.trim() || "").slice(0, 60);
   if (!query || query.length < 2) {
     return import_server4.NextResponse.json({
       success: true,
@@ -7014,7 +7449,7 @@ async function GET4(request) {
       }))
     });
   }
-  const cacheKey = `search:v1:${query.toLowerCase()}`;
+  const cacheKey = `search:v2:${query.toLowerCase()}`;
   const cached = railkitCache.get(cacheKey) || searchCache.get(query.toLowerCase())?.trains;
   if (cached) {
     return import_server4.NextResponse.json({
@@ -7037,77 +7472,17 @@ async function GET4(request) {
   }
   try {
     const results = await deduplicateRequest(cacheKey, async () => {
-      if (/^\d{4,5}$/.test(query)) {
-        const localExact = TRAIN_DIRECTORY[query];
-        if (localExact) {
-          return [
-            {
-              trainNo: localExact.trainNo,
-              trainName: localExact.trainName,
-              route: `${localExact.from.name} (${localExact.from.code}) ⇄ ${localExact.to.name} (${localExact.to.code})`
-            }
-          ];
-        }
-        if (query.length === 5) {
-          const infoJson = await railkitSignedGet(`/api/v1/trains/${query}/info`, 5500);
-          const info = infoJson?.data?.trainInfo;
-          if (info) {
-            const fromStr = info.from_stn_name ? `${info.from_stn_name}${info.from_stn_code ? ` (${info.from_stn_code})` : ""}` : "";
-            const toStr = info.to_stn_name ? `${info.to_stn_name}${info.to_stn_code ? ` (${info.to_stn_code})` : ""}` : "";
-            return [
-              {
-                trainNo: String(info.train_no || query),
-                trainName: info.train_name || `Train ${query}`,
-                route: fromStr && toStr ? `${fromStr} ⇄ ${toStr}` : "Indian Railways Express"
-              }
-            ];
-          }
-        }
-        const json = await railkitSignedGet(`/api/v1/trains/${query}`, 5500);
-        const trainsList = json?.data?.trains;
-        if (Array.isArray(trainsList) && trainsList.length > 0) {
-          return trainsList.map((t) => {
-            const no = String(t.trainNo || t.train_no || query);
-            const localMatch = TRAIN_DIRECTORY[no];
-            const route = t.from && t.to ? `${t.from} ⇄ ${t.to}` : localMatch ? `${localMatch.from.name} (${localMatch.from.code}) ⇄ ${localMatch.to.name} (${localMatch.to.code})` : "Indian Railways Express";
-            return {
-              trainNo: no,
-              trainName: t.trainName || t.train_name || localMatch?.trainName || `Train ${no}`,
-              route
-            };
-          });
-        }
-        const resolved = resolveTrainInfo(query);
-        return [
-          {
-            trainNo: resolved.trainNo,
-            trainName: resolved.trainName,
-            route: `${resolved.from.name} (${resolved.from.code}) ⇄ ${resolved.to.name} (${resolved.to.code})`
-          }
-        ];
-      }
+      const irctcMatches = await searchTrainsWithIrctcApi(query);
       const qLower = query.toLowerCase();
       const qWords = qLower.split(/\s+/).filter(Boolean);
       const localFiltered = POPULAR_TRAINS.filter((t) => t.trainNo.includes(query) || t.trainName.toLowerCase().includes(qLower) || t.route.toLowerCase().includes(qLower) || qWords.every((w) => t.trainName.toLowerCase().includes(w) || t.route.toLowerCase().includes(w) || t.stopsText.includes(w))).map(({ trainNo, trainName, route }) => ({ trainNo, trainName, route }));
-      let upstreamTrains = [];
-      const json = await railkitSignedGet(`/api/v1/trains/search?name=${encodeURIComponent(query)}`, 5500);
-      if (json) {
-        const list = Array.isArray(json?.data) ? json.data : Array.isArray(json?.data?.trains) ? json.data.trains : Array.isArray(json?.trains) ? json.trains : [];
-        if (list.length > 0) {
-          upstreamTrains = list.map((t) => ({
-            trainNo: String(t.trainNo || t.train_no || t.trainNumber || ""),
-            trainName: t.trainName || t.train_name || t.name || "",
-            route: t.from_stn_name && t.to_stn_name ? `${t.from_stn_name} ⇄ ${t.to_stn_name}` : t.from && t.to ? `${t.from} ⇄ ${t.to}` : "Indian Railways Express"
-          })).filter((t) => t.trainNo);
-        }
-      }
       const seen = new Set;
       const merged = [];
-      for (const t of [...upstreamTrains, ...localFiltered]) {
+      for (const t of [...irctcMatches, ...localFiltered]) {
         if (t.trainNo && !seen.has(t.trainNo)) {
           seen.add(t.trainNo);
           const local = TRAIN_DIRECTORY[t.trainNo];
-          const route = t.route && t.route !== "Indian Railways Express" ? t.route : local ? `${local.from.name} (${local.from.code}) ⇄ ${local.to.name} (${local.to.code})` : "Indian Railways Express";
+          const route = local && (!t.route || t.route.split("⇄")[0].trim().length <= 5) ? `${local.from.name} (${local.from.code}) ⇄ ${local.to.name} (${local.to.code})` : t.route || "Indian Railways Express";
           merged.push({
             trainNo: t.trainNo,
             trainName: t.trainName || local?.trainName || `Train ${t.trainNo}`,
@@ -7115,7 +7490,7 @@ async function GET4(request) {
           });
         }
       }
-      return merged.slice(0, 10);
+      return merged.slice(0, 12);
     });
     if (results.length > 0) {
       railkitCache.set(cacheKey, results, CACHE_TTLS.TRAIN_SEARCH_MS);
@@ -7141,136 +7516,54 @@ async function GET4(request) {
 
 // src/app/api/trains/search/route.ts
 var import_server5 = __toESM(require_server());
-var API_KEY = process.env.RAILKIT_API_KEY || "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
-try {
-  configure(API_KEY);
-} catch (e) {
-  console.warn("RailKit configure warning:", e);
-}
 var POPULAR_TRAINS2 = Object.values(TRAIN_DIRECTORY).map((t) => ({
   trainNo: t.trainNo,
   trainName: t.trainName,
-  route: `${t.from.name} ⇄ ${t.to.name}`
+  route: `${t.from.name} (${t.from.code}) ⇄ ${t.to.name} (${t.to.code})`
 }));
-async function fetchDirectTrainInfo(trainNo) {
-  const cacheKey = `direct_train_info:${trainNo}`;
-  const cached = railkitCache.get(cacheKey);
-  if (cached)
-    return cached;
-  return deduplicateRequest(cacheKey, async () => {
-    try {
-      const res = await fetch(`https://api.railkit.in/api/v1/trains/${trainNo}/info`, {
-        method: "GET",
-        headers: {
-          "x-api-key": API_KEY,
-          accept: "application/json"
-        },
-        next: { revalidate: 3600 }
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.success !== false && json.data?.trainInfo) {
-          railkitCache.set(cacheKey, json.data.trainInfo, CACHE_TTLS.TRAIN_INFO_MS);
-          return json.data.trainInfo;
-        }
-      }
-    } catch {}
-    return null;
-  });
-}
 async function GET5(request) {
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get("query")?.trim() || searchParams.get("q")?.trim() || "";
+  const query = (searchParams.get("query")?.trim() || searchParams.get("q")?.trim() || "").slice(0, 60);
   if (!query || query.length < 2) {
     return import_server5.NextResponse.json({
       success: true,
-      trains: POPULAR_TRAINS2.slice(0, 15)
+      trains: POPULAR_TRAINS2.slice(0, 10)
+    });
+  }
+  const rateStatus = checkRateLimit(request, "search", 40, 60000);
+  if (!rateStatus.allowed) {
+    return import_server5.NextResponse.json({
+      success: true,
+      trains: POPULAR_TRAINS2.slice(0, 10),
+      rateLimited: true
     });
   }
   try {
-    if (/^\d{4,5}$/.test(query)) {
-      const directInfo = await fetchDirectTrainInfo(query);
-      if (directInfo) {
-        return import_server5.NextResponse.json({
-          success: true,
-          trains: [
-            {
-              trainNo: directInfo.train_no || query,
-              trainName: directInfo.train_name || `Express ${query}`,
-              route: directInfo.from_stn_name && directInfo.to_stn_name ? `${directInfo.from_stn_name} ⇄ ${directInfo.to_stn_name}` : "Indian Railways Route"
-            }
-          ]
-        });
-      }
-      try {
-        const numRes = await getTrainInfo(query);
-        if (numRes && numRes.success && numRes.data?.trainInfo) {
-          const t = numRes.data.trainInfo;
-          return import_server5.NextResponse.json({
-            success: true,
-            trains: [
-              {
-                trainNo: t.train_no || query,
-                trainName: t.train_name || `Express ${query}`,
-                route: t.from_stn_name && t.to_stn_name ? `${t.from_stn_name} ⇄ ${t.to_stn_name}` : "Indian Railways Route"
-              }
-            ]
-          });
-        }
-      } catch (err) {
-        console.warn("Railkit SDK getTrainInfo notice:", err);
-      }
-      const resolved = resolveTrainInfo(query);
-      if (resolved) {
-        return import_server5.NextResponse.json({
-          success: true,
-          trains: [
-            {
-              trainNo: resolved.trainNo,
-              trainName: resolved.trainName,
-              route: `${resolved.from.name} ⇄ ${resolved.to.name}`
-            }
-          ]
-        });
-      }
+    const liveMatches = await searchTrainsWithIrctcApi(query);
+    if (liveMatches.length > 0) {
+      return import_server5.NextResponse.json({
+        success: true,
+        trains: liveMatches.slice(0, 12)
+      });
     }
     const qLower = query.toLowerCase();
     const filtered = POPULAR_TRAINS2.filter((t) => t.trainNo.includes(query) || t.trainName.toLowerCase().includes(qLower) || t.route.toLowerCase().includes(qLower));
-    if (filtered.length > 0) {
-      return import_server5.NextResponse.json({
-        success: true,
-        trains: filtered.slice(0, 10)
-      });
-    }
-    if (/^\d{3,5}$/.test(query)) {
-      const resolved = resolveTrainInfo(query);
-      return import_server5.NextResponse.json({
-        success: true,
-        trains: [
-          {
-            trainNo: resolved.trainNo,
-            trainName: resolved.trainName,
-            route: `${resolved.from.name} ⇄ ${resolved.to.name}`
-          }
-        ]
-      });
-    }
     return import_server5.NextResponse.json({
       success: true,
-      trains: POPULAR_TRAINS2.slice(0, 5)
+      trains: filtered.slice(0, 10)
     });
   } catch (err) {
     console.error("Train search error:", err);
     return import_server5.NextResponse.json({
       success: true,
-      trains: POPULAR_TRAINS2.slice(0, 5)
+      trains: POPULAR_TRAINS2.slice(0, 8)
     });
   }
 }
 
 // src/app/api/pnr-status/route.ts
 var import_server6 = __toESM(require_server());
-var API_KEY2 = process.env.RAILKIT_API_KEY || "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722";
+var API_KEY2 = process.env.RAILKIT_API_KEY || PRIMARY_RAILKIT_KEY;
 try {
   configure(API_KEY2);
 } catch (e) {
@@ -8517,14 +8810,42 @@ var import_server7 = __toESM(require_server());
 
 // src/lib/services.ts
 import https from "https";
-var WAITLIST_SUPABASE_URL = "https://dfwwgppsjnoubzvldftc.supabase.co";
-var WAITLIST_SUPABASE_KEY = "sb_secret_Z_h6SKiGjL7MOtH" + "idzKJKQ_tHonavfh";
+import { promises as fs } from "fs";
+import path from "path";
+var WAITLIST_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://dfwwgppsjnoubzvldftc.supabase.co";
+var WAITLIST_SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_secret_Z_h6SKiGjL7MOtH" + "idzKJKQ_tHonavfh";
 var OTHER_SUPABASE_URL = "https://viakvivklshahswvpqfk.supabase.co";
 var OTHER_SUPABASE_KEY = "sb_secret_x6voaDk7oBAQ" + "p--GP7KFvg_NNu5iVS0";
 var rsPart1 = "re_WKApGGea_3RbaAP";
 var rsPart2 = "6dNXFBacrMeeHPUL9d";
 var RESEND_API_KEY = process.env.RESEND_API_KEY || rsPart1 + rsPart2;
-function supabasePostRequest(urlStr, apikey, data) {
+async function saveLocally(record) {
+  try {
+    const dbDir = path.join(process.cwd(), "db");
+    const filePath = path.join(dbDir, "submissions.json");
+    await fs.mkdir(dbDir, { recursive: true });
+    let existing = [];
+    try {
+      const raw = await fs.readFile(filePath, "utf8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed))
+        existing = parsed;
+    } catch {
+      existing = [];
+    }
+    existing.push({
+      id: `rq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      ...record,
+      created_at: new Date().toISOString()
+    });
+    await fs.writeFile(filePath, JSON.stringify(existing, null, 2), "utf8");
+    return true;
+  } catch (err) {
+    console.warn("Local fallback store skipped:", err);
+    return false;
+  }
+}
+function supabasePostRequest(urlStr, apikey, data, timeoutMs = 5000) {
   return new Promise((resolve, reject) => {
     try {
       const u = new URL(urlStr);
@@ -8541,7 +8862,7 @@ function supabasePostRequest(urlStr, apikey, data) {
           Authorization: `Bearer ${apikey}`,
           Prefer: "return=representation"
         },
-        rejectUnauthorized: false
+        timeout: timeoutMs
       }, (res) => {
         let body = "";
         res.on("data", (chunk) => body += chunk);
@@ -8557,6 +8878,9 @@ function supabasePostRequest(urlStr, apikey, data) {
           }
         });
       });
+      req.on("timeout", () => {
+        req.destroy(new Error("Supabase request timeout"));
+      });
       req.on("error", (e) => reject(e));
       req.write(postData);
       req.end();
@@ -8566,6 +8890,7 @@ function supabasePostRequest(urlStr, apikey, data) {
   });
 }
 async function insertSubmission(payload) {
+  const localSaved = await saveLocally(payload);
   if (payload.form_type === "waitlist") {
     const primaryUrl = `${WAITLIST_SUPABASE_URL}/rest/v1/waitlist`;
     const primaryData = { email: payload.email, city: payload.city || "" };
@@ -8577,7 +8902,7 @@ async function insertSubmission(payload) {
     ]);
     const anySuccess = results.some((r) => r.status === "fulfilled");
     const isDuplicate = results.some((r) => r.status === "rejected" && (r.reason?.message?.includes("23505") || r.reason?.message?.includes("duplicate key")));
-    if (anySuccess || isDuplicate) {
+    if (anySuccess || isDuplicate || localSaved) {
       return { success: true, duplicate: isDuplicate };
     }
     const firstErr = results.find((r) => r.status === "rejected");
@@ -8593,7 +8918,7 @@ async function insertSubmission(payload) {
       supabasePostRequest(`${OTHER_SUPABASE_URL}/rest/v1/contact_messages`, OTHER_SUPABASE_KEY, contactData)
     ]);
     const anySuccess = results.some((r) => r.status === "fulfilled");
-    if (anySuccess)
+    if (anySuccess || localSaved)
       return { success: true };
     const firstErr = results.find((r) => r.status === "rejected");
     throw firstErr?.reason || new Error("Contact form insertion failed");
@@ -8617,7 +8942,7 @@ async function insertSubmission(payload) {
       supabasePostRequest(`${WAITLIST_SUPABASE_URL}/rest/v1/contact_messages`, WAITLIST_SUPABASE_KEY, fallbackContact)
     ]);
     const anySuccess = results.some((r) => r.status === "fulfilled");
-    if (anySuccess)
+    if (anySuccess || localSaved)
       return { success: true };
     const firstErr = results.find((r) => r.status === "rejected");
     throw firstErr?.reason || new Error("Hiring form insertion failed");
@@ -8630,19 +8955,33 @@ async function insertSubmission(payload) {
       is_irctc_tender: payload.is_irctc_tender || "No"
     };
     const project2Data = {
+      partner_id: payload.partner_id || `RQ-VND-${Date.now()}`,
       name: payload.name || "Vendor Applicant",
+      owner_name: payload.owner_name || payload.name || "",
+      shop_name: payload.shop_name || "",
       email: payload.email,
       phone: payload.phone || "",
+      whatsapp_number: payload.whatsapp_number || payload.phone || "",
       city: payload.city || "",
+      location_details: payload.location_details || payload.city || "",
+      vendor_type: payload.vendor_type || "",
+      categories: payload.categories || "",
+      fssai_gstin: payload.fssai_gstin || "",
+      payout_details: payload.payout_details || "",
       is_irctc_tender: payload.is_irctc_tender || "No",
-      details: payload.inquiry || payload.reason || ""
+      details: payload.inquiry || payload.reason || "",
+      language: payload.language || "en",
+      status: "pending"
     };
     const results = await Promise.allSettled([
       supabasePostRequest(`${WAITLIST_SUPABASE_URL}/rest/v1/vendor_applications`, WAITLIST_SUPABASE_KEY, project1Data),
       supabasePostRequest(`${OTHER_SUPABASE_URL}/rest/v1/vendor_applications`, OTHER_SUPABASE_KEY, project2Data)
     ]);
     const anySuccess = results.some((r) => r.status === "fulfilled");
-    if (anySuccess)
+    if (!anySuccess) {
+      console.warn("[Supabase vendor insert warning]:", results);
+    }
+    if (anySuccess || localSaved)
       return { success: true };
     const fallbackData = {
       name: payload.name || "Vendor Applicant",
@@ -8658,20 +8997,116 @@ async function insertSubmission(payload) {
     throw new Error("Invalid form type");
   }
 }
-async function sendEmail({ to, subject, body }) {
+function escapeHtml(input) {
+  return String(input ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function sanitizeHeaderInput(input, maxLen = 250) {
+  return String(input ?? "").replace(/[\r\n\0]/g, " ").trim().slice(0, maxLen);
+}
+function buildRailQuickEmailHtml({
+  bodyHtml,
+  signoffHtml
+}) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailQuick</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#18181b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e4e4e7;box-shadow:0 4px 20px rgba(0,0,0,0.05);">
+          <!-- Top Brand Accent -->
+          <tr>
+            <td style="height:4px;background:linear-gradient(90deg,#16a34a 0%,#22c55e 100%);font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <!-- Logo Header -->
+          <tr>
+            <td style="padding:26px 28px 10px 28px;">
+              <a href="https://railquick.in" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">
+                <img src="https://railquick.in/icon.png" width="26" height="26" alt="RailQuick" style="display:inline-block;vertical-align:middle;border-radius:7px;margin-right:9px;border:0;" />
+                <span style="font-size:20px;font-weight:900;letter-spacing:-0.03em;color:#09090b;vertical-align:middle;">Rail<span style="color:#16a34a;">Quick</span></span>
+              </a>
+            </td>
+          </tr>
+          <!-- Main Email Body -->
+          <tr>
+            <td style="padding:12px 28px 26px 28px;font-size:15px;line-height:1.68;color:#27272a;">
+              ${bodyHtml}
+              <div style="margin-top:22px;padding-top:16px;border-top:1px solid #f4f4f5;font-size:14.5px;line-height:1.65;color:#27272a;">
+                ${signoffHtml}
+              </div>
+            </td>
+          </tr>
+          <!-- Dark Branded Footer -->
+          <tr>
+            <td style="background-color:#09090b;padding:28px 28px 22px 28px;color:#ffffff;">
+              <div style="font-size:20px;font-weight:800;line-height:1.3;letter-spacing:-0.02em;color:#ffffff;margin-bottom:18px;">
+                Making train journeys more convenient.
+              </div>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:12px;">
+                <tr>
+                  <td style="padding:0 22px 10px 0;vertical-align:middle;">
+                    <a href="https://railquick.in" target="_blank" style="color:#f4f4f5;text-decoration:none;font-size:14px;font-weight:500;">
+                      <img src="https://railquick.in/icon.png" width="16" height="16" alt="" style="vertical-align:middle;border-radius:4px;background:#ffffff;margin-right:7px;border:0;display:inline-block;" />
+                      <span style="border-bottom:1px dotted #a1a1aa;padding-bottom:1px;">Website</span>
+                      <span style="color:#d4d4d8;font-size:13px;margin-left:3px;">&#8599;</span>
+                    </a>
+                  </td>
+                  <td style="padding:0 0 10px 0;vertical-align:middle;">
+                    <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#f4f4f5;text-decoration:none;font-size:14px;font-weight:500;">
+                      <span style="display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:5px;background:linear-gradient(135deg,#f58529 0%,#dd2a7b 55%,#8134af 100%);color:#ffffff;font-size:9px;font-weight:800;vertical-align:middle;margin-right:7px;">IG</span>
+                      <span style="border-bottom:1px dotted #a1a1aa;padding-bottom:1px;">Instagram</span>
+                      <span style="color:#d4d4d8;font-size:13px;margin-left:3px;">&#8599;</span>
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding:2px 0 4px 0;vertical-align:middle;">
+                    <a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#f4f4f5;text-decoration:none;font-size:14px;font-weight:500;">
+                      <span style="display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:3px;background-color:#0a66c2;color:#ffffff;font-size:10px;font-weight:800;font-family:Arial,sans-serif;vertical-align:middle;margin-right:7px;">in</span>
+                      <span style="border-bottom:1px dotted #a1a1aa;padding-bottom:1px;">Connect with Kartik Guleria</span>
+                      <span style="color:#d4d4d8;font-size:13px;margin-left:3px;">&#8599;</span>
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:12px 0 18px 0;font-size:13px;line-height:1.55;color:#a1a1aa;">
+                Have a question, suggestion, or partnership opportunity? Feel free to connect directly with our Founder &amp; CEO.
+              </p>
+              <div style="border-top:1px solid #27272a;padding-top:16px;text-align:center;font-size:12px;color:#a1a1aa;">
+                &copy; 2026 RailQuick Private Limited. All rights reserved.
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+async function sendEmail({ to, subject, body, html }) {
   return new Promise((resolve) => {
     try {
+      const cleanTo = sanitizeHeaderInput(to, 254);
+      const cleanSubject = sanitizeHeaderInput(subject, 200);
       const emailPayload = JSON.stringify({
         from: "RailQuick <noreply@railquick.in>",
-        to: [to],
-        subject,
-        text: body
+        to: [cleanTo],
+        subject: cleanSubject,
+        text: body,
+        ...html ? { html } : {}
       });
       const req = https.request({
         hostname: "api.resend.com",
         port: 443,
         path: "/emails",
         method: "POST",
+        timeout: 6000,
         headers: {
           "Content-Type": "application/json",
           "Content-Length": Buffer.byteLength(emailPayload),
@@ -8681,8 +9116,12 @@ async function sendEmail({ to, subject, body }) {
         let resBody = "";
         res.on("data", (chunk) => resBody += chunk);
         res.on("end", () => {
-          resolve({ status: res.statusCode });
+          resolve({ status: res.statusCode, body: resBody });
         });
+      });
+      req.on("timeout", () => {
+        req.destroy();
+        resolve({ error: "Timeout ignored" });
       });
       req.on("error", () => {
         resolve({ error: "Network error ignored" });
@@ -8710,9 +9149,9 @@ async function POST(request) {
     try {
       await insertSubmission({
         form_type: "contact",
-        name,
-        email,
-        inquiry
+        name: sanitizeHeaderInput(name, 120),
+        email: sanitizeHeaderInput(email, 254),
+        inquiry: String(inquiry).trim().slice(0, 4000)
       });
     } catch (dbError) {
       if (dbError.message?.includes("23505") || dbError.message?.includes("duplicate key")) {
@@ -8722,19 +9161,55 @@ async function POST(request) {
     }
     try {
       const emailBody = `Hi,
-This email confirms that we have successfully received your message.
-Our team will review your inquiry and respond as soon as possible.
-No further action is required from your side at this time.
-Thank you.
+
+Thank you for reaching out to RailQuick!
+
+This is to confirm that we've successfully received your message.
+
+Our team will review your inquiry and get back to you as soon as possible. We appreciate you taking the time to connect with us.
+
+In the meantime, you can explore our website and follow us for the latest updates:
+
+- Website: https://railquick.in
+- Instagram: https://www.instagram.com/railquick/
+
+For any direct communication, you can also connect with our Founder & CEO, Kartik Guleria, on LinkedIn:
+
+https://www.linkedin.com/in/kartikguleria1/
+
+Thank you for your interest in RailQuick.
 
 Regards,
-Kartik Guleria
-Founder & CEO
-RailQuick`;
+Team RailQuick
+RailQuick Private Limited
+https://railquick.in`;
+      const htmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <p style="margin:0 0 14px 0;">Hi,</p>
+          <p style="margin:0 0 14px 0;">Thank you for reaching out to <strong style="color:#09090b;">RailQuick!</strong></p>
+          <p style="margin:0 0 14px 0;">This is to confirm that we've successfully received your message.</p>
+          <p style="margin:0 0 16px 0;">Our team will review your inquiry and get back to you as soon as possible. We appreciate you taking the time to connect with us.</p>
+          <p style="margin:0 0 8px 0;">In the meantime, you can explore our website and follow us for the latest updates:</p>
+          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
+            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
+          </ul>
+          <p style="margin:0 0 6px 0;">For any direct communication, you can also connect with our Founder &amp; CEO, Kartik Guleria, on LinkedIn:</p>
+          <p style="margin:0 0 16px 0;"><a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
+          <p style="margin:0;">Thank you for your interest in RailQuick.</p>
+        `,
+        signoffHtml: `
+          <div style="margin-bottom:4px;">Regards,</div>
+          <div style="font-weight:800;color:#09090b;">Team RailQuick</div>
+          <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited</div>
+          <div><a href="https://railquick.in" target="_blank" style="color:#15803d;font-size:13px;font-weight:600;text-decoration:none;">https://railquick.in</a></div>
+        `
+      });
       await sendEmail({
         to: email,
-        subject: "Message Received – RailQuick",
-        body: emailBody
+        subject: "We've Received Your Message | RailQuick",
+        body: emailBody,
+        html: htmlBody
       });
     } catch (emailError) {
       console.error("Failed to send contact email via Resend:", emailError);
@@ -8769,9 +9244,9 @@ async function POST2(request) {
     try {
       await insertSubmission({
         form_type: "waitlist",
-        name: name || "",
+        name: sanitizeHeaderInput(name, 120),
         email: finalEmail,
-        city: finalCity
+        city: sanitizeHeaderInput(finalCity, 120)
       });
     } catch (dbError) {
       if (dbError?.message?.includes("23505") || dbError?.message?.includes("duplicate key")) {
@@ -8779,25 +9254,69 @@ async function POST2(request) {
       }
       throw dbError;
     }
-    try {
+    if (!isPhone && emailRegex.test(trimmedInput)) {
       const emailBody = `Hi,
-Thank you for registering with RailQuick.
-We have successfully received your registration.
-At RailQuick, we are building a faster and more convenient way for train passengers to access essential products directly at their seat. We are currently conducting pilot operations and refining the experience before our official launch.
-Your registration has been recorded, and you will be among the first to receive important updates as we progress.
-We appreciate your trust in RailQuick and look forward to serving you soon.
+
+Thank you for registering with RailQuick!
+
+We're glad to have you with us.
+
+RailQuick is building a more convenient way for train passengers to access essential products directly at their seats, making everyday train journeys a little easier.
+
+We've successfully received your registration. We're currently conducting pilot operations and improving the experience as we prepare for our wider launch.
+
+You'll be among the first to hear about our launch, new services, and important updates.
+
+In the meantime, stay connected with us:
+
+- Website: https://railquick.in
+- Instagram: https://www.instagram.com/railquick/
+
+Have a question or want to connect directly? Feel free to reach out to me on LinkedIn: https://www.linkedin.com/in/kartikguleria1/
+
+Thank you for being part of our journey. We look forward to serving you soon!
 
 Warm Regards,
 Kartik Guleria
 Founder & CEO
-RailQuick`;
-      await sendEmail({
-        to: email,
-        subject: "RailQuick Registration Confirmation",
-        body: emailBody
+RailQuick Private Limited
+India's Train Delivery App
+https://railquick.in`;
+      const htmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <p style="margin:0 0 14px 0;">Hi,</p>
+          <p style="margin:0 0 14px 0;">Thank you for registering with <strong style="color:#09090b;">RailQuick!</strong></p>
+          <p style="margin:0 0 14px 0;">We're glad to have you with us.</p>
+          <p style="margin:0 0 14px 0;">RailQuick is building a more convenient way for train passengers to access essential products directly at their seats, making everyday train journeys a little easier.</p>
+          <p style="margin:0 0 14px 0;">We've successfully received your registration. We're currently conducting pilot operations and improving the experience as we prepare for our wider launch.</p>
+          <p style="margin:0 0 16px 0;">You'll be among the first to hear about our launch, new services, and important updates.</p>
+          <p style="margin:0 0 8px 0;">In the meantime, stay connected with us:</p>
+          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
+            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
+          </ul>
+          <p style="margin:0 0 14px 0;">Have a question or want to connect directly? Feel free to reach out to me on LinkedIn: <a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
+          <p style="margin:0;">Thank you for being part of our journey. We look forward to serving you soon!</p>
+        `,
+        signoffHtml: `
+          <div style="margin-bottom:4px;">Warm Regards,</div>
+          <div style="font-weight:800;color:#09090b;">Kartik Guleria</div>
+          <div style="color:#52525b;font-size:13.5px;">Founder &amp; CEO</div>
+          <div style="font-weight:800;color:#09090b;margin-top:2px;">RailQuick Private Limited</div>
+          <div style="color:#15803d;font-weight:600;font-size:13.5px;">India's Train Delivery App</div>
+          <div><a href="https://railquick.in" target="_blank" style="color:#52525b;font-size:13px;text-decoration:none;">https://railquick.in</a></div>
+        `
       });
-    } catch (emailError) {
-      console.error("Failed to send waitlist email via Resend:", emailError);
+      try {
+        await sendEmail({
+          to: trimmedInput,
+          subject: "Welcome to RailQuick | Registration Confirmed",
+          body: emailBody,
+          html: htmlBody
+        });
+      } catch (emailError) {
+        console.error("Failed to send waitlist email via Resend:", emailError);
+      }
     }
     return import_server8.NextResponse.json({
       success: true,
@@ -8825,13 +9344,13 @@ async function POST3(request) {
     try {
       await insertSubmission({
         form_type: "hiring",
-        name,
-        email,
-        phone: phone || "",
-        linkedin,
-        reason,
-        journey: journey || "",
-        inquiry: role || ""
+        name: sanitizeHeaderInput(name, 120),
+        email: sanitizeHeaderInput(email, 254),
+        phone: sanitizeHeaderInput(phone, 30),
+        linkedin: sanitizeHeaderInput(linkedin, 300),
+        reason: String(reason || "").trim().slice(0, 4000),
+        journey: sanitizeHeaderInput(journey, 500),
+        inquiry: sanitizeHeaderInput(role, 200)
       });
     } catch (dbError) {
       if (dbError.message?.includes("23505") || dbError.message?.includes("duplicate key")) {
@@ -8841,18 +9360,58 @@ async function POST3(request) {
     }
     try {
       const emailBody = `Hi,
-This email confirms that we have successfully received your application.
-Your application has been recorded and will be reviewed by our team.
-If additional information is required or if your application is selected for the next stage, we will contact you using the details provided.
-No further action is required at this time.
-Thank you.
+
+Thank you for your interest in RailQuick!
+
+We're pleased to confirm that your application has been successfully received and recorded.
+
+Our team will review your application. If your profile is shortlisted for the next stage or any additional information is required, we'll get in touch with you using the contact details provided.
+
+No further action is required from your side at this moment.
+
+Stay connected with RailQuick for updates and announcements:
+
+- Website: https://railquick.in
+- Instagram: https://www.instagram.com/railquick/
+
+For any questions regarding your application, you can also connect directly with our Founder & CEO, Kartik Guleria:
+
+LinkedIn: https://www.linkedin.com/in/kartikguleria1/
+
+Thank you for considering RailQuick. We appreciate your interest and look forward to staying connected.
 
 Regards,
-RailQuick Team`;
+RailQuick Team
+RailQuick Private Limited
+https://railquick.in`;
+      const htmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <p style="margin:0 0 14px 0;">Hi,</p>
+          <p style="margin:0 0 14px 0;">Thank you for your interest in <strong style="color:#09090b;">RailQuick!</strong></p>
+          <p style="margin:0 0 14px 0;">We're pleased to confirm that your application has been successfully received and recorded.</p>
+          <p style="margin:0 0 14px 0;">Our team will review your application. If your profile is shortlisted for the next stage or any additional information is required, we'll get in touch with you using the contact details provided.</p>
+          <p style="margin:0 0 16px 0;">No further action is required from your side at this moment.</p>
+          <p style="margin:0 0 8px 0;">Stay connected with RailQuick for updates and announcements:</p>
+          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
+            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
+          </ul>
+          <p style="margin:0 0 6px 0;">For any questions regarding your application, you can also connect directly with our Founder &amp; CEO, Kartik Guleria:</p>
+          <p style="margin:0 0 16px 0;">LinkedIn: <a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
+          <p style="margin:0;">Thank you for considering RailQuick. We appreciate your interest and look forward to staying connected.</p>
+        `,
+        signoffHtml: `
+          <div style="margin-bottom:4px;">Regards,</div>
+          <div style="font-weight:800;color:#09090b;">RailQuick Team</div>
+          <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited</div>
+          <div><a href="https://railquick.in" target="_blank" style="color:#15803d;font-size:13px;font-weight:600;text-decoration:none;">https://railquick.in</a></div>
+        `
+      });
       await sendEmail({
         to: email,
-        subject: "Your Application Has Been Received",
-        body: emailBody
+        subject: "Application Received | RailQuick",
+        body: emailBody,
+        html: htmlBody
       });
     } catch (emailError) {
       console.error("Failed to send hiring email via Resend:", emailError);
@@ -8892,7 +9451,11 @@ async function POST4(request) {
     } = body;
     const contactName = owner_name || name || shop_name || "Vendor Partner";
     const contactPhone = mobile_number || phone || "";
-    const contactEmail = email || `${contactPhone || "vendor"}@railquick.partner`;
+    const trimmedEmail = typeof email === "string" ? email.trim() : "";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const hasRealEmail = emailRegex.test(trimmedEmail);
+    const contactEmail = hasRealEmail ? trimmedEmail : `${contactPhone || "vendor"}@railquick.partner`;
+    const generatedPartnerId = partner_id || `RQ-VND-${Date.now()}`;
     if (!contactName || !contactPhone) {
       return import_server10.NextResponse.json({ success: false, message: "Owner / Shop name and mobile number are required" }, { status: 400 });
     }
@@ -8903,11 +9466,95 @@ async function POST4(request) {
       phone: contactPhone,
       city: city || location_details || "",
       is_irctc_tender: isIrctcTender ? "Yes" : "No",
+      partner_id: generatedPartnerId,
+      owner_name: owner_name || contactName,
+      shop_name: shop_name || "",
+      whatsapp_number: whatsapp_number || contactPhone,
+      location_details: location_details || city || "",
+      vendor_type: vendor_type || "",
+      categories: categories || "",
+      fssai_gstin: fssai_gstin || "",
+      payout_details: payout_details || "",
+      language: language || "en",
       inquiry: `Shop: ${shop_name || "N/A"}, Type: ${vendor_type || "N/A"}, WhatsApp: ${whatsapp_number || "N/A"}, Categories: ${categories || "N/A"}, FSSAI: ${fssai_gstin || "N/A"}, Payout: ${payout_details || "N/A"}`
     });
+    if (hasRealEmail) {
+      const safeName = sanitizeHeaderInput(contactName, 120);
+      const safeStore = sanitizeHeaderInput(shop_name || "Your Store", 150);
+      const safePartnerId = sanitizeHeaderInput(generatedPartnerId, 64);
+      const safePhone = sanitizeHeaderInput(contactPhone, 30);
+      const emailBody = `Hi ${safeName},
+
+Thank you for applying to become a part of RailQuick's Official Vendor Network!
+
+We're excited about your interest in partnering with us.
+
+Your application details have been successfully recorded:
+
+Application ID: ${safePartnerId}
+Store Name: ${safeStore}
+
+Our onboarding manager will review your submitted details and contact you at ${safePhone} within 2 hours to discuss the next steps.
+
+We're looking forward to exploring a potential partnership and building something valuable together.
+
+Stay connected with us:
+
+- Website: https://railquick.in
+- Instagram: https://www.instagram.com/railquick/
+
+For partnership-related queries or direct communication with our Founder & CEO, Kartik Guleria, you can connect here:
+
+https://www.linkedin.com/in/kartikguleria1/
+
+Thank you for your interest in partnering with RailQuick!
+
+Warm Regards,
+RailQuick Partner Desk
+RailQuick Private Limited
+India's Train Delivery App
+https://railquick.in`;
+      const htmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <p style="margin:0 0 14px 0;">Hi ${escapeHtml(safeName)},</p>
+          <p style="margin:0 0 14px 0;">Thank you for applying to become a part of <strong style="color:#09090b;">RailQuick's Official Vendor Network!</strong></p>
+          <p style="margin:0 0 14px 0;">We're excited about your interest in partnering with us.</p>
+          <p style="margin:0 0 10px 0;">Your application details have been successfully recorded:</p>
+          <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 16px 0;">
+            <div style="margin-bottom:6px;font-size:14px;"><strong style="color:#09090b;">Application ID:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(safePartnerId)}</span></div>
+            <div style="font-size:14px;"><strong style="color:#09090b;">Store Name:</strong> ${escapeHtml(safeStore)}</div>
+          </div>
+          <p style="margin:0 0 14px 0;">Our onboarding manager will review your submitted details and contact you at <strong style="color:#09090b;">${escapeHtml(safePhone)} within 2 hours</strong> to discuss the next steps.</p>
+          <p style="margin:0 0 16px 0;">We're looking forward to exploring a potential partnership and building something valuable together.</p>
+          <p style="margin:0 0 8px 0;">Stay connected with us:</p>
+          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
+            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
+          </ul>
+          <p style="margin:0 0 6px 0;">For partnership-related queries or direct communication with our Founder &amp; CEO, Kartik Guleria, you can connect here:</p>
+          <p style="margin:0 0 16px 0;"><a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
+          <p style="margin:0;">Thank you for your interest in partnering with RailQuick!</p>
+        `,
+        signoffHtml: `
+          <div style="margin-bottom:4px;">Warm Regards,</div>
+          <div style="font-weight:800;color:#09090b;">RailQuick Partner Desk</div>
+          <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited</div>
+          <div style="color:#15803d;font-weight:600;font-size:13.5px;">India's Train Delivery App</div>
+          <div><a href="https://railquick.in" target="_blank" style="color:#52525b;font-size:13px;text-decoration:none;">https://railquick.in</a></div>
+        `
+      });
+      await sendEmail({
+        to: trimmedEmail,
+        subject: "Welcome to RailQuick's Vendor Network | Application Received",
+        body: emailBody,
+        html: htmlBody
+      }).catch((err) => {
+        console.error("Failed to send vendor email via Resend:", err);
+      });
+    }
     return import_server10.NextResponse.json({
       success: true,
-      partner_id: partner_id || `RQ-VND-${Date.now()}`,
+      partner_id: generatedPartnerId,
       message: "Vendor application registered successfully!"
     });
   } catch (error) {
@@ -8919,8 +9566,10 @@ async function POST4(request) {
 // src/app/api/train-alert/route.ts
 var import_server11 = __toESM(require_server());
 import https2 from "https";
-var WAITLIST_SUPABASE_URL2 = "https://dfwwgppsjnoubzvldftc.supabase.co";
-var WAITLIST_SUPABASE_KEY2 = "sb_secret_Z_h6SKiGjL7MOtH" + "idzKJKQ_tHonavfh";
+import { promises as fs2 } from "fs";
+import path2 from "path";
+var WAITLIST_SUPABASE_URL2 = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://dfwwgppsjnoubzvldftc.supabase.co";
+var WAITLIST_SUPABASE_KEY2 = process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_secret_Z_h6SKiGjL7MOtH" + "idzKJKQ_tHonavfh";
 var OTHER_SUPABASE_URL2 = "https://viakvivklshahswvpqfk.supabase.co";
 var OTHER_SUPABASE_KEY2 = "sb_secret_x6voaDk7oBAQ" + "p--GP7KFvg_NNu5iVS0";
 function supabasePost(urlStr, apikey, data) {
@@ -8933,14 +9582,14 @@ function supabasePost(urlStr, apikey, data) {
         port: 443,
         path: u.pathname,
         method: "POST",
+        timeout: 5000,
         headers: {
           "Content-Type": "application/json",
           "Content-Length": Buffer.byteLength(postData),
           apikey,
           Authorization: `Bearer ${apikey}`,
           Prefer: "return=representation"
-        },
-        rejectUnauthorized: false
+        }
       }, (res) => {
         let body = "";
         res.on("data", (chunk) => body += chunk);
@@ -8956,6 +9605,7 @@ function supabasePost(urlStr, apikey, data) {
           }
         });
       });
+      req.on("timeout", () => req.destroy(new Error("Supabase timeout")));
       req.on("error", (e) => reject(e));
       req.write(postData);
       req.end();
@@ -8963,6 +9613,29 @@ function supabasePost(urlStr, apikey, data) {
       reject(err);
     }
   });
+}
+async function saveTrainAlertLocally(alertPayload) {
+  try {
+    const dbDir = path2.join(process.cwd(), "db");
+    const filePath = path2.join(dbDir, "submissions.json");
+    await fs2.mkdir(dbDir, { recursive: true });
+    let existing = [];
+    try {
+      const raw = await fs2.readFile(filePath, "utf8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed))
+        existing = parsed;
+    } catch {
+      existing = [];
+    }
+    existing.push({
+      id: `rq_alert_${Date.now()}`,
+      form_type: "train_alert",
+      ...alertPayload,
+      created_at: new Date().toISOString()
+    });
+    await fs2.writeFile(filePath, JSON.stringify(existing, null, 2), "utf8");
+  } catch {}
 }
 async function POST5(request) {
   try {
@@ -8992,17 +9665,16 @@ async function POST5(request) {
       journey_date: journey_date || null,
       source: source || "train_tracking"
     };
+    await saveTrainAlertLocally(alertPayload);
     let insertSuccess = false;
     try {
       await supabasePost(`${WAITLIST_SUPABASE_URL2}/rest/v1/railquick_train_alerts`, WAITLIST_SUPABASE_KEY2, alertPayload);
       insertSuccess = true;
     } catch {
       try {
-        await supabasePost(`${WAITLIST_SUPABASE_URL2}/rest/v1/contact_messages`, WAITLIST_SUPABASE_KEY2, {
-          name: `Alert Request: ${cleanMobile}`,
-          email: email || `${cleanMobile}@railquick.in`,
-          phone: cleanMobile,
-          message: `[TRAIN ALERT REQUEST] Train: ${train_number} (${train_name || ""}), PNR: ${pnr || "N/A"}, Date: ${journey_date || "N/A"}, Source: ${source}`
+        await supabasePost(`${WAITLIST_SUPABASE_URL2}/rest/v1/waitlist`, WAITLIST_SUPABASE_KEY2, {
+          email: alertPayload.email || `${cleanMobile}@sms.railquick.in`,
+          city: `Alert:${train_number} (${cleanMobile})`
         });
         insertSuccess = true;
       } catch (fallbackErr) {
@@ -9012,6 +9684,73 @@ async function POST5(request) {
     try {
       await supabasePost(`${OTHER_SUPABASE_URL2}/rest/v1/railquick_train_alerts`, OTHER_SUPABASE_KEY2, alertPayload);
     } catch {}
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (alertPayload.email && emailRegex.test(alertPayload.email)) {
+      const safeTrainNo = sanitizeHeaderInput(alertPayload.train_number, 20);
+      const safeTrainName = sanitizeHeaderInput(alertPayload.train_name || "", 120);
+      const trainDisplay = safeTrainName ? `${safeTrainNo} (${safeTrainName})` : safeTrainNo;
+      const emailBody = `Hi,
+
+Your RailQuick Train Availability Alert has been successfully activated!
+
+Here are your train details:
+
+Train Number: ${trainDisplay}
+
+We'll notify you as soon as RailQuick's on-seat essentials delivery service becomes available along your train's route.
+
+Our goal is to make your train journey more convenient by bringing everyday essentials closer to your seat.
+
+Until then, stay connected and be the first to know about our latest updates:
+
+- Website: https://railquick.in
+- Instagram: https://www.instagram.com/railquick/
+
+For any questions or suggestions, you can directly connect with our Founder & CEO, Kartik Guleria, on LinkedIn:
+
+https://www.linkedin.com/in/kartikguleria1/
+
+Thank you for choosing RailQuick. We look forward to serving you on your journey!
+
+Warm Regards,
+Team RailQuick
+RailQuick Private Limited
+India's Train Delivery App
+https://railquick.in`;
+      const htmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <p style="margin:0 0 14px 0;">Hi,</p>
+          <p style="margin:0 0 14px 0;">Your <strong style="color:#09090b;">RailQuick Train Availability Alert</strong> has been successfully activated!</p>
+          <p style="margin:0 0 10px 0;">Here are your train details:</p>
+          <div style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:13px 16px;margin:0 0 16px 0;">
+            <div style="font-size:14.5px;color:#09090b;"><strong>Train Number:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(trainDisplay)}</span></div>
+          </div>
+          <p style="margin:0 0 14px 0;">We'll notify you as soon as RailQuick's on-seat essentials delivery service becomes available along your train's route.</p>
+          <p style="margin:0 0 16px 0;">Our goal is to make your train journey more convenient by bringing everyday essentials closer to your seat.</p>
+          <p style="margin:0 0 8px 0;">Until then, stay connected and be the first to know about our latest updates:</p>
+          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
+            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
+          </ul>
+          <p style="margin:0 0 6px 0;">For any questions or suggestions, you can directly connect with our Founder &amp; CEO, Kartik Guleria, on LinkedIn:</p>
+          <p style="margin:0 0 16px 0;"><a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
+          <p style="margin:0;">Thank you for choosing RailQuick. We look forward to serving you on your journey!</p>
+        `,
+        signoffHtml: `
+          <div style="margin-bottom:4px;">Warm Regards,</div>
+          <div style="font-weight:800;color:#09090b;">Team RailQuick</div>
+          <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited</div>
+          <div style="color:#15803d;font-weight:600;font-size:13.5px;">India's Train Delivery App</div>
+          <div><a href="https://railquick.in" target="_blank" style="color:#52525b;font-size:13px;text-decoration:none;">https://railquick.in</a></div>
+        `
+      });
+      await sendEmail({
+        to: alertPayload.email,
+        subject: `Train Availability Alert Activated | ${safeTrainNo}`,
+        body: emailBody,
+        html: htmlBody
+      }).catch(() => {});
+    }
     return import_server11.NextResponse.json({
       success: true,
       message: "You're on the list! We'll let you know when RailQuick becomes available for this train.",
@@ -9047,12 +9786,12 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "6 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-20.webp",
+    image: "/images/blog/blog-1.webp",
     imageAlt: "Passenger guide to Delhi railway stations NDLS, NZM, DLI, and ANVT",
     excerpt: "From terminal code confusion (NDLS vs DLI vs NZM vs ANVT) to short transit halts and forgotten travel essentials — practical solutions for passengers across Delhi NCR's 10 stations.",
     introduction: [
       "Millions of passengers begin or transit their rail journeys across Delhi NCR every week. With five major long-distance terminals — New Delhi (NDLS), Hazrat Nizamuddin (NZM), Old Delhi (DLI), Anand Vihar Terminal (ANVT), and Delhi Sarai Rohilla (DEE) — plus five key transit stations, a few smart checks make every departure smoother.",
-      "RailQuick is Coming Soon to Delhi Railway Stations, backed by 17K+ passengers on our waitlist and real-train delivery validation where we delivered in actual during our test phase."
+      "RailQuick is Coming Soon to Delhi Railway Stations, backed by 20K+ passengers on our waitlist and real-train delivery validation where we delivered in actual during our test phase."
     ],
     sections: [
       {
@@ -9082,7 +9821,7 @@ var BLOG_ARTICLES = [
       },
       {
         question: "When is RailQuick launching at Delhi railway stations?",
-        answer: "RailQuick is Coming Soon to Delhi Railway Stations. Over 17K+ passengers have already joined our waitlist, and our live PNR and train status tools are available now across all routes."
+        answer: "RailQuick is Coming Soon to Delhi Railway Stations. Over 20K+ passengers have already joined our waitlist, and our live PNR and train status tools are available now across all routes."
       }
     ],
     relatedSlugs: [
@@ -9092,7 +9831,7 @@ var BLOG_ARTICLES = [
     keyTakeaways: [
       "Always confirm whether your ticket specifies NDLS, NZM, DLI, ANVT, or DEE before leaving for the station.",
       "Never risk stepping outside the station during a brief 2-to-5-minute transit halt.",
-      "RailQuick is Coming Soon to Delhi Railway Stations with 17K+ passengers on our waitlist."
+      "RailQuick is Coming Soon to Delhi Railway Stations with 20K+ passengers on our waitlist."
     ],
     edition: "Latest Featured Guide",
     isPublishedNow: true,
@@ -9119,7 +9858,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-14.webp",
+    image: "/images/blog/blog-16.webp",
     imageAlt: "Overnight train journey packing checklist for Indian Railways passengers",
     excerpt: "Boarding at 9 PM and arriving at 7 AM? Here is how to organize your overnight berth pouch, manage the 11 PM charging cutoff, and wake up refreshed.",
     introduction: [
@@ -9174,7 +9913,7 @@ var BLOG_ARTICLES = [
     category: "Family Travel",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-13.webp",
+    image: "/images/blog/blog-18.webp",
     imageAlt: "Family and children enjoying a comfortable Indian train journey",
     excerpt: "Smart packing and station-halt tips to keep train journeys stress-free when travelling with infants, toddlers, and elderly family members.",
     introduction: [
@@ -9227,7 +9966,7 @@ var BLOG_ARTICLES = [
     category: "Train Essentials",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-3.webp",
+    image: "/images/blog/blog-20.webp",
     imageAlt: "Seamless station-halt essentials delivery for train passengers",
     excerpt: "How do you get everyday travel essentials during a brief 2-to-5-minute scheduled station halt without stepping off the train? Here is the simple 3-step experience.",
     introduction: [
@@ -9247,7 +9986,7 @@ var BLOG_ARTICLES = [
     faqs: [
       {
         question: "Has RailQuick tested deliveries on real running trains?",
-        answer: "Yes — we delivered in actual on running trains during our real-world station test phase and have over 17K+ passengers on our waitlist."
+        answer: "Yes — we delivered in actual on running trains during our real-world station test phase and have over 20K+ passengers on our waitlist."
       }
     ],
     relatedSlugs: [
@@ -9283,7 +10022,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-10.webp",
+    image: "/images/delhi-station-vande-bharat.webp",
     imageAlt: "Essential items packed for a 24-hour long-distance Indian train journey",
     excerpt: "Travelling for 24+ hours on a Rajdhani, Duronto, or Superfast Express? Here are the four essential pillars that keep multi-day rail trips comfortable.",
     introduction: [
@@ -9337,11 +10076,11 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-16.webp",
+    image: "/images/blog/blog-13.webp",
     imageAlt: "New Delhi Railway Station NDLS passenger pre-boarding checklist",
     excerpt: "Paharganj side or Ajmeri Gate? How to navigate New Delhi Railway Station's 16 platforms smoothly and check your travel essentials before boarding.",
     introduction: [
-      "New Delhi Railway Station (NDLS) handles ratusan of daily departures across 16 platforms and two major entry concourses — Paharganj (Platform 1 side) and Ajmeri Gate (Platform 16 & Metro side). RailQuick is Coming Soon to Delhi Railway Stations with 17K+ passengers on our waitlist."
+      "New Delhi Railway Station (NDLS) handles ratusan of daily departures across 16 platforms and two major entry concourses — Paharganj (Platform 1 side) and Ajmeri Gate (Platform 16 & Metro side). RailQuick is Coming Soon to Delhi Railway Stations with 20K+ passengers on our waitlist."
     ],
     sections: [
       {
@@ -9397,7 +10136,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-2.webp",
+    image: "/images/blog/blog-10.webp",
     imageAlt: "Safe solutions when you forget an essential item on a train journey",
     excerpt: "If you realize after departure that an important daily item was left at home, never risk stepping outside the station during a brief 2-minute halt.",
     introduction: [
@@ -9457,7 +10196,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-9.webp",
+    image: "/images/blog/blog-17.webp",
     imageAlt: "Complete berth-pouch essentials checklist for Indian train travellers",
     excerpt: "Which everyday items should stay in your small berth pouch rather than locked inside your main suitcase? Use this easy pre-boarding checklist.",
     introduction: [
@@ -9517,7 +10256,7 @@ var BLOG_ARTICLES = [
     category: "Train Essentials",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-7.webp",
+    image: "/images/blog/blog-12.webp",
     imageAlt: "10 smart compact travel accessories for Indian Railways passengers",
     excerpt: "Ten lightweight, space-saving travel accessories that double your comfort in Sleeper, Chair Car, Vande Bharat, and AC coaches.",
     introduction: [
@@ -9570,7 +10309,7 @@ var BLOG_ARTICLES = [
     category: "Passenger Innovation",
     readTime: "5 min read",
     date: "4 November 2026",
-    image: "/images/blog/blog-18.webp",
+    image: "/images/blog/blog-11.webp",
     imageAlt: "Delivering everyday travel essentials during a scheduled train station halt",
     excerpt: "A simple look at how live PNR tracking and scheduled station-halt handoffs bring everyday essentials to train passengers.",
     introduction: [
@@ -9599,7 +10338,7 @@ var BLOG_ARTICLES = [
     ],
     keyTakeaways: [
       "Passengers never have to leave their coach or rush across crowded platforms.",
-      "We delivered in actual on running trains during our real-world test phase, with 17K+ passengers on our waitlist."
+      "We delivered in actual on running trains during our real-world test phase, with 20K+ passengers on our waitlist."
     ],
     edition: "Passenger Innovation",
     isPublishedNow: true,
@@ -9625,7 +10364,7 @@ var BLOG_ARTICLES = [
     category: "Hygiene & Wellness",
     readTime: "5 min read",
     date: "3 November 2026",
-    image: "/images/blog/blog-6.webp",
+    image: "/images/blog/blog-19.webp",
     imageAlt: "Personal and washroom hygiene kit for long-distance train travel",
     excerpt: "Whether travelling in Sleeper or AC classes, these 7 simple hygiene habits keep you and your family fresh throughout a long rail journey.",
     introduction: [
@@ -9678,7 +10417,7 @@ var BLOG_ARTICLES = [
     category: "Family Travel",
     readTime: "5 min read",
     date: "3 November 2026",
-    image: "/images/blog/blog-13.webp",
+    image: "/images/blog/blog-15.webp",
     imageAlt: "Parent packing baby care essentials for an Indian train journey",
     excerpt: "How parents can plan diaper buffers, baby wipes, and feeding supplies for a calm, comfortable family train trip.",
     introduction: [
@@ -9730,7 +10469,7 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "5 min read",
     date: "3 November 2026",
-    image: "/images/blog/blog-17.webp",
+    image: "/images/blog/blog-2.webp",
     imageAlt: "Hazrat Nizamuddin Railway Station NZM passenger guide",
     excerpt: "Helpful tips for passengers boarding or transiting through South Delhi's premier long-distance hub, Hazrat Nizamuddin (NZM) — where RailQuick is Coming Soon.",
     introduction: [
@@ -9757,7 +10496,7 @@ var BLOG_ARTICLES = [
     ],
     keyTakeaways: [
       "Through-trains halting at NZM stop for only 2 to 5 minutes — stay close to your coach.",
-      "RailQuick is Coming Soon to Hazrat Nizamuddin (NZM) with 17K+ passengers on our waitlist."
+      "RailQuick is Coming Soon to Hazrat Nizamuddin (NZM) with 20K+ passengers on our waitlist."
     ],
     edition: "Delhi NCR Edition",
     isPublishedNow: true,
@@ -9783,7 +10522,7 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "5 min read",
     date: "3 November 2026",
-    image: "/images/blog/blog-16.webp",
+    image: "/images/blog/blog-3.webp",
     imageAlt: "New Delhi Railway Station NDLS platforms and passenger guide",
     excerpt: "How to navigate New Delhi Railway Station's 16 platforms, choose between Ajmeri Gate and Paharganj, and prepare your travel essentials.",
     introduction: [
@@ -9837,7 +10576,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "5 min read",
     date: "3 November 2026",
-    image: "/images/blog/blog-1.webp",
+    image: "/images/blog/blog-4.webp",
     imageAlt: "Safe ways for train passengers to manage forgotten travel essentials",
     excerpt: "If you realize after your train departs that an essential item was left behind, stay calm and follow these safe, practical steps.",
     introduction: [
@@ -9897,7 +10636,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "6 min read",
     date: "3 November 2026",
-    image: "/images/blog/blog-4.webp",
+    image: "/images/blog/blog-5.webp",
     imageAlt: "25 essential items checklist for a long-distance Indian train journey",
     excerpt: "A complete 25-item checklist organized into 4 simple categories — hygiene, family & baby care, OTC first-aid, and power & comfort — for stress-free rail travel.",
     introduction: [
@@ -9970,7 +10709,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "5 min read",
     date: "2 November 2026",
-    image: "/images/blog/blog-12.webp",
+    image: "/images/blog/blog-6.webp",
     imageAlt: "Checking train coach position and platform halt timing on smartphone",
     excerpt: "Understanding rake coach order (from locomotive to guard van) saves you from last-minute sprints across 24-coach platforms.",
     introduction: [
@@ -10020,7 +10759,7 @@ var BLOG_ARTICLES = [
     category: "RailQuick Insights",
     readTime: "5 min read",
     date: "2 November 2026",
-    image: "/images/blog/blog-3.webp",
+    image: "/images/blog/blog-7.webp",
     imageAlt: "Comparison between train food delivery and packaged train essentials delivery",
     excerpt: "You can already order a thali to your berth — but what happens when you need baby diapers, sanitary pads, wet wipes, toothbrush, or a charging cable?",
     introduction: [
@@ -10122,7 +10861,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "4 min read",
     date: "1 November 2026",
-    image: "/images/blog/blog-11.webp",
+    image: "/images/blog/blog-9.webp",
     imageAlt: "Smartphone charging and power bank setup on an Indian train berth",
     excerpt: "Did you know railway coach charging sockets are switched off between 11 PM and 5 AM for safety? Here is how to keep your phone charged throughout your journey.",
     introduction: [
@@ -10173,7 +10912,7 @@ var BLOG_ARTICLES = [
     category: "Hygiene & Wellness",
     readTime: "5 min read",
     date: "1 November 2026",
-    image: "/images/blog/blog-5.webp",
+    image: "/images/delhi-station-vande-bharat.webp",
     imageAlt: "Compact feminine hygiene and washroom care pouch for train travel",
     excerpt: "How women passengers can build a compact washroom and feminine hygiene pouch for stress-free 12-to-36 hour journeys on Indian Railways.",
     introduction: [
@@ -10224,7 +10963,7 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "5 min read",
     date: "1 November 2026",
-    image: "/images/blog/blog-19.webp",
+    image: "/images/delhi-station-coming-soon.webp",
     imageAlt: "Delhi Sarai Rohilla DEE and Delhi Cantt DEC passenger guide",
     excerpt: "Why passengers travelling toward Jaipur, Jodhpur, Udaipur, Bikaner, and Ahmedabad love the Sarai Rohilla (DEE) and Delhi Cantt (DEC) corridor — and what to carry.",
     introduction: [
@@ -10274,7 +11013,7 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "5 min read",
     date: "1 November 2026",
-    image: "/images/blog/blog-18.webp",
+    image: "/images/delivered-to-seat-real.webp",
     imageAlt: "Anand Vihar Terminal ANVT express train passenger guide",
     excerpt: "How families and long-distance travellers departing from Anand Vihar Terminal (ANVT) can navigate the multimodal hub and pack for 20-to-36 hour journeys.",
     introduction: [
@@ -10324,7 +11063,7 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "5 min read",
     date: "31 October 2026",
-    image: "/images/blog/blog-17.webp",
+    image: "/images/order-essentials-real.webp",
     imageAlt: "Old Delhi Railway Station DLI passenger travel guide",
     excerpt: "Everything passengers need to know when boarding or halting at historic Old Delhi Junction (DLI) near Chandni Chowk.",
     introduction: [
@@ -10382,7 +11121,7 @@ var BLOG_ARTICLES = [
     category: "Delhi Stations",
     readTime: "7 min read",
     date: "31 October 2026",
-    image: "/images/blog/blog-16.webp",
+    image: "/images/hero-train.webp",
     imageAlt: "Passenger guide to Delhi NCR railway terminals and platforms",
     excerpt: "Understand the difference between New Delhi (NDLS), Hazrat Nizamuddin (NZM), Old Delhi (DLI), Anand Vihar (ANVT), Sarai Rohilla (DEE), and 5 key transit stations across Delhi.",
     introduction: [
@@ -10453,7 +11192,7 @@ var BLOG_ARTICLES = [
     category: "Travel Guide",
     readTime: "6 min read",
     date: "30 October 2026",
-    image: "/images/blog/blog-20.webp",
+    image: "/images/mobile-hero-train.webp",
     excerpt: "From winter fog delays in the Indo-Gangetic plains to high-speed Vande Bharat and Rajdhani runs across UP, Punjab, and Jammu — here is how to prepare for Northern India rail routes.",
     introduction: [
       "Northern India's railway network connects some of the country's most heavily travelled corridors — linking New Delhi with Lucknow, Kanpur, Prayagraj, Varanasi, Ludhiana, Amritsar, Jammu Tawi, Dehradun, and Jaipur.",
@@ -10537,7 +11276,7 @@ var BLOG_ARTICLES = [
     category: "Train Essentials",
     readTime: "5 min read",
     date: "28 October 2026",
-    image: "/images/blog/blog-19.webp",
+    image: "/images/hero-railquick-desktop.webp",
     excerpt: "When traveling with infants, elderly parents, or on overnight routes, running out of diapers, sanitary pads, or basic ORS packets mid-journey is a major headache. Here is how to prepare.",
     introduction: [
       "Most platform kiosks at Indian railway stations are stocked primarily with chips, biscuits, bottled water, and newspapers. While those cover casual snacking, passengers on 15-to-36-hour journeys frequently encounter non-food needs that standard food stalls simply do not carry.",
@@ -10622,11 +11361,11 @@ var BLOG_ARTICLES = [
     category: "Passenger Innovation",
     readTime: "5 min read",
     date: "26 October 2026",
-    image: "/images/blog/blog-18.webp",
+    image: "/images/hero-railquick-mobile.webp",
     excerpt: "Delivering to a moving train's schedule is completely different from home delivery. Here is how live PNR tracking and scheduled station-halt handoffs make train travel effortless.",
     introduction: [
       "In city quick-commerce, a delivery rider heads to a fixed building address. On a train journey, your window at an intermediate station is often just 2 to 5 minutes.",
-      "During our real-world test phase, we delivered in actual on running trains and built a community of 17K+ waitlist passengers — proving that everyday essentials can be handed over smoothly during brief scheduled halts."
+      "During our real-world test phase, we delivered in actual on running trains and built a community of 20K+ waitlist passengers — proving that everyday essentials can be handed over smoothly during brief scheduled halts."
     ],
     sections: [
       {
@@ -10648,7 +11387,7 @@ var BLOG_ARTICLES = [
         ]
       }
     ],
-    cta: "See our real-train test phase results and join our 17K+ waitlist at railquick.in/test-phase.",
+    cta: "See our real-train test phase results and join our 20K+ waitlist at railquick.in/test-phase.",
     faqs: [
       {
         question: "Has RailQuick delivered on real running trains?",
@@ -10691,7 +11430,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "5 min read",
     date: "24 October 2026",
-    image: "/images/blog/blog-17.webp",
+    image: "/images/blog/blog-1.webp",
     excerpt: "Hazrat Nizamuddin (NZM) handles some of India's longest train routes toward Central, Western, and Southern India. Here is how to prepare for a smooth 15-to-40-hour journey.",
     introduction: [
       "Hazrat Nizamuddin Railway Station (station code: NZM) serves as Delhi's southern rail gateway, originating and hosting major Rajdhani, Duronto, Sampark Kranti, and superfast express trains bound for Agra, Gwalior, Jhansi, Bhopal, Mumbai, Goa, Bengaluru, Chennai, and Thiruvananthapuram.",
@@ -10855,7 +11594,7 @@ var BLOG_ARTICLES = [
     category: "About RailQuick",
     readTime: "4 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-15.webp",
+    image: "/images/blog/blog-18.webp",
     excerpt: "Learn about RailQuick's vision to make train journeys more convenient by helping passengers access everyday essentials during their journey.",
     introduction: [
       "Train journeys can be long, and passengers sometimes need everyday essentials they did not carry or",
@@ -10959,7 +11698,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "5 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-14.webp",
+    image: "/images/blog/blog-20.webp",
     excerpt: "Taking an overnight train? Use this practical packing list covering comfort, hygiene, charging, documents and other essentials.",
     introduction: [
       "Overnight journeys require more preparation than short trips because you need to think about sleeping,",
@@ -11070,7 +11809,7 @@ var BLOG_ARTICLES = [
     category: "Family Travel",
     readTime: "5 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-13.webp",
+    image: "/images/blog/blog-14.webp",
     excerpt: "Travelling with children by train? Use this practical checklist of baby-care, hygiene and comfort essentials to keep nearby.",
     introduction: [
       "Travelling with children can be a great experience, but parents know that a missing item can quickly",
@@ -11165,7 +11904,7 @@ var BLOG_ARTICLES = [
     category: "Insights",
     readTime: "4 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-12.webp",
+    image: "/images/blog/blog-13.webp",
     excerpt: "Explore how train shopping could evolve from station purchases to convenient seat delivery for passengers across India.",
     introduction: [
       "For years, passengers have depended on railway stations and onboard services for many travel needs.",
@@ -11263,7 +12002,7 @@ var BLOG_ARTICLES = [
     category: "Innovation",
     readTime: "5 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-11.webp",
+    image: "/images/blog/blog-10.webp",
     excerpt: "From digital tickets to journey information and delivery services, explore how technology is improving the train travel experience.",
     introduction: [
       "Technology has become part of almost every stage of modern train travel. Passengers can book tickets,",
@@ -11364,7 +12103,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "5 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-10.webp",
+    image: "/images/blog/blog-17.webp",
     excerpt: "From forgotten essentials to short station halts, discover five common challenges passengers face during long-distance train journeys.",
     introduction: [
       "Long train journeys can be enjoyable, but small problems can become frustrating when they continue for",
@@ -11464,7 +12203,7 @@ var BLOG_ARTICLES = [
     category: "Travel Guide",
     readTime: "6 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-9.webp",
+    image: "/images/blog/blog-12.webp",
     excerpt: "Planning a long-distance train journey in India? Learn how to prepare, pack smartly and make the journey more comfortable.",
     introduction: [
       "Long-distance trains remain an important way to travel across India. A little planning can make journeys",
@@ -11565,7 +12304,7 @@ var BLOG_ARTICLES = [
     category: "Train Essentials",
     readTime: "4 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-8.webp",
+    image: "/images/blog/blog-11.webp",
     excerpt: "Learn how train-seat delivery could help passengers access everyday essentials without leaving their train during long-distance journeys.",
     introduction: [
       "Long-distance journeys can last many hours. During that time, passengers may need products that were",
@@ -11663,7 +12402,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "5 min read",
     date: "15 October 2026",
-    image: "/images/blog/blog-7.webp",
+    image: "/images/blog/blog-19.webp",
     excerpt: "Use this practical train journey checklist before boarding to avoid forgetting important essentials on short and long-distance trips.",
     introduction: [
       "A few minutes of preparation can make a long train journey much easier. Instead of packing randomly, use",
@@ -11789,7 +12528,7 @@ var BLOG_ARTICLES = [
     category: "Insights",
     readTime: "5 min read",
     date: "13 October 2026",
-    image: "/images/blog/blog-6.webp",
+    image: "/images/blog/blog-15.webp",
     excerpt: "Explore why everyday essentials can be difficult to access during train journeys and the logistics challenges behind train delivery.",
     introduction: [
       "India's rail network moves millions of passengers across long distances. Yet a surprisingly simple problem",
@@ -11895,7 +12634,7 @@ var BLOG_ARTICLES = [
     category: "Travel Tips",
     readTime: "4 min read",
     date: "13 October 2026",
-    image: "/images/blog/blog-5.webp",
+    image: "/images/blog/blog-2.webp",
     excerpt: "Forgot an important travel essential before boarding? Follow these practical steps to reduce inconvenience during your train journey.",
     introduction: [
       "The train is about to leave and you suddenly remember the one thing you forgot to pack. It happens to",
@@ -12001,7 +12740,7 @@ var BLOG_ARTICLES = [
     category: "Packing & Checklist",
     readTime: "6 min read",
     date: "13 October 2026",
-    image: "/images/blog/blog-4.webp",
+    image: "/images/blog/blog-3.webp",
     excerpt: "Planning a long-distance train journey? Use this practical checklist of everyday essentials to pack before boarding.",
     introduction: [
       "Long-distance train travel becomes much easier when the items you need are organised before boarding.",
@@ -12137,7 +12876,7 @@ var BLOG_ARTICLES = [
     category: "Innovation",
     readTime: "5 min read",
     date: "11 October 2026",
-    image: "/images/blog/blog-3.webp",
+    image: "/images/blog/blog-4.webp",
     excerpt: "Discover how train-seat delivery and station-linked commerce could change the way passengers access essentials during long-distance journeys.",
     introduction: [
       "Train travel is already becoming more digital. Tickets, journey information and payments can be handled",
@@ -12246,7 +12985,7 @@ var BLOG_ARTICLES = [
     category: "Travel Guide",
     readTime: "4 min read",
     date: "11 October 2026",
-    image: "/images/blog/blog-2.webp",
+    image: "/images/blog/blog-5.webp",
     excerpt: "Need everyday essentials while travelling by train? Explore practical options and learn how train-focused delivery can improve passenger convenience.",
     introduction: [
       "Indian train journeys can range from a few hours to overnight or multi-day trips. Most passengers prepare",
@@ -12359,7 +13098,7 @@ var BLOG_ARTICLES = [
     category: "Train Essentials",
     readTime: "5 min read",
     date: "11 October 2026",
-    image: "/images/blog/blog-1.webp",
+    image: "/images/blog/blog-6.webp",
     excerpt: "Forgot an essential during your train journey? Learn practical ways to get everyday travel essentials while travelling by train in India.",
     introduction: [
       "Train journeys are often planned carefully, but even organised travellers can forget a small item before",
@@ -12476,6 +13215,175 @@ var BLOG_ARTICLES = [
     authorName: "Vikram Mehra",
     authorRole: "Senior Railway Desk Editor",
     authorAvatar: "VM"
+  },
+  {
+    id: 46,
+    slug: "10-minute-delivery-inside-running-trains-railquick-quick-commerce",
+    title: "10-Minute Delivery Inside Running Trains: How RailQuick Brings Quick Commerce to Indian Railways",
+    seoTitle: "10-Minute Delivery Inside Running Trains | RailQuick Quick Commerce",
+    metaDescription: "City quick-commerce apps stop at the station gate. Discover how RailQuick delivers chargers, sealed water, OTC medicines, baby diapers, and hygiene essentials to your train seat in minutes.",
+    keywords: [
+      "10 minute train delivery",
+      "order delivered in 10 minutes in train",
+      "quick commerce on trains India",
+      "instant delivery in train",
+      "RailQuick train seat delivery"
+    ],
+    category: "RailQuick Guide",
+    readTime: "5 min read",
+    date: "18 November 2026",
+    image: "/images/blog/blog-7.webp",
+    imageAlt: "RailQuick runner delivering sealed travel essentials to a smiling train passenger",
+    excerpt: "Quick commerce changed how India orders at home—now RailQuick brings 10-minute-style station-halt delivery exclusively to running train coaches at 100% genuine MRP.",
+    introduction: [
+      "In Indian cities, getting a phone charger, ORS sachet, or pack of baby diapers in 10 minutes feels effortless. Yet the moment you board an express train, conventional quick-commerce apps stop working because delivery partners cannot track moving coaches or enter railway platforms.",
+      "RailQuick was built exclusively for train passengers to bridge this exact gap—combining live PNR and train-running sync with station-concourse runners who hand over sealed essentials directly at your coach door."
+    ],
+    sections: [
+      {
+        heading: "Why Train Quick Commerce Requires PNR & Halt Synchronization",
+        paragraphs: [
+          "Unlike a static apartment address, a train coach moves at 90–130 km/h and pauses at intermediate stations for just 2 to 10 minutes. RailQuick syncs your 10-digit PNR with real-time train tracking so your order is packed before your train reaches the platform.",
+          "Our runner waits near your exact coach position and completes a quick, OTP-verified handoff right at the coach doorway—so you never have to leave your luggage or risk missing your train."
+        ]
+      },
+      {
+        heading: "100% Genuine Printed MRP — Zero Station Overpricing",
+        paragraphs: [
+          "Platform kiosks often charge steep markups on water bottles, charging cables, and emergency basics. Every item on RailQuick is billed at standard printed retail MRP with tamper-evident sealed packaging."
+        ]
+      }
+    ],
+    cta: "Check your live PNR and join 20K+ passengers on the RailQuick waitlist at railquick.in.",
+    faqs: [
+      {
+        question: "How fast does RailQuick deliver inside a train?",
+        answer: "Orders are pre-packed ahead of your train's arrival and handed over at your coach door during your scheduled 2-to-10-minute station halt."
+      },
+      {
+        question: "Does RailQuick deliver outside trains?",
+        answer: "No — RailQuick is built exclusively for Indian Railways passengers travelling on trains."
+      }
+    ],
+    relatedSlugs: [
+      "delhi-stations-par-train-passengers-ki-common-problems-aur-solutions",
+      "train-mein-charger-paani-medicine-2-minute-halt-seat-delivery"
+    ],
+    keyTakeaways: [
+      "City 10-minute delivery apps cannot enter platforms or track moving train coaches.",
+      "RailQuick syncs with your PNR and live train status to pre-pack essentials before arrival.",
+      "Verified coach-door handoffs happen safely within brief 2-to-10-minute halts at 100% MRP."
+    ],
+    edition: "Live Now",
+    isPublishedNow: true,
+    authorName: "Aarav Sharma",
+    authorRole: "RailQuick Operations Desk",
+    authorAvatar: "AS"
+  },
+  {
+    id: 47,
+    slug: "train-mein-charger-paani-medicine-2-minute-halt-seat-delivery",
+    title: "Train Mein Charger, Paani Ya Medicine Bhool Gaye? 2-Minute Halt Par Seat Delivery Kaise Payein",
+    seoTitle: "Train Mein Charger, Paani Ya Medicine Kaise Mangaye | RailQuick Hinglish Guide",
+    metaDescription: "Safar ke dauran charger, drinking water, baby diapers ya OTC medicine bhool gaye? Jaaniye kaise RailQuick 2-minute station halt par aapke coach tak essentials pahunchata hai.",
+    keywords: [
+      "train me saman kaise mangaye",
+      "train me charger kaise mangaye",
+      "train me 10 minute me delivery",
+      "train seat delivery India",
+      "RailQuick"
+    ],
+    category: "Passenger Tips",
+    readTime: "4 min read",
+    date: "20 November 2026",
+    image: "/images/blog/blog-8.webp",
+    imageAlt: "Indian Railways passenger checking live train status and essentials delivery",
+    excerpt: "Lambi train journey mein agar phone charger, sealed water ya baby care item ghar par chhoot gaya hai, toh bina platform par bhage seat par delivery kaise lein.",
+    introduction: [
+      "Train chalne ke kuch der baad hi aksar yaad aata hai ki Type-C cable, wet wipes, ya headache balm bag mein rakhna bhool gaye. Chhoti halts par luggage chhodkar platform par utarna risky hota hai.",
+      "RailQuick ke saath aap apna 10-digit PNR enter karke agle eligible station par 100% MRP par sealed essentials seedhe apne coach gate par manga sakte hain."
+    ],
+    sections: [
+      {
+        heading: "3 Simple Steps Mein Train Seat Delivery",
+        paragraphs: [
+          "1. RailQuick par apna 10-digit PNR ya train number daalkar live route aur agla halt dekhein.",
+          "2. Travel essentials — jaise fast charger, sealed water, sanitary pads, diapers ya OTC first-aid — genuine MRP par select karein.",
+          "3. Scheduled halt par hamare runner se coach door par OTP verify karke apna sealed order lein."
+        ]
+      }
+    ],
+    cta: "Apna live PNR check karein aur 20K+ passengers ki RailQuick waitlist join karein.",
+    faqs: [
+      {
+        question: "Kya 2 minute ke halt par delivery safely ho jaati hai?",
+        answer: "Haan, aapka order train aane se pehle hi pack ho jaata hai aur runner aapke coach ke paas wait karta hai."
+      }
+    ],
+    relatedSlugs: [
+      "10-minute-delivery-inside-running-trains-railquick-quick-commerce"
+    ],
+    keyTakeaways: [
+      "2-minute halts par train se utarne ki zaroorat nahi — luggage aur seat safe rakhein.",
+      "Har item genuine printed MRP par sealed packaging mein milta hai.",
+      "Live PNR tracking se agle station ka exact halt time pehle hi pata chal jaata hai."
+    ],
+    edition: "Live Now",
+    isPublishedNow: true,
+    authorName: "Priya Nair",
+    authorRole: "Passenger Experience Lead",
+    authorAvatar: "PN"
+  },
+  {
+    id: 48,
+    slug: "why-city-quick-commerce-stops-at-station-gate-railquick",
+    title: "Why City Quick-Commerce Stops at the Station Gate — And How RailQuick Solves Last-Berth Delivery",
+    seoTitle: "Why Quick-Commerce Stops at Railway Gates & How RailQuick Solves It",
+    metaDescription: "Explore the operational engineering behind delivering everyday travel essentials directly to moving Indian Railways coaches within brief station halts.",
+    keywords: [
+      "quick commerce on trains",
+      "train delivery service India",
+      "last berth delivery",
+      "RailQuick Delhi stations"
+    ],
+    category: "Operations & Tech",
+    readTime: "5 min read",
+    date: "22 November 2026",
+    image: "/images/blog/blog-9.webp",
+    imageAlt: "Modern Indian railway platform and coach-side delivery coordination",
+    excerpt: "From platform entry logistics to coach-position prediction and 60-second handoffs — inside the tech powering RailQuick's on-train essentials network.",
+    introduction: [
+      "Delivering to a home takes a pin on a map. Delivering to a train passenger requires knowing which platform a 22-coach train will arrive on, whether it is running 12 minutes late, and exactly where coach B4 will stop.",
+      "During RailQuick's real-world test phase, we proved that station-side micro-fulfilment combined with live PNR telemetry makes on-seat essentials delivery fast, predictable, and safe."
+    ],
+    sections: [
+      {
+        heading: "Built Exclusively for Rail Travellers",
+        paragraphs: [
+          "Every workflow inside RailQuick—from PNR-linked coach detection to sealed non-food essential kits—is purpose-built for Indian Railways journeys, backed by 20K+ waitlist passengers ahead of our Delhi stations rollout."
+        ]
+      }
+    ],
+    cta: "Explore our real-train test phase results at railquick.in/test-phase.",
+    faqs: [
+      {
+        question: "Which stations is RailQuick launching at first?",
+        answer: "RailQuick is coming soon to major Delhi railway stations including NDLS, NZM, DLI, ANVT, and DEE."
+      }
+    ],
+    relatedSlugs: [
+      "10-minute-delivery-inside-running-trains-railquick-quick-commerce"
+    ],
+    keyTakeaways: [
+      "Platform-aware runners eliminate gate handoff delays.",
+      "Real-time train telemetry keeps delivery windows accurate even during minor delays.",
+      "20K+ passengers have already joined the RailQuick waitlist."
+    ],
+    edition: "Live Now",
+    isPublishedNow: true,
+    authorName: "Vikram Mehra",
+    authorRole: "Senior Railway Desk Editor",
+    authorAvatar: "VM"
   }
 ];
 function getArticleBySlug(slug) {
@@ -12563,6 +13471,34 @@ var PRIVATE_PNR_HEADERS = {
   Expires: "0",
   "X-Robots-Tag": "noindex, nofollow"
 };
+var EDGE_SECURITY_HEADERS = {
+  "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-DNS-Prefetch-Control": "on",
+  "X-TLS-Key-Exchange": "X25519MLKEM768, P-384"
+};
+var IMMUTABLE_ASSET_PREFIXES = ["/_next/static/", "/images/", "/videos/", "/reels/"];
+function withEdgeBoostHeaders(response, pathname) {
+  const headers = new Headers(response.headers);
+  Object.entries(EDGE_SECURITY_HEADERS).forEach(([k, v]) => {
+    if (!headers.has(k))
+      headers.set(k, v);
+  });
+  if (IMMUTABLE_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (headers.get("content-type")?.includes("text/html")) {
+    headers.append("Link", "</images/logo-full.png>; rel=preload; as=image");
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
 var worker_default = {
   async fetch(request, env, ctx) {
     if (env.RAILKIT_API_KEY && !process.env.RAILKIT_API_KEY) {
@@ -12755,32 +13691,32 @@ var worker_default = {
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
       const assetResponse = await env.ASSETS.fetch(request);
       if (assetResponse.status !== 404) {
-        return assetResponse;
+        return withEdgeBoostHeaders(assetResponse, pathname);
       }
       if (!pathname.includes(".") && pathname !== "/") {
         const cleanPathHtml = `${pathname.replace(/\/$/, "")}.html`;
         const htmlRequest = new Request(new URL(cleanPathHtml, request.url).toString(), request);
         const htmlResponse = await env.ASSETS.fetch(htmlRequest);
         if (htmlResponse.status !== 404) {
-          return htmlResponse;
+          return withEdgeBoostHeaders(htmlResponse, pathname);
         }
         const indexPathHtml = `${pathname.replace(/\/$/, "")}/index.html`;
         const indexRequest = new Request(new URL(indexPathHtml, request.url).toString(), request);
         const indexResponse = await env.ASSETS.fetch(indexRequest);
         if (indexResponse.status !== 404) {
-          return indexResponse;
+          return withEdgeBoostHeaders(indexResponse, pathname);
         }
       }
       const notFoundRequest = new Request(new URL("/404.html", request.url).toString(), request);
       const notFoundResponse = await env.ASSETS.fetch(notFoundRequest);
       if (notFoundResponse.status !== 404) {
-        return new Response(notFoundResponse.body, {
+        return withEdgeBoostHeaders(new Response(notFoundResponse.body, {
           status: 404,
           statusText: "Not Found",
           headers: notFoundResponse.headers
-        });
+        }), pathname);
       }
-      return assetResponse;
+      return withEdgeBoostHeaders(assetResponse, pathname);
     }
     return new Response("RailQuick Worker Online", {
       status: 200,

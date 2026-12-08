@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SEO_LANDING_PAGES } from "@/data/seoLandingPages";
-import SeoLandingTemplate from "@/components/seo/SeoLandingTemplate";
+import ServicesClientPage from "@/components/pages/ServicesClientPage";
 
 const pageData = SEO_LANDING_PAGES["services"];
 
@@ -27,6 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SeoLandingPage() {
-  return <SeoLandingTemplate data={pageData} />;
+export default function ServicesPage() {
+  return <ServicesClientPage />;
 }

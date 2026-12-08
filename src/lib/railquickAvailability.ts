@@ -5,13 +5,13 @@
 
 // Supported trains configuration (easy to expand)
 export const SUPPORTED_DELIVERY_TRAINS = new Set<string>([
-  // Example initial delivery trains can be added here
-  // e.g., "12004", "12952"
+  // Trains halting at ANVT (Anand Vihar Terminal) & pilot routes
+  "12505", "12506", "12581", "12582", "12487", "12488", "22436", "14662", "14661",
 ]);
 
 // Supported stations configuration
 export const SUPPORTED_DELIVERY_STATIONS = new Set<string>([
-  // e.g., "NDLS", "CNB", "LKO"
+  "ANVT",
 ]);
 
 /**

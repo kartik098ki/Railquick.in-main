@@ -75,12 +75,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
-      url: `${baseUrl}/investors`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.65,
-    },
-    {
       url: `${baseUrl}/security`,
       lastModified: currentDate,
       changeFrequency: "monthly",
@@ -109,6 +103,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.55,
+    },
+    {
+      url: `${baseUrl}/cookies`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.55,
+    },
+    {
+      url: `${baseUrl}/cities`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.85,
     },
   ];
 

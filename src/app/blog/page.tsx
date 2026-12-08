@@ -88,7 +88,7 @@ export default function BlogPage() {
   const hasMoreArticles = visibleCount < gridArticles.length;
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-slate-950 font-sans">
+    <div className="min-h-screen bg-[#f4fbf7] text-slate-900 flex flex-col justify-between selection:bg-emerald-100 selection:text-slate-950 font-sans">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionSchema) }}
@@ -119,7 +119,7 @@ export default function BlogPage() {
                   setSearchQuery(e.target.value);
                   setVisibleCount(INITIAL_PAGE_SIZE);
                 }}
-                className="w-full h-13 pl-12 pr-11 bg-white border border-slate-200 rounded-2xl text-sm sm:text-base text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-all"
+                className="w-full h-13 pl-12 pr-11 bg-white border border-emerald-200/80 rounded-2xl text-sm sm:text-base text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-[#16a34a] focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition-all"
               />
               {searchQuery && (
                 <button
@@ -150,8 +150,8 @@ export default function BlogPage() {
                 }}
                 className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-[#16a34a] text-white shadow-sm"
+                    : "bg-white text-slate-600 border border-emerald-100 hover:bg-emerald-50 hover:text-[#15803d]"
                 }`}
               >
                 {category}
@@ -174,7 +174,7 @@ export default function BlogPage() {
                   decoding="async"
                   className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-700"
                 />
-                <div className="absolute top-4 left-4 bg-amber-500 text-slate-950 font-black text-xs uppercase px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                <div className="absolute top-4 left-4 bg-[#16a34a] text-white font-black text-xs uppercase px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5" />
                   <span>Latest Release &bull; {featuredArticle.date}</span>
                 </div>
@@ -183,7 +183,7 @@ export default function BlogPage() {
               <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 mb-3 flex-wrap">
-                    <span className="px-2.5 py-1 bg-amber-50 text-amber-900 rounded-lg border border-amber-200/70 font-black">
+                    <span className="px-2.5 py-1 bg-emerald-50 text-[#15803d] rounded-lg border border-emerald-200/70 font-black">
                       {featuredArticle.category}
                     </span>
                     <span className="flex items-center gap-1 font-semibold text-slate-600">
@@ -195,7 +195,7 @@ export default function BlogPage() {
                   </div>
 
                   <Link href={`/blog/${featuredArticle.slug}`}>
-                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 group-hover:text-amber-600 transition-colors tracking-tight leading-[1.15] mb-4">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 group-hover:text-[#16a34a] transition-colors tracking-tight leading-[1.15] mb-4">
                       {featuredArticle.title}
                     </h2>
                   </Link>
@@ -218,7 +218,7 @@ export default function BlogPage() {
 
                   <Link
                     href={`/blog/${featuredArticle.slug}`}
-                    className="inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm text-amber-800 hover:text-amber-900 group/link"
+                    className="inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm text-[#15803d] hover:text-[#16a34a] group/link"
                   >
                     <span>Read Story</span>
                     <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
@@ -286,7 +286,7 @@ export default function BlogPage() {
                           {article.category}
                         </span>
                         {article.id >= 25 && (
-                          <span className="bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg shadow-2xs">
+                          <span className="bg-[#16a34a] text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg shadow-2xs">
                             Latest
                           </span>
                         )}
@@ -298,16 +298,16 @@ export default function BlogPage() {
                       {/* Meta: publication date + read time */}
                       <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 mb-2.5">
                         <span className="flex items-center gap-1 text-slate-700 font-bold">
-                          <Calendar className="w-3.5 h-3.5 text-amber-600" /> {article.date}
+                          <Calendar className="w-3.5 h-3.5 text-[#16a34a]" /> {article.date}
                         </span>
                         <span className="flex items-center gap-1 text-slate-500">
-                          <Clock className="w-3.5 h-3.5 text-amber-600" /> {article.readTime}
+                          <Clock className="w-3.5 h-3.5 text-[#16a34a]" /> {article.readTime}
                         </span>
                       </div>
 
                       {/* Title */}
                       <Link href={`/blog/${article.slug}`}>
-                        <h3 className="text-lg sm:text-xl font-black text-slate-950 group-hover:text-amber-600 transition-colors tracking-tight leading-snug line-clamp-2 mb-2.5">
+                        <h3 className="text-lg sm:text-xl font-black text-slate-950 group-hover:text-[#16a34a] transition-colors tracking-tight leading-snug line-clamp-2 mb-2.5">
                           {article.title}
                         </h3>
                       </Link>
@@ -326,7 +326,7 @@ export default function BlogPage() {
                     </span>
                     <Link
                       href={`/blog/${article.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-800 hover:text-amber-900 group/btn transition-colors pt-1"
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#15803d] hover:text-[#16a34a] group/btn transition-colors pt-1"
                     >
                       <span>Read</span>
                       <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
@@ -362,31 +362,31 @@ export default function BlogPage() {
         )}
 
         {/* Bottom Banner - RailQuick Pilot CTA */}
-        <div className="mt-16 sm:mt-20 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 rounded-3xl p-8 sm:p-12 text-white border border-blue-500/30 relative overflow-hidden text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8 shadow-xl shadow-blue-900/10">
+        <div className="mt-16 sm:mt-20 bg-gradient-to-br from-[#09120d] via-[#0f291a] to-[#15803d] rounded-3xl p-8 sm:p-12 text-white border border-emerald-500/30 relative overflow-hidden text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8 shadow-xl shadow-emerald-900/15">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold uppercase tracking-wider mb-4 border border-white/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-4 border border-white/20">
               <Train className="w-3.5 h-3.5" /> Live Journey Convenience
             </div>
             <h3 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">
               Travelling by train soon?
             </h3>
-            <p className="text-sm sm:text-base text-blue-100 leading-relaxed">
-              Track your train live, check real-time PNR status, and experience next-station seat delivery for everyday essentials.
+            <p className="text-sm sm:text-base text-emerald-100 leading-relaxed">
+              Track your train live, check real-time PNR status, and get travel essentials, medicines, or city special items right at your seat.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full sm:w-auto">
             <button
               onClick={() => setIsCheckPnrOpen(true)}
-              className="px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-2xl text-sm shadow-lg shadow-amber-500/20 transition-all hover:scale-102 cursor-pointer"
+              className="px-6 py-3.5 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-black rounded-2xl text-sm shadow-lg shadow-emerald-500/20 transition-all hover:scale-102 cursor-pointer"
             >
               Check PNR Status
             </button>
             <Link
-              href="/delhi-railway-station-delivery"
+              href="/cities"
               className="px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-2xl text-sm border border-white/25 transition-all text-center"
             >
-              Delhi Stations (Coming Soon)
+              Cities (ANVT Live)
             </Link>
           </div>
         </div>

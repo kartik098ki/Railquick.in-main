@@ -66,6 +66,7 @@ export interface NormalizedJourneyData {
     chartStatus?: string;
     fare?: number;
     distance?: number;
+    runningDays?: string;
   };
   passenger: {
     coach: string;

@@ -38,10 +38,10 @@ import {
 
 const POPULAR_QUICK_TRAINS = [
   { no: "12004", name: "Lucknow Shatabdi", route: "NDLS ⇄ LJN" },
-  { no: "12952", name: "Mumbai Rajdhani", route: "NDLS ⇄ MMCT" },
-  { no: "22436", name: "Vande Bharat Express", route: "NDLS ⇄ BSB" },
+  { no: "12952", name: "Mumbai Tejas Rajdhani", route: "NDLS ⇄ MMCT" },
+  { no: "22436", name: "Varanasi Vande Bharat", route: "NDLS ⇄ BSB" },
+  { no: "22439", name: "Katra Vande Bharat", route: "NDLS ⇄ SVDK" },
   { no: "12302", name: "Howrah Rajdhani", route: "NDLS ⇄ HWH" },
-  { no: "12626", name: "Kerala Express", route: "NDLS ⇄ TVC" },
   { no: "12002", name: "Bhopal Shatabdi", route: "NDLS ⇄ RKMP" },
 ];
 
@@ -63,9 +63,13 @@ function parseJourneyDate(dateParam: string): Date {
   return now;
 }
 
-function checkTrainOperationOnDate(trainNo: string, dateParam: string) {
+function checkTrainOperationOnDate(
+  trainNo: string,
+  dateParam: string,
+  liveRunningDays?: string
+) {
   const trainInfo = resolveTrainInfo(trainNo);
-  const runningDays = trainInfo?.runningDays || "All 7 Days";
+  const runningDays = liveRunningDays || trainInfo?.runningDays || "All 7 Days";
   const dateObj = parseJourneyDate(dateParam);
 
   const weekdayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -426,7 +430,11 @@ function CheckTrainContent() {
     }
   };
 
-  const scheduleStatus = checkTrainOperationOnDate(trainParam, selectedDate);
+  const scheduleStatus = checkTrainOperationOnDate(
+    trainParam,
+    selectedDate,
+    data?.journey?.runningDays
+  );
   const isNotRunningOnDate =
     !scheduleStatus.operates ||
     data?.live?.journeyState === "not_running" ||

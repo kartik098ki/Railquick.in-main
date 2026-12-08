@@ -31,12 +31,14 @@ export default function PrivacyPage() {
       <section className="pt-36 sm:pt-40 pb-12 sm:pb-16 relative overflow-hidden bg-gradient-to-b from-emerald-50/40 via-slate-50/50 to-white text-slate-900 border-b border-slate-100">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.06),transparent_50%)] pointer-events-none" />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 relative text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800 transition-colors text-sm font-semibold mb-6"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to Home
-          </Link>
+          <div className="mb-5">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800 transition-colors text-sm font-semibold"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back to Home
+            </Link>
+          </div>
           <div className="inline-flex items-center justify-center p-3 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-200/60 mb-5 shadow-2xs">
             <ShieldCheck className="w-7 h-7" />
           </div>
@@ -44,7 +46,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-slate-500 text-sm sm:text-base max-w-lg mx-auto font-medium">
-            Last Updated: <span className="text-slate-900 font-semibold">11 October 2026</span>
+            Last Updated: <span className="text-slate-900 font-semibold">December 2026</span>
           </p>
         </div>
       </section>
@@ -369,10 +371,14 @@ export default function PrivacyPage() {
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight">9. Cookies and Similar Technologies</h2>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">
-                RailQuick may use cookies, local storage, analytics tools, and similar technologies to keep the Platform functioning properly, remember preferences, understand user interactions, monitor performance, and improve user experience.
+                RailQuick may use essential cookies, browser local storage, performance diagnostics, and security technologies to keep the Platform functioning reliably, remember user interface choices (such as selected language), protect PNR lookups, and understand performance.
               </p>
-              <p className="text-xs text-slate-500">
-                Users may control certain cookies through their browser or device settings. Disabling some cookies may affect Platform functionality.
+              <p className="text-xs sm:text-sm text-slate-600">
+                Users may control cookies through browser settings, and can read our dedicated{" "}
+                <Link href="/cookies" className="text-emerald-700 font-bold hover:underline">
+                  Cookies Policy
+                </Link>{" "}
+                for exact cookie categories and management options.
               </p>
             </div>
 

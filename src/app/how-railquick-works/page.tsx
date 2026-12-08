@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SEO_LANDING_PAGES } from "@/data/seoLandingPages";
-import SeoLandingTemplate from "@/components/seo/SeoLandingTemplate";
+import HowItWorksClientPage from "@/components/pages/HowItWorksClientPage";
 
 const pageData = SEO_LANDING_PAGES["how-railquick-works"];
 
@@ -27,6 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SeoLandingPage() {
-  return <SeoLandingTemplate data={pageData} />;
+export default function HowRailQuickWorksPage() {
+  return <HowItWorksClientPage />;
 }

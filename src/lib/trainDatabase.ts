@@ -357,7 +357,7 @@ export const TRAIN_DIRECTORY: Record<string, TrainDirectoryEntry> = {
     to: { code: "SVDK", name: "Shri Mata Vaishno Devi Katra" },
     travelTime: "08:00 hrs",
     totalDistance: "655 km",
-    runningDays: "Except Tuesday",
+    runningDays: "Except Wednesday",
     stops: [
       { code: "NDLS", name: "New Delhi", halt: "Origin", arr: "--", dep: "06:00", platform: "2" },
       { code: "UMB", name: "Ambala Cantt Jn", halt: "2 min", arr: "08:10", dep: "08:12", platform: "1" },
@@ -374,7 +374,7 @@ export const TRAIN_DIRECTORY: Record<string, TrainDirectoryEntry> = {
     to: { code: "NDLS", name: "New Delhi" },
     travelTime: "08:00 hrs",
     totalDistance: "655 km",
-    runningDays: "Except Tuesday",
+    runningDays: "Except Wednesday",
     stops: [
       { code: "SVDK", name: "SMVD Katra", halt: "Origin", arr: "--", dep: "15:00", platform: "1" },
       { code: "JAT", name: "Jammu Tawi", halt: "2 min", arr: "16:13", dep: "16:15", platform: "1" },

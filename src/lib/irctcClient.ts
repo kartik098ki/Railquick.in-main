@@ -51,11 +51,30 @@ function parseStatusAndCoach(passengers: PnrResult["passengers"] = []): {
   };
 }
 
+function normalizeStationKey(name?: string): string {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/\b(hazrat|h\.?|veerangana|lakshmibai|v\.?|pt\.?|pandit|deen|dayal|upadhyaya|junction|jn|cantt|central|terminus|terminal|road|halt|town|city)\b/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function mapLiveRunningToLiveData(
   live: LiveRunningStatus,
-  trainNo: string
+  trainNo: string,
+  schedule?: TrainSchedule | null
 ): NonNullable<NormalizedJourneyData["live"]> {
   const stops: any[] = Array.isArray(live.stops) ? live.stops : [];
+  const schedStations: any[] = Array.isArray(schedule?.stations) ? schedule.stations : [];
+
+  // Build lookup map from normalized schedule station name -> schedule station metadata (exact IRCTC code, scheduled times, distance)
+  const schedByKey = new Map<string, any>();
+  for (const sc of schedStations) {
+    const key = normalizeStationKey(sc.name);
+    if (key && !schedByKey.has(key)) {
+      schedByKey.set(key, sc);
+    }
+  }
+
   let lastPassedIdx = -1;
   let currentIdx = -1;
   for (let i = 0; i < stops.length; i++) {
@@ -80,22 +99,62 @@ function mapLiveRunningToLiveData(
       ? "completed"
       : "upcoming";
 
-    const stCode = st.stationCode || st.code || "";
-    const stName = st.stationName || st.name || stCode;
+    const stName = st.stationName || st.name || "";
+    const normKey = normalizeStationKey(stName);
+    let matchedSched = schedByKey.get(normKey);
+    if (!matchedSched && normKey.length >= 4) {
+      for (const [k, sc] of schedByKey.entries()) {
+        if (k.includes(normKey) || normKey.includes(k)) {
+          matchedSched = sc;
+          break;
+        }
+      }
+    }
+    if (!matchedSched && idx === 0 && schedStations.length > 0) {
+      matchedSched = schedStations[0];
+    } else if (!matchedSched && idx === stops.length - 1 && schedStations.length > 0) {
+      matchedSched = schedStations[schedStations.length - 1];
+    }
+
+    const stCode = st.stationCode || st.code || matchedSched?.code || "";
     const delayMins = Number(st.delayMin ?? st.delayMinutes ?? 0);
+
+    const actualArr =
+      st.expectedArrival && st.expectedArrival !== "--"
+        ? st.expectedArrival
+        : st.arrives && st.arrives !== "--"
+        ? st.arrives
+        : undefined;
+    const actualDep =
+      st.expectedDeparture && st.expectedDeparture !== "--"
+        ? st.expectedDeparture
+        : st.departs && st.departs !== "--"
+        ? st.departs
+        : undefined;
+
+    const schedArr =
+      matchedSched?.arrival && matchedSched.arrival !== "--"
+        ? matchedSched.arrival
+        : actualArr;
+    const schedDep =
+      matchedSched?.departure && matchedSched.departure !== "--"
+        ? matchedSched.departure
+        : actualDep;
 
     return {
       code: stCode,
-      name: stName,
+      name: stName || stCode,
       platform: st.platform || "1",
-      scheduledArrival: st.arrives && st.arrives !== "--" ? st.arrives : undefined,
-      actualArrival:
-        (st.expectedArrival && st.expectedArrival !== "--" ? st.expectedArrival : st.arrives) ||
-        undefined,
-      scheduledDeparture: st.departs && st.departs !== "--" ? st.departs : undefined,
-      actualDeparture:
-        (st.expectedDeparture && st.expectedDeparture !== "--" ? st.expectedDeparture : st.departs) ||
-        undefined,
+      distanceKm:
+        typeof st.distanceKm === "number"
+          ? Math.round(st.distanceKm)
+          : typeof matchedSched?.distanceKm === "number"
+          ? Math.round(matchedSched.distanceKm)
+          : undefined,
+      scheduledArrival: schedArr,
+      actualArrival: actualArr,
+      scheduledDeparture: schedDep,
+      actualDeparture: actualDep,
       delayText: st.delayStr || (delayMins > 0 ? `+${delayMins} min` : "Right Time"),
       delayMinutes: delayMins,
       state,
@@ -112,9 +171,20 @@ function mapLiveRunningToLiveData(
       ? stops[activeIdx + 1]
       : undefined;
 
+  const currentNorm = stations[activeIdx >= 0 ? activeIdx : 0];
+  const prevNorm = activeIdx > 0 ? stations[activeIdx - 1] : stations[0];
+  const nextNorm =
+    activeIdx + 1 >= 0 && activeIdx + 1 < stations.length
+      ? stations[activeIdx + 1]
+      : undefined;
+
   const lastStop = stops[stops.length - 1];
   const totalDist =
-    typeof lastStop?.distanceKm === "number" && lastStop.distanceKm > 0
+    typeof (live as any).totalDistanceKm === "number" && (live as any).totalDistanceKm > 0
+      ? Math.round((live as any).totalDistanceKm)
+      : typeof schedule?.totalDistance === "number" && schedule.totalDistance > 0
+      ? Math.round(schedule.totalDistance)
+      : typeof lastStop?.distanceKm === "number" && lastStop.distanceKm > 0
       ? Math.round(lastStop.distanceKm)
       : undefined;
   const coveredDist =
@@ -133,20 +203,32 @@ function mapLiveRunningToLiveData(
       ? Math.min(100, Math.max(2, Math.round(((activeIdx + 1) / stops.length) * 100)))
       : 0;
 
-  const delayMins = Number((live as any).delayMinutes ?? currentStop?.delayMin ?? 0);
+  const delayMins = Number(
+    (live as any).currentDelayMin ??
+      (live as any).delayMinutes ??
+      currentStop?.delayMin ??
+      0
+  );
+  const rawLocStatus = String(live.locationStatus || "").trim();
+  const rawCurrLoc = String(live.currentLocation || "").trim();
   const statusText =
-    live.locationStatus ||
-    (delayMins > 0 ? `Delayed by ${delayMins} min` : "Running On Time");
+    rawLocStatus && rawCurrLoc
+      ? `${rawLocStatus.charAt(0).toUpperCase() + rawLocStatus.slice(1)} ${rawCurrLoc}`
+      : rawLocStatus ||
+        (live as any).currentDelayStr ||
+        (delayMins > 0 ? `Delayed by ${delayMins} min` : "Running On Time");
 
-  const formatStopLabel = (s: any) =>
-    s ? (s.stationCode ? `${s.stationName} (${s.stationCode})` : s.stationName) : undefined;
+  const formatStopLabel = (s: NormalizedStation | undefined) =>
+    s ? (s.code ? `${s.name} (${s.code})` : s.name) : undefined;
 
   return {
     statusNote: statusText,
-    currentStation: live.currentLocation || currentStop?.stationName || "In Transit",
-    currentStationCode: currentStop?.stationCode || "",
-    previousStation: formatStopLabel(prevStop),
-    nextStation: formatStopLabel(nextStop),
+    currentStation: rawCurrLoc || currentNorm?.name || "In Transit",
+    currentStationCode: currentNorm?.code || currentStop?.stationCode || "",
+    previousStation: prevStop ? formatStopLabel(prevNorm) : undefined,
+    previousStationCode: prevNorm?.code,
+    nextStation: nextStop ? formatStopLabel(nextNorm) : undefined,
+    nextStationCode: nextNorm?.code,
     delay: delayMins,
     statusText,
     progress,
@@ -161,71 +243,121 @@ function mapLiveRunningToLiveData(
         : activeIdx < 0
         ? "upcoming"
         : "live",
-    lastUpdated: live.scrapedAt || "Just now",
+    lastUpdated: (live as any).lastUpdated || live.scrapedAt || "Just now",
   };
+}
+
+export interface IrctcPnrLookupResult {
+  data: NormalizedJourneyData | null;
+  notFound?: boolean;
+  errorMessage?: string;
 }
 
 export async function fetchPnrWithIrctcApi(
   cleanPnr: string
-): Promise<NormalizedJourneyData | null> {
+): Promise<IrctcPnrLookupResult> {
   try {
     const pnrRes = await irctcClient.pnr.check(cleanPnr);
-    if (!pnrRes || !pnrRes.trainNumber) return null;
+    if (!pnrRes || !pnrRes.trainNumber) {
+      return { data: null, notFound: true, errorMessage: "PNR not found." };
+    }
 
     const trainNo = String(pnrRes.trainNumber).trim();
     const { status, coach, berth, quota } = parseStatusAndCoach(pnrRes.passengers);
     const localInfo = resolveTrainInfo(trainNo);
 
-    const fromCode = pnrRes.from?.code || localInfo?.from.code || "";
-    const toCode = pnrRes.to?.code || localInfo?.to.code || "";
+    // Fetch schedule & live status in parallel using the same API key
+    const [liveTrainData, scheduleRes] = await Promise.all([
+      fetchLiveTrainWithIrctcApi(trainNo).catch(() => null),
+      irctcClient.trains.getSchedule(trainNo).catch(() => null),
+    ]);
 
-    // Optionally enrich with live train status
-    let liveData: NormalizedJourneyData["live"] = null;
-    try {
-      const liveRes = await irctcClient.live.getStatus(trainNo);
-      if (liveRes && Array.isArray(liveRes.stops) && liveRes.stops.length > 0) {
-        liveData = mapLiveRunningToLiveData(liveRes, trainNo);
-      }
-    } catch {
-      // Live status optional for PNR
-    }
+    const fromCode =
+      pnrRes.from?.code ||
+      (scheduleRes as any)?.originCode ||
+      scheduleRes?.originStation ||
+      localInfo?.from.code ||
+      "";
+    const toCode =
+      pnrRes.to?.code ||
+      (scheduleRes as any)?.destinationCode ||
+      scheduleRes?.destStation ||
+      localInfo?.to.code ||
+      "";
 
-    const parsedDistance = localInfo?.totalDistance
-      ? parseInt(String(localInfo.totalDistance).replace(/\D/g, ""), 10) || undefined
-      : undefined;
+    const firstSched = scheduleRes?.stations?.[0];
+    const lastSched = scheduleRes?.stations?.[scheduleRes.stations.length - 1];
+
+    const passengersList = Array.isArray(pnrRes.passengers)
+      ? pnrRes.passengers.map((p, idx) => ({
+          number: idx + 1,
+          coach: p.coach || coach || "-",
+          seat: p.berth || berth || "-",
+          berthType: p.berth ? `Berth ${p.berth}` : undefined,
+          status: p.currentStatus || p.bookingStatus || status,
+          bookingStatus: p.bookingStatus,
+        }))
+      : [];
+
+    const runningDaysStr = Array.isArray(scheduleRes?.runningDays)
+      ? scheduleRes.runningDays.join(", ")
+      : localInfo?.runningDays;
 
     return {
-      pnr: cleanPnr,
-      train: {
-        number: trainNo,
-        name: pnrRes.trainName || localInfo?.trainName || `Train ${trainNo}`,
-        type: localInfo?.trainType || "Express",
+      data: {
+        pnr: cleanPnr,
+        train: {
+          number: trainNo,
+          name:
+            pnrRes.trainName ||
+            scheduleRes?.trainName ||
+            localInfo?.trainName ||
+            `Train ${trainNo}`,
+          type: scheduleRes?.trainType || localInfo?.trainType || "Express",
+        },
+        journey: {
+          date: pnrRes.journeyDate || "",
+          source: (pnrRes.from as any)?.name || firstSched?.name || localInfo?.from.name || fromCode,
+          sourceCode: fromCode,
+          destination: (pnrRes.to as any)?.name || lastSched?.name || localInfo?.to.name || toCode,
+          destinationCode: toCode,
+          boardingPoint: (pnrRes.from as any)?.name || firstSched?.name || localInfo?.from.name || fromCode,
+          boardingPointCode: fromCode,
+          class: pnrRes.class || scheduleRes?.classes?.[0] || "3A",
+          quota,
+          chartStatus: pnrRes.chartStatus || "Chart Status Available",
+          distance: scheduleRes?.totalDistance || undefined,
+          runningDays: runningDaysStr,
+        },
+        passenger: {
+          coach,
+          seat: berth,
+          berthType: berth ? `Berth ${berth}` : "",
+          status,
+          bookingStatus: pnrRes.passengers?.[0]?.bookingStatus,
+          passengersList,
+        },
+        live: liveTrainData?.live || null,
       },
-      journey: {
-        date: pnrRes.journeyDate || "",
-        source: localInfo?.from.name || fromCode,
-        sourceCode: fromCode,
-        destination: localInfo?.to.name || toCode,
-        destinationCode: toCode,
-        boardingPoint: localInfo?.from.name || fromCode,
-        boardingPointCode: fromCode,
-        class: pnrRes.class || "3A",
-        quota,
-        chartStatus: pnrRes.chartStatus || "Chart Status Available",
-        distance: parsedDistance,
-      },
-      passenger: {
-        coach,
-        seat: berth,
-        berthType: berth ? `Berth ${berth}` : "",
-        status,
-        bookingStatus: pnrRes.passengers?.[0]?.bookingStatus,
-        passengersList: [],
-      },
-      live: liveData,
     };
-  } catch {
-    return null;
+  } catch (err: any) {
+    const status = err?.status || err?.statusCode;
+    const code = String(err?.code || "").toUpperCase();
+    const msg = String(err?.message || "");
+    if (
+      status === 404 ||
+      status === 400 ||
+      code.includes("NOT_FOUND") ||
+      msg.toLowerCase().includes("not found") ||
+      msg.toLowerCase().includes("flushed")
+    ) {
+      return {
+        data: null,
+        notFound: true,
+        errorMessage: "PNR not found (Flushed PNR or not yet generated). Please verify your 10-digit IRCTC PNR.",
+      };
+    }
+    return { data: null };
   }
 }
 
@@ -239,35 +371,46 @@ export async function fetchLiveTrainWithIrctcApi(
         ? { date: dateParam }
         : undefined;
 
-    let liveRes: LiveRunningStatus | null = null;
-    try {
-      liveRes = await irctcClient.live.getStatus(trainNumber, options);
-    } catch {
-      liveRes = null;
-    }
+    const [liveOutcome, scheduleOutcome] = await Promise.allSettled([
+      irctcClient.live.getStatus(trainNumber, options),
+      irctcClient.trains.getSchedule(trainNumber),
+    ]);
+
+    const liveRes: LiveRunningStatus | null =
+      liveOutcome.status === "fulfilled" ? liveOutcome.value : null;
+    const schedule: TrainSchedule | null =
+      scheduleOutcome.status === "fulfilled" ? scheduleOutcome.value : null;
+
+    const runningDaysStr = Array.isArray(schedule?.runningDays)
+      ? schedule.runningDays.join(", ")
+      : undefined;
 
     if (liveRes && Array.isArray(liveRes.stops) && liveRes.stops.length > 0) {
       const firstStop: any = liveRes.stops[0];
       const lastStop: any = liveRes.stops[liveRes.stops.length - 1];
-      const mappedLive = mapLiveRunningToLiveData(liveRes, trainNumber);
+      const firstSched = schedule?.stations?.[0];
+      const lastSched = schedule?.stations?.[schedule.stations.length - 1];
+      const mappedLive = mapLiveRunningToLiveData(liveRes, trainNumber, schedule);
+
       return {
         train: {
-          number: String(liveRes.trainNumber || trainNumber),
-          name: liveRes.trainName || `Train ${trainNumber}`,
-          type: "Express",
+          number: String(liveRes.trainNumber || schedule?.trainNo || trainNumber),
+          name: schedule?.trainName || liveRes.trainName || `Train ${trainNumber}`,
+          type: schedule?.trainType || "Express",
         },
         journey: {
           date: liveRes.startDate || dateParam || "today",
-          source: firstStop?.stationName || "",
-          sourceCode: firstStop?.stationCode || firstStop?.stationName || "",
-          destination: lastStop?.stationName || "",
-          destinationCode: lastStop?.stationCode || lastStop?.stationName || "",
-          boardingPoint: firstStop?.stationName || "",
-          boardingPointCode: firstStop?.stationCode || firstStop?.stationName || "",
-          class: "3A",
+          source: firstSched?.name || firstStop?.stationName || "",
+          sourceCode: (schedule as any)?.originCode || firstSched?.code || firstStop?.stationCode || "",
+          destination: lastSched?.name || lastStop?.stationName || "",
+          destinationCode: (schedule as any)?.destinationCode || lastSched?.code || lastStop?.stationCode || "",
+          boardingPoint: firstSched?.name || firstStop?.stationName || "",
+          boardingPointCode: (schedule as any)?.originCode || firstSched?.code || firstStop?.stationCode || "",
+          class: schedule?.classes?.[0] || "3A",
           quota: "GN",
           chartStatus: "Live Status",
           distance: mappedLive.totalDistance,
+          runningDays: runningDaysStr,
         },
         passenger: {
           coach: "",
@@ -280,14 +423,6 @@ export async function fetchLiveTrainWithIrctcApi(
       };
     }
 
-    // Fallback to full train schedule via IrctcApi if live running is unavailable
-    let schedule: TrainSchedule | null = null;
-    try {
-      schedule = await irctcClient.trains.getSchedule(trainNumber);
-    } catch {
-      schedule = null;
-    }
-
     if (schedule && Array.isArray(schedule.stations) && schedule.stations.length > 0) {
       const firstSt = schedule.stations[0];
       const lastSt = schedule.stations[schedule.stations.length - 1];
@@ -295,6 +430,7 @@ export async function fetchLiveTrainWithIrctcApi(
         code: st.code,
         name: st.name,
         platform: st.platform || "1",
+        distanceKm: typeof st.distanceKm === "number" ? Math.round(st.distanceKm) : undefined,
         scheduledArrival: st.arrival && st.arrival !== "--" ? st.arrival : undefined,
         actualArrival: st.arrival && st.arrival !== "--" ? st.arrival : undefined,
         scheduledDeparture: st.departure && st.departure !== "--" ? st.departure : undefined,
@@ -313,16 +449,17 @@ export async function fetchLiveTrainWithIrctcApi(
         },
         journey: {
           date: dateParam || "today",
-          source: firstSt?.name || schedule.originStation,
-          sourceCode: firstSt?.code || schedule.originStation,
-          destination: lastSt?.name || schedule.destStation,
-          destinationCode: lastSt?.code || schedule.destStation,
-          boardingPoint: firstSt?.name || schedule.originStation,
-          boardingPointCode: firstSt?.code || schedule.originStation,
+          source: firstSt?.name || (schedule as any).originCode || schedule.originStation,
+          sourceCode: firstSt?.code || (schedule as any).originCode || schedule.originStation,
+          destination: lastSt?.name || (schedule as any).destinationCode || schedule.destStation,
+          destinationCode: lastSt?.code || (schedule as any).destinationCode || schedule.destStation,
+          boardingPoint: firstSt?.name || (schedule as any).originCode || schedule.originStation,
+          boardingPointCode: firstSt?.code || (schedule as any).originCode || schedule.originStation,
           class: schedule.classes?.[0] || "3A",
           quota: "GN",
           chartStatus: "Schedule Loaded",
           distance: schedule.totalDistance,
+          runningDays: runningDaysStr,
         },
         passenger: {
           coach: "",
@@ -334,13 +471,14 @@ export async function fetchLiveTrainWithIrctcApi(
         live: {
           statusNote: "Scheduled Route",
           currentStation: firstSt?.name || schedule.originStation,
-          currentStationCode: firstSt?.code || schedule.originStation,
+          currentStationCode: firstSt?.code || (schedule as any).originCode || "",
           delay: 0,
           statusText: "Scheduled Route",
           progress: 0,
+          totalDistance: schedule.totalDistance,
           stations,
           journeyState: "upcoming",
-          lastUpdated: "Just now",
+          lastUpdated: "Live Schedule",
         },
       };
     }
@@ -373,11 +511,15 @@ export async function searchTrainsWithIrctcApi(
     } else {
       const list = await irctcClient.trains.searchByName(query);
       if (Array.isArray(list) && list.length > 0) {
-        return list.slice(0, 10).map((t: any) => ({
-          trainNo: String(t.trainNo || t.trainNumber || t.number || ""),
-          trainName: String(t.trainName || t.name || ""),
-          route: `${t.fromStation || t.originStation || ""} ⇄ ${t.toStation || t.destStation || ""}`.trim(),
-        })).filter((t) => t.trainNo && t.trainName);
+        return list.slice(0, 12).map((t: any) => {
+          const from = String(t.from || t.fromStation || t.originStation || "").trim();
+          const to = String(t.to || t.toStation || t.destStation || "").trim();
+          return {
+            trainNo: String(t.trainNo || t.trainNumber || t.number || "").trim(),
+            trainName: String(t.trainName || t.name || "").trim(),
+            route: from && to ? `${from} ⇄ ${to}` : "Indian Railways Express",
+          };
+        }).filter((t) => t.trainNo && t.trainName);
       }
     }
     return [];

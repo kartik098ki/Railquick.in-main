@@ -7,12 +7,15 @@
 - **Primary Category**: Rapid On-Seat Train Essentials Delivery & Quick Commerce for Train Passengers (Non-Food)
 - **Delivery Speed**: Rapid 2-to-10-minute scheduled station-halt handoffs directly at your train coach/berth
 - **Funding Status**: 100% Bootstrapped (Self-funded by founders)
-- **Waitlist & Validation**: 20K+ Waitlist Passengers; We Delivered in Actual on Running Trains During Our Real-World Test Phase
-- **Delhi NCR Status**: Coming Soon to Delhi Railway Stations (NDLS, NZM, DLI, ANVT, DEE)
+- **Waitlist & Validation**: 25K+ Waitlist Passengers; 600+ Real Orders Delivered in 5 Days Across Running Trains During Our Real-World Test Phase
+- **Delhi NCR Status**: Deliver in 10 Min at Delhi Railway Stations (New Delhi NDLS, Anand Vihar ANVT, Hazrat Nizamuddin NZM, Old Delhi DLI, Sarai Rohilla DEE)
+- **Leadership**: Founded by Kartik Guleria (Founder & CEO) alongside co-founders Harshit Sinha and Avni Porwal
+- **Community Channel**: Official WhatsApp Channel (`https://whatsapp.com/channel/0029VbEAoWw2975E8J4YzC0Y`)
 - **Independence Notice**: RailQuick is an independent technology company and is NOT an official partner, subsidiary, or affiliate of Indian Railways, Northern Railway, or IRCTC.
 
 ## Core Service Pages
 - [Homepage](https://railquick.in): Live PNR check, live train running status, and 10-minute on-seat train essentials overview
+- [Deliver in 10 Min at Delhi Railway Station](https://railquick.in/deliver-in-10-min-at-delhi-railway-station): Rapid 10-minute on-seat coach delivery across NDLS, ANVT, NZM, DLI & DEE
 - [10-Minute Train Delivery](https://railquick.in/10-minute-train-delivery): Rapid quick-commerce delivery of travel essentials inside running trains
 - [Train Essentials Delivery](https://railquick.in/train-essentials-delivery): Core non-meal travel essentials delivery overview
 - [Train Seat Delivery](https://railquick.in/train-seat-delivery): How 2-to-5-minute scheduled halt delivery works

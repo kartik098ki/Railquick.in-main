@@ -63,7 +63,7 @@ export function Footer() {
   );
 
   return (
-    <footer className="bg-slate-950 pt-12 sm:pt-14 pb-8 border-t border-slate-900">
+    <footer className="bg-slate-950 pt-14 sm:pt-16 pb-8 border-t border-slate-800/80 rounded-t-[32px] sm:rounded-t-[48px] -mt-6 relative z-20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 lg:gap-16 mb-10">
           <div className="md:col-span-2">
@@ -97,7 +97,9 @@ export function Footer() {
                 <Link href="/faq" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">FAQ</Link>
                 <Link href="/check-train" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm font-medium text-amber-400 hover:text-amber-300">Check Train</Link>
                 <Link href="/pnr" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">PNR Status</Link>
-                <Link href="/test-phase" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Test Phase</Link>
+                <Link href="/cities" className="block text-emerald-400 hover:text-emerald-300 font-medium transition-colors text-[10px] sm:text-sm">Cities &amp; Stations</Link>
+                <Link href="/test-phase" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Test Phases</Link>
+                <Link href="/hiring" className="block text-emerald-400 hover:text-emerald-300 font-semibold transition-colors text-[10px] sm:text-sm">Join Team</Link>
                 <Link href="/contact" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Contact</Link>
                 <Link href="/vendor" className="block text-emerald-400 hover:text-emerald-300 font-bold transition-colors text-[10px] sm:text-sm flex items-center gap-1">
                   <span>Become a Vendor</span>
@@ -107,14 +109,14 @@ export function Footer() {
             </div>
 
             <div className="col-span-1">
-              <h4 className="text-white font-semibold mb-3 text-xs sm:text-sm uppercase tracking-wider">Legal</h4>
+              <h4 className="text-white font-semibold mb-3 text-xs sm:text-sm uppercase tracking-wider">Learn More</h4>
               <div className="space-y-2 sm:space-y-3">
                 <Link href="/terms" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Terms</Link>
                 <Link href="/privacy" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Privacy</Link>
+                <Link href="/cookies" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Cookies Policy</Link>
                 <Link href="/security" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm font-medium text-emerald-400 hover:text-emerald-300">Security</Link>
                 <Link href="/pilot-terms" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Pilot Terms</Link>
                 <Link href="/disclaimer" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Disclaimer</Link>
-                <Link href="/investors" className="block text-amber-400 hover:text-amber-300 font-medium transition-colors text-[10px] sm:text-sm">Investor Relations</Link>
               </div>
             </div>
 

@@ -124,7 +124,7 @@ export default function ContactPage() {
       <Navbar onOpenPnrModal={() => setShowCheckPnrModal(true)} />
 
       {/* Hero */}
-      <section className="pt-32 pb-20 lg:pt-48 lg:pb-32 relative overflow-hidden">
+      <section className="pt-28 pb-10 lg:pt-44 lg:pb-20 relative overflow-hidden">
         {/* Abstract Backgrounds */}
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-blue-100/40 to-indigo-100/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none md:scale-125 md:opacity-70 transition-all duration-1000" />
         <div className="absolute top-1/2 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-purple-100/30 to-pink-100/20 rounded-full blur-3xl -translate-x-1/3 pointer-events-none md:scale-150 md:opacity-50 transition-all duration-1000" />
@@ -134,17 +134,17 @@ export default function ContactPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/80 backdrop-blur-sm rounded-full border border-slate-200 shadow-sm mb-8 hover:shadow-md transition-shadow cursor-default md:px-6 md:py-2 md:shadow-md md:border-blue-100/50"
+            className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/80 backdrop-blur-sm rounded-full border border-slate-200 shadow-sm mb-4 sm:mb-8 hover:shadow-md transition-shadow cursor-default md:px-6 md:py-2 md:shadow-md md:border-blue-100/50"
           >
             <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-            <span className="text-sm font-semibold text-slate-700 md:text-base md:text-slate-800 md:font-bold tracking-wide">We&apos;re here to help</span>
+            <span className="text-xs sm:text-sm font-semibold text-slate-700 md:text-base md:text-slate-800 md:font-bold tracking-wide">We&apos;re here to help</span>
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl sm:text-6xl lg:text-8xl font-black text-slate-900 mb-6 tracking-tight px-4 md:mb-10"
+            className="text-3xl sm:text-6xl lg:text-8xl font-black text-slate-900 mb-3 sm:mb-6 tracking-tight px-4 md:mb-8"
           >
             Contact
             <br />
@@ -155,89 +155,110 @@ export default function ContactPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
+            className="text-sm sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
           >
-            Have a question, feedback, or want to partner with us? We&apos;d love to hear from you. Reach out directly or drop us a message below.
+            Have a question, feedback, or want to partner with us? Reach out directly or drop us a message below.
           </motion.p>
         </div>
       </section>
 
       {/* Main Content */}
       <section className="pb-24 lg:pb-32 relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
 
-            {/* Left Column: Contact Info */}
+            {/* Left on Desktop / Second on Mobile: Side-by-Side Get In Touch (Left) & Founder Access (Right) on Phone */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="lg:col-span-5 space-y-10"
+              className="order-2 lg:order-1 lg:col-span-5 space-y-6 lg:space-y-10"
             >
-              <div className="space-y-6 md:space-y-8">
-                <h3 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Get in touch</h3>
-                <div className="grid gap-4 md:gap-6">
-                  {contactMethods.map((method, index) => (
-                    <a
-                      key={index}
-                      href={method.href}
-                      className="group flex items-start gap-4 p-5 md:p-8 bg-white rounded-2xl md:rounded-[2rem] border border-slate-100 shadow-sm md:shadow-[0_8px_30px_rgb(0,0,0,0.04)] md:hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] md:hover:-translate-y-2 hover:border-blue-200/60 transition-all duration-500"
-                    >
-                      <div className={`p-3 md:p-5 rounded-xl md:rounded-2xl ${method.bg} ${method.color} group-hover:scale-110 md:group-hover:rotate-3 transition-transform duration-500`}>
-                        {method.icon}
+              <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-10 items-start">
+                {/* Compact Get In Touch (Left Side on Phone View) */}
+                <div className="space-y-2.5 lg:space-y-6">
+                  <h3 className="text-base sm:text-xl md:text-3xl font-black text-slate-900 tracking-tight">
+                    Get in touch
+                  </h3>
+                  <div className="grid gap-2.5 lg:gap-5">
+                    {contactMethods.map((method, index) => (
+                      <a
+                        key={index}
+                        href={method.href}
+                        className="group flex flex-col sm:flex-row sm:items-center gap-2 lg:gap-4 p-3 lg:p-6 bg-white rounded-2xl lg:rounded-[1.8rem] border border-slate-200/80 shadow-xs lg:hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] lg:hover:-translate-y-1 hover:border-blue-200 transition-all"
+                      >
+                        <div className={`w-8 h-8 lg:w-12 lg:h-12 rounded-xl ${method.bg} ${method.color} flex items-center justify-center shrink-0`}>
+                          {method.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10.5px] lg:text-sm font-bold text-slate-500 uppercase tracking-wider">
+                            {method.title}
+                          </p>
+                          <p className="text-xs sm:text-sm lg:text-lg font-black text-slate-900 group-hover:text-blue-600 transition-colors break-all lg:break-normal">
+                            {method.value}
+                          </p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Compact Direct Founder Access (Right Side on Phone View) */}
+                <div className="space-y-2.5 lg:space-y-6">
+                  <h3 className="text-base sm:text-xl md:text-3xl font-black text-slate-900 tracking-tight">
+                    Founder Access
+                  </h3>
+                  <div className="grid gap-2 lg:gap-4">
+                    {founders.map((founder, index) => (
+                      <div
+                        key={index}
+                        className="group relative overflow-hidden flex items-center gap-2.5 lg:gap-5 p-2.5 lg:p-5 bg-white rounded-2xl lg:rounded-[1.8rem] border border-slate-200/80 shadow-xs lg:hover:shadow-[0_18px_40px_rgb(0,0,0,0.09)] lg:hover:-translate-y-1 transition-all"
+                      >
+                        <div className={`flex-shrink-0 w-9 h-9 lg:w-16 lg:h-16 bg-gradient-to-br ${founder.gradient} rounded-xl lg:rounded-2xl flex items-center justify-center overflow-hidden p-0.5`}>
+                          <div className="w-full h-full bg-white rounded-[10px] lg:rounded-[14px] overflow-hidden">
+                            <img
+                              src={founder.image}
+                              alt={founder.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-black text-slate-900 text-[11.5px] lg:text-lg truncate">
+                            {founder.name}
+                          </p>
+                          <div className="flex items-center gap-2 lg:gap-4 mt-0.5 lg:mt-1.5">
+                            {founder.email && (
+                              <a
+                                href={`mailto:${founder.email}`}
+                                className="text-[10.5px] lg:text-sm font-bold text-slate-500 hover:text-blue-600 transition-colors flex items-center gap-1"
+                              >
+                                <Mail className="w-3 h-3 lg:w-4 lg:h-4" />
+                                <span className="hidden sm:inline">Email</span>
+                              </a>
+                            )}
+                            {founder.linkedin && (
+                              <a
+                                href={founder.linkedin}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10.5px] lg:text-sm font-bold text-slate-500 hover:text-blue-600 transition-colors flex items-center gap-1"
+                              >
+                                <Linkedin className="w-3 h-3 lg:w-4 lg:h-4 text-[#0077b5]" strokeWidth={2.5} />
+                                <span className="hidden sm:inline">LinkedIn</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <div className="md:mt-1">
-                        <p className="text-sm md:text-base font-medium text-slate-500 mb-0.5 md:mb-2">{method.title}</p>
-                        <p className="text-lg md:text-2xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors">{method.value}</p>
-                      </div>
-                    </a>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-4 md:pt-8">
-                <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-6 md:mb-8 tracking-tight">Direct Founders Access</h3>
-                <div className="grid gap-4 md:gap-6">
-                  {founders.map((founder, index) => (
-                    <div
-                      key={index}
-                      className="group relative overflow-hidden flex items-center gap-5 p-5 md:p-6 bg-white rounded-[1.5rem] md:rounded-[2rem] border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] md:shadow-[0_8px_30px_rgb(0,0,0,0.04)] md:hover:shadow-[0_20px_50px_rgb(0,0,0,0.1)] md:hover:-translate-y-2 transition-all duration-500"
-                    >
-                      <div className={`absolute inset-0 bg-gradient-to-br ${founder.gradient} opacity-0 md:group-hover:opacity-[0.05] transition-opacity duration-500 pointer-events-none`} />
-                      <div className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br ${founder.gradient} rounded-2xl md:rounded-3xl flex items-center justify-center overflow-hidden shadow-lg group-hover:shadow-xl md:group-hover:scale-110 transition-all duration-500 p-0.5 md:p-1`}>
-                        <div className="w-full h-full bg-white rounded-[0.9rem] md:rounded-[1.3rem] overflow-hidden">
-                          <img
-                            src={founder.image}
-                            alt={founder.name}
-                            className="w-full h-full object-cover transform md:group-hover:scale-110 transition-transform duration-700"
-                          />
-                        </div>
-                      </div>
-                      <div className="flex-1 min-w-0 md:pl-2">
-                        <p className="font-bold text-slate-900 md:text-xl truncate">{founder.name}</p>
-                        <div className="flex gap-3 md:gap-5 mt-1 md:mt-2">
-                          {founder.email && (
-                            <a href={`mailto:${founder.email}`} className="text-sm md:text-base font-medium text-slate-500 hover:text-blue-600 transition-colors truncate flex items-center gap-1 md:gap-2">
-                              <Mail className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                              Email
-                            </a>
-                          )}
-                          {founder.linkedin && (
-                            <a href={founder.linkedin} target="_blank" rel="noopener noreferrer" className="text-sm md:text-base font-medium text-slate-500 hover:text-blue-600 transition-colors truncate flex items-center gap-1 md:gap-2">
-                              <Linkedin className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#0077b5]" strokeWidth={2.5} />
-                              LinkedIn
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-xl font-bold text-slate-900 mb-6">Follow Us</h3>
+              <div className="pt-2">
+                <h3 className="text-base sm:text-xl font-bold text-slate-900 mb-3 sm:mb-5">Follow Us</h3>
                 <div className="flex gap-3">
                   {[
                     {
@@ -254,7 +275,7 @@ export default function ContactPage() {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-900 hover:text-white hover:border-slate-900 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+                      className="w-11 h-11 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-900 hover:text-white hover:border-slate-900 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
                     >
                       {social.icon}
                     </a>
@@ -263,8 +284,8 @@ export default function ContactPage() {
               </div>
             </motion.div>
 
-            {/* Right Column (lg:col-span-7): Send us a message form + Partnership Box */}
-            <div className="lg:col-span-7 space-y-6 sm:space-y-8">
+            {/* Right on Desktop / First on Mobile: Send us a message Box */}
+            <div className="order-1 lg:order-2 lg:col-span-7 space-y-6 sm:space-y-8">
 
               {/* Send us a message form card */}
               <div className="bg-gradient-to-br from-white via-slate-50/60 to-white rounded-[2.5rem] border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(15,23,42,0.06)] p-6 sm:p-8 lg:p-10 pb-6 sm:pb-6 lg:pb-8 relative overflow-hidden">

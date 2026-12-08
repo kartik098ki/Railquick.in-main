@@ -15,98 +15,135 @@ interface ReelItem {
   id: number;
   shortcode: string;
   videoSrc: string;
+  posterSrc: string;
   caption: string;
 }
 
 const REELS: ReelItem[] = [
   {
     id: 1,
-    shortcode: "De6qIuOiW2O",
-    videoSrc: "/reels/De6qIuOiW2O.mp4",
-    caption: "1 Year of Building RailQuick • Making Train Journeys Better",
+    shortcode: "DghIA5zhLwm",
+    videoSrc: "/reels/DghIA5zhLwm.mp4",
+    posterSrc: "/reels/posters/DghIA5zhLwm.jpg",
+    caption: "Live From the Platform • RailQuick Seat Delivery",
   },
   {
     id: 2,
-    shortcode: "Dd_XK35iJ7p",
-    videoSrc: "/reels/Dd_XK35iJ7p.mp4",
-    caption: "On-Seat Train Delivery Experience",
+    shortcode: "DfoZ7EuirUE",
+    videoSrc: "/reels/DfoZ7EuirUE.mp4",
+    posterSrc: "/reels/posters/DfoZ7EuirUE.jpg",
+    caption: "Essentials Handed Right at Your Coach Door",
   },
   {
     id: 3,
-    shortcode: "Dd4Dk1dCNk8",
-    videoSrc: "/reels/Dd4Dk1dCNk8.mp4",
-    caption: "Live Station Halt Delivery in 2 Minutes",
+    shortcode: "Dfl9eXXup96",
+    videoSrc: "/reels/Dfl9eXXup96.mp4",
+    posterSrc: "/reels/posters/Dfl9eXXup96.jpg",
+    caption: "Inside ANVT Station Operations • Zero Platform Rush",
   },
   {
     id: 4,
-    shortcode: "Ddf39K9mBeU",
-    videoSrc: "/reels/Ddf39K9mBeU.mp4",
-    caption: "100% Printed MRP Essentials at Your Berth",
+    shortcode: "De6qIuOiW2O",
+    videoSrc: "/reels/De6qIuOiW2O.mp4",
+    posterSrc: "/reels/posters/De6qIuOiW2O.jpg",
+    caption: "1 Year of Building RailQuick • Making Train Journeys Better",
   },
   {
     id: 5,
-    shortcode: "DdBSEesq5u_",
-    videoSrc: "/reels/DdBSEesq5u_.mp4",
-    caption: "Real Passenger Smiles Across Indian Railways",
+    shortcode: "Dd_XK35iJ7p",
+    videoSrc: "/reels/Dd_XK35iJ7p.mp4",
+    posterSrc: "/reels/posters/Dd_XK35iJ7p.jpg",
+    caption: "On-Seat Train Delivery Experience",
   },
   {
     id: 6,
-    shortcode: "DbQrnvXiHwg",
-    videoSrc: "/reels/DbQrnvXiHwg.mp4",
-    caption: "Behind the Scenes: RailQuick Runners",
+    shortcode: "Dd4Dk1dCNk8",
+    videoSrc: "/reels/Dd4Dk1dCNk8.mp4",
+    posterSrc: "/reels/posters/Dd4Dk1dCNk8.jpg",
+    caption: "Live Station Halt Delivery in 2 Minutes",
   },
   {
     id: 7,
-    shortcode: "Da2edDWCq3_",
-    videoSrc: "/reels/Da2edDWCq3_.mp4",
-    caption: "Fast Coach Handoff During Station Halt",
+    shortcode: "Ddf39K9mBeU",
+    videoSrc: "/reels/Ddf39K9mBeU.mp4",
+    posterSrc: "/reels/posters/Ddf39K9mBeU.jpg",
+    caption: "100% Printed MRP Essentials at Your Berth",
   },
   {
     id: 8,
-    shortcode: "DaI7oi8CGq5",
-    videoSrc: "/reels/DaI7oi8CGq5.mp4",
-    caption: "Verified Travel Essentials Delivered Live",
+    shortcode: "DdBSEesq5u_",
+    videoSrc: "/reels/DdBSEesq5u_.mp4",
+    posterSrc: "/reels/posters/DdBSEesq5u_.jpg",
+    caption: "Real Passenger Smiles Across Indian Railways",
   },
   {
     id: 9,
-    shortcode: "DZ-p8WzC4I3",
-    videoSrc: "/reels/DZ-p8WzC4I3.mp4",
-    caption: "Solving Train Travel Needs in Real Time",
+    shortcode: "DbQrnvXiHwg",
+    videoSrc: "/reels/DbQrnvXiHwg.mp4",
+    posterSrc: "/reels/posters/DbQrnvXiHwg.jpg",
+    caption: "Behind the Scenes: RailQuick Runners",
   },
   {
     id: 10,
-    shortcode: "DZ2DnOsiAAQ",
-    videoSrc: "/reels/DZ2DnOsiAAQ.mp4",
-    caption: "Direct Berth Delivery at New Delhi Station",
+    shortcode: "Da2edDWCq3_",
+    videoSrc: "/reels/Da2edDWCq3_.mp4",
+    posterSrc: "/reels/posters/Da2edDWCq3_.jpg",
+    caption: "Fast Coach Handoff During Station Halt",
   },
   {
     id: 11,
-    shortcode: "DZsQDrzi_Xq",
-    videoSrc: "/reels/DZsQDrzi_Xq.mp4",
-    caption: "Zero Platform Rush — Delivered to Seat",
+    shortcode: "DaI7oi8CGq5",
+    videoSrc: "/reels/DaI7oi8CGq5.mp4",
+    posterSrc: "/reels/posters/DaI7oi8CGq5.jpg",
+    caption: "Verified Travel Essentials Delivered Live",
   },
   {
     id: 12,
-    shortcode: "DZKSVyJiORs",
-    videoSrc: "/reels/DZKSVyJiORs.mp4",
-    caption: "Top 60 Startups Recognition at Delhi Yuva Festival",
+    shortcode: "DZ-p8WzC4I3",
+    videoSrc: "/reels/DZ-p8WzC4I3.mp4",
+    posterSrc: "/reels/posters/DZ-p8WzC4I3.jpg",
+    caption: "Solving Train Travel Needs in Real Time",
   },
   {
     id: 13,
-    shortcode: "DZHX9mNiPjD",
-    videoSrc: "/reels/DZHX9mNiPjD.mp4",
-    caption: "Chargers, Snacks & OTC Medicine at Your Berth",
+    shortcode: "DZ2DnOsiAAQ",
+    videoSrc: "/reels/DZ2DnOsiAAQ.mp4",
+    posterSrc: "/reels/posters/DZ2DnOsiAAQ.jpg",
+    caption: "Direct Berth Delivery at New Delhi Station",
   },
   {
     id: 14,
-    shortcode: "DSdBNYVjlBc",
-    videoSrc: "/reels/DSdBNYVjlBc.mp4",
-    caption: "Day 2 – Test Phase 1 • Passenger Feedback on Ground",
+    shortcode: "DZsQDrzi_Xq",
+    videoSrc: "/reels/DZsQDrzi_Xq.mp4",
+    posterSrc: "/reels/posters/DZsQDrzi_Xq.jpg",
+    caption: "Zero Platform Rush — Delivered to Seat",
   },
   {
     id: 15,
+    shortcode: "DZKSVyJiORs",
+    videoSrc: "/reels/DZKSVyJiORs.mp4",
+    posterSrc: "/reels/posters/DZKSVyJiORs.jpg",
+    caption: "Top 60 Startups Recognition at Delhi Yuva Festival",
+  },
+  {
+    id: 16,
+    shortcode: "DZHX9mNiPjD",
+    videoSrc: "/reels/DZHX9mNiPjD.mp4",
+    posterSrc: "/reels/posters/DZHX9mNiPjD.jpg",
+    caption: "Chargers, Snacks & OTC Medicine at Your Berth",
+  },
+  {
+    id: 17,
+    shortcode: "DSdBNYVjlBc",
+    videoSrc: "/reels/DSdBNYVjlBc.mp4",
+    posterSrc: "/reels/posters/DSdBNYVjlBc.jpg",
+    caption: "Day 2 – Test Phase 1 • Passenger Feedback on Ground",
+  },
+  {
+    id: 18,
     shortcode: "DSaYD3yjjcP",
     videoSrc: "/reels/DSaYD3yjjcP.mp4",
+    posterSrc: "/reels/posters/DSaYD3yjjcP.jpg",
     caption: "Day 1 at Hazrat Nizamuddin • Building on Platform",
   },
 ];
@@ -117,6 +154,7 @@ export default function WatchOurStorySection() {
   const [isMuted, setIsMuted] = useState(true);
   const [reelProgress, setReelProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -256,24 +294,18 @@ export default function WatchOurStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="pt-16 pb-20 sm:pt-24 lg:pt-28 bg-gradient-to-b from-white via-slate-50/60 to-white relative overflow-hidden border-t border-slate-100"
+      className="pt-8 pb-16 sm:pt-12 sm:pb-20 bg-white relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 relative z-10 text-center">
-        <a
-          href="https://www.instagram.com/railquick/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-pink-50 via-rose-50 to-amber-50 border border-pink-200/80 rounded-full text-xs font-black text-rose-700 uppercase tracking-widest mb-3.5 shadow-2xs hover:scale-105 transition-transform"
-        >
-          <Instagram className="w-3.5 h-3.5 text-rose-600" /> @RAILQUICK ON
-          INSTAGRAM
-        </a>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 mt-1 mb-3 leading-tight">
-          Watch Our Story
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-7 sm:mb-9 relative z-10 text-center">
+        <h2 className="text-[30px] sm:text-5xl lg:text-[54px] font-black tracking-[-0.035em] text-[#09090b] mb-2.5 leading-[1.06]">
+          Watch Our{" "}
+          <span className="text-[#16a34a] font-serif italic font-bold">
+            Story
+          </span>
         </h2>
-        <p className="text-base sm:text-lg text-slate-600 max-w-xl mx-auto leading-relaxed font-medium">
-          Real passenger deliveries, behind-the-scenes runner operations, and
-          genuine customer smiles across Indian Railways.
+        <p className="text-xs sm:text-base lg:text-[17px] text-slate-600 max-w-xl mx-auto leading-relaxed font-medium">
+          <strong className="font-extrabold text-slate-900">Real passenger deliveries</strong>, platform runner drops, and{" "}
+          <strong className="font-extrabold text-slate-900">live station journeys</strong> across Indian Railways.
         </p>
       </div>
 
@@ -307,6 +339,7 @@ export default function WatchOurStorySection() {
         >
           {REELS.map((reel, index) => {
             const isActive = index === activeReelIndex;
+            const shouldMountVideo = Math.abs(index - activeReelIndex) <= 1;
             return (
               <div
                 key={reel.id}
@@ -314,35 +347,62 @@ export default function WatchOurStorySection() {
                 className={`flex-shrink-0 w-[265px] sm:w-[315px] aspect-[9/16] snap-center rounded-[26px] sm:rounded-[32px] overflow-hidden relative cursor-pointer transition-all duration-300 bg-slate-950 ${
                   isActive
                     ? "border-[3px] border-slate-900 ring-4 ring-slate-900/15 z-20 shadow-[0_20px_50px_rgba(15,23,42,0.28)] scale-[1.02]"
-                    : "border-2 border-slate-200/80 opacity-80 hover:opacity-95 hover:border-slate-300 shadow-lg"
+                    : "border-2 border-slate-200/80 opacity-85 hover:opacity-100 hover:border-slate-300 shadow-lg"
                 }`}
               >
-                {/* Native HTML5 HD Video Player */}
-                <video
-                  ref={(el) => {
-                    videoRefs.current[index] = el;
-                  }}
-                  src={`${reel.videoSrc}#t=0.05`}
-                  playsInline
-                  muted={isActive ? isMuted : true}
-                  preload="metadata"
-                  onTimeUpdate={(e) => {
-                    if (isActive) {
-                      const vid = e.currentTarget;
-                      if (vid.duration > 0) {
-                        setReelProgress(
-                          Math.min(100, (vid.currentTime / vid.duration) * 100)
-                        );
-                      }
-                    }
-                  }}
-                  onEnded={() => {
-                    if (isActive) {
-                      handleNextReel();
-                    }
-                  }}
-                  className="absolute inset-0 w-full h-full object-cover bg-slate-950"
+                {/* Instant Lightweight Poster Image Underneath So Low-Network Mobile Devices Never See Black Boxes */}
+                <img
+                  src={reel.posterSrc}
+                  alt={reel.caption}
+                  loading={index <= 4 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover"
                 />
+
+                {/* Stream Video ONLY for Active + Adjacent Card to Save Bandwidth on Slow Networks */}
+                {shouldMountVideo && (
+                  <video
+                    ref={(el) => {
+                      videoRefs.current[index] = el;
+                    }}
+                    src={reel.videoSrc}
+                    poster={reel.posterSrc}
+                    playsInline
+                    muted={isActive ? isMuted : true}
+                    preload={isActive ? "auto" : "metadata"}
+                    onWaiting={() => {
+                      if (isActive) setIsBuffering(true);
+                    }}
+                    onCanPlay={() => {
+                      if (isActive) setIsBuffering(false);
+                    }}
+                    onPlaying={() => {
+                      if (isActive) setIsBuffering(false);
+                    }}
+                    onTimeUpdate={(e) => {
+                      if (isActive) {
+                        const vid = e.currentTarget;
+                        if (vid.duration > 0) {
+                          setReelProgress(
+                            Math.min(100, (vid.currentTime / vid.duration) * 100)
+                          );
+                        }
+                      }
+                    }}
+                    onEnded={() => {
+                      if (isActive) {
+                        handleNextReel();
+                      }
+                    }}
+                    className="relative z-10 w-full h-full object-cover"
+                  />
+                )}
+
+                {isActive && isBuffering && (
+                  <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                    <span className="w-9 h-9 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  </div>
+                )}
 
                 {/* Subtle top & bottom gradient overlays for UI legibility */}
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/65 via-black/25 to-transparent pointer-events-none z-10" />
@@ -411,7 +471,7 @@ export default function WatchOurStorySection() {
 
                       <div className="flex items-center gap-1.5">
                         <a
-                          href={`https://www.instagram.com/reel/${reel.shortcode}/`}
+                          href={`https://www.instagram.com/p/${reel.shortcode}/`}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}

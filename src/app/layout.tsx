@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import WhatsAppFloatingButton from "@/components/WhatsAppFloatingButton";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0f172a",
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
@@ -101,6 +102,15 @@ export const metadata: Metadata = {
     "train seat delivery India",
     "train me delivery kaha milegi",
     "New Delhi Railway Station train essentials delivery",
+    "deliver in 10 min at Delhi railway station",
+    "10 minute delivery at New Delhi railway station NDLS",
+    "10 minute delivery at Anand Vihar Terminal ANVT",
+    "10 minute train delivery Hazrat Nizamuddin NZM",
+    "Old Delhi railway station DLI instant essentials",
+    "quick commerce at Delhi railway station",
+    "order water charger medicine at New Delhi station",
+    "दिल्ली रेलवे स्टेशन पर 10 मिनट में डिलीवरी",
+    "NDLS par 10 minute me saman delivery",
     "Hazrat Nizamuddin train travel essentials",
     "Northern India train seat delivery",
     "check PNR status live train tracking",
@@ -131,10 +141,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/hero-railquick-desktop.jpg",
+        url: "/images/hero-v11-desktop.jpg",
         width: 1920,
-        height: 1072,
-        alt: "RailQuick On-Seat Train Essentials Delivery Service",
+        height: 1080,
+        alt: "RailQuick delivery runner handing a sealed kraft parcel bag and water bottle to a passenger at an Indian Railways AC coach doorway",
       },
     ],
   },
@@ -143,7 +153,7 @@ export const metadata: Metadata = {
     title: "RailQuick - India's Train Delivery App",
     description:
       "Delivering drinking water, phone chargers, OTC medicines, baby care & hygiene essentials to your train seat.",
-    images: ["/images/hero-railquick-desktop.jpg"],
+    images: ["/images/hero-v11-desktop.jpg"],
   },
   robots: {
     index: true,
@@ -185,6 +195,7 @@ export default function RootLayout({
           "https://www.linkedin.com/company/railquick/",
           "https://www.youtube.com/@Railquick",
           "https://x.com/railquick",
+          "https://whatsapp.com/channel/0029VbEAoWw2975E8J4YzC0Y",
         ],
         contactPoint: [
           {
@@ -205,29 +216,43 @@ export default function RootLayout({
         publisher: {
           "@id": "https://railquick.in/#organization",
         },
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: "https://railquick.in/pnr?pnr={search_term_string}",
+        potentialAction: [
+          {
+            "@type": "SearchAction",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: "https://railquick.in/pnr?pnr={search_term_string}",
+            },
+            "query-input": "required name=search_term_string",
           },
-          "query-input": "required name=search_term_string",
-        },
+          {
+            "@type": "SearchAction",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: "https://railquick.in/check-train?train={search_term_string}",
+            },
+            "query-input": "required name=search_term_string",
+          },
+        ],
       },
       {
         "@type": "Service",
         "@id": "https://railquick.in/#service",
-        name: "Train Seat Essentials Delivery",
+        name: "Train Seat Essentials Delivery — 10 Min Delivery at Delhi Railway Stations",
         serviceType: "Railway Passenger Quick-Commerce",
         provider: {
           "@id": "https://railquick.in/#organization",
         },
-        areaServed: {
-          "@type": "Country",
-          name: "India",
-        },
+        areaServed: [
+          { "@type": "Country", name: "India" },
+          { "@type": "TrainStation", name: "New Delhi Railway Station (NDLS)" },
+          { "@type": "TrainStation", name: "Hazrat Nizamuddin Railway Station (NZM)" },
+          { "@type": "TrainStation", name: "Old Delhi Junction (DLI)" },
+          { "@type": "TrainStation", name: "Anand Vihar Terminal (ANVT)" },
+          { "@type": "TrainStation", name: "Delhi Sarai Rohilla (DEE)" },
+        ],
         description:
-          "On-seat delivery of travel essentials including packaged drinking water, mobile phone chargers, emergency OTC health supplies, hygiene products, baby care items, and travel comfort goods to train passengers across Indian Railways.",
+          "Rapid 10-minute-style on-seat delivery of everyday train essentials including sealed drinking water, mobile phone chargers, earbuds, emergency OTC health supplies, hygiene products, baby care items, and snacks at Delhi Railway Stations and across Indian Railways at 100% printed MRP.",
       },
     ],
   };
@@ -235,6 +260,21 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <head>
+        <link rel="preload" as="image" href="/images/logo-full.png" fetchPriority="high" />
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-v12-desktop.jpg"
+          media="(min-width: 768px)"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-v12-mobile.jpg"
+          media="(max-width: 767px)"
+          fetchPriority="high"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -242,6 +282,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased text-slate-900 bg-white">
         {children}
+        <WhatsAppFloatingButton />
         <Toaster />
       </body>
     </html>

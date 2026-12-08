@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import {
-  getTrainInfo as railkitGetTrainInfo,
-} from "railkit";
-import {
   normalizeLiveTrainResponse,
-  buildJourneyFromTrainInfo,
   buildFallbackJourneyFromDirectory,
 } from "@/lib/railkitNormalizer";
-import { irctcDevGet, railkitSignedGet, formatDateForRailKit } from "@/lib/railkitClient";
+import { irctcDevGet, formatDateForRailKit } from "@/lib/railkitClient";
 import { fetchLiveTrainWithIrctcApi } from "@/lib/irctcClient";
+import { TRAIN_DIRECTORY } from "@/lib/trainDatabase";
 import {
   CACHE_TTLS,
   railkitCache,
@@ -19,14 +16,15 @@ import {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const trainNumber =
+  const rawTrainNo =
     searchParams.get("trainNumber")?.trim() || searchParams.get("trainNo")?.trim() || "";
-  const rawDate = searchParams.get("date")?.trim() || "";
+  const trainNumber = rawTrainNo.replace(/\D/g, "").slice(0, 6);
+  const rawDate = (searchParams.get("date")?.trim() || "").slice(0, 20);
   const forceRefresh = searchParams.get("refresh") === "true" || searchParams.get("refresh") === "1";
 
-  if (!trainNumber) {
+  if (!trainNumber || !/^\d{4,5}$/.test(trainNumber)) {
     return NextResponse.json(
-      { success: false, error: "Please provide a valid train number." },
+      { success: false, error: "Please provide a valid 5-digit Indian Railways train number." },
       { status: 400 }
     );
   }
@@ -47,8 +45,8 @@ export async function GET(request: Request) {
     );
   }
 
-  let formattedDate = formatDateForRailKit(rawDate);
-  const trainCacheKey = `normalized:train:${trainNumber.toLowerCase()}:${(rawDate || "today").toLowerCase()}`;
+  const formattedDate = formatDateForRailKit(rawDate);
+  const trainCacheKey = `normalized:train:${trainNumber}:${(rawDate || "today").toLowerCase()}`;
 
   // Check smart cache (60s TTL for live train telemetry)
   const existingEntry = railkitCache.getEntry(trainCacheKey);
@@ -70,105 +68,36 @@ export async function GET(request: Request) {
 
   try {
     const resultData = await deduplicateRequest(trainCacheKey, async () => {
-      // 0. Primary: Official irctc-api SDK (IrctcApi.live.getStatus / IrctcApi.trains.getSchedule)
+      // Primary: Live IrctcApi SDK (live.getStatus + trains.getSchedule) using configured API key
       const irctcTrain = await fetchLiveTrainWithIrctcApi(trainNumber, rawDate);
       if (irctcTrain) {
         return irctcTrain;
       }
 
-      // 1A. When date is "today" (or empty), try api.irctc.dev first, then RailKit V1
-      if (!rawDate || rawDate === "today") {
-        const irctcToday = await irctcDevGet(`/api/v1/trains/${trainNumber}/live/today`, 6500);
-        formattedDate = formatDateForRailKit(rawDate);
-        if (irctcToday?.data) {
-          const normalized = normalizeLiveTrainResponse(irctcToday, trainNumber, formattedDate);
-          if (normalized) return normalized;
-        }
-        const todayJson = await railkitSignedGet(
-          `/api/v1/trains/${trainNumber}/live/today`,
-          6500,
-          forceRefresh
-        );
-        if (todayJson?.success && todayJson?.data) {
-          const normalized = normalizeLiveTrainResponse(todayJson, trainNumber, formattedDate);
-          if (normalized) return normalized;
-        }
-      }
-
-      // 1B. Try api.irctc.dev & V1 live endpoint with DD-MM-YYYY date
-      const initialDate = formattedDate;
-      const irctcV1 = await irctcDevGet(
-        `/api/v1/trains/${trainNumber}/live/${encodeURIComponent(initialDate)}`,
-        6500
-      );
-      if (irctcV1?.data) {
-        const normalized = normalizeLiveTrainResponse(irctcV1, trainNumber, initialDate);
-        if (normalized) return normalized;
-      }
-      const v1Json = await railkitSignedGet(
-        `/api/v1/trains/${trainNumber}/live/${encodeURIComponent(initialDate)}`,
-        6500,
-        forceRefresh
-      );
-      if (v1Json?.success && v1Json?.data) {
-        const normalized = normalizeLiveTrainResponse(v1Json, trainNumber, initialDate);
+      // Secondary: Direct api.irctc.dev live REST check using same single API key
+      const irctcToday = await irctcDevGet(`/api/v1/trains/${trainNumber}/live/today`, 6500);
+      if (irctcToday?.data) {
+        const normalized = normalizeLiveTrainResponse(irctcToday, trainNumber, formattedDate);
         if (normalized) return normalized;
       }
 
-      // Recompute date after clock sync in case first call discovered a local machine clock offset
-      const syncedDate = formatDateForRailKit(rawDate);
-      if (syncedDate !== initialDate) {
-        formattedDate = syncedDate;
-        const retryV1 = await railkitSignedGet(
-          `/api/v1/trains/${trainNumber}/live/${encodeURIComponent(syncedDate)}`,
-          6500,
-          forceRefresh
-        );
-        if (retryV1?.success && retryV1?.data) {
-          const normalized = normalizeLiveTrainResponse(retryV1, trainNumber, syncedDate);
-          if (normalized) return normalized;
-        }
+      // Resilient fallback only when train is in verified directory
+      if (TRAIN_DIRECTORY[trainNumber]) {
+        return buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
       }
 
-      // 1C. Try V2 WIMT-backed live endpoint (/api/v2/trains/{no}/live/{date})
-      const v2Json = await railkitSignedGet(
-        `/api/v2/trains/${trainNumber}/live/${encodeURIComponent(formattedDate)}`,
-        6500,
-        forceRefresh
-      );
-      if (v2Json?.success && v2Json?.data) {
-        const normalized = normalizeLiveTrainResponse(v2Json, trainNumber, formattedDate);
-        if (normalized) return normalized;
-      }
-
-      // 1D. Try completed journey history (/api/v1/trains/{no}/history/{date})
-      const historyJson = await railkitSignedGet(
-        `/api/v1/trains/${trainNumber}/history/${encodeURIComponent(formattedDate)}`,
-        5500
-      );
-      if (historyJson?.success && historyJson?.data) {
-        const normalized = normalizeLiveTrainResponse(historyJson, trainNumber, formattedDate);
-        if (normalized) return normalized;
-      }
-
-      // 2. Try signed /api/v1/trains/{trainNo}/info (cached 12h) for real train name, origin/dest & station route
-      let infoJson = await railkitSignedGet(`/api/v1/trains/${trainNumber}/info`, 6000);
-      if (!infoJson?.success || !infoJson?.data) {
-        try {
-          const sdkInfo = await railkitGetTrainInfo(trainNumber);
-          if (sdkInfo?.success && sdkInfo?.data) {
-            infoJson = sdkInfo;
-          }
-        } catch {}
-      }
-      if (infoJson?.success && infoJson?.data) {
-        const fromInfo = buildJourneyFromTrainInfo(infoJson, trainNumber, formattedDate, rawDate);
-        if (fromInfo) return fromInfo;
-      }
-
-      // 3. Fallback to verified directory schedule & live telemetry
-      return buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
+      return null;
     });
+
+    if (!resultData) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Train ${trainNumber} was not found. Please check the 5-digit train number and try again.`,
+        },
+        { status: 404 }
+      );
+    }
 
     const saved = railkitCache.set(trainCacheKey, resultData, CACHE_TTLS.LIVE_TRAIN_MS);
 
@@ -183,16 +112,25 @@ export async function GET(request: Request) {
       { headers: getPublicTrainHeaders(45, 60) }
     );
   } catch (err: any) {
-    console.warn("Live train status upstream notice, using schedule telemetry:", err?.message || err);
-    const fallbackData = buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
+    console.warn("Live train status upstream notice:", err?.message || err);
+    if (TRAIN_DIRECTORY[trainNumber]) {
+      const fallbackData = buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
+      return NextResponse.json(
+        {
+          success: true,
+          data: fallbackData,
+          cached: false,
+          lastUpdatedAt: new Date().toISOString(),
+        },
+        { headers: getPublicTrainHeaders(30, 30) }
+      );
+    }
     return NextResponse.json(
       {
-        success: true,
-        data: fallbackData,
-        cached: false,
-        lastUpdatedAt: new Date().toISOString(),
+        success: false,
+        error: `Live status could not be loaded for Train ${trainNumber}. Please verify the train number.`,
       },
-      { headers: getPublicTrainHeaders(30, 30) }
+      { status: 502 }
     );
   }
 }

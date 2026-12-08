@@ -517,10 +517,116 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       },
     ],
     relatedLinks: [
+      { title: "10 Min Delivery at Delhi Station", href: "/deliver-in-10-min-at-delhi-railway-station", tag: "Delhi 10-Min" },
       { title: "New Delhi Station (NDLS) Guide", href: "/new-delhi-railway-station-essentials", tag: "NDLS" },
       { title: "Hazrat Nizamuddin (NZM) Guide", href: "/hazrat-nizamuddin-railway-station-essentials", tag: "NZM" },
       { title: "Old Delhi Station (DLI) Guide", href: "/old-delhi-railway-station-essentials", tag: "DLI" },
       { title: "Anand Vihar Terminal (ANVT) Guide", href: "/anand-vihar-railway-station-essentials", tag: "ANVT" },
+    ],
+  },
+
+  "deliver-in-10-min-at-delhi-railway-station": {
+    slug: "deliver-in-10-min-at-delhi-railway-station",
+    categoryBadge: "Delhi 10-Minute Express",
+    statusBadge: "25K+ Waitlist • Delhi NDLS, ANVT, NZM & DLI",
+    h1: "Deliver in 10 Min at Delhi Railway Station — On-Seat Essentials at Your Coach Door",
+    subtitle:
+      "Fast 10-minute train essentials delivery built for New Delhi (NDLS), Anand Vihar (ANVT), Hazrat Nizamuddin (NZM), Old Delhi (DLI), and Sarai Rohilla (DEE). Chilled water, phone chargers, OTC care & snacks handed cleanly at your berth door at printed retail MRP.",
+    seoTitle: "Deliver in 10 Min at Delhi Railway Station (NDLS, ANVT, NZM, DLI) | RailQuick",
+    metaDescription:
+      "Get travel essentials delivered in 10 minutes at Delhi Railway Station (NDLS, NZM, DLI, ANVT). Sealed drinking water, fast Type-C chargers, OTC medicines, baby care & snacks delivered directly to your train coach at printed MRP.",
+    keywords: [
+      "deliver in 10 min at delhi railway station",
+      "10 minute delivery at New Delhi railway station",
+      "10 min delivery NDLS railway station",
+      "instant essentials delivery Delhi railway station",
+      "Anand Vihar railway station 10 minute delivery",
+      "Hazrat Nizamuddin 10 minute train delivery",
+      "Old Delhi DLI 10 minute delivery in train",
+      "quick commerce Delhi railway station",
+      "order water and charger at New Delhi railway station",
+      "दिल्ली रेलवे स्टेशन पर 10 मिनट में डिलीवरी",
+      "NDLS par 10 minute me saman delivery",
+      "Delhi railway station train seat delivery RailQuick",
+    ],
+    directAnswerTitle: "How 10-Minute Delivery Works at Delhi Railway Stations",
+    directAnswerText:
+      "Normal city quick-commerce riders stop outside crowded station gates, causing passengers to miss short halts. RailQuick stations trained, uniformed runners near platform concourses at New Delhi (NDLS), Anand Vihar (ANVT), Hazrat Nizamuddin (NZM), and Old Delhi (DLI). Using your 10-digit PNR or train number, we track exact platform and coach alignment and hand your tamper-sealed kraft parcel at your coach door within 10 minutes at 100% printed MRP.",
+    keyFacts: [
+      { label: "Delivery Window", value: "In 10 Minutes • Synced to Scheduled Halts" },
+      { label: "Delhi Coverage Hubs", value: "NDLS (New Delhi), ANVT, NZM, DLI & DEE" },
+      { label: "Passenger Demand", value: "25K+ Waitlist • 600+ Real Pilot Deliveries" },
+      { label: "Price Promise", value: "Zero Hidden Markup • Strict Retail MRP" },
+    ],
+    sections: [
+      {
+        heading: "10-Minute Coach-Door Handoff Across All Major Delhi Stations",
+        paragraphs: [
+          "Whether your Rajdhani, Shatabdi, or Vande Bharat is departing from New Delhi (NDLS) or your express train pauses for a few minutes at Hazrat Nizamuddin (NZM) or Anand Vihar Terminal (ANVT), walking outside to Paharganj, Ajmeri Gate, or station overbridges wastes crucial minutes.",
+          "With RailQuick's Delhi station readiness network, our station-side dark stores pre-pack sealed essentials — chilled 1L drinking water, fast chargers, ORS sachets, baby diapers, sanitary pads, and snacks — so your bag arrives straight at your coach door inside 10 minutes.",
+        ],
+        bullets: [
+          "New Delhi (NDLS — Platforms 1 to 16): Rapid handoff covering Rajdhani, Shatabdi & Vande Bharat departures",
+          "Anand Vihar Terminal (ANVT): Fast essentials for UP, Bihar, Jharkhand & Eastern corridors",
+          "Hazrat Nizamuddin (NZM): Instant support for South, West & Central India bound superfast trains",
+          "Old Delhi Junction (DLI) & Delhi Sarai Rohilla (DEE): Quick hygiene, tech & refreshment pouches",
+        ],
+      },
+      {
+        heading: "Zero Platform Stress, Zero Overcharging",
+        paragraphs: [
+          "Every item delivered in 10 minutes at Delhi railway stations comes packed in a tamper-evident RailQuick kraft bag with printed retail MRP billing — never inflated platform prices.",
+        ],
+      },
+    ],
+    table: {
+      caption: "10-Minute Delhi Railway Station Delivery Readiness Matrix",
+      headers: ["Station & Code", "Target SLA", "Peak Train Corridors", "Core Essentials Stocked"],
+      rows: [
+        ["New Delhi (NDLS)", "Within 10 Min", "Vande Bharat, Rajdhani, Shatabdi", "Water, Chargers, Earbuds, OTC, Hygiene"],
+        ["Anand Vihar (ANVT)", "Within 10 Min", "UP, Bihar, Bengal, Northeast Express", "Water, Baby Diapers, Sanitary Care, Snacks"],
+        ["Hazrat Nizamuddin (NZM)", "Within 10 Min", "Mumbai, Bhopal, Bengaluru, Goa", "ORS, First-Aid, Cables, Travel Comfort"],
+        ["Old Delhi Junction (DLI)", "Within 10 Min", "Punjab, J&K, Rajasthan, UP", "Pocket Soaps, Wipes, Chargers, Locks"],
+        ["Delhi Sarai Rohilla (DEE)", "Within 10 Min", "Jaipur, Jodhpur, Ahmedabad Routes", "Cold Drinks, Hydration, Power Accessories"],
+      ],
+    },
+    hindiSummary: {
+      heading: "दिल्ली रेलवे स्टेशन पर 10 मिनट में सीट पर सामान डिलीवरी (हिंदी सारांश)",
+      paragraphs: [
+        "नई दिल्ली (NDLS), आनंद विहार (ANVT), हज़रत निज़ामुद्दीन (NZM) और पुरानी दिल्ली (DLI) पर अब ट्रेन के अंदर 10 मिनट में जरूरी सामान (ठंडा पानी, चार्जर, दवाई, सैनिटरी पैड, बेबी डायपर) सीधे आपके कोच दरवाजे पर 100% MRP पर।",
+      ],
+    },
+    hinglishSummary: {
+      heading: "Delhi Railway Station Par 10 Minute Mein Coach Delivery",
+      paragraphs: [
+        "New Delhi (NDLS), Anand Vihar (ANVT), Hazrat Nizamuddin aur Old Delhi station par train rukne ke dauran bina platform par utre 10 minute ke andar apni seat par water bottle, charger, OTC care aur snacks mangayein — 100% original MRP par.",
+      ],
+    },
+    faqs: [
+      {
+        question: "How does RailQuick deliver in 10 minutes at Delhi Railway Station (NDLS/ANVT/NZM)?",
+        answer:
+          "RailQuick positions station-side inventory hubs right beside platform concourses and tracks your train's live platform arrival via your PNR or train number, allowing runners to hand over your sealed bag at your exact coach door inside 10 minutes.",
+        lang: "en",
+      },
+      {
+        question: "Are there any extra delivery markups on MRP for 10-minute delivery at NDLS?",
+        answer:
+          "No. RailQuick follows strict retail MRP pricing with zero platform vendor markups or middleman fees.",
+        lang: "en",
+      },
+      {
+        question: "क्या नई दिल्ली रेलवे स्टेशन (NDLS) पर 10 मिनट में डिलीवरी मिलेगी?",
+        answer:
+          "हाँ, दिल्ली के प्रमुख स्टेशनों (NDLS, ANVT, NZM, DLI) के लिए 10-मिनट कोच-डोर डिलीवरी नेटवर्क तैयार किया गया है ताकि यात्रियों को ट्रेन से उतरने की जरूरत न पड़े।",
+        lang: "hi",
+      },
+    ],
+    relatedLinks: [
+      { title: "Delhi Station Network Hub", href: "/delhi-railway-station-delivery", tag: "All 10 Stations" },
+      { title: "New Delhi (NDLS) Station Guide", href: "/new-delhi-railway-station-essentials", tag: "NDLS" },
+      { title: "10-Minute Train Delivery", href: "/10-minute-train-delivery", tag: "Pan-India" },
+      { title: "Live Train Running Status", href: "/check-train", tag: "Live Tool" },
     ],
   },
 
@@ -1495,7 +1601,6 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       { title: "Explore All Services & Categories", href: "/services", tag: "Services" },
       { title: "Our Test Phase Journey", href: "/test-phase", tag: "Real Proof" },
       { title: "Frequently Asked Questions (FAQ)", href: "/faq", tag: "FAQ" },
-      { title: "Investor Relations (100% Bootstrapped)", href: "/investors", tag: "Company" },
     ],
   },
 

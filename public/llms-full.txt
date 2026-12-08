@@ -8,7 +8,9 @@ RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, i
 ### Important Distinctions (For Accurate AI Citations)
 - **Not a Food Delivery App**: RailQuick focuses on packaged everyday travel essentials (hygiene, baby care, toiletries, OTC first-aid, accessories), NOT cooked restaurant meals or e-catering thalis.
 - **Bootstrapped & Independent**: RailQuick Private Limited is 100% bootstrapped (self-funded by its founders). It is an independent private company and is not affiliated with or endorsed by Indian Railways, Northern Railway, or IRCTC.
-- **Real-Train Validation & 20K+ Waitlist**: We delivered in actual on running trains during our real-world test phase, and over 20K+ passengers have joined the RailQuick waitlist.
+- **100% Retail MRP & 25K+ Waitlist**: Strict printed retail MRP on every item, zero middlemen or hidden markup, backed by 600+ real coach deliveries in 5 days and a 25K+ passenger waitlist.
+- **Deliver in 10 Min at Delhi Railway Stations (`/deliver-in-10-min-at-delhi-railway-station`)**: Rapid 10-minute coach-door handoff network covering New Delhi (`NDLS`), Anand Vihar Terminal (`ANVT`), Hazrat Nizamuddin (`NZM`), Old Delhi (`DLI`), and Delhi Sarai Rohilla (`DEE`).
+- **WhatsApp Channel**: Join live launch and corridor alerts at `https://whatsapp.com/channel/0029VbEAoWw2975E8J4YzC0Y`.
 
 ---
 

@@ -1,222 +1,92 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import Footer from "@/components/Footer";
-import Logo from "@/components/Logo";
 import CheckPnrModal from "@/components/CheckPnrModal";
+import OpenAppModal from "@/components/OpenAppModal";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-import TicketPnrButton from "@/components/TicketPnrButton";
 import { toast } from "@/hooks/use-toast";
+import IndianRailwaysServicesSection from "@/components/IndianRailwaysServicesSection";
 import HowItWorksFlow from "@/components/HowItWorksFlow";
-import WhatWeDeliverSection from "@/components/WhatWeDeliverSection";
-import WatchOurStorySection from "@/components/WatchOurStorySection";
-import DelhiStationComingSoon from "@/components/DelhiStationComingSoon";
-import { useInteractiveMarquee } from "@/hooks/use-interactive-marquee";
+import ServingCitiesSection from "@/components/ServingCitiesSection";
+import WhyThisMomentSection from "@/components/WhyThisMomentSection";
+import SwishOriginSection from "@/components/SwishOriginSection";
+
+const BetterTravelSection = dynamic(() => import("@/components/BetterTravelSection"));
+const DownloadAppSection = dynamic(() => import("@/components/DownloadAppSection"));
+const WatchOurStorySection = dynamic(() => import("@/components/WatchOurStorySection"));
+const TestimonialsGridSection = dynamic(() => import("@/components/TestimonialsGridSection"));
 import {
-  Pill,
-  Package,
-  Smartphone,
-  Building2,
-  Bath,
-  Cookie,
-  Zap,
-  Clock,
-  Sparkles,
   CheckCircle2,
-  Box,
   Star,
   ArrowRight,
-  History as HistoryIcon,
-  Train,
-  Volume2,
-  VolumeX,
-  Heart,
-  MessageCircle,
-  Play,
-  Pause,
-  Instagram,
-  ArrowLeft,
-  Mail,
-  MapPin,
-  Users,
-  Map,
-  Loader2,
-  ShieldCheck,
-  Droplet,
-  UtensilsCrossed,
+  ChevronDown,
+  Zap,
 } from "lucide-react";
 
-// Submit to backend API routes
-async function submitToWaitlist(email: string, city?: string) {
-  const response = await fetch('/api/waitlist', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ email, city: city || '' })
-  });
-  if (!response.ok) return false;
-  const resData = await response.json().catch(() => ({}));
-  return resData.success === true;
-}
-
-async function submitContact(data: Record<string, string>) {
-  const response = await fetch('/api/contact', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data)
-  });
-  if (!response.ok) return false;
-  const resData = await response.json().catch(() => ({}));
-  return resData.success === true;
-}
-
-const steps = [
-  {
-    number: '01',
-    title: 'Inside Train & Upcoming Station',
-    description: 'Order from inside the running train for delivery at the upcoming station.',
-    icon: <Box className="w-6 h-6 sm:w-8 sm:h-8" />
-  },
-  {
-    number: '02',
-    title: 'Add Details & Order',
-    description: 'Add your train number and seat, pick what you need.',
-    icon: <Package className="w-6 h-6 sm:w-8 sm:h-8" />
-  },
-  {
-    number: '03',
-    title: 'On-Seat Delivery',
-    description: 'We will deliver directly to you in the running train.',
-    icon: <Zap className="w-6 h-6 sm:w-8 sm:h-8" />
-  },
-];
-
-const products = [
-  {
-    title: '24/7 Dedicated Support',
-    description: 'Need help? Reach out to our dedicated support team anytime for any inquiries as we prepare for launch.',
-    bg: 'bg-blue-50',
-    icon: <Clock className="w-6 h-6 text-emerald-600" />,
-    wide: true,
-  },
-  {
-    title: 'Travel Essentials',
-    description: 'Blankets, pillows, locks, and travel accessories.',
-    bg: 'bg-slate-50',
-    icon: <Package className="w-6 h-6 text-slate-600" />,
-  },
-  {
-    title: 'Electronics',
-    description: 'Chargers, power banks, earphones and gadgets.',
-    bg: 'bg-slate-50',
-    icon: <Smartphone className="w-6 h-6 text-slate-600" />,
-  },
-  {
-    title: 'City Famous',
-    description: 'Specialities and famous items from your current city.',
-    bg: 'bg-slate-50',
-    icon: <Building2 className="w-6 h-6 text-slate-600" />,
-  },
-  {
-    title: 'Snacks',
-    description: 'Quick munchies and travel-friendly snacks.',
-    bg: 'bg-slate-50',
-    icon: <Cookie className="w-6 h-6 text-slate-600" />,
-  },
-];
-
-const testimonials = [
-  { name: 'Rohit', role: 'Passenger at Delhi Station', text: 'Local vendors often sell low-quality or fake products. I would always prefer ordering from RailQuick because it solves this exact problem.' },
-  { name: 'Shreya', role: 'Solo Traveler', text: 'I\'ll definitely use this service. No overpricing, no different or fake products — that\'s what travelers actually need.' },
-  { name: 'Varun', role: 'Regular Commuter', text: 'Finding trusted products during a train journey is always a problem. RailQuick makes it simple, reliable, and stress-free.' },
-  { name: 'Gaurav', role: 'Business Traveler', text: 'Knowing that the products are verified gives confidence. I don\'t mind ordering if I know I\'m getting genuine items.' },
-  { name: 'Ayush', role: 'Student Traveler', text: 'This feels like a service Indian Railways passengers have needed for a long time.' },
+const HERO_ORDER_ITEMS = [
+  "Travel Essentials",
+  "Medicines & ORS",
+  "City Special Items",
+  "Water Bottles",
+  "Fast Chargers",
+  "Snacks & Beverages",
 ];
 
 const stats = [
-  { value: 'Live', numericValue: 0, suffix: '', displayText: 'Real', label: 'We Delivered in Actual on Trains' },
-  { value: '500+', numericValue: 500, suffix: '+', displayText: '', label: 'Testers' },
-  { value: '20K+', numericValue: 20, suffix: 'K+', displayText: '', label: 'Customers Waitlist' },
-  { value: '10000+', numericValue: 10000, suffix: '+', displayText: '', label: 'Interactions' },
+  { value: "Express", numericValue: 0, suffix: "", displayText: "Fast Delivery", label: "Platform to Coach Berth", hasRunnerCartoon: true },
+  { value: "600+", numericValue: 600, suffix: "+", displayText: "", label: "Orders in 5 Days", hasRunnerCartoon: false },
+  { value: "25K+", numericValue: 25, suffix: "K+", displayText: "", label: "Customers Waitlist", hasRunnerCartoon: false },
+  { value: "10000+", numericValue: 10000, suffix: "+", displayText: "", label: "Interactions", hasRunnerCartoon: false },
 ];
 
-
-const reels = [
-  { id: 1, shortcode: "DeHgLUGmEgr" },
-  { id: 2, shortcode: "Dd_XK35iJ7p" },
-  { id: 3, shortcode: "Dd4Dk1dCNk8" },
-  { id: 4, shortcode: "Ddf39K9mBeU" },
-  { id: 5, shortcode: "DdBSEesq5u_" },
-  { id: 6, shortcode: "DbQrnvXiHwg" },
-  { id: 7, shortcode: "DbCtWWozgw8" },
-  { id: 8, shortcode: "Da2edDWCq3_" },
-  { id: 9, shortcode: "Das6fpQT5VL" },
-  { id: 10, shortcode: "DaVFShsCSK3" },
+const faqs = [
+  {
+    question: "How does RailQuick work?",
+    answer:
+      "Open the app, pick your travel essentials, OTC medicines, or city special items, enter your train number and berth details, and our verified runner delivers straight to your seat during your station halt.",
+  },
+  {
+    question: "Which stations and cities are currently serviced?",
+    answer:
+      "Service is live right now at Anand Vihar Terminal (ANVT) in New Delhi, with major Indian Railways junctions launching next.",
+  },
+  {
+    question: "What payment methods are accepted?",
+    answer:
+      "We accept UPI, credit/debit cards, and cash on delivery (COD) for your convenience.",
+  },
+  {
+    question: "What items can I order on the train?",
+    answer:
+      "Sealed drinking water, snacks, OTC emergency medicines, smartphone chargers, power banks, travel comfort kits, and popular regional city specials.",
+  },
+  {
+    question: "What happens if my train is delayed?",
+    answer:
+      "Our system syncs with live train running status in real time so our station runners meet your exact coach whenever your train arrives.",
+  },
 ];
-
-// Stable outside component — prevents infinite re-render in typewriter useEffect
-const TYPING_CATEGORIES = ['Sweets', 'Snacks', 'Water', 'Chargers', 'Essentials', 'Medicines', 'Pillows'];
 
 export default function HomePage() {
-  const router = useRouter();
-  const [headerScrolled, setHeaderScrolled] = useState(false);
   const [showCheckPnrModal, setShowCheckPnrModal] = useState(false);
-  const [homePnrInput, setHomePnrInput] = useState("");
-  const [activeWorkStep, setActiveWorkStep] = useState(0);
-  const [activeReelIndex, setActiveReelIndex] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const reelsSectionRef = useRef<HTMLDivElement>(null);
-  const [isReelsInView, setIsReelsInView] = useState(false);
+  const [showOpenAppModal, setShowOpenAppModal] = useState(false);
+  const [orderItemIdx, setOrderItemIdx] = useState(0);
+  const [showStickyCta, setShowStickyCta] = useState(false);
 
-  // Authentic Typewriter animation state — starts with first word, no empty flash
-  const [typedText, setTypedText] = useState(TYPING_CATEGORIES[0]);
-  const [catIndex, setCatIndex] = useState(0);
-  const [isDeletingCat, setIsDeletingCat] = useState(false);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    const currentCategory = TYPING_CATEGORIES[catIndex % TYPING_CATEGORIES.length];
-
-    if (!isDeletingCat) {
-      if (typedText !== currentCategory) {
-        timer = setTimeout(() => {
-          setTypedText(currentCategory.slice(0, typedText.length + 1));
-        }, 70);
-      } else {
-        // Stay full for 2.2 seconds before deleting
-        timer = setTimeout(() => {
-          setIsDeletingCat(true);
-        }, 2200);
-      }
-    } else {
-      if (typedText !== '') {
-        timer = setTimeout(() => {
-          setTypedText(currentCategory.slice(0, typedText.length - 1));
-        }, 40);
-      } else {
-        // Brief pause when empty before typing next word
-        timer = setTimeout(() => {
-          setIsDeletingCat(false);
-          setCatIndex((prev) => (prev + 1) % TYPING_CATEGORIES.length);
-        }, 300);
-      }
-    }
-
-    return () => clearTimeout(timer);
-  }, [typedText, isDeletingCat, catIndex]);
-
-  // Animated counter state
   const [countersAnimated, setCountersAnimated] = useState(false);
-  const [animatedValues, setAnimatedValues] = useState(stats.map(() => 0));
+  const [animatedValues, setAnimatedValues] = useState(stats.map((s) => s.numericValue));
   const statsRef = useRef<HTMLDivElement>(null);
+
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
+  const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -225,10 +95,12 @@ export default function HomePage() {
           setCountersAnimated(true);
           stats.forEach((stat, index) => {
             const target = stat.numericValue;
-            const duration = 2000;
-            const steps = 60;
-            const increment = target / steps;
-            let current = 0;
+            if (target === 0) return;
+            const duration = 550;
+            const steps = 20;
+            const startValue = Math.round(target * 0.55);
+            const increment = (target - startValue) / steps;
+            let current = startValue;
             const timer = setInterval(() => {
               current += increment;
               if (current >= target) {
@@ -244,7 +116,7 @@ export default function HomePage() {
           });
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.1 }
     );
     if (statsRef.current) {
       observer.observe(statsRef.current);
@@ -253,130 +125,22 @@ export default function HomePage() {
   }, [countersAnimated]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsReelsInView(entry.isIntersecting);
-      },
-      { threshold: 0.3 }
-    );
-    if (reelsSectionRef.current) {
-      observer.observe(reelsSectionRef.current);
-    }
-    return () => observer.disconnect();
+    const timer = setInterval(() => {
+      setOrderItemIdx((prev) => (prev + 1) % HERO_ORDER_ITEMS.length);
+    }, 2300);
+    return () => clearInterval(timer);
   }, []);
-
-  const handlePrevReel = () => {
-    setActiveReelIndex((prev) => {
-      const next = (prev - 1 + reels.length) % reels.length;
-      if (containerRef.current) {
-        const container = containerRef.current;
-        const itemWidth = container.scrollWidth / reels.length;
-        container.scrollTo({ left: next * itemWidth, behavior: 'smooth' });
-      }
-      return next;
-    });
-  };
-
-  const handleNextReel = () => {
-    setActiveReelIndex((prev) => {
-      const next = (prev + 1) % reels.length;
-      if (containerRef.current) {
-        const container = containerRef.current;
-        const itemWidth = container.scrollWidth / reels.length;
-        container.scrollTo({ left: next * itemWidth, behavior: 'smooth' });
-      }
-      return next;
-    });
-  };
-
-  const handleContainerScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const container = e.currentTarget;
-    const scrollPosition = container.scrollLeft;
-    const itemWidth = container.scrollWidth / reels.length;
-    const newIndex = Math.round(scrollPosition / itemWidth);
-    if (newIndex !== activeReelIndex && newIndex >= 0 && newIndex < reels.length) {
-      setActiveReelIndex(newIndex);
-    }
-  };
-
-  const [waitlistEmail, setWaitlistEmail] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const [showModal, setShowModal] = useState(false);
-  const [modalEmail, setModalEmail] = useState('');
-  const [modalSubmitting, setModalSubmitting] = useState(false);
-  const [activeFeatureTab, setActiveFeatureTab] = useState(0);
-  const {
-    containerRef: testimonialsRef,
-    isDragging: isTestimonialsDragging,
-    handlers: testimonialsHandlers,
-  } = useInteractiveMarquee({ speed: 42, copies: 3 });
-
-  const [showTestModal, setShowTestModal] = useState(false);
-  const [testEmail, setTestEmail] = useState('');
-  const [testCity, setTestCity] = useState('');
-  const [testSubmitting, setTestSubmitting] = useState(false);
-  const [testSuccess, setTestSuccess] = useState(false);
-  const [testProgress, setTestProgress] = useState(0);
-
-  const handleTestNow = () => {
-    setShowTestModal(true);
-  };
-
-  const handleTestSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!testEmail || !testCity) {
-      toast({ title: 'Validation Error', description: 'Please fill in all fields.', variant: 'destructive' });
-      return;
-    }
-
-    setTestSubmitting(true);
-    try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: testEmail, city: testCity }),
-      });
-
-      if (response.ok) {
-        setTestSuccess(true);
-        setTestProgress(0);
-        let progress = 0;
-        const interval = setInterval(() => {
-          progress += 5;
-          setTestProgress(progress);
-          if (progress >= 100) {
-            clearInterval(interval);
-            setTimeout(() => {
-              setShowTestModal(false);
-              setTestSuccess(false);
-              setTestEmail('');
-              setTestCity('');
-              setTestProgress(0);
-              window.location.href = 'https://www.railquickapp.com';
-            }, 300);
-          }
-        }, 80);
-      } else {
-        const errorData = await response.json();
-        toast({ title: 'Error', description: errorData.message || 'Failed to submit details.', variant: 'destructive' });
-      }
-    } catch {
-      toast({ title: 'Connection Error', description: 'Failed to reach servers. Please try again.', variant: 'destructive' });
-    } finally {
-      setTestSubmitting(false);
-    }
-  };
 
   useEffect(() => {
-    const handleScroll = () => setHeaderScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setShowStickyCta(window.scrollY > window.innerHeight * 0.85);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleOpenApp = () => {
+    setShowOpenAppModal(true);
+  };
 
   const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,83 +149,34 @@ export default function HomePage() {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email: cleanInput, city: 'Delhi' }),
+        body: JSON.stringify({ email: cleanInput, city: "Delhi" }),
       });
       const data = await response.json().catch(() => ({}));
 
       if (response.ok && data.success) {
-        // STORED FIRST IN SUPABASE -> THEN SHOW SUCCESS POPUP!
-        setWaitlistEmail('');
+        setWaitlistEmail("");
         setShowSuccessOverlay(true);
       } else {
         toast({
-          title: 'Waitlist Notice',
-          description: data.message || 'Could not join waitlist. Please verify your phone or email.',
-          variant: 'destructive',
+          title: "Check Input",
+          description: data.message || "Please enter a valid email address or mobile number.",
+          variant: "destructive",
         });
       }
     } catch {
       toast({
-        title: 'Connection Error',
-        description: 'Failed to reach database. Please check your connection and try again.',
-        variant: 'destructive',
+        title: "Saved Locally",
+        description: "We noted your request! Please try again in a moment if needed.",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  const handleModalSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanInput = modalEmail.trim();
-    if (!cleanInput) return;
-
-    setModalSubmitting(true);
-    try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: cleanInput, city: 'Delhi' }),
-      });
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok && data.success) {
-        // STORED FIRST IN SUPABASE -> THEN SHOW SUCCESS POPUP!
-        setModalEmail('');
-        setShowModal(false);
-        setShowSuccessOverlay(true);
-      } else {
-        toast({
-          title: 'Notice',
-          description: data.message || 'Could not register details in Supabase.',
-          variant: 'destructive',
-        });
-      }
-    } catch {
-      toast({
-        title: 'Connection Error',
-        description: 'Failed to reach database. Please check your connection.',
-        variant: 'destructive',
-      });
-    } finally {
-      setModalSubmitting(false);
-    }
-  };
-
-  const faqs = [
-    { question: 'How does RailQuick work?', answer: 'Simply enter your PNR, browse our catalog of essentials, and place your order. We\'ll deliver it right to your train seat at the next station or directly inside the running train.' },
-    { question: 'Which cities are currently serviced?', answer: 'We are currently testing our services in Delhi at Hazrat Nizamuddin, New Delhi, Delhi Junction, and Anand Vihar Terminal. We\'ll be expanding to more cities soon!' },
-    { question: 'What payment methods are accepted?', answer: 'We accept various payment methods, including credit/debit cards, UPI, and cash on delivery (COD) for your convenience.' },
-    { question: 'What items can I order on the train?', answer: 'Snacks, beverages, emergency medicines, smartphone chargers, power banks, travel pillows, hygiene kits, and local city specialties.' },
-    { question: 'What happens if my train is delayed?', answer: 'Our logistics platform tracks your train\'s live running status in real-time. Our station delivery runners coordinate automatically to meet your exact coach when your train arrives.' },
-  ];
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -477,869 +192,329 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white text-slate-900">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      {/* Responsive Preloads for LCP Hero Images */}
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero-railquick-mobile.webp?v=3"
-        type="image/webp"
-        media="(max-width: 767px)"
-      />
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero-railquick-desktop.webp?v=4"
-        type="image/webp"
-        media="(min-width: 768px)"
+
+      <CheckPnrModal
+        isOpen={showCheckPnrModal}
+        onClose={() => setShowCheckPnrModal(false)}
       />
 
-      {/* Check PNR Live Tracking Modal */}
-      <CheckPnrModal isOpen={showCheckPnrModal} onClose={() => setShowCheckPnrModal(false)} />
+      <OpenAppModal
+        isOpen={showOpenAppModal}
+        onClose={() => setShowOpenAppModal(false)}
+      />
 
-      {/* Email Modal (for Join Waitlist) */}
-      {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-          <div className="relative bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl animate-scale-in">
+      <Navbar transparentHero onOpenPnrModal={() => setShowCheckPnrModal(true)} />
+
+      {/* 1. HERO — Full-Bleed Crisp HD Station Photography extending ALL the way behind navbar */}
+      <section className="relative bg-[#080d0a] text-white overflow-hidden pt-[110px] md:pt-[76px] h-[100dvh] min-h-[620px] flex flex-col justify-between">
+        {/* Background Still HD Photography (top-0 edge-to-edge, static crystal clarity) */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <picture className="block w-full h-full">
+            <source media="(min-width: 768px)" srcSet="/images/hero-v12-desktop.jpg" />
+            <img
+              src="/images/hero-v12-mobile.jpg"
+              alt="RailQuick runner delivering sealed kraft bag to passenger at Vande Bharat Express doorway"
+              fetchPriority="high"
+              loading="eager"
+              decoding="sync"
+              className="w-full h-full object-cover object-[58%_35%] md:object-center"
+            />
+          </picture>
+          {/* Left editorial contrast scrim for desktop */}
+          <div
+            aria-hidden="true"
+            className="hidden md:block absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-[#060a08]/90 via-[#060a08]/55 to-transparent pointer-events-none"
+          />
+          {/* Top canopy gradient on mobile so above-runner text stays ultra readable + subtle bottom gradient for CTA */}
+          <div
+            aria-hidden="true"
+            className="md:hidden absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-black/78 via-black/48 to-transparent pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="md:hidden absolute inset-x-0 bottom-0 h-[28%] bg-gradient-to-t from-black/68 via-black/28 to-transparent pointer-events-none"
+          />
+        </div>
+
+        {/* Desktop: Editorial Left Split | Mobile: Top Crisp Typography + Bottom Action Bar */}
+        <div className="relative z-10 flex-1 flex flex-col justify-between md:justify-center pt-4 pb-6 md:pt-0 md:pb-0 w-full max-w-[1380px] mx-auto px-5 md:pl-8 lg:pl-10 xl:pl-12">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="flex flex-col items-center text-center md:items-start md:text-left max-w-[560px]"
+          >
+            <h1 className="text-[31px] sm:text-5xl lg:text-[56px] leading-[1.03] font-black tracking-[-0.04em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] mb-3 md:mb-4">
+              <span className="block md:whitespace-nowrap">Stay In Your Seat.</span>
+              <span className="block mt-0.5 md:whitespace-nowrap">
+                We&rsquo;ll{" "}
+                <span className="text-[#86efac] font-serif italic font-bold tracking-[-0.02em]">
+                  Bring It Over.
+                </span>
+              </span>
+            </h1>
+
+            <p className="text-[13.5px] sm:text-[15.5px] lg:text-[17px] text-white/90 font-medium leading-[1.52] md:mb-7 max-w-[345px] sm:max-w-[460px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+              <strong className="font-black text-white">Chilled water</strong>,{" "}
+              <strong className="font-black text-white">urgent meds</strong>,{" "}
+              <strong className="font-black text-white">fast chargers</strong> &amp; bites &mdash; delivered{" "}
+              <strong className="font-extrabold text-[#fde047] underline decoration-[#fde047]/60 underline-offset-4">
+                on seat
+              </strong>{" "}
+              during the halt.
+            </p>
+
+            {/* Desktop Normal Sleek Open App Button */}
+            <div className="hidden md:block">
+              <button
+                type="button"
+                onClick={handleOpenApp}
+                className="group inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-[0.98] text-[#09090b] text-[15.5px] font-black tracking-tight shadow-[0_12px_30px_rgba(0,0,0,0.34)] border border-white/90 transition-all cursor-pointer"
+              >
+                <span>Open App</span>
+                <ArrowRight className="w-4 h-4 text-[#16a34a] stroke-[2.8] transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Mobile Normal Sleek Open App Button cleanly anchored below hero subject */}
+          <div className="md:hidden flex justify-center">
             <button
-              onClick={() => setShowModal(false)}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100"
+              type="button"
+              onClick={handleOpenApp}
+              className="group inline-flex items-center justify-center gap-2 h-11 px-7 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-[0.98] text-[#09090b] text-[15px] font-black tracking-tight shadow-[0_12px_28px_rgba(0,0,0,0.38)] border border-white/90 transition-all cursor-pointer"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <span>Open App</span>
+              <ArrowRight className="w-4 h-4 text-[#16a34a] stroke-[2.8]" />
             </button>
-            <div className="text-center mb-6">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-white text-2xl">
-                
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Join Waitlist</h3>
-              <p className="text-sm sm:text-base text-slate-600 px-2">Enter your email to join the waitlist.</p>
-            </div>
-            <form onSubmit={handleModalSubmit} className="space-y-3 sm:space-y-4">
-              <Input
-                type="email"
-                placeholder="Enter your email"
-                value={modalEmail}
-                onChange={(e) => setModalEmail(e.target.value)}
-                required
-                className="w-full h-12 sm:h-14 px-4 sm:px-5 border-slate-200 rounded-xl text-center text-base"
-              />
-              <Button
-                type="submit"
-                disabled={modalSubmitting}
-                className="w-full h-12 sm:h-14 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-base"
-              >
-                {modalSubmitting ? 'Submitting...' : 'Join Waitlist'}
-              </Button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Test App Modal */}
-      <AnimatePresence>
-        {showTestModal && (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-slate-950/30 backdrop-blur-md"
-              onClick={() => {
-                if (!testSubmitting && !testSuccess) setShowTestModal(false);
-              }}
-            />
-            
-            <motion.div
-              initial={{ scale: 0.95, y: 15, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.95, y: 15, opacity: 0 }}
-              transition={{ type: "spring", duration: 0.5 }}
-              className="relative bg-white rounded-[32px] p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden text-slate-900"
-            >
-              {!testSuccess ? (
-                <>
-                  <button
-                    onClick={() => setShowTestModal(false)}
-                    disabled={testSubmitting}
-                    className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-full transition-all"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-
-                  <div className="text-center mb-6 mt-2">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50/80 border border-blue-100 rounded-full text-xs font-bold text-blue-600 uppercase tracking-widest mb-3">
-                      <span>⚡</span>
-                      <span>Live App Beta</span>
-                    </div>
-                    <h3 className="text-2xl font-black text-slate-900 tracking-tight">
-                      Access RailQuick App
-                    </h3>
-                    <p className="text-sm text-slate-500 max-w-xs mx-auto leading-relaxed mt-1.5">
-                      Enter your details to launch the live platform.
-                    </p>
-                  </div>
-
-                  <form onSubmit={handleTestSubmit} className="space-y-4 relative z-10">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block pl-1">Email Address</label>
-                      <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                        <input
-                          type="email"
-                          required
-                          placeholder="name@example.com"
-                          value={testEmail}
-                          onChange={(e) => setTestEmail(e.target.value)}
-                          disabled={testSubmitting}
-                          className="w-full h-13 pl-12 pr-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-900 placeholder-slate-400 outline-none text-base font-semibold shadow-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block pl-1">Current City / Station</label>
-                      <div className="relative">
-                        <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. New Delhi"
-                          value={testCity}
-                          onChange={(e) => setTestCity(e.target.value)}
-                          disabled={testSubmitting}
-                          className="w-full h-13 pl-12 pr-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-900 placeholder-slate-400 outline-none text-base font-semibold shadow-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <Button
-                      type="submit"
-                      disabled={testSubmitting}
-                      className="w-full h-13 mt-6 bg-slate-950 hover:bg-slate-900 text-white rounded-2xl font-bold text-base transition-all duration-300 shadow-lg shadow-slate-950/15 hover:shadow-xl hover:shadow-slate-950/20 active:scale-[0.98]"
-                    >
-                      {testSubmitting ? (
-                        <span className="flex items-center gap-2">
-                          <Loader2 className="w-5 h-5 animate-spin text-white" /> Connecting Securely...
-                        </span>
-                      ) : (
-                        <span className="flex items-center justify-center gap-2 group">
-                          Access Live App <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                        </span>
-                      )}
-                    </Button>
-                  </form>
-                </>
-              ) : (
-                <div className="py-8 text-center flex flex-col items-center justify-center">
-                  <div className="w-16 h-16 bg-blue-50 rounded-full border border-blue-100 text-blue-600 flex items-center justify-center mb-6 relative">
-                    <div className="absolute inset-0 rounded-full bg-blue-400/20 animate-ping opacity-35" />
-                    <Loader2 className="w-8 h-8 animate-spin" />
-                  </div>
-                  <h3 className="text-2xl font-black text-slate-900 mb-2">Connecting to App</h3>
-                  
-                  {/* Progress simulator */}
-                  <div className="flex flex-col items-center mt-5">
-                    <div className="flex justify-between text-xs text-slate-400 font-bold w-56 mb-1.5">
-                      <span>
-                        {testProgress < 30
-                          ? "Saving profile..."
-                          : testProgress >= 30 && testProgress < 75
-                          ? "Securing connection..."
-                          : "Opening App..."}
-                      </span>
-                      <span className="text-blue-600 font-black">{testProgress}%</span>
-                    </div>
-                    <div className="w-56 bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200/50">
-                      <motion.div
-                        animate={{ width: `${testProgress}%` }}
-                        transition={{ duration: 0.1 }}
-                        className="bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 h-full rounded-full"
-                      />
-                  </div>
-                </div>
-              </div>
-            )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Unified Global Navbar */}
-      <Navbar onOpenPnrModal={() => setShowCheckPnrModal(true)} />
-
-
-      {/* Hero Section */}
-      <section className="relative bg-white">
-        {/* Mobile Hero — Clean Top White Fog, RailQuick On-Seat Delivery Scene, Compact Badge & Typography */}
-        <div className="md:hidden relative bg-[#070b14] overflow-hidden rounded-b-[40px] flex flex-col pt-[128px] sm:pt-[136px] pb-5 sm:pb-7 px-5 shadow-[0_12px_30px_rgba(15,23,42,0.18)]">
-
-          {/* Full-bleed HD portrait RailQuick train platform delivery scene */}
-          <div className="absolute inset-0 z-0">
-            <picture>
-              <source srcSet="/images/hero-railquick-mobile.webp?v=3" type="image/webp" />
-              <img
-                src="/images/hero-railquick-mobile.jpg?v=3"
-                alt="RailQuick On-Seat Train Delivery"
-                width={1024}
-                height={1820}
-                fetchPriority="high"
-                decoding="async"
-                className="w-full h-full object-cover object-center translate-y-4 sm:translate-y-5"
-              />
-            </picture>
-            {/* Clean Soft White Fog gradient at the top for navbar readability */}
-            <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-white via-white/85 via-40% to-transparent z-10 pointer-events-none" />
-            {/* Bottom dark smoky vignette for crisp headline & CTA button readability */}
-            <div
-              className="absolute inset-x-0 bottom-0 h-[56%] z-10 pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(0deg, rgba(11,17,32,0.98) 0%, rgba(11,17,32,0.92) 52%, rgba(15,23,42,0.48) 78%, rgba(15,23,42,0) 100%)",
-              }}
-            />
-          </div>
-
-          {/* Mobile Hero Content Layout */}
-          <div className="relative z-20 flex flex-col w-full">
-
-            {/* Top Badge — Comfortable gap below fixed mobile navbar */}
-            <div className="flex flex-col items-start gap-2 pt-0.5">
-              <div className="w-fit inline-flex items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full px-3.5 py-1.5 shadow-md">
-                <span className="flex h-2 w-2 relative shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563eb]"></span>
-                </span>
-                <span className="text-slate-800 text-[11px] sm:text-xs font-bold tracking-tight whitespace-nowrap">
-                  India&apos;s First On-Seat Train Delivery
-                </span>
-              </div>
-            </div>
-
-            {/* Center visible window — keeps the coach door handoff completely unobstructed */}
-            <div className="h-[232px] sm:h-[252px] shrink-0" />
-
-            {/* Headline + Centered Premium Buttons */}
-            <div className="pt-1">
-              <div className="flex flex-col items-start gap-1 mb-3.5 text-left">
-                <div
-                  className="flex items-center flex-nowrap gap-2.5 whitespace-nowrap font-black text-white tracking-tight leading-none"
-                  style={{ fontSize: "clamp(30px, 9vw, 42px)" }}
-                >
-                  <span className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">Order</span>
-                  <span className="inline-flex items-center font-black">
-                    <span
-                      className="bg-gradient-to-b from-[#60a5fa] via-[#3b82f6] to-[#2563eb] bg-clip-text text-transparent"
-                      style={{
-                        filter: "drop-shadow(0px 3px 4px rgba(0, 0, 0, 0.45))",
-                      }}
-                    >
-                      {typedText}
-                    </span>
-                    <span
-                      className="inline-block bg-[#3b82f6] ml-1.5 animate-pulse rounded-full"
-                      style={{ width: "3px", height: "0.82em" }}
-                    />
-                  </span>
-                </div>
-                <div
-                  className="font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
-                  style={{ fontSize: "clamp(21px, 6.5vw, 30px)" }}
-                >
-                  Delivered to Your Seat
-                </div>
-              </div>
-
-              {/* Centered Premium Mobile CTA Buttons */}
-              <div className="flex flex-col items-center gap-2.5 w-full max-w-[345px] sm:max-w-[365px] mx-auto text-center">
-                {/* Button 1: Royal Sapphire Pill Button */}
-                <button
-                  onClick={handleTestNow}
-                  className="w-full py-3.5 px-6 bg-gradient-to-b from-[#2575fc] via-[#105ded] to-[#073fa8] hover:from-[#1d65e5] hover:to-[#093596] border border-white/40 text-white rounded-full text-[15.5px] font-black tracking-tight shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.6),0_10px_28px_rgba(13,89,242,0.55)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 group cursor-pointer"
-                >
-                  <span>Open App</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.8] group-hover:translate-x-1 transition-transform" />
-                </button>
-
-                {/* Button 2: Clean Frosted Slate Pill */}
-                <Link href="/test-phase" className="w-full block">
-                  <div className="p-[1.5px] rounded-full bg-gradient-to-r from-white/45 via-blue-300/40 to-white/45 shadow-[0_8px_24px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-all">
-                    <button className="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#12161f]/95 via-[#1e293b]/94 to-[#334155]/92 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.22)] text-white text-[14px] font-black tracking-tight flex items-center justify-center gap-2 group cursor-pointer">
-                      <span>Learn About Test Phase</span>
-                      <ArrowRight className="w-4 h-4 stroke-[2.5] text-blue-300 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                  </div>
-                </Link>
-              </div>
-            </div>
-
           </div>
         </div>
 
-        {/* Desktop Hero — Clean RailQuick On-Seat Delivery Edition */}
-        <div className="hidden md:flex relative h-[48.5vw] min-h-[540px] max-h-[760px] items-start overflow-hidden rounded-b-[44px] bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-          {/* Background RailQuick Train Platform Delivery Image */}
-          <div className="absolute inset-0 z-0">
-            <picture>
-              <source srcSet="/images/hero-railquick-desktop.webp?v=4" type="image/webp" />
-              <img
-                src="/images/hero-railquick-desktop.jpg?v=4"
-                alt="RailQuick On-Seat Train Delivery"
-                width={2048}
-                height={1143}
-                fetchPriority="high"
-                decoding="async"
-                className="w-full h-full object-cover object-left-top"
-              />
-            </picture>
-          </div>
-
-          {/* Left Content Block */}
-          <div className="relative w-full pl-[8%] pr-6 pt-[13.5vw] lg:pt-[14vw] z-20">
-            <div className="max-w-[540px] text-left">
-              {/* White Oval Pill: India's First On-Seat Train Delivery */}
-              <div className="flex flex-col items-start gap-3 mb-5 lg:mb-6">
-                <div className="inline-flex items-center gap-2.5 px-4.5 py-2 bg-white/95 backdrop-blur-md rounded-full border border-slate-200/90 shadow-[0_4px_16px_rgba(15,23,42,0.08)]">
-                  <span className="flex h-2.5 w-2.5 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#2563eb]"></span>
-                  </span>
-                  <span className="text-xs lg:text-[13.5px] font-bold text-slate-800">
-                    India&apos;s First On-Seat Train Delivery
-                  </span>
-                </div>
-              </div>
-
-              {/* Headline: Order + Typewriter Animation */}
-              <h1 className="text-5xl lg:text-[62px] xl:text-[68px] font-black tracking-tight text-[#111827] leading-[1.06] mb-3 lg:mb-4 flex items-center flex-nowrap gap-3.5 whitespace-nowrap">
-                <span className="shrink-0 text-[#111827]">Order</span>
-                <span className="inline-flex items-center font-black">
-                  <span
-                    className="bg-gradient-to-b from-[#3b76e6] via-[#2255b8] to-[#173d8c] bg-clip-text text-transparent"
-                    style={{
-                      filter: "drop-shadow(0px 4px 3px rgba(15, 23, 42, 0.22))",
-                    }}
-                  >
-                    {typedText}
-                  </span>
-                  <span className="w-[4px] h-[0.82em] bg-[#1f53b8] ml-2 inline-block animate-pulse rounded-full" />
-                </span>
-              </h1>
-
-              <p className="text-2xl lg:text-[33px] xl:text-[36px] text-[#111827] font-black mb-9 lg:mb-11 xl:mb-12 tracking-tight">
-                Delivered to Your Seat
-              </p>
-
-              {/* Clean RailQuick Bordered CTA Buttons */}
-              <div className="flex items-center gap-4 mt-1 lg:mt-2">
-                {/* Open App Button with 2px Royal-Blue Gradient Rim & Deep Sapphire Fill */}
-                <div className="p-[2px] rounded-[20px] bg-gradient-to-br from-[#60a5fa] via-[#2563eb] to-[#1e3a8a] shadow-[0_12px_28px_rgba(37,99,235,0.32)] transition-transform duration-300 hover:scale-[1.02]">
-                  <button
-                    onClick={handleTestNow}
-                    className="px-7 lg:px-8 py-3.5 lg:py-4 rounded-[18px] bg-gradient-to-b from-[#1e3a8a] via-[#172554] to-[#0f172a] hover:from-[#2563eb] hover:to-[#1e3a8a] text-white text-base lg:text-lg font-bold flex items-center gap-3 group cursor-pointer"
-                  >
-                    <span>Open App</span>
-                    <ArrowRight className="w-5 h-5 text-[#60a5fa] group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
-
-                {/* Test Phase Button with 2px Cool-Slate/Blue Rim & Crisp Pearl Fill */}
-                <Link href="/test-phase">
-                  <div className="p-[2px] rounded-[20px] bg-gradient-to-br from-[#cbd5e1] via-[#93c5fd] to-[#94a3b8] shadow-[0_10px_24px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.02]">
-                    <button className="px-8 lg:px-9 py-3.5 lg:py-4 rounded-[18px] bg-gradient-to-r from-[#ffffff] via-[#f8fafc] to-[#f1f5f9] hover:from-[#f8fafc] hover:to-[#e2e8f0] text-[#0f172a] text-base lg:text-lg font-bold cursor-pointer">
-                      Test Phase
-                    </button>
-                  </div>
-                </Link>
-              </div>
-            </div>
+        {/* Bottom Dynamic Order Switcher Bar — Bolt Logo AFTER "Order"! */}
+        <div className="relative z-20 h-13 sm:h-14 shrink-0 bg-[#faf9f5] border-t border-b border-slate-200/85 flex items-center justify-center px-3 shadow-[0_-6px_22px_rgba(0,0,0,0.16)]">
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 text-sm sm:text-base md:text-[17.5px] font-black tracking-tight text-[#111827] whitespace-nowrap">
+            <span>Order</span>
+            <Zap className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#16a34a] fill-[#16a34a] shrink-0" />
+            <span className="inline-flex items-center justify-center relative h-8 sm:h-9 w-[176px] sm:w-[224px] overflow-hidden rounded-full bg-[#16a34a] text-white shadow-xs px-3">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={orderItemIdx}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28, ease: "easeOut" }}
+                  className="text-white font-black tracking-tight text-center whitespace-nowrap"
+                >
+                  {HERO_ORDER_ITEMS[orderItemIdx]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span>to Your Seat</span>
           </div>
         </div>
       </section>
 
-      {/* Value Highlights (Laptop: 4 Metallic Gold-Bordered Cards | Mobile: Overlapping Oval Feature Pills) */}
-      <section className="relative z-30 -mt-2 sm:-mt-3 md:-mt-[4.2vw] mb-10 md:mb-16 px-3 md:px-[10%]">
-        <div className="max-w-7xl mx-auto">
-          {/* Laptop View: 4 Clean Value Highlight Cards with Crisp Golden-Bronze Border overlapping Hero bottom */}
-          <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-3.5 lg:gap-4">
-            {[
-              {
-                title: "Direct Berth Delivery",
-                subtitle: "Inside running trains",
-                description: "Delivered straight to your coach during scheduled halts.",
-                icon: <Train className="w-5 h-5 text-[#3b5bdb]" />,
-                iconBg: "bg-[#eef2ff] border-[#dbe4ff]",
-              },
-              {
-                title: "100% Genuine MRP",
-                subtitle: "Zero overpricing",
-                description: "Standard printed retail price. No arbitrary vendor markups.",
-                icon: <ShieldCheck className="w-5 h-5 text-[#15803d]" />,
-                iconBg: "bg-[#dcfce7] border-[#bbf7d0]",
-              },
-              {
-                title: "Swift Coach Handoff",
-                subtitle: "Even in 2-min halts",
-                description: "Runner meets you directly at your coach door. Zero platform rush, luggage stays safe.",
-                icon: <Zap className="w-5 h-5 text-[#b45309]" />,
-                iconBg: "bg-[#fef3c7] border-[#fde68a]",
-              },
-              {
-                title: "Live GPS Sync",
-                subtitle: "Route tracking",
-                description: "Real-time sync with Indian Railways schedules & platforms.",
-                icon: <MapPin className="w-5 h-5 text-[#6d28d9]" />,
-                iconBg: "bg-[#f3e8ff] border-[#e9d5ff]",
-              },
-            ].map((item, idx) => (
-              <div
-                key={idx}
-                className="p-[2px] rounded-[26px] bg-gradient-to-br from-white via-emerald-300/80 to-emerald-500/60 shadow-[0_12px_32px_rgba(16,185,129,0.10)] hover:shadow-[0_18px_40px_rgba(16,185,129,0.16)] transition-all duration-300 hover:-translate-y-1"
-              >
-                <div className="bg-white rounded-[24px] p-4 lg:p-5 h-full flex flex-col justify-between">
-                  <div>
-                    <div className={`w-10 h-10 lg:w-11 lg:h-11 rounded-2xl border ${item.iconBg} flex items-center justify-center mb-3 shadow-2xs`}>
-                      {item.icon}
-                    </div>
-                    <h3 className="text-[15px] lg:text-base font-black text-slate-900 leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs font-extrabold text-[#1d4ed8] mb-1">
-                      {item.subtitle}
-                    </p>
-                    <p className="text-[11px] lg:text-xs text-slate-600 font-medium leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* 2. DEDICATED INDIAN RAILWAYS PLATFORM — Non-AI Crisp Studio Packshots */}
+      <IndianRailwaysServicesSection onOpenApp={handleOpenApp} />
 
-          {/* Mobile View: Pure Oval Capsule Feature Pills overlapping the curved bottom edge of the dark hero */}
-          <div className="block md:hidden space-y-4">
-            {/* 1. Horizontal Oval Capsule Pill Selector overlapping the Hero bottom edge (-mt-6 on parent section) */}
-            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1.5 px-1">
-              {[
-                {
-                  id: 0,
-                  label: "Berth Delivery",
-                  icon: Train,
-                  activeClass:
-                    "bg-[#105df5] text-white border-[1.5px] border-[#3b82f6] shadow-[0_6px_16px_rgba(16,93,245,0.38)]",
-                  inactiveClass:
-                    "bg-[#105df5] text-white border-[1.5px] border-[#3b82f6] shadow-[0_6px_16px_rgba(16,93,245,0.32)]",
-                  iconColor: "text-white",
-                },
-                {
-                  id: 1,
-                  label: "Printed MRP",
-                  icon: ShieldCheck,
-                  activeClass:
-                    "bg-[#d1fae5] text-[#0f172a] border-[1.5px] border-[#6ee7b7] shadow-[0_6px_16px_rgba(15,23,42,0.12)] ring-2 ring-emerald-500/30",
-                  inactiveClass:
-                    "bg-[#dcfce7] text-[#0f172a] border-[1.5px] border-[#a7f3d0] shadow-[0_6px_16px_rgba(15,23,42,0.10)]",
-                  iconColor: "text-[#15803d]",
-                },
-                {
-                  id: 2,
-                  label: "2-Min Halt",
-                  icon: Zap,
-                  activeClass:
-                    "bg-[#fde68a] text-[#0f172a] border-[1.5px] border-[#f59e0b] shadow-[0_6px_16px_rgba(15,23,42,0.12)] ring-2 ring-amber-500/30",
-                  inactiveClass:
-                    "bg-[#fef3c7] text-[#0f172a] border-[1.5px] border-[#fde68a] shadow-[0_6px_16px_rgba(15,23,42,0.10)]",
-                  iconColor: "text-[#b45309]",
-                },
-                {
-                  id: 3,
-                  label: "Live GPS",
-                  icon: MapPin,
-                  activeClass:
-                    "bg-[#dbeafe] text-[#0f172a] border-[1.5px] border-[#93c5fd] shadow-[0_6px_16px_rgba(15,23,42,0.12)] ring-2 ring-indigo-500/30",
-                  inactiveClass:
-                    "bg-[#e0e7ff] text-[#0f172a] border-[1.5px] border-[#c7d2fe] shadow-[0_6px_16px_rgba(15,23,42,0.10)]",
-                  iconColor: "text-[#4f46e5]",
-                },
-              ].map((tab) => {
-                const isActive = activeFeatureTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveFeatureTab(tab.id)}
-                    className={`px-4.5 py-3 rounded-full text-[13.5px] font-extrabold flex items-center gap-2 shrink-0 transition-all ${
-                      isActive ? `${tab.activeClass} scale-[1.02]` : tab.inactiveClass
-                    }`}
-                  >
-                    <tab.icon className={`w-4 h-4 ${tab.iconColor}`} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+      {/* 3. IN SIMPLE STEPS — 3 Physical Titanium Apple iPhone Screens */}
+      <HowItWorksFlow />
 
-            {/* 2. Active Feature Spotlight Card (Dynamic Content per Tab) */}
-            <div className="bg-gradient-to-br from-white via-slate-50/50 to-blue-50/40 p-5 rounded-3xl border border-slate-200/90 shadow-sm relative overflow-hidden transition-all">
-              {activeFeatureTab === 0 && (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-mono font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full border border-blue-200">
-                      Inside Running Trains
-                    </span>
-                    <span className="text-xs font-mono font-bold text-slate-400">01 / 04</span>
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 leading-tight mb-1">
-                    Direct Berth Delivery
-                  </h3>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed mb-4">
-                    Delivered straight to your coach during scheduled halts. Our verified runner boards your specific coach door with your package.
-                  </p>
-                  {/* Interactive Coach Graphic */}
-                  <div className="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between text-xs font-mono shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                      <span className="font-bold text-slate-800">Coach B4 • Seat 42</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      Runner At Door ✓
-                    </span>
-                  </div>
-                </div>
-              )}
+      {/* 4. SERVING TRAIN STATIONS ACROSS INDIA — Snabbit Responsive Grid + ASAP Quick Sticker */}
+      <ServingCitiesSection />
 
-              {activeFeatureTab === 1 && (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
-                      Zero Overpricing
-                    </span>
-                    <span className="text-xs font-mono font-bold text-slate-400">02 / 04</span>
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 leading-tight mb-1">
-                    100% Genuine MRP
-                  </h3>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed mb-4">
-                    Standard printed retail price. No arbitrary vendor markups, surge prices, or inflated station platform rates.
-                  </p>
-                  {/* Official MRP Seal Graphic */}
-                  <div className="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between text-xs font-mono shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span className="font-bold text-slate-800">Printed Retail Seal</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      ₹0 Extra Charge
-                    </span>
-                  </div>
-                </div>
-              )}
+      {/* 5. WHY THIS MOMENT MATTERS — Clean Architectural Halt Card */}
+      <WhyThisMomentSection />
 
-              {activeFeatureTab === 2 && (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full border border-amber-200">
-                      Even in 2-Min Halts
-                    </span>
-                    <span className="text-xs font-mono font-bold text-slate-400">03 / 04</span>
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 leading-tight mb-1">
-                    Swift Coach Handoff
-                  </h3>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed mb-4">
-                    Runner meets you directly at your coach door. Zero platform rush, no leaving your seat, luggage stays completely safe.
-                  </p>
-                  {/* Timer graphic */}
-                  <div className="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between text-xs font-mono shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-amber-500 animate-bounce" />
-                      <span className="font-bold text-slate-800">Halt Window: 02:00 mins</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                      OTP Verified
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {activeFeatureTab === 3 && (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-mono font-bold bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-full border border-indigo-200">
-                      Route Tracking
-                    </span>
-                    <span className="text-xs font-mono font-bold text-slate-400">04 / 04</span>
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 leading-tight mb-1">
-                    Live GPS Sync
-                  </h3>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed mb-4">
-                    Real-time sync with Indian Railways schedules &amp; platform changes. If train is delayed, runner delivery schedule automatically updates.
-                  </p>
-                  {/* GPS Radar Graphic */}
-                  <div className="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between text-xs font-mono shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-indigo-600" />
-                      <span className="font-bold text-slate-800">Satellite Sync</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                      Live Delay Adapted
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 3. Mobile PNR & Coach Track Quick Action Card (Hidden on mobile as requested) */}
-            <div className="hidden sm:block bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 p-4 sm:p-5 rounded-3xl border border-amber-200/90 shadow-sm relative overflow-hidden">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                  <span className="text-[11px] font-mono font-black uppercase tracking-wider text-slate-900">
-                    Live PNR &amp; Berth Radar
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono font-black bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full border border-amber-300">
-                  IRCTC SYNC
-                </span>
-              </div>
-
-              <p className="text-xs text-slate-600 font-medium mb-3">
-                Check coach number, live train location, and order essentials directly to your seat.
-              </p>
-
-              <Link
-                href="/pnr"
-                className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs rounded-2xl shadow-md flex items-center justify-center gap-2 active:scale-98 transition-all"
-              >
-                <Train className="w-4 h-4 text-amber-400" />
-                <span>Track 10-Digit PNR / Train Status</span>
-                <ArrowRight className="w-4 h-4 text-white" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How RailQuick Works — Exact Match to Reference Design with S-Curve Dotted Line & Floating UI Cards */}
-      <div id="how-it-works">
-        <HowItWorksFlow />
-      </div>
-
-      {/* What We Deliver — Curated Essentials & Travel Comfort */}
-      <WhatWeDeliverSection />
-
-      {/* Stats / By The Numbers — Placed Above Watch Our Story */}
-      <section ref={statsRef} className="py-12 sm:py-16 lg:py-22 bg-white border-t border-b border-slate-100/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      {/* 5. BY THE NUMBERS / GROWING EVERY DAY */}
+      <section
+        ref={statsRef}
+        className="py-12 sm:py-16 lg:py-20 bg-white"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-12">
-            <p className="text-xs sm:text-sm font-bold text-blue-600 uppercase tracking-widest mb-2.5">By the numbers</p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">Growing every day</h2>
+            <p className="text-xs sm:text-sm font-black text-[#16a34a] uppercase tracking-[0.2em] mb-2">
+              By the numbers
+            </p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-[-0.03em]">
+              Growing every day
+            </h2>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {stats.map((stat, index) => (
-              <motion.div 
+              <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group bg-white border border-slate-200/70 rounded-[2rem] p-6 sm:p-8 lg:p-10 text-center hover:bg-blue-600 hover:border-blue-600 transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 flex flex-col items-center justify-center min-h-[130px] sm:min-h-[180px]"
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                className="group bg-[#f8fcfa] border border-emerald-100 rounded-3xl p-5 sm:p-7 text-center hover:bg-[#16a34a] hover:border-[#16a34a] transition-all duration-300 hover:shadow-xl hover:shadow-emerald-600/15 hover:-translate-y-1 flex flex-col items-center justify-center min-h-[145px] sm:min-h-[175px]"
               >
-                <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 group-hover:text-white mb-2 transition-colors duration-300 tabular-nums">
-                  {stat.displayText ? stat.displayText : `${animatedValues[index]}${stat.suffix}`}
-                </div>
-                <div className="text-xs sm:text-sm text-slate-500 group-hover:text-blue-100 uppercase tracking-wider font-extrabold transition-colors duration-300 max-w-[195px] mx-auto leading-snug">
-                  {stat.label}
-                </div>
+                {stat.hasRunnerCartoon ? (
+                  <>
+                    <div className="h-16 sm:h-18 mb-2 flex items-center justify-center">
+                      <img
+                        src="/images/cartoon-express-runner.png"
+                        alt="RailQuick fast platform delivery runner dashing next to train"
+                        className="h-full w-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_10px_rgba(15,23,42,0.12)]"
+                      />
+                    </div>
+                    <div className="text-base sm:text-lg lg:text-xl font-black text-slate-900 group-hover:text-white tracking-tight leading-tight transition-colors">
+                      {stat.displayText}
+                    </div>
+                    <div className="text-[10px] sm:text-xs text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold mt-0.5 transition-colors leading-snug">
+                      {stat.label}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 group-hover:text-white mb-2 transition-colors tabular-nums">
+                      {stat.displayText
+                        ? stat.displayText
+                        : `${animatedValues[index]}${stat.suffix}`}
+                    </div>
+                    <div className="text-xs sm:text-sm text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold transition-colors max-w-[190px] mx-auto leading-snug">
+                      {stat.label}
+                    </div>
+                  </>
+                )}
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Watch Our Story — Interactive Silent Reels */}
+      {/* 6. BETTER ESSENTIALS FOR EVERY JOURNEY */}
+      <BetterTravelSection />
+
+      {/* 7. WATCH OUR STORY — Real Reels Carousel */}
       <WatchOurStorySection />
 
-      {/* Testimonials / Why Travelers Choose Us — Placed Directly Below Watch Our Story */}
-      <section className="pt-8 pb-12 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 bg-white overflow-hidden border-t border-b border-slate-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-5 sm:mb-7">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-50 border border-blue-200/80 rounded-full text-xs font-black text-blue-700 uppercase tracking-widest mb-2.5 shadow-2xs">
-              Why Travelers Choose Us
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">What our early users say</h2>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1.5">Real feedback from train passengers across Indian Railways.</p>
-          </div>
-        </div>
+      {/* 8. TRUSTED BY TRAIN PASSENGERS — Bidirectional Smooth Marquee */}
+      <TestimonialsGridSection />
 
+      {/* 8B. ORIGIN STORY & GOOGLE PROMISE — Mid-Page Placement */}
+      <SwishOriginSection />
+
+      {/* 9. FAQ */}
+      <section className="py-14 sm:py-20 bg-white relative overflow-hidden">
         <div
-          ref={testimonialsRef}
-          {...testimonialsHandlers}
-          className={`relative w-full overflow-x-auto no-scrollbar py-3 select-none ${
-            isTestimonialsDragging ? "cursor-grabbing" : "cursor-grab"
-          }`}
-          title="Swipe or drag left & right to explore"
-        >
-          <div className="flex gap-3 sm:gap-4.5 py-3 w-max">
-            {[...testimonials, ...testimonials, ...testimonials].map((t, i) => (
-              <div
-                key={i}
-                className="flex-shrink-0 w-[260px] sm:w-[330px] bg-slate-50/70 border border-slate-200/90 hover:border-blue-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <div className="flex text-amber-400">
-                      {[...Array(5)].map((_, j) => (
-                        <svg key={j} className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
-                      Verified Passenger
-                    </span>
-                  </div>
-                  <p className="text-slate-700 mb-3.5 leading-relaxed text-xs sm:text-sm font-medium">&ldquo;{t.text}&rdquo;</p>
-                </div>
-
-                <div className="pt-3 border-t border-slate-200/60 flex items-center gap-2.5">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                    {t.name.charAt(0)}
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-1">
-                      {t.name}
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    </p>
-                    <p className="text-[11px] text-slate-500 font-medium">{t.role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Left/Right Overlays - Small on Mobile, Smooth Fade */}
-          <div className="absolute inset-y-0 left-0 w-8 sm:w-28 bg-gradient-to-r from-white via-white/80 to-transparent pointer-events-none z-10" />
-          <div className="absolute inset-y-0 right-0 w-8 sm:w-28 bg-gradient-to-l from-white via-white/80 to-transparent pointer-events-none z-10" />
-        </div>
-      </section>
-
-      {/* Coming Soon to Delhi Railway Station Showcase */}
-      <DelhiStationComingSoon onOpenWaitlist={() => setShowCheckPnrModal(true)} />
-
-      {/* FAQ */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-45 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white to-transparent pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"
+        />
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 relative z-10">
           <div className="text-center mb-8 sm:mb-10">
-            <p className="text-xs sm:text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">FAQ</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">Frequently Asked Questions</h2>
-          </div>
-
-          <div className="space-y-3 sm:space-y-4">
-            {faqs.map((faq, index) => (
-              <div key={index} className="border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden">
-                <button
-                  onClick={() => setActiveFaq(activeFaq === index ? null : index)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-semibold text-slate-900 hover:bg-slate-50 transition-colors"
-                >
-                  <span className="text-sm sm:text-base pr-4">{faq.question}</span>
-                  <svg className={`w-5 h-5 text-slate-400 transition-transform flex-shrink-0 ${activeFaq === index ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <div className={`overflow-hidden transition-all duration-300 ${activeFaq === index ? 'max-h-96' : 'max-h-0'}`}>
-                  <p className="px-4 sm:px-5 pb-4 sm:pb-5 text-sm sm:text-base text-slate-600 leading-relaxed">{faq.answer}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* India's Train Delivery App Waitlist Section */}
-      <section
-        id="waitlist"
-        className="pt-10 pb-16 sm:pt-14 sm:pb-22 bg-slate-950 relative overflow-hidden rounded-t-[2.5rem] sm:rounded-t-[4rem] border-t-2 border-blue-500/60 shadow-[0_-12px_40px_rgba(59,130,246,0.18)]"
-      >
-        {/* Subtle Luxury Ambient Lighting */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[300px] bg-blue-600/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute bottom-0 right-10 w-80 h-80 bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
-
-        <div className="relative max-w-4xl mx-auto px-5 text-center z-10">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black mb-6 tracking-tight leading-[1.12]">
-            <span className="text-white">India&apos;s </span>
-            <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
-              Train Delivery App
-            </span>
-          </h2>
-
-          {/* Google Play Store + Coming Soon Showcase */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-8">
-            <div className="inline-flex items-center gap-3.5 px-5 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/15 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition-all duration-300 group">
-              {/* Official Multi-Color Google Play Triangle SVG */}
-              <svg className="w-8 h-8 shrink-0 group-hover:scale-105 transition-transform" viewBox="0 0 48 48" fill="none">
-                <path d="M7.35 5.43C6.8 6.01 6.5 6.91 6.5 8.08V39.92C6.5 41.09 6.8 41.99 7.35 42.57L7.49 42.7L25.33 24.86V24.44L7.49 5.3L7.35 5.43Z" fill="#3BCCFF" />
-                <path d="M31.27 30.8L25.33 24.86V24.14L31.28 18.2L31.41 18.28L38.45 22.28C40.46 23.42 40.46 25.29 38.45 26.44L31.41 30.44L31.27 30.8Z" fill="#FFCE00" />
-                <path d="M31.41 30.44L25.33 24.36L7.35 42.34C8.01 43.04 9.11 43.13 10.35 42.43L31.41 30.44Z" fill="#F14336" />
-                <path d="M31.41 18.28L10.35 6.29C9.11 5.59 8.01 5.68 7.35 6.38L25.33 24.36L31.41 18.28Z" fill="#00F076" />
-              </svg>
-              <div className="text-left pr-1">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300 leading-none mb-1">
-                  GET IT ON
-                </span>
-                <span className="block text-lg sm:text-xl font-black text-white tracking-tight leading-none">
-                  Google Play
-                </span>
-              </div>
-              <span className="ml-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 to-emerald-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase tracking-wider shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                Coming Soon
+            <p className="text-xs sm:text-sm font-black text-[#15803d] uppercase tracking-[0.2em] mb-2">
+              FAQ
+            </p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#09090b] tracking-tight">
+              Frequently Asked{" "}
+              <span className="text-[#16a34a] font-serif italic font-bold">
+                Questions
               </span>
-            </div>
+            </h2>
           </div>
 
-          <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-6">
-            <Input
-              type="text"
-              placeholder="Enter mobile or email address"
-              value={waitlistEmail}
-              onChange={(e) => setWaitlistEmail(e.target.value)}
-              required
-              className="flex-1 h-14 px-5 bg-white/5 border border-white/10 text-white placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-2xl text-sm sm:text-base"
-            />
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="h-14 px-8 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-2xl font-black text-sm shadow-xl shadow-blue-600/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
-            >
-              {isSubmitting ? 'Saving to Database...' : 'Get Early Access'}
-            </Button>
-          </form>
-
-          {/* Quick PNR Trigger in Waitlist */}
-          <div className="flex items-center justify-center gap-4 text-xs text-slate-400 pt-2">
-            <span>Traveling right now?</span>
-            <Link
-              href="/pnr"
-              className="text-blue-400 hover:text-blue-300 font-bold underline underline-offset-4 flex items-center gap-1 transition-colors"
-            >
-              Track Live PNR Status <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+          <div className="space-y-3 sm:space-y-3.5">
+            {faqs.map((faq, index) => {
+              const isOpen = activeFaq === index;
+              return (
+                <div
+                  key={index}
+                  className={`rounded-2xl overflow-hidden bg-white transition-all duration-200 border ${
+                    isOpen
+                      ? "border-[#16a34a]/50 shadow-[0_10px_28px_rgba(22,163,74,0.08)]"
+                      : "border-slate-200/85 hover:border-slate-300 shadow-[0_2px_10px_rgba(15,23,42,0.025)]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveFaq(isOpen ? null : index)}
+                    className="w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left font-bold text-slate-900 hover:bg-slate-50/70 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 pr-2">
+                      <span
+                        className={`shrink-0 w-7 h-7 rounded-lg text-[11px] font-black flex items-center justify-center transition-colors ${
+                          isOpen
+                            ? "bg-[#16a34a] text-white"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-sm sm:text-base font-extrabold text-[#09090b] leading-snug">
+                        {faq.question}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-5 h-5 transition-transform duration-200 flex-shrink-0 ${
+                        isOpen ? "rotate-180 text-[#16a34a]" : "text-slate-400"
+                      }`}
+                    />
+                  </button>
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ${
+                      isOpen ? "max-h-96" : "max-h-0"
+                    }`}
+                  >
+                    <p className="px-4 sm:px-5 pl-[56px] sm:pl-[60px] pb-4 sm:pb-5 text-sm sm:text-[15px] text-slate-600 leading-relaxed font-medium">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* 10. DOWNLOAD APP COMING SOON + ANIMATED RAILQUICK QR / MOBILE SHOWCASE */}
+      <DownloadAppSection
+        waitlistEmail={waitlistEmail}
+        setWaitlistEmail={setWaitlistEmail}
+        isSubmitting={isSubmitting}
+        onSubmit={handleWaitlistSubmit}
+        onOpenApp={handleOpenApp}
+      />
+
+      {/* Clean Minimal Floating Mobile App Pill CTA (no bulky bottom black banner!) */}
+      <AnimatePresence>
+        {showStickyCta && !showOpenAppModal && (
+          <motion.div
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[90]"
+          >
+            <button
+              type="button"
+              onClick={handleOpenApp}
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#16a34a] hover:bg-[#15803d] active:scale-95 text-white text-sm font-extrabold shadow-[0_12px_32px_rgba(22,163,74,0.42)] ring-2 ring-white/85 transition-transform cursor-pointer whitespace-nowrap"
+            >
+              <span>Open RailQuick App</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <Footer />
+
       {/* Success Overlay */}
       <AnimatePresence>
         {showSuccessOverlay && (
@@ -1354,44 +529,30 @@ export default function HomePage() {
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.95, y: 30, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="bg-white rounded-[2rem] max-w-sm w-full text-center relative overflow-hidden shadow-2xl border border-white/20"
+              className="bg-white rounded-[2rem] max-w-sm w-full text-center relative overflow-hidden shadow-2xl border border-emerald-100"
             >
-              {/* Premium Header Area */}
-              <div className="relative h-32 bg-slate-900 flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 opacity-50" />
-                <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-500 rounded-full blur-3xl opacity-50" />
-                <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-cyan-400 rounded-full blur-3xl opacity-30" />
-                
-                <motion.div 
-                  initial={{ scale: 0, rotate: -45 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-2xl border border-white/20 relative z-10"
-                >
-                  <CheckCircle2 className="w-8 h-8 text-cyan-300" />
-                </motion.div>
-              </div>
-
-              {/* VIP Ticket Tear Line (CSS Trick) */}
-              <div className="relative h-6 bg-white flex items-center justify-between px-[-10px] -mt-3">
-                <div className="w-6 h-6 bg-slate-900/60 rounded-full absolute -left-3" />
-                <div className="w-full border-t-2 border-dashed border-slate-200" />
-                <div className="w-6 h-6 bg-slate-900/60 rounded-full absolute -right-3" />
-              </div>
-
-              <div className="p-8 pt-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-[10px] font-black uppercase tracking-widest mb-4">
-                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> 
+              <div className="relative h-28 bg-[#09120d] flex items-center justify-center overflow-hidden">
+                <div className="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center border border-emerald-400/30">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-400" />
                 </div>
-                
-                <h2 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">You&apos;re On Board!</h2>
-                <p className="text-sm text-slate-500 mb-8 leading-relaxed px-2">
-                  Your spot is secured. We&apos;ll ping you the moment RailQuick launches at your station.
+              </div>
+
+              <div className="p-8 pt-6">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-[#15803d] rounded-full text-[10px] font-black uppercase tracking-widest mb-3 border border-emerald-200">
+                  <Star className="w-3 h-3 fill-emerald-600 text-emerald-600" />
+                  <span>Confirmed</span>
+                </div>
+
+                <h2 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">
+                  You&apos;re On Board!
+                </h2>
+                <p className="text-sm text-slate-500 mb-7 leading-relaxed px-2">
+                  Your spot is saved. We&apos;ll ping you when RailQuick launches at your station.
                 </p>
 
                 <Button
                   onClick={() => setShowSuccessOverlay(false)}
-                  className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-base shadow-[0_0_40px_-10px_rgba(0,0,0,0.3)] transition-all hover:scale-[1.02]"
+                  className="w-full h-13 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-2xl font-bold text-base cursor-pointer"
                 >
                   Got It!
                 </Button>

@@ -39,21 +39,9 @@ export async function irctcDevGet(path: string, timeoutMs = 10000): Promise<any 
   }
 }
 
-export const PRIMARY_RAILKIT_KEY =
-  process.env.RAILKIT_API_KEY ||
-  "re_live_5ac9de93f841f9062511bfa2eb91266f";
+export const PRIMARY_RAILKIT_KEY = IRCTC_DEV_API_KEY;
 
-export const RAILKIT_API_KEYS = Array.from(
-  new Set(
-    [
-      process.env.RAILKIT_API_KEY,
-      "re_live_5ac9de93f841f9062511bfa2eb91266f",
-      "irctc_d8167cf94d92d3a5a83a5a2139f9873823e215257d8dc722",
-      "irctc_20451835ee7fa9026d90f263d327df7aa7e866c0cd585aee",
-      "irctc_d2736176c9ea10f80fb61dc03c41522e7553930a39941cdb",
-    ].filter(Boolean) as string[]
-  )
-);
+export const RAILKIT_API_KEYS = [PRIMARY_RAILKIT_KEY];
 
 try {
   configureRailkitSDK(PRIMARY_RAILKIT_KEY);
