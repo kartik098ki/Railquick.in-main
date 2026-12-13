@@ -28,9 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     const finalEmail = parsedContact.emailForStorage;
-    const finalCity = parsedContact.isPhone
-      ? `${body.city ? `${String(body.city).trim()} · ` : ''}Phone: ${parsedContact.displayLabel}`.trim()
-      : (body.city || '');
+    const finalCity = String(body.city || '').trim();
 
     // 1. Insert into Supabase
     try {

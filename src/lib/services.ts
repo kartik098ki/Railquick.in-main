@@ -95,6 +95,34 @@ export async function supabasePostRequest(
   }
 }
 
+async function supabasePatchRequest(
+  urlStr: string,
+  apikey: string,
+  data: any,
+  timeoutMs = SUPABASE_TIMEOUT_MS
+): Promise<boolean> {
+  if (!apikey) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(urlStr, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': apikey,
+        'Authorization': `Bearer ${apikey}`,
+      },
+      body: JSON.stringify(data),
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export interface SubmissionPayload {
   form_type: 'waitlist' | 'contact' | 'hiring' | 'vendor';
   name: string;
@@ -152,8 +180,26 @@ export async function insertSubmission(payload: SubmissionPayload) {
       r => r.status === 'rejected' && (r.reason?.message?.includes('23505') || r.reason?.message?.includes('duplicate key'))
     );
 
-    if (anySuccess || isDuplicate) {
-      return { success: true, duplicate: isDuplicate };
+    if (isDuplicate) {
+      const encodedEmail = encodeURIComponent(payload.email);
+      const nowIso = new Date().toISOString();
+      await Promise.allSettled([
+        supabasePatchRequest(
+          `${primaryUrl}?email=eq.${encodedEmail}`,
+          p1.key,
+          payload.city ? { city: payload.city, created_at: nowIso } : { created_at: nowIso }
+        ),
+        supabasePatchRequest(
+          `${secondaryUrl}?email=eq.${encodedEmail}`,
+          p2.key,
+          { created_at: nowIso }
+        ),
+      ]);
+      return { success: true, duplicate: true };
+    }
+
+    if (anySuccess) {
+      return { success: true, duplicate: false };
     }
 
     const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult;

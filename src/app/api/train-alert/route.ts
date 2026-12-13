@@ -121,7 +121,7 @@ export async function POST(request: Request) {
           `${p1.url}/rest/v1/waitlist`,
           p1.key,
           {
-            email: alertPayload.email || `${cleanMobile}@sms.railquick.in`,
+            email: alertPayload.email || cleanMobile,
             city: `Alert:${train_number} (${cleanMobile})`,
           }
         );

@@ -11,7 +11,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Parses a unified Email Address or 10-digit Indian mobile number (+91 optional),
- * normalizing mobile entries into a `@sms.railquick.in` storage identifier alongside
+ * normalizing mobile entries directly to clean 10 digits for searchable DB storage alongside
  * display formatting (`+91XXXXXXXXXX`).
  */
 export function parseEmailOrIndianPhone(input: string): ParsedContact {
@@ -30,7 +30,7 @@ export function parseEmailOrIndianPhone(input: string): ParsedContact {
       isValid: true,
       isPhone: true,
       tenDigitPhone,
-      emailForStorage: `${tenDigitPhone}@sms.railquick.in`,
+      emailForStorage: tenDigitPhone,
       displayLabel: `+91${tenDigitPhone}`,
     };
   }

@@ -28,11 +28,13 @@ export async function POST(request: NextRequest) {
     } = body;
 
     const contactName = owner_name || name || shop_name || "Vendor Partner";
-    const contactPhone = mobile_number || phone || "";
+    const rawPhone = String(mobile_number || phone || "").trim();
+    const digitsOnly = rawPhone.replace(/\D/g, "");
+    const contactPhone = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : rawPhone;
     const trimmedEmail = typeof email === "string" ? email.trim() : "";
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const hasRealEmail = emailRegex.test(trimmedEmail);
-    const contactEmail = hasRealEmail ? trimmedEmail : `${contactPhone || "vendor"}@railquick.partner`;
+    const contactEmail = hasRealEmail ? trimmedEmail : contactPhone || "vendor";
     const generatedPartnerId = partner_id || `RQ-VND-${Date.now()}`;
 
     // Validation: At least a name/shop and a phone/mobile must be provided
