@@ -2,8 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "railquick-web",
   "compatibility_date": "2026-04-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
   "main": "worker.js",
+  "keep_vars": true,
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://dfwwgppsjnoubzvldftc.supabase.co",
+    "SECONDARY_SUPABASE_URL": "https://viakvivklshahswvpqfk.supabase.co"
+  },
   "assets": {
     "directory": ".cloudflare/assets",
     "binding": "ASSETS"
@@ -12,6 +17,6 @@
     "enabled": true
   }
   // Free-tier compatible: no paid KV, R2, Durable Objects, or Cloudflare Images bindings required.
-  // Secret keys (RAILKIT_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) are read from
-  // Cloudflare Workers Environment Variables / Secrets at runtime via process.env.
+  // Secret keys (RAILKIT_API_KEY, SUPABASE_SERVICE_ROLE_KEY, SECONDARY_SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY)
+  // stay in Cloudflare Dashboard Runtime Variables and Secrets (`keep_vars: true` preserves them across deploys).
 }

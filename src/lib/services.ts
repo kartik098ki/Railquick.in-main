@@ -1,22 +1,24 @@
+import { getRuntimeEnv } from '@/lib/runtimeEnv';
+
 const SUPABASE_TIMEOUT_MS = 5500;
 const RESEND_TIMEOUT_MS = 2500;
 
 export function getPrimarySupabaseConfig() {
   return {
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dfwwgppsjnoubzvldftc.supabase.co',
-    key: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+    url: getRuntimeEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://dfwwgppsjnoubzvldftc.supabase.co'),
+    key: getRuntimeEnv('SUPABASE_SERVICE_ROLE_KEY'),
   };
 }
 
 export function getSecondarySupabaseConfig() {
   return {
-    url: process.env.SECONDARY_SUPABASE_URL || 'https://viakvivklshahswvpqfk.supabase.co',
-    key: (process.env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+    url: getRuntimeEnv('SECONDARY_SUPABASE_URL', 'https://viakvivklshahswvpqfk.supabase.co'),
+    key: getRuntimeEnv('SECONDARY_SUPABASE_SERVICE_ROLE_KEY'),
   };
 }
 
 function getResendApiKey(): string {
-  return (process.env.RESEND_API_KEY || '').trim();
+  return getRuntimeEnv('RESEND_API_KEY');
 }
 
 async function saveLocally(record: Record<string, any>): Promise<boolean> {

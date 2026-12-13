@@ -6,17 +6,18 @@ import {
   getUpstreamPathCacheKey,
   getUpstreamPathTtlMs,
 } from "@/lib/railkitCacheAndLimiter";
+import { getRuntimeEnv } from "@/lib/runtimeEnv";
 
 const BASE_URL = "https://api.railkit.in";
 const SDK_VERSION = "1";
 const DEFAULT_SDK_SIGNING_SECRET =
-  process.env.RAILKIT_SDK_SIGNING_SECRET ||
+  getRuntimeEnv("RAILKIT_SDK_SIGNING_SECRET") ||
   "97c56e08b27b161124f88acd4f24d1bd50f48075f11dc23b9ea6c0bc9b2f8794";
 
-export const PRIMARY_RAILKIT_KEY = process.env.RAILKIT_API_KEY || "";
+export const PRIMARY_RAILKIT_KEY = getRuntimeEnv("RAILKIT_API_KEY");
 
 export function getRailkitApiKey(): string {
-  return (process.env.RAILKIT_API_KEY || PRIMARY_RAILKIT_KEY || "").trim();
+  return getRuntimeEnv("RAILKIT_API_KEY", PRIMARY_RAILKIT_KEY);
 }
 
 export const IRCTC_DEV_API_KEY = PRIMARY_RAILKIT_KEY;

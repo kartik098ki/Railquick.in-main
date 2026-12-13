@@ -11,6 +11,7 @@ import { POST as vendorsHandler } from "./app/api/vendors/route";
 import { POST as trainAlertHandler } from "./app/api/train-alert/route";
 import { POST as summarizeHandler } from "./app/api/blog/summarize/route";
 import { guardApiRequest, STRICT_API_SECURITY_HEADERS } from "./lib/apiSecurity";
+import { setWorkerRuntimeEnv } from "./lib/runtimeEnv";
 
 interface Env {
   ASSETS?: {
@@ -74,34 +75,8 @@ function withEdgeBoostHeaders(response: Response, pathname: string): Response {
 
 export default {
   async fetch(request: Request, env: Env, ctx?: any): Promise<Response> {
-    // Populate process.env secrets from Cloudflare Worker env bindings if available
-    if (env.RAILKIT_API_KEY && !process.env.RAILKIT_API_KEY) {
-      process.env.RAILKIT_API_KEY = env.RAILKIT_API_KEY;
-    }
-    if (env.IRCTC_DEV_API_KEY && !process.env.IRCTC_DEV_API_KEY) {
-      process.env.IRCTC_DEV_API_KEY = env.IRCTC_DEV_API_KEY;
-    }
-    if (env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL) {
-      process.env.NEXT_PUBLIC_SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL;
-    }
-    if (env.NEXT_PUBLIC_SUPABASE_ANON_KEY && !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    }
-    if (env.SUPABASE_SERVICE_ROLE_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      process.env.SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
-    }
-    if (env.SECONDARY_SUPABASE_URL && !process.env.SECONDARY_SUPABASE_URL) {
-      process.env.SECONDARY_SUPABASE_URL = env.SECONDARY_SUPABASE_URL;
-    }
-    if (env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY && !process.env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY) {
-      process.env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY = env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY;
-    }
-    if (env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY) {
-      process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
-    }
-    if (env.RESEND_API_KEY && !process.env.RESEND_API_KEY) {
-      process.env.RESEND_API_KEY = env.RESEND_API_KEY;
-    }
+    // Sync Cloudflare Worker env bindings onto globalThis & process.env cleanly
+    setWorkerRuntimeEnv(env as Record<string, unknown>);
 
     const url = new URL(request.url);
     const pathname = url.pathname;
