@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PNRJourneyCard from "@/components/pnr/PNRJourneyCard";
@@ -18,15 +19,18 @@ import {
   RotateCw,
   Share2,
   AlertCircle,
-  Train,
-  CheckCircle2,
   Clock,
-  ExternalLink,
+  Check,
+  X,
+  Copy,
+  MessageCircle,
+  MessageSquare,
+  Send,
+  Mail,
 } from "lucide-react";
 
 function PnrResultContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pnr = searchParams.get("pnr")?.trim() || "";
 
   const [data, setData] = useState<NormalizedJourneyData | null>(null);
@@ -34,6 +38,9 @@ function PnrResultContent() {
   const [error, setError] = useState<string | null>(null);
   const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
   const [secondsSinceUpdate, setSecondsSinceUpdate] = useState(0);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [showShareSheetModal, setShowShareSheetModal] = useState(false);
+  const [editableShareText, setEditableShareText] = useState("");
 
   // Fetch PNR and connected live train data (with sessionStorage handoff & smart refresh cooldown)
   const fetchData = async (forceRefresh = false) => {
@@ -136,18 +143,115 @@ function PnrResultContent() {
     };
   }, [data?.train?.number, data?.journey?.date]);
 
-  const handleShare = () => {
-    if (typeof window !== "undefined") {
-      const url = window.location.href;
-      if (navigator.share) {
-        navigator.share({
-          title: `Train ${data?.train?.number} (${data?.train?.name}) Live Tracking`,
-          url,
-        }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url);
+  const buildPnrShareDetails = React.useCallback((journeyData: NormalizedJourneyData) => {
+    const boardingName = (journeyData.journey.boardingPoint || journeyData.journey.source || "Origin").trim();
+    const boardingCode = (journeyData.journey.boardingPointCode || journeyData.journey.sourceCode || "").trim();
+    const destName = (journeyData.journey.destination || "Destination").trim();
+    const destCode = (journeyData.journey.destinationCode || "").trim();
+
+    const stations = journeyData.live?.stations || [];
+    const findStation = (code?: string, name?: string) => {
+      const upper = code?.trim().toUpperCase();
+      const lower = name?.trim().toLowerCase();
+      return stations.find(
+        (s) =>
+          (upper && s.code?.trim().toUpperCase() === upper) ||
+          (lower && s.name?.trim().toLowerCase() === lower)
+      );
+    };
+
+    const currentStop =
+      stations.find(
+        (s) =>
+          s.state === "current" ||
+          (journeyData.live?.currentStationCode &&
+            s.code?.trim().toUpperCase() === journeyData.live.currentStationCode.trim().toUpperCase())
+      ) || findStation(journeyData.live?.currentStationCode, journeyData.live?.currentStation);
+
+    const nextStop = findStation(journeyData.live?.nextStationCode, journeyData.live?.nextStation);
+    const destStop =
+      findStation(destCode, destName) ||
+      (stations.length > 0 ? stations[stations.length - 1] : undefined);
+    const boardingStop = findStation(boardingCode, boardingName);
+
+    const seatSummary =
+      journeyData.passenger.coach && journeyData.passenger.seat
+        ? ` (Coach ${journeyData.passenger.coach}, Seat ${journeyData.passenger.seat})`
+        : "";
+
+    const lines = [
+      `I'm travelling on Train #${journeyData.train.number} (${journeyData.train.name}) from ${boardingName}${boardingCode ? ` (${boardingCode})` : ""} to ${destName}${destCode ? ` (${destCode})` : ""}${seatSummary}.`,
+    ];
+
+    if (journeyData.live) {
+      const currentPf = currentStop?.platform;
+      if (journeyData.live.journeyState === "completed") {
+        lines.push(
+          `I have reached ${destName}${destCode ? ` (${destCode})` : ""}${currentPf ? ` at Platform ${currentPf}` : ""}.`
+        );
+      } else {
+        const currentDesc =
+          journeyData.live.currentStation ||
+          (journeyData.live.previousStation ? `Crossed ${journeyData.live.previousStation}` : "");
+        if (currentDesc) {
+          lines.push(
+            `Current location: ${currentDesc}${currentPf ? ` (Platform ${currentPf})` : ""}${
+              journeyData.live.statusText ? ` · ${journeyData.live.statusText}` : ""
+            }.`
+          );
+        } else if (journeyData.live.journeyState === "upcoming") {
+          const depTime = boardingStop?.actualDeparture || boardingStop?.scheduledDeparture;
+          lines.push(
+            `Scheduled to depart ${boardingName} on ${journeyData.journey.date}${depTime ? ` at ${depTime}` : ""}.`
+          );
+        }
+
+        if (journeyData.live.nextStation) {
+          const nextEta = nextStop?.actualArrival || nextStop?.scheduledArrival;
+          const nextPf = nextStop?.platform;
+          lines.push(
+            `Next station: ${journeyData.live.nextStation}${
+              nextEta ? ` arriving around ${nextEta}` : ""
+            }${nextPf ? ` at Platform ${nextPf}` : ""}.`
+          );
+        }
+      }
+    } else {
+      lines.push(`Date of journey: ${journeyData.journey.date}.`);
+    }
+
+    const destEta = destStop?.actualArrival || destStop?.scheduledArrival;
+    if (journeyData.live?.journeyState !== "completed") {
+      lines.push(
+        destEta
+          ? `Expected to reach ${destName}${destCode ? ` (${destCode})` : ""} by ${destEta}.`
+          : `Final destination: ${destName}${destCode ? ` (${destCode})` : ""}.`
+      );
+    }
+
+    const text = lines.join("\n");
+    return {
+      title: `Train #${journeyData.train.number} (${journeyData.train.name}) Journey Status`,
+      text,
+    };
+  }, []);
+
+  const handleShare = async () => {
+    if (!data) return;
+    const { title, text } = buildPnrShareDetails(data);
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, text });
+        return;
+      } catch (err: any) {
+        if (err?.name === "AbortError") {
+          return;
+        }
       }
     }
+    setEditableShareText(text);
+    setCopiedShare(false);
+    setShowShareSheetModal(true);
   };
 
   if (isLoading) {
@@ -234,11 +338,18 @@ function PnrResultContent() {
             <RotateCw className="w-3.5 h-3.5" />
           </button>
           <button
+            type="button"
             onClick={handleShare}
-            title="Share Tracking Link"
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center border border-slate-200 transition-all active:scale-95 shadow-2xs"
+            title="Share current train location & arrival details"
+            aria-label="Share current train location and arrival details"
+            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold transition-all active:scale-95 shadow-2xs cursor-pointer"
           >
-            <Share2 className="w-3.5 h-3.5" />
+            {copiedShare ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : (
+              <Share2 className="w-3.5 h-3.5" />
+            )}
+            <span>{copiedShare ? "Copied" : "Share"}</span>
           </button>
         </div>
       </div>
@@ -268,6 +379,42 @@ function PnrResultContent() {
               nextStation={data.live.nextStation}
             />
           )}
+
+          {/* Bottom Trip Share Card */}
+          <div
+            id="share-pnr-details"
+            className="bg-white rounded-3xl border border-emerald-200/80 shadow-xs p-5 sm:p-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="text-left">
+                <div className="inline-flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-[0.16em] text-[#15803d] mb-1">
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Share Journey Update</span>
+                </div>
+                <h4 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                  Share current location, platform &amp; arrival time
+                </h4>
+                <p className="text-xs text-slate-600 font-medium mt-0.5">
+                  Send your train status, next station platform, and expected arrival time at {data.journey.destination} via WhatsApp, SMS, or Email.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs sm:text-sm font-black border border-emerald-700/60 border-b-[3px] border-b-[#0f5b2c] shadow-sm transition-all active:translate-y-0.5 cursor-pointer"
+                >
+                  {copiedShare ? (
+                    <Check className="w-4 h-4 text-white" />
+                  ) : (
+                    <Share2 className="w-4 h-4" />
+                  )}
+                  <span>{copiedShare ? "Copied!" : "Share Status"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </>
       ) : (
         <>
@@ -301,6 +448,136 @@ function PnrResultContent() {
         pnr={data.pnr}
         source="pnr_tracking"
       />
+
+      {/* Floating Share Sheet Modal */}
+      <AnimatePresence>
+        {showShareSheetModal && (
+          <div
+            id="railquick-pnr-share-sheet"
+            className="fixed inset-0 z-[210] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowShareSheetModal(false)}
+              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+            />
+
+            <motion.div
+              initial={{ y: 40, opacity: 0, scale: 0.97 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 40, opacity: 0, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+              className="relative z-10 w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] border border-emerald-200/80 shadow-2xl p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-[0.16em] text-[#15803d]">
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share Journey Update</span>
+                  </span>
+                  <h3 className="text-lg font-black text-slate-900 mt-0.5">
+                    Train #{data.train.number} · {data.train.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowShareSheetModal(false)}
+                  aria-label="Close share sheet"
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Message Preview (Editable)
+                </label>
+                <textarea
+                  rows={6}
+                  value={editableShareText}
+                  onChange={(e) => setEditableShareText(e.target.value)}
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#16a34a] focus:ring-4 focus:ring-emerald-500/10 p-3 text-xs sm:text-sm font-medium text-slate-800 outline-none resize-none leading-relaxed"
+                />
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 pt-1">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(editableShareText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-[#15803d] transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-full bg-[#16a34a] text-white flex items-center justify-center shadow-xs">
+                    <MessageCircle className="w-4 h-4" />
+                  </span>
+                  <span className="text-[11px] font-extrabold">WhatsApp</span>
+                </a>
+
+                <a
+                  href={`sms:?&body=${encodeURIComponent(editableShareText)}`}
+                  className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-800 transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-xs">
+                    <MessageSquare className="w-4 h-4" />
+                  </span>
+                  <span className="text-[11px] font-extrabold">SMS</span>
+                </a>
+
+                <a
+                  href={`https://t.me/share/url?url=${encodeURIComponent("https://railquick.in")}&text=${encodeURIComponent(editableShareText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-sky-800 transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-xs">
+                    <Send className="w-4 h-4" />
+                  </span>
+                  <span className="text-[11px] font-extrabold">Telegram</span>
+                </a>
+
+                <a
+                  href={`mailto:?subject=${encodeURIComponent(`Train #${data.train.number} ${data.train.name} Update`)}&body=${encodeURIComponent(editableShareText)}`}
+                  className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-800 transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                    <Mail className="w-4 h-4" />
+                  </span>
+                  <span className="text-[11px] font-extrabold">Email</span>
+                </a>
+              </div>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  if (navigator.clipboard?.writeText) {
+                    try {
+                      await navigator.clipboard.writeText(editableShareText);
+                      setCopiedShare(true);
+                      setTimeout(() => setCopiedShare(false), 2000);
+                    } catch {}
+                  }
+                }}
+                className="w-full h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                {copiedShare ? (
+                  <>
+                    <Check className="w-4 h-4 text-[#16a34a]" />
+                    <span>Copied to Clipboard!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy Message</span>
+                  </>
+                )}
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -65,8 +65,13 @@ export async function POST(request: Request) {
       source = "train_tracking",
     } = body;
 
-    // 1. Validation
-    const cleanMobile = (mobile_number || "").replace(/\D/g, "");
+    // 1. Validation — normalize +91 / 0 prefixed Indian mobile numbers cleanly to 10 digits for exact DB searchability
+    const rawDigits = String(mobile_number || "").replace(/\D/g, "");
+    const cleanMobile =
+      (rawDigits.length === 11 && rawDigits.startsWith("0")) ||
+      (rawDigits.length === 12 && rawDigits.startsWith("91"))
+        ? rawDigits.slice(-10)
+        : rawDigits;
     if (!cleanMobile || cleanMobile.length < 10) {
       return NextResponse.json(
         { success: false, message: "Please provide a valid 10-digit mobile number." },
