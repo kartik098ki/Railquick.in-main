@@ -18,6 +18,7 @@ import WhyThisMomentSection from "@/components/WhyThisMomentSection";
 import SwishOriginSection from "@/components/SwishOriginSection";
 import OpenAppPillButton from "@/components/OpenAppPillButton";
 import TopSuccessBanner from "@/components/TopSuccessBanner";
+import { parseEmailOrIndianPhone } from "@/lib/contactInput";
 
 const BetterTravelSection = dynamic(() => import("@/components/BetterTravelSection"));
 const DownloadAppSection = dynamic(() => import("@/components/DownloadAppSection"));
@@ -165,16 +166,19 @@ export default function HomePage() {
     const cleanInput = waitlistEmail.trim();
     if (!cleanInput) return;
 
-    if (/^\d+$/.test(cleanInput) && cleanInput.length !== 10) {
+    const parsed = parseEmailOrIndianPhone(cleanInput);
+    if (!parsed.isValid) {
       toast({
-        title: "Enter 10 Digits",
-        description: "Please enter a complete 10-digit mobile number.",
+        title: /^\d+$/.test(cleanInput.replace(/\D/g, "")) ? "Enter 10 Digits" : "Invalid Input",
+        description: /^\d+$/.test(cleanInput.replace(/\D/g, ""))
+          ? "Please enter a complete 10-digit Indian mobile number."
+          : "Please enter a valid email address or 10-digit mobile number.",
         variant: "destructive",
       });
       return;
     }
 
-    const payloadContact = /^\d{10}$/.test(cleanInput) ? `+91${cleanInput}` : cleanInput;
+    const payloadContact = parsed.isPhone ? `+91${parsed.tenDigitPhone}` : parsed.raw;
 
     setIsSubmitting(true);
     try {
@@ -187,13 +191,13 @@ export default function HomePage() {
       });
       const data = await response.json().catch(() => ({}));
 
-      if (response.ok && data.success) {
+      if (response.ok && data.success === true) {
         setWaitlistEmail("");
         setShowSuccessOverlay(true);
       } else {
         toast({
-          title: "Check Input",
-          description: data.message || "Please enter a valid email address or mobile number.",
+          title: response.status >= 500 ? "Database Error" : "Check Input",
+          description: data.message || data.error || "Please enter a valid email address or mobile number.",
           variant: "destructive",
         });
       }

@@ -1,6 +1,8 @@
-import https from 'https';
 import { promises as fs } from 'fs';
 import path from 'path';
+
+const SUPABASE_TIMEOUT_MS = 5500;
+const RESEND_TIMEOUT_MS = 2500;
 
 export function getPrimarySupabaseConfig() {
   return {
@@ -49,52 +51,46 @@ async function saveLocally(record: Record<string, any>): Promise<boolean> {
   }
 }
 
-export function supabasePostRequest(urlStr: string, apikey: string, data: any, timeoutMs = 5000): Promise<any> {
+export async function supabasePostRequest(
+  urlStr: string,
+  apikey: string,
+  data: any,
+  timeoutMs = SUPABASE_TIMEOUT_MS
+): Promise<any> {
   if (!apikey) {
-    return Promise.reject(new Error('Supabase service key not configured'));
+    throw new Error('Supabase service key not configured');
   }
-  return new Promise((resolve, reject) => {
-    try {
-      const u = new URL(urlStr);
-      const postData = JSON.stringify(data);
-      const req = https.request({
-        hostname: u.hostname,
-        port: 443,
-        path: u.pathname,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(postData),
-          'apikey': apikey,
-          'Authorization': `Bearer ${apikey}`,
-          'Prefer': 'return=representation'
-        },
-        timeout: timeoutMs,
-      }, (res) => {
-        let body = '';
-        res.on('data', chunk => body += chunk);
-        res.on('end', () => {
-          if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
-            try {
-              resolve(JSON.parse(body));
-            } catch {
-              resolve({ status: res.statusCode });
-            }
-          } else {
-            reject(new Error(`Supabase API status ${res.statusCode}: ${body}`));
-          }
-        });
-      });
-      req.on('timeout', () => {
-        req.destroy(new Error('Supabase request timeout'));
-      });
-      req.on('error', (e) => reject(e));
-      req.write(postData);
-      req.end();
-    } catch (err) {
-      reject(err);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(urlStr, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': apikey,
+        'Authorization': `Bearer ${apikey}`,
+        'Prefer': 'return=representation',
+      },
+      body: JSON.stringify(data),
+      signal: controller.signal,
+    });
+    const body = await res.text();
+    if (res.ok) {
+      try {
+        return JSON.parse(body);
+      } catch {
+        return { status: res.status };
+      }
     }
-  });
+    throw new Error(`Supabase API status ${res.status}: ${body}`);
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Supabase request timeout');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export interface SubmissionPayload {
@@ -139,6 +135,12 @@ export async function insertSubmission(payload: SubmissionPayload) {
       supabasePostRequest(secondaryUrl, p2.key, secondaryData),
     ]);
 
+    results.forEach((res, idx) => {
+      if (res.status === 'rejected' && !res.reason?.message?.includes('23505') && !res.reason?.message?.includes('duplicate key')) {
+        console.warn(`[Supabase waitlist P${idx + 1} notice]:`, res.reason?.message || res.reason);
+      }
+    });
+
     const anySuccess = results.some(r => r.status === 'fulfilled');
     const isDuplicate = results.some(
       r => r.status === 'rejected' && (r.reason?.message?.includes('23505') || r.reason?.message?.includes('duplicate key'))
@@ -164,6 +166,12 @@ export async function insertSubmission(payload: SubmissionPayload) {
       supabasePostRequest(`${p2.url}/rest/v1/contact_messages`, p2.key, contactData),
     ]);
 
+    results.forEach((res, idx) => {
+      if (res.status === 'rejected') {
+        console.warn(`[Supabase contact P${idx + 1} notice]:`, res.reason?.message || res.reason);
+      }
+    });
+
     const anySuccess = results.some(r => r.status === 'fulfilled');
     if (anySuccess) return { success: true };
 
@@ -182,16 +190,25 @@ export async function insertSubmission(payload: SubmissionPayload) {
       journey: payload.journey || '',
     };
 
-    const fallbackContact = {
-      name: payload.name || 'Hiring Candidate',
-      email: payload.email,
-      message: `[JOB APPLICATION] Role: ${payload.inquiry || 'Developer'}, Phone: ${payload.phone || 'N/A'}, LinkedIn: ${payload.linkedin || 'N/A'}, Reason: ${payload.reason || 'N/A'}`,
-    };
-
     const results = await Promise.allSettled([
+      supabasePostRequest(`${p1.url}/rest/v1/job_applications`, p1.key, hiringData),
       supabasePostRequest(`${p2.url}/rest/v1/job_applications`, p2.key, hiringData),
-      supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, fallbackContact),
     ]);
+
+    // If Primary job_applications failed (e.g. schema drift), mirror to Primary contact_messages as safety net
+    if (results[0].status === 'rejected') {
+      console.warn('[Supabase hiring P1 job_applications notice]:', results[0].reason?.message || results[0].reason);
+      const fallbackContact = {
+        name: payload.name || 'Hiring Candidate',
+        email: payload.email,
+        message: `[JOB APPLICATION] Role: ${payload.inquiry || 'Developer'}, Phone: ${payload.phone || 'N/A'}, LinkedIn: ${payload.linkedin || 'N/A'}, Reason: ${payload.reason || 'N/A'}`,
+      };
+      const fb = await supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, fallbackContact).catch(() => null);
+      if (fb) return { success: true };
+    }
+    if (results[1].status === 'rejected') {
+      console.warn('[Supabase hiring P2 notice]:', results[1].reason?.message || results[1].reason);
+    }
 
     const anySuccess = results.some(r => r.status === 'fulfilled');
     if (anySuccess) return { success: true };
@@ -201,15 +218,7 @@ export async function insertSubmission(payload: SubmissionPayload) {
     throw firstErr?.reason || new Error('Hiring form insertion failed');
 
   } else if (payload.form_type === 'vendor') {
-    const project1Data = {
-      name: payload.name || 'Vendor Applicant',
-      email: payload.email,
-      phone: payload.phone || '',
-      city: payload.city || '',
-      is_irctc_tender: payload.is_irctc_tender || 'No',
-    };
-
-    const project2Data = {
+    const fullVendorData = {
       partner_id: payload.partner_id || `RQ-VND-${Date.now()}`,
       name: payload.name || 'Vendor Applicant',
       owner_name: payload.owner_name || payload.name || '',
@@ -230,14 +239,17 @@ export async function insertSubmission(payload: SubmissionPayload) {
     };
 
     const results = await Promise.allSettled([
-      supabasePostRequest(`${p1.url}/rest/v1/vendor_applications`, p1.key, project1Data),
-      supabasePostRequest(`${p2.url}/rest/v1/vendor_applications`, p2.key, project2Data),
+      supabasePostRequest(`${p1.url}/rest/v1/vendor_applications`, p1.key, fullVendorData),
+      supabasePostRequest(`${p2.url}/rest/v1/vendor_applications`, p2.key, fullVendorData),
     ]);
 
+    results.forEach((res, idx) => {
+      if (res.status === 'rejected') {
+        console.warn(`[Supabase vendor P${idx + 1} notice]:`, res.reason?.message || res.reason);
+      }
+    });
+
     const anySuccess = results.some(r => r.status === 'fulfilled');
-    if (!anySuccess) {
-      console.warn('[Supabase vendor insert warning]:', results);
-    }
     if (anySuccess) return { success: true };
 
     const fallbackData = {
@@ -246,12 +258,18 @@ export async function insertSubmission(payload: SubmissionPayload) {
       message: `[VENDOR/PARTNER APPLICATION] Phone: ${payload.phone || 'N/A'}, City: ${payload.city || 'N/A'}, IRCTC Tender: ${payload.is_irctc_tender || 'No'}, Details: ${payload.inquiry || payload.reason || ''}`
     };
 
-    await Promise.allSettled([
+    const fallbackResults = await Promise.allSettled([
       supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, fallbackData),
       supabasePostRequest(`${p2.url}/rest/v1/contact_messages`, p2.key, fallbackData),
     ]);
 
-    return { success: true };
+    if (fallbackResults.some(r => r.status === 'fulfilled')) {
+      return { success: true };
+    }
+
+    const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult;
+    console.error('[Supabase vendor insert failure]:', firstErr?.reason, { localSaved });
+    throw firstErr?.reason || new Error('Vendor application insertion failed');
   } else {
     throw new Error('Invalid form type');
   }
@@ -371,54 +389,37 @@ interface EmailOptions {
 }
 
 export async function sendEmail({ to, subject, body, html }: EmailOptions): Promise<any> {
-  return new Promise((resolve) => {
-    try {
-      const apiKey = getResendApiKey();
-      if (!apiKey) {
-        return resolve({ error: 'Resend key not configured' });
-      }
-      const cleanTo = sanitizeHeaderInput(to, 254);
-      const cleanSubject = sanitizeHeaderInput(subject, 200);
-      const emailPayload = JSON.stringify({
-        from: 'RailQuick <noreply@railquick.in>',
-        to: [cleanTo],
-        subject: cleanSubject,
-        text: body,
-        ...(html ? { html } : {}),
-      });
-
-      const req = https.request({
-        hostname: 'api.resend.com',
-        port: 443,
-        path: '/emails',
-        method: 'POST',
-        timeout: 6000,
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(emailPayload),
-          'Authorization': `Bearer ${apiKey}`,
-        },
-      }, (res) => {
-        let resBody = '';
-        res.on('data', chunk => resBody += chunk);
-        res.on('end', () => {
-          resolve({ status: res.statusCode, body: resBody });
-        });
-      });
-
-      req.on('timeout', () => {
-        req.destroy();
-        resolve({ error: 'Timeout ignored' });
-      });
-
-      req.on('error', () => {
-        resolve({ error: 'Network error ignored' });
-      });
-
-      req.write(emailPayload);
-      req.end();
-    } catch {
-      resolve({ error: 'Failed safely' });
-    }
+  const apiKey = getResendApiKey();
+  if (!apiKey) {
+    return { error: 'Resend key not configured' };
+  }
+  const cleanTo = sanitizeHeaderInput(to, 254);
+  const cleanSubject = sanitizeHeaderInput(subject, 200);
+  const emailPayload = JSON.stringify({
+    from: 'RailQuick <noreply@railquick.in>',
+    to: [cleanTo],
+    subject: cleanSubject,
+    text: body,
+    ...(html ? { html } : {}),
   });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RESEND_TIMEOUT_MS);
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: emailPayload,
+      signal: controller.signal,
+    });
+    const resBody = await res.text();
+    return { status: res.status, body: resBody };
+  } catch (err: any) {
+    return { error: err?.name === 'AbortError' ? 'Timeout ignored' : 'Network error ignored' };
+  } finally {
+    clearTimeout(timer);
+  }
 }

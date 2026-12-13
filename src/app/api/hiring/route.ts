@@ -3,7 +3,7 @@ import { buildRailQuickEmailHtml, insertSubmission, sanitizeHeaderInput, sendEma
 import { guardApiRequest } from '@/lib/apiSecurity';
 
 export async function POST(request: NextRequest) {
-  const denied = guardApiRequest(request, { scope: 'hiring', limitPerMinute: 8, requireJsonPost: true });
+  const denied = guardApiRequest(request, { scope: 'hiring', limitPerMinute: 20, requireJsonPost: true });
   if (denied) return denied;
 
   try {
@@ -48,8 +48,13 @@ export async function POST(request: NextRequest) {
       throw dbError;
     }
 
-    // 2. Send automatic email via Resend (failsafe)
+    // 2. Send confirmation email to applicant + admin alert to contact@railquick.in
     try {
+      const safeName = sanitizeHeaderInput(name, 120);
+      const safeEmail = sanitizeHeaderInput(email, 254);
+      const safePhone = sanitizeHeaderInput(phone, 30);
+      const safeRole = sanitizeHeaderInput(role, 200);
+
       const emailBody = `Hi,
 
 Thank you for your interest in RailQuick!
@@ -100,12 +105,19 @@ https://railquick.in`;
         `,
       });
 
-      await sendEmail({
-        to: email,
-        subject: 'Application Received | RailQuick',
-        body: emailBody,
-        html: htmlBody,
-      });
+      await Promise.allSettled([
+        sendEmail({
+          to: safeEmail,
+          subject: 'Application Received | RailQuick',
+          body: emailBody,
+          html: htmlBody,
+        }),
+        sendEmail({
+          to: 'contact@railquick.in',
+          subject: `[RailQuick Hiring] ${safeName} — ${safeRole || 'General Role'}`,
+          body: `New Hiring Application on RailQuick\n\nName: ${safeName}\nEmail: ${safeEmail}\nPhone: ${safePhone}\nRole: ${safeRole}\nLinkedIn: ${linkedin || 'N/A'}\n\nWhy RailQuick:\n${reason || 'N/A'}\n\nJourney:\n${journey || 'N/A'}`,
+        }),
+      ]);
     } catch (emailError) {
       console.error('Failed to send hiring email via Resend:', emailError);
     }

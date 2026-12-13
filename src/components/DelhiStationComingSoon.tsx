@@ -34,24 +34,24 @@ export default function DelhiStationComingSoon({ onOpenWaitlist }: DelhiStationC
         body: JSON.stringify({ email: cleanInput, city: "Delhi NCR Stations" }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success !== false) {
+      if (res.ok && data.success === true) {
         setIsSubscribed(true);
         toast({
           title: "🎉 You're on the Delhi Launch Radar!",
           description: "We'll notify you the moment on-seat delivery goes live across Delhi railway stations.",
         });
       } else {
-        setIsSubscribed(true);
         toast({
-          title: "Priority Access Confirmed",
-          description: "You've been added to the Delhi stations early delivery queue.",
+          title: "Could not save right now",
+          description: data.message || data.error || "Please check your email and try again.",
+          variant: "destructive",
         });
       }
     } catch {
-      setIsSubscribed(true);
       toast({
-        title: "Priority Access Confirmed",
-        description: "You've been added to the Delhi stations early delivery queue.",
+        title: "Connection Error",
+        description: "Could not reach RailQuick servers. Please try again in a moment.",
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);

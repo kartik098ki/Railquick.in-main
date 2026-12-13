@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildRailQuickEmailHtml, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
 import { guardApiRequest } from '@/lib/apiSecurity';
+import { parseEmailOrIndianPhone } from '@/lib/contactInput';
 
 export async function POST(request: NextRequest) {
-  const denied = guardApiRequest(request, { scope: 'waitlist', limitPerMinute: 15, requireJsonPost: true });
+  const denied = guardApiRequest(request, { scope: 'waitlist', limitPerMinute: 30, requireJsonPost: true });
   if (denied) return denied;
 
   try {
@@ -12,29 +13,23 @@ export async function POST(request: NextRequest) {
 
     if (!email) {
       return NextResponse.json(
-        { success: false, message: 'Email is required' },
+        { success: false, message: 'Email or mobile number is required' },
         { status: 400 }
       );
     }
 
-    const trimmedInput = String(email || '').trim();
-    const rawDigits = trimmedInput.replace(/\D/g, '');
-    const isPhone = /^[0-9+\s-]{10,15}$/.test(trimmedInput) && (rawDigits.length === 10 || (rawDigits.length === 12 && rawDigits.startsWith('91')));
-    const tenDigitPhone = isPhone ? rawDigits.slice(-10) : '';
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const parsedContact = parseEmailOrIndianPhone(email);
 
-    if (!isPhone && !emailRegex.test(trimmedInput)) {
+    if (!parsedContact.isValid) {
       return NextResponse.json(
         { success: false, message: 'Please provide a valid email address or 10-digit Indian mobile number' },
         { status: 400 }
       );
     }
 
-    const finalEmail = isPhone
-      ? `${tenDigitPhone}@sms.railquick.in`
-      : trimmedInput;
-    const finalCity = isPhone
-      ? `${body.city ? `${String(body.city).trim()} · ` : ''}Phone: +91${tenDigitPhone}`.trim()
+    const finalEmail = parsedContact.emailForStorage;
+    const finalCity = parsedContact.isPhone
+      ? `${body.city ? `${String(body.city).trim()} · ` : ''}Phone: ${parsedContact.displayLabel}`.trim()
       : (body.city || '');
 
     // 1. Insert into Supabase
@@ -55,7 +50,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. Send automatic email via Resend (failsafe for valid email addresses)
-    if (!isPhone && emailRegex.test(trimmedInput)) {
+    if (!parsedContact.isPhone) {
       const emailBody = `Hi,
 
 Thank you for registering with RailQuick!
@@ -112,7 +107,7 @@ https://railquick.in`;
 
       try {
         await sendEmail({
-          to: trimmedInput,
+          to: parsedContact.emailForStorage,
           subject: "Welcome to RailQuick | Registration Confirmed",
           body: emailBody,
           html: htmlBody,

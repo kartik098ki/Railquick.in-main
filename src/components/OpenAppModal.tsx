@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { MapPin, Loader2, X, Zap } from "lucide-react";
+import { MapPin, Loader2, X, Zap, ExternalLink, AlertCircle } from "lucide-react";
 import SmartContactInput from "@/components/SmartContactInput";
 import OpenAppPillButton from "@/components/OpenAppPillButton";
+import { parseEmailOrIndianPhone } from "@/lib/contactInput";
+
+const RAILQUICK_APP_URL = "https://www.railquickapp.com";
 
 interface OpenAppModalProps {
   isOpen: boolean;
@@ -24,53 +27,93 @@ export default function OpenAppModal({
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [step, setStep] = useState<"form" | "connecting">("form");
   const [progress, setProgress] = useState(0);
+  const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimers = () => {
+    if (progressTimerRef.current) {
+      clearInterval(progressTimerRef.current);
+      progressTimerRef.current = null;
+    }
+    if (redirectTimerRef.current) {
+      clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
+      clearTimers();
       setEmail(defaultEmail || "");
       setCity(defaultCity || "");
+      setIsSubmitting(false);
+      setSubmitError(null);
       setStep("form");
       setProgress(0);
     }
+    return () => clearTimers();
   }, [isOpen, defaultEmail, defaultCity]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isSubmitting) onClose();
+      if (e.key === "Escape" && !isSubmitting && step === "form") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
+  }, [isOpen, isSubmitting, step, onClose]);
+
+  const navigateToRailQuickApp = () => {
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.href = RAILQUICK_APP_URL;
+        return;
+      }
+    } catch {
+      // Cross-origin frame — fall through to current window navigation
+    }
+    window.location.assign(RAILQUICK_APP_URL);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     const cleanEmail = email.trim();
     const cleanCity = city.trim();
 
     if (!cleanEmail || !cleanCity) {
+      const msg = "Please enter your email or mobile number and your current station or city.";
+      setSubmitError(msg);
       toast({
         title: "Required Details",
-        description: "Please enter your email or mobile number and your current station or city.",
+        description: msg,
         variant: "destructive",
       });
       return;
     }
 
-    if (/^\d+$/.test(cleanEmail) && cleanEmail.length !== 10) {
+    const parsed = parseEmailOrIndianPhone(cleanEmail);
+    if (!parsed.isValid) {
+      const msg = /^\d+$/.test(cleanEmail.replace(/\D/g, ""))
+        ? "Please enter a valid 10-digit Indian mobile number."
+        : "Please enter a valid email address or 10-digit mobile number.";
+      setSubmitError(msg);
       toast({
-        title: "Enter 10 Digits",
-        description: "Please enter a valid 10-digit Indian mobile number.",
+        title: "Invalid Input",
+        description: msg,
         variant: "destructive",
       });
       return;
     }
 
-    const payloadEmail = /^\d{10}$/.test(cleanEmail) ? `+91${cleanEmail}` : cleanEmail;
+    const payloadEmail = parsed.isPhone ? `+91${parsed.tenDigitPhone}` : parsed.raw;
 
     setIsSubmitting(true);
+    const controller = new AbortController();
+    const fetchTimeout = setTimeout(() => controller.abort(), 9000);
 
     try {
       const response = await fetch("/api/waitlist", {
@@ -79,50 +122,58 @@ export default function OpenAppModal({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ email: payloadEmail, city: cleanCity }),
+        signal: controller.signal,
       });
 
       const resData = await response.json().catch(() => ({}));
 
       if (!response.ok || resData.success !== true) {
+        const serverMsg =
+          resData.message ||
+          resData.error ||
+          "Could not save your details to Supabase. Please check your connection and try again.";
+        setSubmitError(serverMsg);
         toast({
-          title: "Invalid Input",
-          description: resData.message || "Please enter a valid email address or mobile number.",
+          title: response.status >= 500 ? "Database Error" : "Unable to Continue",
+          description: serverMsg,
           variant: "destructive",
         });
         setIsSubmitting(false);
         return;
       }
 
+      // Confirmed saved in Supabase -> animate cleanly and redirect directly to railquickapp.com
+      clearTimers();
       setStep("connecting");
-      setProgress(0);
+      setProgress(25);
+      setIsSubmitting(false);
 
-      let currentProgress = 0;
-      const interval = setInterval(() => {
-        currentProgress += 15;
-        setProgress(Math.min(100, currentProgress));
+      let currentProgress = 25;
+      progressTimerRef.current = setInterval(() => {
+        currentProgress = Math.min(100, currentProgress + 25);
+        setProgress(currentProgress);
 
         if (currentProgress >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            onClose();
-            setIsSubmitting(false);
-            setStep("form");
-            setProgress(0);
-            window.location.href = "https://www.railquickapp.com";
-          }, 200);
+          clearTimers();
+          redirectTimerRef.current = setTimeout(() => {
+            navigateToRailQuickApp();
+          }, 180);
         }
-      }, 55);
-    } catch {
-      // Fallback: still proceed smoothly to app without showing a "No database" error
-      setStep("connecting");
-      setProgress(100);
-      setTimeout(() => {
-        onClose();
-        setIsSubmitting(false);
-        setStep("form");
-        setProgress(0);
-        window.location.href = "https://www.railquickapp.com";
-      }, 300);
+      }, 90);
+    } catch (err: any) {
+      const networkMsg =
+        err?.name === "AbortError"
+          ? "Request timed out while saving to Supabase. Please try again."
+          : "Could not reach RailQuick servers to save your details. Please try again.";
+      setSubmitError(networkMsg);
+      toast({
+        title: "Connection Error",
+        description: networkMsg,
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+    } finally {
+      clearTimeout(fetchTimeout);
     }
   };
 
@@ -191,7 +242,10 @@ export default function OpenAppModal({
                     </label>
                     <SmartContactInput
                       value={email}
-                      onChange={setEmail}
+                      onChange={(val) => {
+                        setEmail(val);
+                        if (submitError) setSubmitError(null);
+                      }}
                       disabled={isSubmitting}
                       required
                       placeholder="name@example.com or 10-digit mobile"
@@ -210,19 +264,32 @@ export default function OpenAppModal({
                         required
                         placeholder="Enter station or city"
                         value={city}
-                        onChange={(e) => setCity(e.target.value)}
+                        onChange={(e) => {
+                          setCity(e.target.value);
+                          if (submitError) setSubmitError(null);
+                        }}
                         disabled={isSubmitting}
                         className="w-full h-13 pl-12 pr-4 bg-slate-50/70 border border-slate-200 rounded-2xl focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 transition-all text-slate-900 placeholder-slate-400 outline-none text-base font-semibold shadow-2xs"
                       />
                     </div>
                   </div>
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700"
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-center pt-1">
                     <OpenAppPillButton
                       type="submit"
                       disabled={isSubmitting}
                       isLoading={isSubmitting}
-                      loadingLabel="Connecting..."
+                      loadingLabel="Saving..."
                       label="Open App"
                       size="md"
                       surface="light"
@@ -232,22 +299,24 @@ export default function OpenAppModal({
                 </form>
               </>
             ) : (
-              <div className="py-8 text-center flex flex-col items-center justify-center">
-                <div className="w-16 h-16 bg-emerald-50 rounded-full border border-emerald-200 text-emerald-600 flex items-center justify-center mb-6 relative">
+              <div className="py-6 text-center flex flex-col items-center justify-center">
+                <div className="w-16 h-16 bg-emerald-50 rounded-full border border-emerald-200 text-emerald-600 flex items-center justify-center mb-5 relative">
                   <div className="absolute inset-0 rounded-full bg-emerald-400/20 animate-ping opacity-35" />
                   <Loader2 className="w-8 h-8 animate-spin" />
                 </div>
-                <h3 className="text-2xl font-black text-slate-900 mb-2">Opening RailQuick App</h3>
-                <p className="text-xs text-slate-500 font-medium">Details saved! Redirecting you now...</p>
+                <h3 className="text-2xl font-black text-slate-900 mb-1.5">Opening RailQuick App</h3>
+                <p className="text-xs text-slate-600 font-semibold">
+                  Saved in RailQuick! Redirecting you to railquickapp.com...
+                </p>
 
                 <div className="flex flex-col items-center mt-5 w-full">
                   <div className="flex justify-between text-xs text-slate-400 font-bold w-56 mb-1.5">
                     <span>
-                      {progress < 40
-                        ? "Saving details..."
-                        : progress < 80
+                      {progress < 50
+                        ? "Saved to database..."
+                        : progress < 100
                         ? "Connecting to app..."
-                        : "Launching..."}
+                        : "Launching app..."}
                     </span>
                     <span className="text-emerald-600 font-black">{progress}%</span>
                   </div>
@@ -259,6 +328,16 @@ export default function OpenAppModal({
                     />
                   </div>
                 </div>
+
+                <a
+                  href={RAILQUICK_APP_URL}
+                  target="_top"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold tracking-tight shadow-md transition-colors"
+                >
+                  <span>Continue to RailQuick App</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
             )}
           </motion.div>

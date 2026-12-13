@@ -103,17 +103,29 @@ import Navbar from "@/components/Navbar";
 
 const CONTACT_API = '/api/contact';
 
-async function submitToSheetDB(data: Record<string, string>) {
-  const response = await fetch(CONTACT_API, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data)
-  });
-  if (!response.ok) return false;
-  const resData = await response.json().catch(() => ({}));
-  return resData.success === true;
+async function submitToSheetDB(data: Record<string, string>): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const response = await fetch(CONTACT_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+    const resData = await response.json().catch(() => ({}));
+    if (response.ok && resData.success === true) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      error: resData.message || resData.error || 'Could not save your message to Supabase. Please try again.',
+    };
+  } catch {
+    return {
+      ok: false,
+      error: 'Could not reach RailQuick servers right now. Please check your connection and try again.',
+    };
+  }
 }
 
 const contactMethods = [
@@ -267,21 +279,25 @@ export default function ContactPage() {
         subReason: formData.subReason,
       };
 
-      const success = await submitToSheetDB({
+      const result = await submitToSheetDB({
         name: snap.name,
         email: snap.rawContact,
         inquiry: enrichedInquiry,
       });
-      if (success) {
+      if (result.ok) {
         setSubmittedSnapshot(snap);
         setFormData({ name: '', email: '', topic: '', subReason: '', orderRef: '', inquiry: '' });
         setContactStep(1);
         setShowSuccessOverlay(true);
       } else {
-        toast({ title: 'Error', description: 'Failed to send message.', variant: 'destructive' });
+        const msg = result.error || 'Failed to save your message. Please try again.';
+        setStepError(msg);
+        toast({ title: 'Message Not Sent', description: msg, variant: 'destructive' });
       }
     } catch {
-      toast({ title: 'Error', description: 'Something went wrong.', variant: 'destructive' });
+      const msg = 'Could not reach RailQuick servers. Please try again.';
+      setStepError(msg);
+      toast({ title: 'Error', description: msg, variant: 'destructive' });
     }
     setIsSubmitting(false);
   };

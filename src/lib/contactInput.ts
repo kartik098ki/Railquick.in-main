@@ -19,7 +19,9 @@ export function parseEmailOrIndianPhone(input: string): ParsedContact {
   const digits = raw.replace(/\D/g, '');
   const looksPhone =
     /^[0-9+\s()-]{10,16}$/.test(raw) &&
-    (digits.length === 10 || (digits.length === 12 && digits.startsWith('91')));
+    (digits.length === 10 ||
+      (digits.length === 11 && digits.startsWith('0')) ||
+      (digits.length === 12 && digits.startsWith('91')));
 
   if (looksPhone) {
     const tenDigitPhone = digits.slice(-10);

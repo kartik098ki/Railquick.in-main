@@ -193,7 +193,7 @@ export interface RateLimitResult {
  */
 export function checkRateLimit(
   request: Request,
-  bucket: "pnr" | "train" | "search",
+  bucket: string,
   maxRequestsPerMinute = 20,
   windowMs = 60_000
 ): RateLimitResult {

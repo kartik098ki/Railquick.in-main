@@ -29,17 +29,29 @@ import OpenAppPillButton from "@/components/OpenAppPillButton";
 
 const HIRING_API = '/api/hiring';
 
-async function submitToSheetDB(data: Record<string, string>) {
-  const response = await fetch(HIRING_API, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data)
-  });
-  if (!response.ok) return false;
-  const resData = await response.json().catch(() => ({}));
-  return resData.success === true;
+async function submitToSheetDB(data: Record<string, string>): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const response = await fetch(HIRING_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+    const resData = await response.json().catch(() => ({}));
+    if (response.ok && resData.success === true) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      error: resData.message || resData.error || 'Failed to submit application. Please try again.',
+    };
+  } catch {
+    return {
+      ok: false,
+      error: 'Could not reach RailQuick servers right now. Please try again.',
+    };
+  }
 }
 
 const perks = [
@@ -74,6 +86,7 @@ export default function HiringPage() {
   const [headerScrolled, setHeaderScrolled] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', role: '', reason: '', linkedin: '', journey: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
   const [showOpenAppModal, setShowOpenAppModal] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
@@ -91,17 +104,47 @@ export default function HiringPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+
+    const rawLinkedin = formData.linkedin.trim();
+    const normalizedLinkedin =
+      rawLinkedin && !/^https?:\/\//i.test(rawLinkedin) && rawLinkedin.includes('.')
+        ? `https://${rawLinkedin}`
+        : rawLinkedin;
+
+    const payload = {
+      ...formData,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      role: formData.role.trim(),
+      linkedin: normalizedLinkedin,
+      reason: formData.reason.trim(),
+      journey: formData.journey.trim(),
+    };
+
+    if (!payload.name || !payload.email) {
+      const msg = 'Please enter your full name and valid email address.';
+      setSubmitError(msg);
+      toast({ title: 'Required Fields', description: msg, variant: 'destructive' });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const success = await submitToSheetDB(formData);
-      if (success) {
+      const result = await submitToSheetDB(payload);
+      if (result.ok) {
         setFormData({ name: '', email: '', phone: '', role: '', reason: '', linkedin: '', journey: '' });
         setShowSuccessOverlay(true);
       } else {
-        toast({ title: 'Error', description: 'Failed to submit application. Please try again.', variant: 'destructive' });
+        const msg = result.error || 'Failed to submit application. Please try again.';
+        setSubmitError(msg);
+        toast({ title: 'Submission Failed', description: msg, variant: 'destructive' });
       }
     } catch {
-      toast({ title: 'Error', description: 'Something went wrong.', variant: 'destructive' });
+      const msg = 'Something went wrong while saving your application. Please try again.';
+      setSubmitError(msg);
+      toast({ title: 'Error', description: msg, variant: 'destructive' });
     }
     setIsSubmitting(false);
   };
@@ -308,7 +351,7 @@ export default function HiringPage() {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block pl-1">LinkedIn Profile / Portfolio</label>
                 <Input
                   required
-                  type="url"
+                  type="text"
                   placeholder="https://linkedin.com/in/johndoe"
                   value={formData.linkedin}
                   onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
@@ -338,7 +381,13 @@ export default function HiringPage() {
                 />
               </div>
 
-              <div className="pt-4">
+              {submitError && (
+                <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
+                  {submitError}
+                </div>
+              )}
+
+              <div className="pt-2">
                 <OpenAppPillButton
                   type="submit"
                   disabled={isSubmitting}

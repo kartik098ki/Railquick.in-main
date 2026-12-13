@@ -29,9 +29,13 @@ jobs:
         run: npm run build
         env:
           RAILKIT_API_KEY: ${{ secrets.RAILKIT_API_KEY }}
+          IRCTC_DEV_API_KEY: ${{ secrets.IRCTC_DEV_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SECONDARY_SUPABASE_URL: ${{ secrets.SECONDARY_SUPABASE_URL }}
+          SECONDARY_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SECONDARY_SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
 
       - name: Deploy to Cloudflare Workers via Wrangler / vinext
         uses: cloudflare/wrangler-action@v3
@@ -41,6 +45,10 @@ jobs:
           command: deploy
         env:
           RAILKIT_API_KEY: ${{ secrets.RAILKIT_API_KEY }}
+          IRCTC_DEV_API_KEY: ${{ secrets.IRCTC_DEV_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SECONDARY_SUPABASE_URL: ${{ secrets.SECONDARY_SUPABASE_URL }}
+          SECONDARY_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SECONDARY_SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

@@ -10,7 +10,7 @@ import { guardApiRequest } from '@/lib/apiSecurity';
 import { parseEmailOrIndianPhone } from '@/lib/contactInput';
 
 export async function POST(request: NextRequest) {
-  const denied = guardApiRequest(request, { scope: 'contact', limitPerMinute: 10, requireJsonPost: true });
+  const denied = guardApiRequest(request, { scope: 'contact', limitPerMinute: 25, requireJsonPost: true });
   if (denied) return denied;
 
   try {

@@ -3,7 +3,7 @@ import { buildRailQuickEmailHtml, escapeHtml, insertSubmission, sanitizeHeaderIn
 import { guardApiRequest } from '@/lib/apiSecurity';
 
 export async function POST(request: NextRequest) {
-  const denied = guardApiRequest(request, { scope: 'vendors', limitPerMinute: 8, requireJsonPost: true });
+  const denied = guardApiRequest(request, { scope: 'vendors', limitPerMinute: 20, requireJsonPost: true });
   if (denied) return denied;
 
   try {
