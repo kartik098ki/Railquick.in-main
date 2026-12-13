@@ -102,17 +102,20 @@ export async function railkitRestGetWithStatus(
   });
 }
 
+export function ensureRailkitConfigured(apiKey?: string): string {
+  const key = (apiKey || getRailkitApiKey()).trim();
+  if (!key) return "";
+  try {
+    configureRailkitSDK(key);
+  } catch {
+    // Ignore SDK reconfigure warning if already initialized
+  }
+  return key;
+}
+
 export async function irctcDevGet(path: string, timeoutMs = 10000): Promise<any | null> {
   const result = await railkitRestGetWithStatus(path, timeoutMs, false);
   return result.ok ? result.json : null;
-}
-
-if (getRailkitApiKey()) {
-  try {
-    configureRailkitSDK(getRailkitApiKey());
-  } catch (e) {
-    console.warn("Railkit SDK configure warning:", e);
-  }
 }
 
 // Automatically tracks offset between local machine clock and real upstream server clock
@@ -247,7 +250,9 @@ export async function railkitSignedGet(
   }
 
   return deduplicateRequest(cacheKey, async () => {
-    for (const apiKey of RAILKIT_API_KEYS) {
+    const liveKey = getRailkitApiKey();
+    const keys = liveKey ? [liveKey] : [];
+    for (const apiKey of keys) {
       try {
         const securityHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey);
         const res = await fetch(`${BASE_URL}${cleanPath}`, {

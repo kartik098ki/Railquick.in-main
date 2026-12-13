@@ -1,6 +1,3 @@
-import { promises as fs } from 'fs';
-import path from 'path';
-
 const SUPABASE_TIMEOUT_MS = 5500;
 const RESEND_TIMEOUT_MS = 2500;
 
@@ -24,6 +21,9 @@ function getResendApiKey(): string {
 
 async function saveLocally(record: Record<string, any>): Promise<boolean> {
   try {
+    const fs = await import('node:fs/promises');
+    const path = await import('node:path');
+    if (typeof process === 'undefined' || typeof process.cwd !== 'function') return false;
     const dbDir = path.join(process.cwd(), 'db');
     const filePath = path.join(dbDir, 'submissions.json');
     await fs.mkdir(dbDir, { recursive: true });
@@ -122,6 +122,10 @@ export async function insertSubmission(payload: SubmissionPayload) {
 
   const p1 = getPrimarySupabaseConfig();
   const p2 = getSecondarySupabaseConfig();
+
+  if (!p1.key && !p2.key) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY not configured in runtime environment');
+  }
 
   if (payload.form_type === 'waitlist') {
     const primaryUrl = `${p1.url}/rest/v1/waitlist`;
@@ -422,4 +426,15 @@ export async function sendEmail({ to, subject, body, html }: EmailOptions): Prom
   } finally {
     clearTimeout(timer);
   }
+}
+
+export function getSafeDbErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error || '');
+  if (raw.includes('not configured') || raw.includes('SUPABASE_SERVICE_ROLE_KEY')) {
+    return 'Database service keys (SUPABASE_SERVICE_ROLE_KEY) are not configured on the server yet.';
+  }
+  if (raw.includes('timeout')) {
+    return 'Database request timed out. Please try again in a moment.';
+  }
+  return 'An unexpected error occurred. Please try again.';
 }

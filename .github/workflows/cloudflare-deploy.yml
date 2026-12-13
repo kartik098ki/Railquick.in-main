@@ -52,3 +52,45 @@ jobs:
           SECONDARY_SUPABASE_URL: ${{ secrets.SECONDARY_SUPABASE_URL }}
           SECONDARY_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SECONDARY_SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+
+      - name: Sync Runtime Secrets to Cloudflare Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RAILKIT_API_KEY: ${{ secrets.RAILKIT_API_KEY }}
+          IRCTC_DEV_API_KEY: ${{ secrets.IRCTC_DEV_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SECONDARY_SUPABASE_URL: ${{ secrets.SECONDARY_SUPABASE_URL }}
+          SECONDARY_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SECONDARY_SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const keys = [
+              "RAILKIT_API_KEY",
+              "IRCTC_DEV_API_KEY",
+              "NEXT_PUBLIC_SUPABASE_URL",
+              "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+              "SUPABASE_SERVICE_ROLE_KEY",
+              "SECONDARY_SUPABASE_URL",
+              "SECONDARY_SUPABASE_SERVICE_ROLE_KEY",
+              "RESEND_API_KEY"
+            ];
+            const payload = {};
+            for (const key of keys) {
+              const val = (process.env[key] || "").trim();
+              if (val) payload[key] = val;
+            }
+            if (Object.keys(payload).length === 0) {
+              console.log("No non-empty runtime secrets configured in GitHub Secrets.");
+              process.exit(0);
+            }
+            console.log("Syncing Worker secrets:", Object.keys(payload).join(", "));
+            fs.writeFileSync("/tmp/cf-worker-secrets.json", JSON.stringify(payload));
+          '
+          if [ -f /tmp/cf-worker-secrets.json ]; then
+            npx --yes wrangler@latest secret bulk /tmp/cf-worker-secrets.json
+            rm -f /tmp/cf-worker-secrets.json
+          fi

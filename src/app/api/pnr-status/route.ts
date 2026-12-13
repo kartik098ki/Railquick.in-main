@@ -13,18 +13,9 @@ import {
   getUpstreamPathTtlMs,
 } from "@/lib/railkitCacheAndLimiter";
 
-import { PRIMARY_RAILKIT_KEY } from "@/lib/railkitClient";
+import { ensureRailkitConfigured, getRailkitApiKey } from "@/lib/railkitClient";
 import { guardApiRequest } from "@/lib/apiSecurity";
 import { fetchRailkitLiveTrain, fetchRailkitPnr } from "@/lib/railkitService";
-
-const API_KEY =
-  process.env.RAILKIT_API_KEY || PRIMARY_RAILKIT_KEY;
-
-try {
-  configure(API_KEY);
-} catch (e) {
-  console.warn("RailKit configure warning:", e);
-}
 
 // Direct REST API fetcher as per enterprise documentation (with smart caching & deduplication)
 async function fetchDirectRailKit(path: string) {
@@ -37,10 +28,12 @@ async function fetchDirectRailKit(path: string) {
 
   return deduplicateRequest(cacheKey, async () => {
     try {
+      const apiKey = ensureRailkitConfigured();
+      if (!apiKey) return null;
       const res = await fetch(`https://api.railkit.in${cleanPath}`, {
         method: "GET",
         headers: {
-          "x-api-key": API_KEY,
+          "x-api-key": apiKey,
           accept: "application/json",
         },
         signal: AbortSignal.timeout(10000),

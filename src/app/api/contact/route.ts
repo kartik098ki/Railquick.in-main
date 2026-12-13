@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   buildRailQuickEmailHtml,
   escapeHtml,
+  getSafeDbErrorMessage,
   insertSubmission,
   sanitizeHeaderInput,
   sendEmail,
@@ -167,7 +168,7 @@ https://railquick.in`;
   } catch (error) {
     console.error('Contact API error:', error);
     return NextResponse.json(
-      { success: false, message: 'An unexpected error occurred. Please try again.' },
+      { success: false, message: getSafeDbErrorMessage(error) },
       { status: 500 }
     );
   }

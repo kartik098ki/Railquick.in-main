@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildRailQuickEmailHtml, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
+import { buildRailQuickEmailHtml, getSafeDbErrorMessage, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
 import { guardApiRequest } from '@/lib/apiSecurity';
 import { parseEmailOrIndianPhone } from '@/lib/contactInput';
 
@@ -125,7 +125,7 @@ https://railquick.in`;
   } catch (error) {
     console.error('Waitlist API error:', error);
     return NextResponse.json(
-      { success: false, message: 'An unexpected error occurred. Please try again.' },
+      { success: false, message: getSafeDbErrorMessage(error) },
       { status: 500 }
     );
   }

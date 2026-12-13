@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildRailQuickEmailHtml, escapeHtml, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
+import { buildRailQuickEmailHtml, escapeHtml, getSafeDbErrorMessage, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
 import { guardApiRequest } from '@/lib/apiSecurity';
 
 export async function POST(request: NextRequest) {
@@ -152,7 +152,7 @@ https://railquick.in`;
   } catch (error) {
     console.error('Vendor API error:', error);
     return NextResponse.json(
-      { success: false, message: 'An unexpected error occurred. Please try again.' },
+      { success: false, message: getSafeDbErrorMessage(error) },
       { status: 500 }
     );
   }

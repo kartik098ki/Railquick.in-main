@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
 import {
   buildRailQuickEmailHtml,
   escapeHtml,
@@ -14,6 +12,9 @@ import { guardApiRequest } from "@/lib/apiSecurity";
 
 async function saveTrainAlertLocally(alertPayload: Record<string, any>) {
   try {
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    if (typeof process === "undefined" || typeof process.cwd !== "function") return;
     const dbDir = path.join(process.cwd(), "db");
     const filePath = path.join(dbDir, "submissions.json");
     await fs.mkdir(dbDir, { recursive: true });
@@ -94,6 +95,15 @@ export async function POST(request: Request) {
     await saveTrainAlertLocally(alertPayload);
     const p1 = getPrimarySupabaseConfig();
     const p2 = getSecondarySupabaseConfig();
+    if (!p1.key && !p2.key) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Database service keys (SUPABASE_SERVICE_ROLE_KEY) are not configured on the server yet.",
+        },
+        { status: 500 }
+      );
+    }
     let insertSuccess = false;
 
     // Try railquick_train_alerts table
