@@ -15,8 +15,8 @@ export default function HomeBlogSection() {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10"
         >
           <div>
@@ -43,8 +43,8 @@ export default function HomeBlogSection() {
               key={article.id}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.32, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
               className="group bg-white rounded-[24px] border border-slate-200/85 hover:border-emerald-300 shadow-[0_6px_22px_rgba(15,23,42,0.035)] hover:shadow-[0_16px_36px_rgba(22,163,74,0.1)] overflow-hidden flex flex-col justify-between transition-all"
             >
               <div>

@@ -128,8 +128,8 @@ export default function DownloadAppSection({
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-lg pb-10 text-left"
           >
             <h2 className="text-4xl lg:text-[42px] font-black text-[#0f172a] tracking-[-0.03em] leading-[1.08] mb-3">
@@ -170,8 +170,8 @@ export default function DownloadAppSection({
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="self-end shrink-0 pt-2"
           >
             <AppleIPhoneShowcase onClick={onOpenApp} />

@@ -107,8 +107,8 @@ export default function BetterTravelSection() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.26 }}
         >
           <h2 className="text-[30px] sm:text-5xl lg:text-[56px] font-black text-[#16a34a] tracking-[-0.035em] leading-[1.06] mb-4 px-2 sm:px-0">
             Better essentials for
@@ -128,8 +128,8 @@ export default function BetterTravelSection() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.28, delay: 0.04 }}
           className="hidden sm:grid max-w-3xl mx-auto bg-white rounded-full border border-emerald-100/90 shadow-[0_14px_40px_rgba(15,23,42,0.07)] px-8 py-5 grid-cols-3 divide-x divide-slate-100"
         >
           {PILL_STATS.map((item) => (
@@ -154,8 +154,8 @@ export default function BetterTravelSection() {
               key={item.value}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: idx * 0.07 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.24, delay: idx * 0.04 }}
               className={`w-[244px] bg-white rounded-2xl border border-emerald-100 shadow-[0_10px_26px_rgba(15,23,42,0.07)] px-4 py-3 flex items-center justify-between ${item.mobileClass}`}
             >
               <div className="text-left">

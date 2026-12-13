@@ -266,8 +266,8 @@ export default function TestimonialsGridSection() {
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="max-w-4xl mx-auto px-4 sm:px-6 text-center mb-6 sm:mb-9"
       >
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-emerald-200/90 shadow-2xs mb-4">

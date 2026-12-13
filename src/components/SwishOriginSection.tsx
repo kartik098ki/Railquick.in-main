@@ -104,8 +104,8 @@ export default function SwishOriginSection() {
         <motion.h2
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.25 }}
             className="text-[20px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.32] mb-5 max-w-2xl mx-auto"
           >
             RailQuick was built to make{" "}
@@ -118,8 +118,8 @@ export default function SwishOriginSection() {
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.25, delay: 0.04 }}
             className="text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.85] max-w-[650px] mx-auto"
           >
             From drinking water, snacks and chargers to urgent medicines, personal
@@ -150,8 +150,8 @@ export default function SwishOriginSection() {
           <motion.div
             initial={{ opacity: 0, scaleX: 0.5 }}
             whileInView={{ opacity: 1, scaleX: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.35, delay: 0.12 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.22, delay: 0.06 }}
             className="flex items-center justify-center gap-3 mt-7 mb-5"
           >
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-r from-transparent to-emerald-300" />
@@ -163,8 +163,8 @@ export default function SwishOriginSection() {
           <motion.blockquote
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4, delay: 0.16 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.25, delay: 0.08 }}
             className="relative inline-block max-w-2xl mx-auto px-2 sm:px-4"
           >
             <p className="font-serif italic text-[20px] sm:text-[28px] lg:text-[31px] font-bold text-[#09090b] leading-[1.3] tracking-[-0.015em]">
@@ -180,8 +180,8 @@ export default function SwishOriginSection() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.35, delay: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.22, delay: 0.1 }}
             className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-7"
           >
             {[

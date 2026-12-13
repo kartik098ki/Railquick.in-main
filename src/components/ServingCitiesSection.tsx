@@ -56,8 +56,8 @@ export default function ServingCitiesSection() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.4 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.25 }}
           className="text-center max-w-4xl mx-auto mb-8 sm:mb-11"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-emerald-200/90 text-[11px] font-black uppercase tracking-[0.16em] text-[#091a11] shadow-2xs mb-3">
@@ -92,8 +92,8 @@ export default function ServingCitiesSection() {
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.32, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: "some" }}
+                transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
                 className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[112px] sm:h-[138px] lg:h-[146px] pl-6 sm:pl-8 active:scale-[0.985]"
               >
                 <div className="relative z-10 text-left pr-2 shrink-0">
@@ -159,8 +159,8 @@ export default function ServingCitiesSection() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.32, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.22, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[112px] sm:h-[138px] lg:h-[146px] pl-6 sm:pl-8 active:scale-[0.985]"
             >
               <div className="relative z-10 text-left pr-3 min-w-0">

@@ -9,10 +9,17 @@ export const RAILQUICK_WHATSAPP_URL =
 export default function WhatsAppFloatingButton() {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const [visible, setVisible] = useState(!isHome);
+  const isCities = pathname === "/cities" || Boolean(pathname?.startsWith("/cities/"));
+  const isAllowedRoute = isHome || isCities;
+  const [visible, setVisible] = useState(isCities);
 
   useEffect(() => {
-    if (!isHome) {
+    if (!isAllowedRoute) {
+      setVisible(false);
+      return;
+    }
+
+    if (isCities) {
       setVisible(true);
       return;
     }
@@ -35,7 +42,11 @@ export default function WhatsAppFloatingButton() {
       window.removeEventListener("scroll", updateVisibility);
       window.removeEventListener("resize", updateVisibility);
     };
-  }, [isHome]);
+  }, [isAllowedRoute, isCities]);
+
+  if (!isAllowedRoute) {
+    return null;
+  }
 
   return (
     <a

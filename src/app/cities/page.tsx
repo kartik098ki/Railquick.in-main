@@ -335,8 +335,8 @@ export default function CitiesPage() {
                   onClick={() => setShowOpenAppModal(true)}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.08 }}
-                  transition={{ duration: 0.3, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={{ y: -3 }}
                   whileTap={{ scale: 0.98 }}
                   className="group rounded-[22px] bg-[#fafafa] hover:bg-white border border-slate-200/80 hover:border-emerald-300 p-3 sm:p-3.5 text-left shadow-[0_6px_20px_rgba(15,23,42,0.035)] hover:shadow-[0_16px_36px_rgba(15,23,42,0.08)] transition-colors duration-200 flex flex-col justify-between cursor-pointer"
@@ -405,8 +405,8 @@ export default function CitiesPage() {
                   onClick={() => setShowOpenAppModal(true)}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.08 }}
-                  transition={{ duration: 0.3, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={{ y: -3 }}
                   whileTap={{ scale: 0.985 }}
                   className="group bg-white rounded-[18px] sm:rounded-[26px] overflow-hidden border border-slate-200/85 hover:border-emerald-300 shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_40px_rgba(22,163,74,0.12)] transition-colors duration-200 text-left flex flex-row md:flex-col justify-between items-stretch cursor-pointer"
@@ -464,8 +464,8 @@ export default function CitiesPage() {
                     onClick={() => setComingSoonCity(city)}
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.08 }}
-                    transition={{ duration: 0.28, delay: idx * 0.04 }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{ duration: 0.22, delay: idx * 0.03 }}
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.985 }}
                     className="group bg-white rounded-[18px] border border-emerald-100/90 hover:border-emerald-300 shadow-[0_6px_22px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(22,163,74,0.12)] transition-colors overflow-hidden flex items-center justify-between h-[108px] sm:h-[118px] pl-5 text-left cursor-pointer"

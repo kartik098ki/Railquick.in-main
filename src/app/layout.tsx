@@ -3,6 +3,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import WhatsAppFloatingButton from "@/components/WhatsAppFloatingButton";
 import SecurityShield from "@/components/SecurityShield";
+import MotionProvider from "@/components/MotionProvider";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -328,13 +329,20 @@ export default function RootLayout({
           media="(min-width: 768px)"
           fetchPriority="high"
         />
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-mobile-poster.jpg"
+          media="(max-width: 767px)"
+          fetchPriority="high"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
       <body className="font-sans antialiased text-slate-900 bg-white">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <WhatsAppFloatingButton />
         <SecurityShield />
         <Toaster />

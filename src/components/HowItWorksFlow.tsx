@@ -470,8 +470,8 @@ function StepBlock({ step, index }: { step: (typeof STEPS)[number]; index: numbe
     <motion.div
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.35, delay: index * 0.05 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.24, delay: index * 0.03 }}
       className="flex flex-col items-center text-center pt-2 pb-2"
     >
       <PhoneStepMockup stepIndex={index} />
@@ -560,8 +560,8 @@ export default function HowItWorksFlow() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.4 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.25 }}
           className="text-center max-w-3xl mx-auto mb-9 sm:mb-12"
         >
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-emerald-200/90 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-3">

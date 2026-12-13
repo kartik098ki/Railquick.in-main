@@ -117,8 +117,8 @@ export default function IndianRailwaysServicesSection({
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.25 }}
             className="text-center max-w-2xl mx-auto mb-6 sm:mb-14 pt-2 sm:pt-4 pl-10 pr-2 sm:px-0"
           >
           <p className="text-[10.5px] sm:text-xs font-black uppercase tracking-[0.24em] text-[#15803d] leading-none mb-2.5">
@@ -142,10 +142,10 @@ export default function IndianRailwaysServicesSection({
               onClick={onOpenApp}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
+              viewport={{ once: true, amount: "some" }}
               whileHover={{ y: -5 }}
               whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.35, delay: i * 0.06, ease: "easeOut" }}
+              transition={{ duration: 0.24, delay: i * 0.04, ease: "easeOut" }}
               className="group relative bg-white rounded-[24px] pt-5 px-5 pb-4 min-h-[276px] lg:min-h-[296px] text-left border border-emerald-100/90 shadow-[0_12px_34px_rgba(15,23,42,0.06)] hover:shadow-[0_22px_46px_rgba(22,163,74,0.14)] hover:border-emerald-300 transition-colors duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
             >
               <div>
@@ -195,9 +195,9 @@ export default function IndianRailwaysServicesSection({
               onClick={onOpenApp}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
+              viewport={{ once: true, amount: "some" }}
               whileTap={{ scale: 0.97 }}
-              transition={{ duration: 0.3, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
               className="group bg-white rounded-[20px] pt-3.5 px-3 pb-2.5 text-left border border-emerald-100/90 shadow-[0_8px_22px_rgba(15,23,42,0.055)] flex flex-col justify-between min-h-[196px] overflow-hidden"
             >
               <div>

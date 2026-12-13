@@ -36,8 +36,8 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.25 }}
             className="lg:col-span-6 text-left"
           >
             <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-[#16a34a] mb-2.5">
@@ -59,8 +59,8 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
                   key={item.title}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, delay: idx * 0.07 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.22, delay: idx * 0.04 }}
                   className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#f6fcf8] border border-emerald-100/90 hover:border-emerald-300 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200/70 text-[#16a34a] flex items-center justify-center shrink-0 shadow-2xs">
@@ -106,8 +106,8 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.25, delay: 0.04 }}
             className="lg:col-span-6 relative"
           >
             <div className="relative grid grid-cols-12 gap-3.5 items-stretch">

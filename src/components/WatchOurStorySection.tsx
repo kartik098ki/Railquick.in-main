@@ -250,7 +250,7 @@ export default function WatchOurStorySection() {
       ([entry]) => {
         setIsSectionInView(entry.isIntersecting);
       },
-      { threshold: 0.25 }
+      { threshold: 0.05, rootMargin: "220px 0px" }
     );
 
     if (sectionRef.current) {
@@ -330,8 +330,8 @@ export default function WatchOurStorySection() {
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.4 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.25 }}
         className="max-w-7xl mx-auto px-4 sm:px-6 mb-2 sm:mb-4 relative z-10 text-center"
       >
         <h2 className="text-[30px] sm:text-5xl lg:text-[54px] font-black tracking-[-0.035em] text-[#09090b] mb-2 leading-[1.06]">
@@ -350,8 +350,8 @@ export default function WatchOurStorySection() {
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.45, delay: 0.06 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.25, delay: 0.03 }}
         className="relative max-w-6xl mx-auto px-4"
       >
         {/* Left Arrow (Desktop) */}
