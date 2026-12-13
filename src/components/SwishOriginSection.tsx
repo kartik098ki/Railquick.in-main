@@ -101,27 +101,15 @@ export default function SwishOriginSection() {
         </div>
 
         {/* Clean Unboxed Editorial Manifesto */}
-        <motion.h2
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25 }}
-            className="text-[20px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.32] mb-5 max-w-2xl mx-auto"
-          >
+        <h2 className="text-[20px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.32] mb-5 max-w-2xl mx-auto">
             RailQuick was built to make{" "}
             <span className="font-serif italic font-bold text-[#15803d] underline decoration-emerald-300/80 decoration-[3px] underline-offset-[6px]">
               train journeys more convenient
             </span>{" "}
             by bringing everyday essentials right to passengers&rsquo; coaches.
-          </motion.h2>
+          </h2>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25, delay: 0.04 }}
-            className="text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.85] max-w-[650px] mx-auto"
-          >
+          <p className="text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.85] max-w-[650px] mx-auto">
             From drinking water, snacks and chargers to urgent medicines, personal
             hygiene and other travel necessities, passengers can get what they need
             without rushing through crowded platforms or stepping off their train
@@ -144,29 +132,17 @@ export default function SwishOriginSection() {
             </strong>{" "}
             &mdash; just a simpler, more convenient way to access essentials while
             travelling.
-          </motion.p>
+          </p>
 
           {/* Editorial Ornament Divider */}
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0.5 }}
-            whileInView={{ opacity: 1, scaleX: 1 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.22, delay: 0.06 }}
-            className="flex items-center justify-center gap-3 mt-7 mb-5"
-          >
+          <div className="flex items-center justify-center gap-3 mt-7 mb-5">
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-r from-transparent to-emerald-300" />
             <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-l from-transparent to-emerald-300" />
-          </motion.div>
+          </div>
 
           {/* Showcase Serif-Italic Signature Quote */}
-          <motion.blockquote
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25, delay: 0.08 }}
-            className="relative inline-block max-w-2xl mx-auto px-2 sm:px-4"
-          >
+          <blockquote className="relative inline-block max-w-2xl mx-auto px-2 sm:px-4">
             <p className="font-serif italic text-[20px] sm:text-[28px] lg:text-[31px] font-bold text-[#09090b] leading-[1.3] tracking-[-0.015em]">
               <span className="text-[#16a34a] text-[26px] sm:text-[34px] leading-none mr-1">&ldquo;</span>
               Your essentials,{" "}
@@ -175,15 +151,9 @@ export default function SwishOriginSection() {
               </span>
               <span className="text-[#16a34a] text-[26px] sm:text-[34px] leading-none ml-1">&rdquo;</span>
             </p>
-          </motion.blockquote>
+          </blockquote>
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.22, delay: 0.1 }}
-            className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-7"
-          >
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-7">
             {[
               "100% Printed MRP",
               "In Running Train",
@@ -197,7 +167,7 @@ export default function SwishOriginSection() {
                 <span>{pill}</span>
               </span>
             ))}
-          </motion.div>
+          </div>
       </div>
     </section>
   );

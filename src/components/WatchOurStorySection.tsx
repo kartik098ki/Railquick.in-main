@@ -327,13 +327,7 @@ export default function WatchOurStorySection() {
       className="pt-6 pb-6 sm:pt-9 sm:pb-8 bg-white relative overflow-hidden"
     >
       {/* Compact Section Spacing So Heading, Raised Active Card & Watch Next Stay Together */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.25 }}
-        className="max-w-7xl mx-auto px-4 sm:px-6 mb-2 sm:mb-4 relative z-10 text-center"
-      >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-2 sm:mb-4 relative z-10 text-center">
         <h2 className="text-[30px] sm:text-5xl lg:text-[54px] font-black tracking-[-0.035em] text-[#09090b] mb-2 leading-[1.06]">
           Watch Our{" "}
           <span className="text-[#16a34a] font-serif italic font-bold">
@@ -344,16 +338,10 @@ export default function WatchOurStorySection() {
           <strong className="font-extrabold text-slate-900">Real passenger deliveries</strong>, platform runner drops, and{" "}
           <strong className="font-extrabold text-slate-900">live station journeys</strong> across Indian Railways.
         </p>
-      </motion.div>
+      </div>
 
       {/* Reels Carousel */}
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.98 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.25, delay: 0.03 }}
-        className="relative max-w-6xl mx-auto px-4"
-      >
+      <div className="relative max-w-6xl mx-auto px-4">
         {/* Left Arrow (Desktop) */}
         <button
           type="button"
@@ -594,7 +582,7 @@ export default function WatchOurStorySection() {
             <span>Watch Next</span>
           </button>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

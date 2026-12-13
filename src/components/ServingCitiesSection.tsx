@@ -53,13 +53,7 @@ export default function ServingCitiesSection() {
   return (
     <section className="py-14 sm:py-20 bg-[#f3fbf6] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.25 }}
-          className="text-center max-w-4xl mx-auto mb-8 sm:mb-11"
-        >
+        <div className="text-center max-w-4xl mx-auto mb-8 sm:mb-11">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-emerald-200/90 text-[11px] font-black uppercase tracking-[0.16em] text-[#091a11] shadow-2xs mb-3">
             <svg
               aria-hidden="true"
@@ -83,17 +77,13 @@ export default function ServingCitiesSection() {
           <p className="mt-2.5 text-xs sm:text-[15px] text-slate-600 font-medium max-w-xl mx-auto">
             Verified station runners delivering at platform halts with direct coach-door handoffs.
           </p>
-        </motion.div>
+        </div>
 
         {/* 2x2 Clean Architectural Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5 max-w-4xl mx-auto">
-          {CITY_CARDS.map((city, idx) => {
+          {CITY_CARDS.map((city) => {
             const cardInner = (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
+              <div
                 className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[112px] sm:h-[138px] lg:h-[146px] pl-6 sm:pl-8 active:scale-[0.985]"
               >
                 <div className="relative z-10 text-left pr-2 shrink-0">
@@ -123,7 +113,7 @@ export default function ServingCitiesSection() {
                     className="h-[92%] w-auto object-contain object-right-bottom group-hover:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
-              </motion.div>
+              </div>
             );
 
             const wrapperClass = "block group";
@@ -156,11 +146,7 @@ export default function ServingCitiesSection() {
             onClick={() => setShowRunningTrainModal(true)}
             className="w-full group text-left cursor-pointer block"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.22, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            <div
               className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[112px] sm:h-[138px] lg:h-[146px] pl-6 sm:pl-8 active:scale-[0.985]"
             >
               <div className="relative z-10 text-left pr-3 min-w-0">
@@ -186,7 +172,7 @@ export default function ServingCitiesSection() {
                   className="absolute inset-y-0 left-0 w-10 sm:w-14 bg-gradient-to-r from-white via-white/70 to-transparent pointer-events-none"
                 />
               </div>
-            </motion.div>
+            </div>
           </button>
         </div>
       </div>
@@ -221,8 +207,9 @@ export default function ServingCitiesSection() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-white">
-                <span className="px-3 py-1 rounded-full bg-[#16a34a] text-white text-[10.5px] font-black uppercase tracking-wider shadow-sm">
-                  Running Trains · Coming Soon
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16a34a] text-white text-[10.5px] font-black uppercase tracking-wider shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-pulse" />
+                  Inside Running Trains · Pilot Next
                 </span>
               </div>
             </div>
@@ -231,17 +218,42 @@ export default function ServingCitiesSection() {
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mb-2">
                 Delivering Right Inside Running Trains
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed mb-5">
-                Beyond station halts, RailQuick&rsquo;s upcoming onboard model brings compact supply dispatches directly down coach aisles while your train is in motion &mdash; sealed drinking water, OTC care, chargers &amp; light bites at printed MRP without leaving your seat.
+              <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed mb-4">
+                Beyond station halts, RailQuick&rsquo;s upcoming onboard model brings compact supply dispatches directly down moving coach aisles &mdash; straight to your berth while your express train is in motion.
               </p>
 
-              <button
-                type="button"
-                onClick={() => setShowRunningTrainModal(false)}
-                className="w-full h-11 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm transition-colors cursor-pointer"
-              >
-                Close
-              </button>
+              <div className="grid grid-cols-3 gap-2 mb-5">
+                <div className="rounded-xl bg-[#f4fbf7] border border-emerald-100 p-2.5 text-center">
+                  <p className="text-[11px] font-black text-[#15803d]">Chilled Water</p>
+                  <p className="text-[10px] text-slate-500 font-semibold mt-0.5">Bisleri &amp; ORS</p>
+                </div>
+                <div className="rounded-xl bg-[#f4fbf7] border border-emerald-100 p-2.5 text-center">
+                  <p className="text-[11px] font-black text-[#15803d]">OTC Care</p>
+                  <p className="text-[10px] text-slate-500 font-semibold mt-0.5">Wipes &amp; Meds</p>
+                </div>
+                <div className="rounded-xl bg-[#f4fbf7] border border-emerald-100 p-2.5 text-center">
+                  <p className="text-[11px] font-black text-[#15803d]">Coach Berth</p>
+                  <p className="text-[10px] text-slate-500 font-semibold mt-0.5">Zero Stop Rush</p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <Link
+                  href="/cities"
+                  onClick={() => setShowRunningTrainModal(false)}
+                  className="flex-1 h-11 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Train className="w-4 h-4" />
+                  <span>Explore ANVT Delhi Service</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowRunningTrainModal(false)}
+                  className="h-11 px-6 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </motion.div>
         </div>

@@ -29,13 +29,7 @@ export default function WhyThisMomentSection() {
     <section className="pt-8 pb-12 sm:pt-12 sm:pb-16 bg-white relative overflow-hidden">
       <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Clean Editorial Header — WHY CHOOSE US first, then 23M+ passengers */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.25 }}
-          className="text-center max-w-2xl mx-auto mb-7 sm:mb-10"
-        >
+        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
           <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.24em] text-[#15803d] leading-none mb-2.5">
             WHY CHOOSE US
           </p>
@@ -55,17 +49,13 @@ export default function WhyThisMomentSection() {
             — RailQuick brings them right to your seat at{" "}
             <strong className="font-black text-[#15803d]">100% MRP</strong>.
           </p>
-        </motion.div>
+        </div>
 
         {/* Always 1 Horizontal Row (grid-cols-3) on BOTH Mobile & Desktop */}
         <div className="grid grid-cols-3 gap-2 sm:gap-5 items-stretch">
-          {REASONS.map((item, i) => (
-            <motion.div
+          {REASONS.map((item) => (
+            <div
               key={item.boldPart}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.24, delay: i * 0.04 }}
               className="group bg-gradient-to-b from-[#f4fbf6] via-[#fbfefc] to-white rounded-[20px] sm:rounded-[28px] border border-emerald-200/75 px-2 py-3.5 sm:p-6 shadow-[0_8px_24px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_38px_rgba(22,163,74,0.13)] hover:border-emerald-300 transition-all flex flex-col items-center justify-between text-center"
             >
               <div className="h-[60px] sm:h-[112px] flex items-center justify-center mb-2 sm:mb-4">
@@ -84,7 +74,7 @@ export default function WhyThisMomentSection() {
                   {item.shortLine}
                 </p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

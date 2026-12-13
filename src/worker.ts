@@ -329,18 +329,27 @@ export default {
         }
       }
 
-      // 3. Fallback to custom 404
-      const notFoundRequest = new Request(new URL("/404.html", request.url).toString(), request);
-      const notFoundResponse = await env.ASSETS.fetch(notFoundRequest);
-      if (notFoundResponse.status !== 404) {
-        return withEdgeBoostHeaders(
-          new Response(notFoundResponse.body, {
-            status: 404,
-            statusText: "Not Found",
-            headers: notFoundResponse.headers,
-          }),
-          pathname
-        );
+      // 3. Fallback to custom branded 404 page (resolve clean /404 -> /_not-found without returning an empty 308 redirect)
+      for (const fallbackPath of ["/404", "/_not-found", "/404.html", "/_not-found.html"]) {
+        const nfUrl = new URL(fallbackPath, request.url);
+        let nfRes = await env.ASSETS.fetch(new Request(nfUrl.toString(), { method: "GET" }));
+        if (nfRes.status >= 300 && nfRes.status < 400) {
+          const loc = nfRes.headers.get("location");
+          if (loc) {
+            const resolvedUrl = new URL(loc, request.url);
+            nfRes = await env.ASSETS.fetch(new Request(resolvedUrl.toString(), { method: "GET" }));
+          }
+        }
+        if (nfRes.status === 200) {
+          return withEdgeBoostHeaders(
+            new Response(nfRes.body, {
+              status: 404,
+              statusText: "Not Found",
+              headers: nfRes.headers,
+            }),
+            pathname
+          );
+        }
       }
 
       return withEdgeBoostHeaders(assetResponse, pathname);

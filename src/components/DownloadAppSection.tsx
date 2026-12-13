@@ -125,13 +125,7 @@ export default function DownloadAppSection({
       <div className="hidden md:block max-w-5xl mx-auto px-6">
         <div className="p-[6px] rounded-[36px] bg-gradient-to-br from-emerald-100/75 via-white to-emerald-100/65 shadow-[0_22px_58px_-14px_rgba(22,163,74,0.14),0_8px_24px_rgba(15,23,42,0.04)] border border-emerald-200/70">
           <div className="rounded-[30px] bg-gradient-to-br from-[#f3fbf6] via-[#f9fdfb] to-[#edf8f1] border border-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] px-10 lg:px-14 pt-10 pb-0 overflow-hidden flex items-center justify-between gap-10">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-lg pb-10 text-left"
-          >
+          <div className="max-w-lg pb-10 text-left">
             <h2 className="text-4xl lg:text-[42px] font-black text-[#0f172a] tracking-[-0.03em] leading-[1.08] mb-3">
               Download the app now!
             </h2>
@@ -165,17 +159,11 @@ export default function DownloadAppSection({
                 className="shrink-0"
               />
             </form>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="self-end shrink-0 pt-2"
-          >
+          <div className="self-end shrink-0 pt-2">
             <AppleIPhoneShowcase onClick={onOpenApp} />
-          </motion.div>
+          </div>
           </div>
         </div>
       </div>

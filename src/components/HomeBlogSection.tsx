@@ -12,13 +12,7 @@ export default function HomeBlogSection() {
   return (
     <section className="py-12 sm:py-16 bg-[#f8fbf9] border-t border-emerald-100/70">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10"
-        >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <h2 className="text-[26px] sm:text-4xl font-black text-[#09090b] tracking-[-0.03em] leading-tight">
               Stories from{" "}
@@ -35,16 +29,12 @@ export default function HomeBlogSection() {
             <span>Explore All Guides</span>
             <ArrowRight className="w-4 h-4 text-[#16a34a] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
           </Link>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {spotlight.map((article, idx) => (
-            <motion.article
+          {spotlight.map((article) => (
+            <article
               key={article.id}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
               className="group bg-white rounded-[24px] border border-slate-200/85 hover:border-emerald-300 shadow-[0_6px_22px_rgba(15,23,42,0.035)] hover:shadow-[0_16px_36px_rgba(22,163,74,0.1)] overflow-hidden flex flex-col justify-between transition-all"
             >
               <div>
@@ -55,7 +45,6 @@ export default function HomeBlogSection() {
                   <img
                     src={article.image}
                     alt={article.imageAlt || article.title}
-                    loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-300"
                   />
@@ -97,7 +86,7 @@ export default function HomeBlogSection() {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>

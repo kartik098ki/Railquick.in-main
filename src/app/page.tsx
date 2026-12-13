@@ -38,10 +38,10 @@ const HERO_ORDER_ITEMS = [
 ];
 
 const stats = [
-  { value: "Express", numericValue: 0, suffix: "", displayText: "Fast Delivery", label: "Platform to Coach Berth", hasRunnerCartoon: true },
+  { value: "Express", numericValue: 0, suffix: "", displayText: "Fast Delivery", label: "Platform, Coach & Running Trains", hasRunnerCartoon: true },
   { value: "600+", numericValue: 600, suffix: "+", displayText: "", label: "Orders in 5 Days", hasRunnerCartoon: false },
   { value: "25K+", numericValue: 25, suffix: "K+", displayText: "", label: "Customers Waitlist", hasRunnerCartoon: false },
-  { value: "10000+", numericValue: 10000, suffix: "+", displayText: "", label: "Interactions", hasRunnerCartoon: false },
+  { value: "1.2L+", numericValue: 120000, suffix: "+", displayText: "1.2L+", label: "Checked PNR, Availability & Train", hasRunnerCartoon: false },
 ];
 
 const faqs = [
@@ -186,7 +186,7 @@ export default function HomePage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email: payloadContact, city: "Delhi" }),
+        body: JSON.stringify({ email: payloadContact }),
       });
       const data = await response.json().catch(() => ({}));
 
@@ -371,13 +371,7 @@ export default function HomePage() {
         className="pt-11 pb-8 sm:pt-14 sm:pb-12 bg-white rounded-t-[28px] sm:rounded-t-[44px] -mt-4 relative z-20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25 }}
-            className="text-center mb-8 sm:mb-11"
-          >
+          <div className="text-center mb-8 sm:mb-11">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10.5px] sm:text-xs font-black text-[#15803d] uppercase tracking-[0.2em] mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
               <span>By the numbers</span>
@@ -388,16 +382,12 @@ export default function HomePage() {
                 every day
               </span>
             </h2>
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {stats.map((stat, index) => (
-              <motion.div
+              <div
                 key={index}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.24, delay: index * 0.04 }}
                 className="group bg-[#f8fcfa] border border-emerald-100 rounded-3xl p-5 sm:p-7 text-center hover:bg-[#16a34a] hover:border-[#16a34a] transition-all duration-300 hover:shadow-xl hover:shadow-emerald-600/15 hover:-translate-y-1 flex flex-col items-center justify-center min-h-[145px] sm:min-h-[175px]"
               >
                 {stat.hasRunnerCartoon ? (
@@ -428,7 +418,7 @@ export default function HomePage() {
                     </div>
                   </>
                 )}
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -460,13 +450,7 @@ export default function HomePage() {
           className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"
         />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25 }}
-            className="text-center mb-8 sm:mb-10"
-          >
+          <div className="text-center mb-8 sm:mb-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200/90 text-[10.5px] font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
               <span>FAQ &amp; Help</span>
@@ -477,18 +461,14 @@ export default function HomePage() {
                 Questions
               </span>
             </h2>
-          </motion.div>
+          </div>
 
           <div className="space-y-3 sm:space-y-3.5">
             {faqs.map((faq, index) => {
               const isOpen = activeFaq === index;
               return (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{ duration: 0.22, delay: index * 0.03 }}
                   className={`rounded-2xl overflow-hidden bg-white transition-all duration-200 border ${
                     isOpen
                       ? "border-[#16a34a]/50 shadow-[0_10px_28px_rgba(22,163,74,0.08)]"
@@ -520,7 +500,7 @@ export default function HomePage() {
                       {faq.answer}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -544,7 +524,7 @@ export default function HomePage() {
         onClose={() => setShowSuccessOverlay(false)}
         title="You're On Board!"
         badge="Confirmed"
-        message="We'll notify you as soon as RailQuick launches at your station."
+        message="We'll notify you as soon as RailQuick launches!"
         actionLabel="Got It"
       />
     </div>

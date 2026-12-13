@@ -263,13 +263,7 @@ function InteractiveReviewRow({
 export default function TestimonialsGridSection() {
   return (
     <section className="pt-9 pb-9 sm:pt-12 sm:pb-12 bg-[#f3fbf6] rounded-t-[28px] sm:rounded-t-[44px] overflow-hidden relative">
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-4xl mx-auto px-4 sm:px-6 text-center mb-6 sm:mb-9"
-      >
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center mb-6 sm:mb-9">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-emerald-200/90 shadow-2xs mb-4">
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#16a34a] text-white text-[11px] font-black">
             4.9 <Star className="w-3 h-3 fill-white" />
@@ -289,7 +283,7 @@ export default function TestimonialsGridSection() {
           Swipe or drag left/right anytime &mdash; real passenger stories across{" "}
           <strong className="font-black text-slate-900">Anand Vihar Terminal</strong> &amp; connected routes
         </p>
-      </motion.div>
+      </div>
 
       <div className="relative overflow-hidden">
         <div

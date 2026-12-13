@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle2,
@@ -120,13 +119,7 @@ export default function AppShowcaseSection({ onOpenApp }: AppShowcaseSectionProp
           <div className="lg:col-span-5 flex items-center justify-center relative py-4">
             <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-emerald-400/14 blur-3xl pointer-events-none" />
 
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45 }}
-              className="relative"
-            >
+            <div className="relative">
               {/* Floating Top-Left Coach Badge */}
               <div className="hidden sm:flex items-center gap-2 bg-white rounded-2xl px-3.5 py-2.5 shadow-[0_14px_34px_rgba(15,23,42,0.12)] border border-emerald-100 absolute -left-14 top-14 z-20">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] animate-pulse" />
@@ -172,7 +165,7 @@ export default function AppShowcaseSection({ onOpenApp }: AppShowcaseSectionProp
                   <p className="text-[10px] text-emerald-100 font-medium">100% Printed MRP</p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

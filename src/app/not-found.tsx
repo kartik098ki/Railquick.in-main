@@ -1,12 +1,19 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import OpenAppModal from "@/components/OpenAppModal";
 import OpenAppPillButton from "@/components/OpenAppPillButton";
 import { Train, Home, Search, Headphones, MapPin } from "lucide-react";
 
 export default function NotFound() {
+  const [showOpenAppModal, setShowOpenAppModal] = useState(false);
+
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between">
+      <OpenAppModal isOpen={showOpenAppModal} onClose={() => setShowOpenAppModal(false)} />
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center pt-32 pb-16 sm:pt-40 sm:pb-24 px-4 sm:px-6">
@@ -25,7 +32,7 @@ export default function NotFound() {
           </h2>
 
           <p className="text-slate-500 text-sm sm:text-base leading-relaxed mb-8 max-w-lg mx-auto font-medium">
-            The page you tried to open doesn&apos;t exist on RailQuick. Jump back to live train tracking, explore station coverage, or reach out to our team.
+            The page you tried to open doesn&apos;t exist on RailQuick. Open the app for seat delivery, track your live train or PNR, or message our team directly.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto mb-9 text-left">
@@ -64,7 +71,7 @@ export default function NotFound() {
               </div>
               <div>
                 <div className="text-sm font-black text-slate-900">Cities &amp; Stations</div>
-                <div className="text-xs text-slate-500">Delhi Stations &amp; Test Phases</div>
+                <div className="text-xs text-slate-500">Delhi ANVT &amp; Test Corridors</div>
               </div>
             </Link>
 
@@ -83,11 +90,12 @@ export default function NotFound() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link href="/">
-              <OpenAppPillButton icon="arrow" label="Back to Home" size="md" surface="light" />
-            </Link>
-            <Link href="/contact">
-              <OpenAppPillButton icon="send" label="Contact Us" size="md" surface="light" />
+            <OpenAppPillButton onClick={() => setShowOpenAppModal(true)} size="md" surface="light" />
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center h-[52px] sm:h-[56px] px-6 rounded-[18px] bg-white hover:bg-emerald-50 text-slate-900 font-extrabold text-sm border border-slate-200 border-b-[4px] border-b-slate-300 active:translate-y-0.5 transition-all"
+            >
+              Contact Us
             </Link>
           </div>
         </div>

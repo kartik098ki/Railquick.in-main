@@ -135,14 +135,29 @@ https://railquick.in`;
         `,
       });
 
+      await Promise.allSettled([
+        sendEmail({
+          to: trimmedEmail,
+          subject: "Welcome to RailQuick's Vendor Network | Application Received",
+          body: emailBody,
+          html: htmlBody,
+        }),
+        sendEmail({
+          to: 'contact@railquick.in',
+          subject: `[RailQuick Vendor] ${safeStore} (${safePartnerId})`,
+          body: `New Vendor Application on RailQuick\n\nApplication ID: ${safePartnerId}\nStore: ${safeStore}\nOwner: ${safeName}\nPhone: ${safePhone}\nEmail: ${trimmedEmail}\nCity: ${city || location_details || 'N/A'}\nCategories: ${categories || 'N/A'}`,
+        }),
+      ]);
+    } else {
+      const safeName = sanitizeHeaderInput(contactName, 120);
+      const safeStore = sanitizeHeaderInput(shop_name || 'Partner Store', 150);
+      const safePartnerId = sanitizeHeaderInput(generatedPartnerId, 64);
+      const safePhone = sanitizeHeaderInput(contactPhone, 30);
       await sendEmail({
-        to: trimmedEmail,
-        subject: "Welcome to RailQuick's Vendor Network | Application Received",
-        body: emailBody,
-        html: htmlBody,
-      }).catch((err) => {
-        console.error('Failed to send vendor email via Resend:', err);
-      });
+        to: 'contact@railquick.in',
+        subject: `[RailQuick Vendor] ${safeStore} (${safePartnerId})`,
+        body: `New Vendor Application on RailQuick\n\nApplication ID: ${safePartnerId}\nStore: ${safeStore}\nOwner: ${safeName}\nPhone: ${safePhone}\nCity: ${city || location_details || 'N/A'}\nCategories: ${categories || 'N/A'}`,
+      }).catch(() => {});
     }
 
     return NextResponse.json({

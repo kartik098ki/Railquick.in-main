@@ -465,19 +465,38 @@ function PhoneStepMockup({ stepIndex }: { stepIndex: number }) {
   );
 }
 
-function StepBlock({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
+function StepBlock({
+  step,
+  index,
+  isActive = false,
+  onSelect,
+}: {
+  step: (typeof STEPS)[number];
+  index: number;
+  isActive?: boolean;
+  onSelect?: () => void;
+}) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.24, delay: index * 0.03 }}
-      className="flex flex-col items-center text-center pt-2 pb-2"
+    <div
+      onClick={onSelect}
+      className={`flex flex-col items-center text-center pt-2 pb-2 transition-transform duration-300 ${
+        isActive ? "md:-translate-y-1.5" : ""
+      } ${onSelect ? "cursor-pointer" : ""}`}
     >
-      <PhoneStepMockup stepIndex={index} />
+      <div
+        className={`rounded-[44px] transition-all duration-300 ${
+          isActive ? "md:ring-2 md:ring-[#16a34a]/50 md:ring-offset-4 md:ring-offset-[#f4fbf7]" : ""
+        }`}
+      >
+        <PhoneStepMockup stepIndex={index} />
+      </div>
 
       <div className="mt-5 flex flex-col items-center">
-        <span className="inline-flex items-center px-3.5 py-1 rounded-md bg-[#16a34a] text-white text-[11px] font-black uppercase tracking-wider shadow-xs mb-2.5">
+        <span
+          className={`inline-flex items-center px-3.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider shadow-xs mb-2.5 transition-colors duration-300 ${
+            isActive ? "bg-[#091a11] text-[#4ade80]" : "bg-[#16a34a] text-white"
+          }`}
+        >
           {step.pill}
         </span>
 
@@ -505,12 +524,13 @@ function StepBlock({ step, index }: { step: (typeof STEPS)[number]; index: numbe
           )}
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export default function HowItWorksFlow() {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isInView, setIsInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const isPausedRef = useRef(false);
@@ -532,6 +552,40 @@ export default function HowItWorksFlow() {
       el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
     }
   };
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isInView) return;
+    const timer = setInterval(() => {
+      if (isPausedRef.current) return;
+      setActiveSlide((prev) => {
+        const next = (prev + 1) % STEPS.length;
+        if (carouselRef.current) {
+          isProgrammaticRef.current = true;
+          if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
+          programmaticTimerRef.current = setTimeout(() => {
+            isProgrammaticRef.current = false;
+          }, 550);
+          carouselRef.current.scrollTo({
+            left: next * carouselRef.current.clientWidth,
+            behavior: "smooth",
+          });
+        }
+        return next;
+      });
+    }, 2600);
+    return () => clearInterval(timer);
+  }, [isInView]);
 
   const pauseAutoplayTemporarily = () => {
     isPausedRef.current = true;
@@ -557,13 +611,7 @@ export default function HowItWorksFlow() {
       className="pt-14 pb-16 sm:pt-20 sm:pb-24 rounded-t-[32px] sm:rounded-t-[48px] bg-gradient-to-b from-[#e8f8ee] via-[#f6fcf8] to-white relative overflow-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.25 }}
-          className="text-center max-w-3xl mx-auto mb-9 sm:mb-12"
-        >
+        <div className="text-center max-w-3xl mx-auto mb-9 sm:mb-12">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-emerald-200/90 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-3">
             <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
             How RailQuick Works
@@ -577,12 +625,21 @@ export default function HowItWorksFlow() {
           <p className="mt-2.5 text-xs sm:text-[15.5px] text-slate-600 font-medium max-w-md mx-auto leading-snug">
             Pick what you need, confirm your <strong className="font-extrabold text-slate-900">train &amp; seat</strong>, and get it delivered during the stop.
           </p>
-        </motion.div>
+        </div>
 
         {/* Desktop 3-Column Real Titanium iPhone Display */}
         <div className="hidden md:grid grid-cols-3 gap-8 lg:gap-10 items-start">
           {STEPS.map((step, idx) => (
-            <StepBlock key={step.number} step={step} index={idx} />
+            <StepBlock
+              key={step.number}
+              step={step}
+              index={idx}
+              isActive={idx === activeSlide}
+              onSelect={() => {
+                pauseAutoplayTemporarily();
+                goToSlide(idx);
+              }}
+            />
           ))}
         </div>
 

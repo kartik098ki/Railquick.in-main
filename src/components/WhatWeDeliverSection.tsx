@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import {
   Clock,
   Package,
@@ -84,13 +83,9 @@ export default function WhatWeDeliverSection() {
 
         {/* Clean Box Type Grid Matching Starting Design */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {products.map((item, index) => (
-            <motion.div
+          {products.map((item) => (
+            <div
               key={item.title}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
               className={`p-6 sm:p-7 rounded-2xl sm:rounded-3xl border transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${
                 item.bg
               } ${item.wide ? "sm:col-span-2 lg:col-span-3" : ""}`}
@@ -110,7 +105,7 @@ export default function WhatWeDeliverSection() {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

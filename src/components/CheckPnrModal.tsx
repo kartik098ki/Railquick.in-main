@@ -600,11 +600,11 @@ export default function CheckPnrModal({
                   </form>
                 )}
 
-                {/* Live Trust Micro-Copy: 80K+ Users Checked */}
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-500 text-center">
+                {/* Live Trust Micro-Copy: 1,20,000+ Users Checked */}
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[10.5px] sm:text-[11px] font-semibold text-slate-500 text-center whitespace-nowrap">
                   <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500 shrink-0" />
-                  <span>
-                    <strong className="font-extrabold text-slate-800">80,000+ users</strong> checked live train &amp; delivery availability
+                  <span className="whitespace-nowrap">
+                    <strong className="font-extrabold text-slate-800">1,20,000+ users</strong> checked PNR, delivery &amp; live train
                   </span>
                 </div>
               </div>

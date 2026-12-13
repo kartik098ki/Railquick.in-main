@@ -174,20 +174,28 @@ function PnrResultContent() {
       (stations.length > 0 ? stations[stations.length - 1] : undefined);
     const boardingStop = findStation(boardingCode, boardingName);
 
-    const seatSummary =
-      journeyData.passenger.coach && journeyData.passenger.seat
-        ? ` (Coach ${journeyData.passenger.coach}, Seat ${journeyData.passenger.seat})`
-        : "";
+    const seatDetails = [
+      journeyData.passenger.coach ? `Coach ${journeyData.passenger.coach}` : "",
+      journeyData.passenger.seat ? `Seat ${journeyData.passenger.seat}` : "",
+      journeyData.passenger.berthType || journeyData.passenger.status || "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
     const lines = [
-      `I'm travelling on Train #${journeyData.train.number} (${journeyData.train.name}) from ${boardingName}${boardingCode ? ` (${boardingCode})` : ""} to ${destName}${destCode ? ` (${destCode})` : ""}${seatSummary}.`,
+      `🚆 *Train #${journeyData.train.number} · ${journeyData.train.name}*`,
+      `📍 *Route:* ${boardingName}${boardingCode ? ` (${boardingCode})` : ""} → ${destName}${destCode ? ` (${destCode})` : ""}`,
     ];
+
+    if (seatDetails) {
+      lines.push(`💺 *Seat:* ${seatDetails}`);
+    }
 
     if (journeyData.live) {
       const currentPf = currentStop?.platform;
       if (journeyData.live.journeyState === "completed") {
         lines.push(
-          `I have reached ${destName}${destCode ? ` (${destCode})` : ""}${currentPf ? ` at Platform ${currentPf}` : ""}.`
+          `📡 *Current Location:* Reached ${destName}${destCode ? ` (${destCode})` : ""}${currentPf ? ` · Platform ${currentPf}` : ""}`
         );
       } else {
         const currentDesc =
@@ -195,14 +203,14 @@ function PnrResultContent() {
           (journeyData.live.previousStation ? `Crossed ${journeyData.live.previousStation}` : "");
         if (currentDesc) {
           lines.push(
-            `Current location: ${currentDesc}${currentPf ? ` (Platform ${currentPf})` : ""}${
-              journeyData.live.statusText ? ` · ${journeyData.live.statusText}` : ""
-            }.`
+            `📡 *Current Location:* ${currentDesc}${currentPf ? ` · Platform ${currentPf}` : ""}${
+              journeyData.live.statusText ? ` (${journeyData.live.statusText})` : ""
+            }`
           );
         } else if (journeyData.live.journeyState === "upcoming") {
           const depTime = boardingStop?.actualDeparture || boardingStop?.scheduledDeparture;
           lines.push(
-            `Scheduled to depart ${boardingName} on ${journeyData.journey.date}${depTime ? ` at ${depTime}` : ""}.`
+            `📡 *Status:* Departs ${boardingName} on ${journeyData.journey.date}${depTime ? ` at ${depTime}` : ""}`
           );
         }
 
@@ -210,24 +218,26 @@ function PnrResultContent() {
           const nextEta = nextStop?.actualArrival || nextStop?.scheduledArrival;
           const nextPf = nextStop?.platform;
           lines.push(
-            `Next station: ${journeyData.live.nextStation}${
-              nextEta ? ` arriving around ${nextEta}` : ""
-            }${nextPf ? ` at Platform ${nextPf}` : ""}.`
+            `🚉 *Next Halt:* ${journeyData.live.nextStation}${nextEta ? ` · ${nextEta}` : ""}${
+              nextPf ? ` · Platform ${nextPf}` : ""
+            }`
           );
         }
       }
     } else {
-      lines.push(`Date of journey: ${journeyData.journey.date}.`);
+      lines.push(`📅 *Journey Date:* ${journeyData.journey.date}`);
     }
 
     const destEta = destStop?.actualArrival || destStop?.scheduledArrival;
     if (journeyData.live?.journeyState !== "completed") {
       lines.push(
         destEta
-          ? `Expected to reach ${destName}${destCode ? ` (${destCode})` : ""} by ${destEta}.`
-          : `Final destination: ${destName}${destCode ? ` (${destCode})` : ""}.`
+          ? `🏁 *Destination ETA:* ${destName}${destCode ? ` (${destCode})` : ""} at ${destEta}`
+          : `🏁 *Destination:* ${destName}${destCode ? ` (${destCode})` : ""}`
       );
     }
+
+    lines.push("", `Check PNR or order train essentials:`, `https://www.railquick.in`);
 
     const text = lines.join("\n");
     return {

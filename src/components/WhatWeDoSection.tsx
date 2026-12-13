@@ -33,13 +33,7 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left: Clear Explanation of What RailQuick Does */}
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25 }}
-            className="lg:col-span-6 text-left"
-          >
+          <div className="lg:col-span-6 text-left">
             <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-[#16a34a] mb-2.5">
               What We Do
             </p>
@@ -54,13 +48,9 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
             </p>
 
             <div className="space-y-4 mb-8">
-              {HIGHLIGHTS.map((item, idx) => (
-                <motion.div
+              {HIGHLIGHTS.map((item) => (
+                <div
                   key={item.title}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{ duration: 0.22, delay: idx * 0.04 }}
                   className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#f6fcf8] border border-emerald-100/90 hover:border-emerald-300 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200/70 text-[#16a34a] flex items-center justify-center shrink-0 shadow-2xs">
@@ -74,7 +64,7 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
                       {item.desc}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
 
@@ -100,16 +90,10 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
                 Check Live PNR
               </Link>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right: Real Photography Visual Composition Clearly Showing What We Do */}
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.25, delay: 0.04 }}
-            className="lg:col-span-6 relative"
-          >
+          <div className="lg:col-span-6 relative">
             <div className="relative grid grid-cols-12 gap-3.5 items-stretch">
               {/* Primary crisp photo */}
               <div className="col-span-12 relative rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_22px_54px_rgba(15,23,42,0.12)] aspect-[16/10] bg-slate-900">
@@ -161,7 +145,7 @@ export default function WhatWeDoSection({ onOpenApp }: WhatWeDoSectionProps) {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

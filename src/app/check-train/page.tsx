@@ -193,23 +193,31 @@ function CheckTrainContent() {
   const liveResultRef = useRef<HTMLDivElement>(null);
 
   const buildShareDetails = React.useCallback((journeyData: NormalizedJourneyData) => {
-    const shareUrl = `https://railquick.in/check-train?train=${encodeURIComponent(journeyData.train.number)}`;
-    const nextStop = journeyData.live?.stations?.find(
+    const shareUrl = `https://www.railquick.in/check-train?train=${encodeURIComponent(journeyData.train.number)}`;
+    const stations = journeyData.live?.stations || [];
+    const nextStop = stations.find(
       (s) =>
-        (journeyData.live?.nextStationCode && s.code === journeyData.live.nextStationCode) ||
-        (journeyData.live?.nextStation && s.name === journeyData.live.nextStation)
+        (journeyData.live?.nextStationCode && s.code?.toUpperCase() === journeyData.live.nextStationCode.toUpperCase()) ||
+        (journeyData.live?.nextStation && s.name?.toLowerCase() === journeyData.live.nextStation.toLowerCase())
     );
-    const currentStop = journeyData.live?.stations?.find(
+    const currentStop = stations.find(
       (s) =>
         s.state === "current" ||
-        (journeyData.live?.currentStationCode && s.code === journeyData.live.currentStationCode)
+        (journeyData.live?.currentStationCode && s.code?.toUpperCase() === journeyData.live.currentStationCode.toUpperCase())
     );
+    const destStop =
+      stations.find(
+        (s) => journeyData.journey.destinationCode && s.code?.toUpperCase() === journeyData.journey.destinationCode.toUpperCase()
+      ) || (stations.length > 0 ? stations[stations.length - 1] : undefined);
+
     const currentPf = currentStop?.platform;
     const nextPlatform = nextStop?.platform;
+    const nextEta = nextStop?.actualArrival || nextStop?.scheduledArrival;
+    const destEta = destStop?.actualArrival || destStop?.scheduledArrival;
 
     const lines = [
-      `Train #${journeyData.train.number} ${journeyData.train.name}`,
-      `${journeyData.journey.source} (${journeyData.journey.sourceCode}) ⇄ ${journeyData.journey.destination} (${journeyData.journey.destinationCode})`,
+      `🚆 *Train #${journeyData.train.number} · ${journeyData.train.name}*`,
+      `📍 *Route:* ${journeyData.journey.source} (${journeyData.journey.sourceCode}) → ${journeyData.journey.destination} (${journeyData.journey.destinationCode})`,
     ];
 
     if (journeyData.live) {
@@ -218,23 +226,29 @@ function CheckTrainContent() {
         (journeyData.live.previousStation ? `Departed ${journeyData.live.previousStation}` : "");
       if (currentDesc) {
         lines.push(
-          `Now: ${currentDesc}${currentPf ? ` · Platform ${currentPf}` : ""}${
+          `📡 *Current Location:* ${currentDesc}${currentPf ? ` · Platform ${currentPf}` : ""}${
             journeyData.live.statusText ? ` (${journeyData.live.statusText})` : ""
           }`
         );
       }
       if (journeyData.live.nextStation) {
         lines.push(
-          `Next: ${journeyData.live.nextStation}${
+          `🚉 *Next Halt:* ${journeyData.live.nextStation}${nextEta ? ` · ${nextEta}` : ""}${
             nextPlatform ? ` · Platform ${nextPlatform}` : ""
           }`
         );
       }
     }
 
-    lines.push("", `Track live on RailQuick:`);
+    lines.push(
+      destEta
+        ? `🏁 *Destination ETA:* ${journeyData.journey.destination} (${journeyData.journey.destinationCode}) at ${destEta}`
+        : `🏁 *Destination:* ${journeyData.journey.destination} (${journeyData.journey.destinationCode})`
+    );
+    lines.push("", `Check live train or order essentials:`, `https://www.railquick.in`);
+
     const text = lines.join("\n");
-    return { text, url: shareUrl, fullText: `${text}\n${shareUrl}` };
+    return { text, url: shareUrl, fullText: text };
   }, []);
 
   const handleOneClickShare = async () => {
@@ -620,14 +634,15 @@ function CheckTrainContent() {
       <div className="bg-white rounded-[26px] p-5 sm:p-6 border border-emerald-200/80 shadow-[0_12px_32px_rgba(15,23,42,0.05)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
+            <div className="flex flex-col items-start gap-2 mb-2.5">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-[#15803d] border border-emerald-200 text-[11px] font-black">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
                 Live Running Status
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600">
-                <span>
-                  <strong className="font-black text-slate-900">80,000+ users</strong> checked live train &amp; delivery availability
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/90 text-[10.5px] sm:text-xs font-semibold text-slate-600 whitespace-nowrap max-w-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] shrink-0" />
+                <span className="whitespace-nowrap">
+                  <strong className="font-black text-slate-900">1,20,000+ users</strong> checked PNR, availability &amp; live train
                 </span>
               </div>
             </div>

@@ -104,12 +104,7 @@ export default function BetterTravelSection() {
       </motion.div>
 
       <div className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 sm:pt-0 text-center relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.26 }}
-        >
+        <div>
           <h2 className="text-[30px] sm:text-5xl lg:text-[56px] font-black text-[#16a34a] tracking-[-0.035em] leading-[1.06] mb-4 px-2 sm:px-0">
             Better essentials for
             <br />
@@ -122,16 +117,10 @@ export default function BetterTravelSection() {
             <strong className="font-black text-slate-900">OTC medicines</strong>,{" "}
             <strong className="font-black text-slate-900">fast chargers &amp; earbuds</strong> right at your berth.
           </p>
-        </motion.div>
+        </div>
 
         {/* Desktop: Elevated Horizontal White Metrics Pill Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.28, delay: 0.04 }}
-          className="hidden sm:grid max-w-3xl mx-auto bg-white rounded-full border border-emerald-100/90 shadow-[0_14px_40px_rgba(15,23,42,0.07)] px-8 py-5 grid-cols-3 divide-x divide-slate-100"
-        >
+        <div className="hidden sm:grid max-w-3xl mx-auto bg-white rounded-full border border-emerald-100/90 shadow-[0_14px_40px_rgba(15,23,42,0.07)] px-8 py-5 grid-cols-3 divide-x divide-slate-100">
           {PILL_STATS.map((item) => (
             <div key={item.value} className="flex items-center justify-center gap-4 px-5">
               <div className="text-left">
@@ -145,17 +134,13 @@ export default function BetterTravelSection() {
               </div>
             </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Mobile: Sleek Stacked Proof Cards */}
         <div className="sm:hidden max-w-[285px] mx-auto pt-1 pb-2 flex flex-col items-center">
-          {PILL_STATS.map((item, idx) => (
-            <motion.div
+          {PILL_STATS.map((item) => (
+            <div
               key={item.value}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.24, delay: idx * 0.04 }}
               className={`w-[244px] bg-white rounded-2xl border border-emerald-100 shadow-[0_10px_26px_rgba(15,23,42,0.07)] px-4 py-3 flex items-center justify-between ${item.mobileClass}`}
             >
               <div className="text-left">
@@ -167,7 +152,7 @@ export default function BetterTravelSection() {
               <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-[#16a34a] flex items-center justify-center shrink-0">
                 <item.icon className="w-4 h-4" />
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { getRuntimeEnv } from '@/lib/runtimeEnv';
 
 const SUPABASE_TIMEOUT_MS = 5500;
-const RESEND_TIMEOUT_MS = 2500;
+const RESEND_TIMEOUT_MS = 6000;
 
 export function getPrimarySupabaseConfig() {
   return {
@@ -441,9 +441,12 @@ interface EmailOptions {
 }
 
 export async function sendEmail({ to, subject, body, html }: EmailOptions): Promise<any> {
-  const apiKey = getResendApiKey();
-  if (!apiKey) {
-    return { error: 'Resend key not configured' };
+  const primaryKey = getResendApiKey();
+  const secondaryKey = getRuntimeEnv('SECONDARY_RESEND_API_KEY');
+  const keys = [primaryKey, secondaryKey].filter(Boolean);
+  if (keys.length === 0) {
+    console.warn('[Resend] No RESEND_API_KEY configured');
+    return { ok: false, error: 'Resend key not configured' };
   }
   const cleanTo = sanitizeHeaderInput(to, 254);
   const cleanSubject = sanitizeHeaderInput(subject, 200);
@@ -455,25 +458,35 @@ export async function sendEmail({ to, subject, body, html }: EmailOptions): Prom
     ...(html ? { html } : {}),
   });
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), RESEND_TIMEOUT_MS);
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: emailPayload,
-      signal: controller.signal,
-    });
-    const resBody = await res.text();
-    return { status: res.status, body: resBody };
-  } catch (err: any) {
-    return { error: err?.name === 'AbortError' ? 'Timeout ignored' : 'Network error ignored' };
-  } finally {
-    clearTimeout(timer);
+  let lastResult: any = { ok: false, error: 'Email delivery failed' };
+  for (const apiKey of keys) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), RESEND_TIMEOUT_MS);
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: emailPayload,
+        signal: controller.signal,
+      });
+      const resBody = await res.text();
+      if (res.ok) {
+        return { ok: true, status: res.status, body: resBody };
+      }
+      console.error(`[Resend] status=${res.status} to=${cleanTo} body=${resBody}`);
+      lastResult = { ok: false, status: res.status, body: resBody, quotaExceeded: res.status === 429 };
+    } catch (err: any) {
+      const msg = err?.name === 'AbortError' ? 'Resend timeout' : 'Resend network error';
+      console.error(`[Resend] ${msg} to=${cleanTo}`);
+      lastResult = { ok: false, error: msg };
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return lastResult;
 }
 
 export function getSafeDbErrorMessage(error: unknown): string {

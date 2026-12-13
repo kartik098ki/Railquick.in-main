@@ -92,11 +92,11 @@ export default function PnrPage() {
             <PNRInput onCheck={handleCheckPnr} isLoading={isLoading} />
           </div>
 
-          {/* Live Trust Micro-Copy: 80K+ Users Checked */}
-          <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-semibold text-slate-600 mb-6">
+          {/* Live Trust Micro-Copy: 1,20,000+ Users Checked (Single Crisp Line) */}
+          <div className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-[10.5px] sm:text-xs font-semibold text-slate-600 mb-6 whitespace-nowrap max-w-full overflow-hidden">
             <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500 shrink-0" />
-            <span>
-              <strong className="font-extrabold text-slate-900">80,000+ users</strong> checked live train &amp; delivery availability
+            <span className="whitespace-nowrap">
+              <strong className="font-extrabold text-slate-900">1,20,000+ users</strong> checked PNR, availability &amp; live train
             </span>
           </div>
 
