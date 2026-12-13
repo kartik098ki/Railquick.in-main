@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildRailQuickEmailHtml, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
+import { guardApiRequest } from '@/lib/apiSecurity';
 
 export async function POST(request: NextRequest) {
+  const denied = guardApiRequest(request, { scope: 'waitlist', limitPerMinute: 15, requireJsonPost: true });
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { email, name } = body;
@@ -14,21 +18,23 @@ export async function POST(request: NextRequest) {
     }
 
     const trimmedInput = String(email || '').trim();
-    const isPhone = /^[0-9+\s-]{8,15}$/.test(trimmedInput);
+    const rawDigits = trimmedInput.replace(/\D/g, '');
+    const isPhone = /^[0-9+\s-]{10,15}$/.test(trimmedInput) && (rawDigits.length === 10 || (rawDigits.length === 12 && rawDigits.startsWith('91')));
+    const tenDigitPhone = isPhone ? rawDigits.slice(-10) : '';
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!isPhone && !emailRegex.test(trimmedInput)) {
       return NextResponse.json(
-        { success: false, message: 'Please provide a valid email or phone number' },
+        { success: false, message: 'Please provide a valid email address or 10-digit Indian mobile number' },
         { status: 400 }
       );
     }
 
     const finalEmail = isPhone
-      ? `${trimmedInput.replace(/\D/g, '')}@sms.railquick.in`
+      ? `${tenDigitPhone}@sms.railquick.in`
       : trimmedInput;
     const finalCity = isPhone
-      ? `${body.city || ''} (Phone: ${trimmedInput})`.trim()
+      ? `${body.city ? `${String(body.city).trim()} · ` : ''}Phone: +91${tenDigitPhone}`.trim()
       : (body.city || '');
 
     // 1. Insert into Supabase

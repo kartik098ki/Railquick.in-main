@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { TRAIN_DIRECTORY } from "@/lib/trainDatabase";
-import { searchTrainsWithIrctcApi } from "@/lib/irctcClient";
+import { searchRailkitTrains } from "@/lib/railkitService";
 import { checkRateLimit } from "@/lib/railkitCacheAndLimiter";
+import { guardApiRequest } from "@/lib/apiSecurity";
 
 const POPULAR_TRAINS = Object.values(TRAIN_DIRECTORY).map((t) => ({
   trainNo: t.trainNo,
@@ -10,6 +11,9 @@ const POPULAR_TRAINS = Object.values(TRAIN_DIRECTORY).map((t) => ({
 }));
 
 export async function GET(request: Request) {
+  const denied = guardApiRequest(request, { scope: "trains-search", limitPerMinute: 45 });
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const query = (searchParams.get("query")?.trim() || searchParams.get("q")?.trim() || "").slice(0, 60);
 
@@ -30,7 +34,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const liveMatches = await searchTrainsWithIrctcApi(query);
+    const liveMatches = await searchRailkitTrains(query);
     if (liveMatches.length > 0) {
       return NextResponse.json({
         success: true,

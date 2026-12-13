@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import OpenAppModal from "@/components/OpenAppModal";
 import CheckPnrModal from "@/components/CheckPnrModal";
 import HowItWorksFlow from "@/components/HowItWorksFlow";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 import { AsapQuickSticker } from "@/components/SwishOriginSection";
 import {
   MapPin,
@@ -14,7 +15,7 @@ import {
   ArrowRight,
   ChevronRight,
   ShieldCheck,
-  Smartphone,
+  Star,
 } from "lucide-react";
 
 const DELHI_CORRIDORS = [
@@ -68,9 +69,10 @@ export default function DelhiStationsClientPage() {
             <span className="text-[#16a34a]">Delhi Stations</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6">
-              <div className="flex items-center gap-3 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-10 lg:gap-y-5 items-center">
+            {/* 1. First: Title & Summary Details */}
+            <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
+              <div className="flex items-center gap-3 mb-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#15803d] text-[10.5px] font-black uppercase tracking-[0.16em]">
                   <MapPin className="w-3.5 h-3.5" /> New Delhi Rail Network
                 </span>
@@ -81,35 +83,16 @@ export default function DelhiStationsClientPage() {
                 <span className="text-[#16a34a]">Station Delivery</span>
               </h1>
 
-              <p className="text-[14.5px] sm:text-[17px] text-slate-600 font-medium leading-relaxed mb-7 max-w-xl">
+              <p className="text-[14.5px] sm:text-[17px] text-slate-600 font-medium leading-relaxed max-w-xl">
                 Serving{" "}
                 <strong className="font-extrabold text-slate-900">Anand Vihar Terminal (ANVT)</strong>{" "}
-                with upcoming rollouts across New Delhi (NDLS), Hazrat Nizamuddin (NZM), and Old Delhi — chilled water, fast chargers &amp; OTC essentials handed cleanly at your coach doorway at{" "}
+                with upcoming rollouts across New Delhi (NDLS), Hazrat Nizamuddin (NZM), and Old Delhi &mdash; chilled water, fast chargers &amp; OTC essentials handed cleanly at your coach doorway at{" "}
                 <strong className="font-extrabold text-[#15803d]">100% printed MRP</strong>.
               </p>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowOpenApp(true)}
-                  className="group inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-sm shadow-[0_12px_28px_rgba(22,163,74,0.28)] transition-all cursor-pointer"
-                >
-                  <Smartphone className="w-4 h-4" />
-                  <span>Order for Delhi Halt</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCheckPnr(true)}
-                  className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-slate-800 font-bold text-sm transition-colors cursor-pointer"
-                >
-                  <Train className="w-4 h-4 text-[#16a34a]" />
-                  <span>Check PNR Status</span>
-                </button>
-              </div>
             </div>
 
-            <div className="lg:col-span-6 relative">
+            {/* 2. Second: Photo */}
+            <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-3 relative">
               <div className="rounded-[28px] overflow-hidden border border-slate-200/80 shadow-[0_22px_55px_rgba(15,23,42,0.12)] aspect-[16/10] bg-slate-900">
                 <img
                   src="/images/city-delhi-anvt.jpg"
@@ -117,6 +100,31 @@ export default function DelhiStationsClientPage() {
                   className="w-full h-full object-cover object-center"
                 />
               </div>
+            </div>
+
+            {/* 3. Third: Rating Strip */}
+            <div className="lg:col-span-6 lg:col-start-1 lg:row-start-2 flex flex-col">
+              <div className="inline-flex items-center gap-3 self-start px-3.5 py-2 rounded-2xl bg-[#f4fbf7] border border-emerald-200/80">
+                <div className="flex items-center gap-1 text-[#16a34a] font-black text-sm">
+                  <Star className="w-4 h-4 fill-[#16a34a]" />
+                  <span>4.8 / 5</span>
+                </div>
+                <span className="text-slate-300">|</span>
+                <span className="text-xs font-bold text-slate-700">600+ Orders · 100% MRP</span>
+              </div>
+            </div>
+
+            {/* 4. Fourth: Bistro Open App & Check PNR Buttons */}
+            <div className="lg:col-span-6 lg:col-start-1 lg:row-start-3 flex flex-wrap items-center gap-3.5">
+              <OpenAppPillButton onClick={() => setShowOpenApp(true)} />
+              <button
+                type="button"
+                onClick={() => setShowCheckPnr(true)}
+                className="inline-flex items-center gap-2 h-[52px] sm:h-[56px] px-6 rounded-[18px] bg-white border border-slate-200 hover:border-emerald-300 text-slate-800 font-bold text-sm shadow-xs transition-colors cursor-pointer"
+              >
+                <Train className="w-4 h-4 text-[#16a34a]" />
+                <span>Check PNR Status</span>
+              </button>
             </div>
           </div>
         </section>

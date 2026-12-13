@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,7 +33,7 @@ const REELS: ReelItem[] = [
     shortcode: "DfoZ7EuirUE",
     videoSrc: "/reels/DfoZ7EuirUE.mp4",
     posterSrc: "/reels/posters/DfoZ7EuirUE.jpg",
-    caption: "Essentials Handed Right at Your Coach Door",
+    caption: "Water, Chargers & Essentials Delivered Straight to Seat",
   },
   {
     id: 3,
@@ -159,6 +160,7 @@ export default function WatchOurStorySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const programmaticScrollUntilRef = useRef<number>(0);
 
   // Smooth scroll carousel to active reel card
   const scrollToReel = useCallback((index: number) => {
@@ -169,6 +171,7 @@ export default function WatchOurStorySection() {
         const card = cards[index] as HTMLElement;
         const scrollLeft =
           card.offsetLeft - container.offsetWidth / 2 + card.offsetWidth / 2;
+        programmaticScrollUntilRef.current = Date.now() + 550;
         container.scrollTo({
           left: Math.max(0, scrollLeft),
           behavior: "smooth",
@@ -176,6 +179,32 @@ export default function WatchOurStorySection() {
       }
     }
   }, []);
+
+  // Sync active reel dynamically as user swipes or scrolls horizontally ("circle home-screen" feel)
+  const handleCarouselScroll = useCallback(() => {
+    if (Date.now() < programmaticScrollUntilRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const containerCenter = container.scrollLeft + container.offsetWidth / 2;
+    let closestIdx = activeReelIndex;
+    let minDistance = Infinity;
+
+    for (let i = 0; i < container.children.length; i++) {
+      const card = container.children[i] as HTMLElement;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const dist = Math.abs(cardCenter - containerCenter);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestIdx = i;
+      }
+    }
+
+    if (closestIdx !== activeReelIndex) {
+      setReelProgress(0);
+      setActiveReelIndex(closestIdx);
+    }
+  }, [activeReelIndex]);
 
   const handleNextReel = useCallback(() => {
     setReelProgress(0);
@@ -294,10 +323,18 @@ export default function WatchOurStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="pt-8 pb-16 sm:pt-12 sm:pb-20 bg-white relative overflow-hidden"
+      id="watch-our-story"
+      className="pt-6 pb-6 sm:pt-9 sm:pb-8 bg-white relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-7 sm:mb-9 relative z-10 text-center">
-        <h2 className="text-[30px] sm:text-5xl lg:text-[54px] font-black tracking-[-0.035em] text-[#09090b] mb-2.5 leading-[1.06]">
+      {/* Compact Section Spacing So Heading, Raised Active Card & Watch Next Stay Together */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.4 }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 mb-2 sm:mb-4 relative z-10 text-center"
+      >
+        <h2 className="text-[30px] sm:text-5xl lg:text-[54px] font-black tracking-[-0.035em] text-[#09090b] mb-2 leading-[1.06]">
           Watch Our{" "}
           <span className="text-[#16a34a] font-serif italic font-bold">
             Story
@@ -307,15 +344,21 @@ export default function WatchOurStorySection() {
           <strong className="font-extrabold text-slate-900">Real passenger deliveries</strong>, platform runner drops, and{" "}
           <strong className="font-extrabold text-slate-900">live station journeys</strong> across Indian Railways.
         </p>
-      </div>
+      </motion.div>
 
       {/* Reels Carousel */}
-      <div className="relative max-w-6xl mx-auto px-4">
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.45, delay: 0.06 }}
+        className="relative max-w-6xl mx-auto px-4"
+      >
         {/* Left Arrow (Desktop) */}
         <button
           type="button"
           onClick={handlePrevReel}
-          className="absolute -left-3 sm:-left-6 top-1/2 -translate-y-1/2 z-30 hidden md:flex w-12 h-12 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-full items-center justify-center text-slate-900 shadow-xl transition-all hover:scale-110 active:scale-95"
+          className="absolute -left-3 sm:-left-6 top-1/2 -translate-y-1/2 z-30 hidden md:flex w-11 h-11 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-full items-center justify-center text-slate-900 shadow-lg transition-all hover:scale-110 active:scale-95"
           aria-label="Previous reel"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -325,29 +368,47 @@ export default function WatchOurStorySection() {
         <button
           type="button"
           onClick={handleNextReel}
-          className="absolute -right-3 sm:-right-6 top-1/2 -translate-y-1/2 z-30 hidden md:flex w-12 h-12 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-full items-center justify-center text-slate-900 shadow-xl transition-all hover:scale-110 active:scale-95"
+          className="absolute -right-3 sm:-right-6 top-1/2 -translate-y-1/2 z-30 hidden md:flex w-11 h-11 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-full items-center justify-center text-slate-900 shadow-lg transition-all hover:scale-110 active:scale-95"
           aria-label="Next reel"
         >
           <ArrowRight className="w-5 h-5" />
         </button>
 
-        {/* Scrolling Track */}
+        {/* Scrolling Track — Active Card Distinctly Elevated Higher, Resting Videos Clearly Lower, Straight Upright */}
         <div
           ref={containerRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory py-4 sm:py-6 px-4 no-scrollbar scroll-smooth"
+          onScroll={handleCarouselScroll}
+          className="flex items-center gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pt-6 pb-4 sm:pt-7 sm:pb-5 px-5 sm:px-8 no-scrollbar scroll-smooth"
           style={{ touchAction: "pan-x pan-y" }}
         >
           {REELS.map((reel, index) => {
             const isActive = index === activeReelIndex;
-            const shouldMountVideo = Math.abs(index - activeReelIndex) <= 1;
+            const distance = index - activeReelIndex;
+            const absDist = Math.abs(distance);
+            const targetY = isActive ? -16 : 16;
+            const targetScale = isActive ? 1.03 : 0.94;
+            const targetOpacity = isActive ? 1 : 0.88;
+            const shouldMountVideo = absDist <= 1;
             return (
-              <div
+              <motion.div
                 key={reel.id}
                 onClick={() => handleSelectReel(index)}
-                className={`flex-shrink-0 w-[265px] sm:w-[315px] aspect-[9/16] snap-center rounded-[26px] sm:rounded-[32px] overflow-hidden relative cursor-pointer transition-all duration-300 bg-slate-950 ${
+                animate={{
+                  y: targetY,
+                  scale: targetScale,
+                  rotate: 0,
+                  opacity: targetOpacity,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 25,
+                  mass: 0.85,
+                }}
+                className={`flex-shrink-0 w-[246px] sm:w-[274px] aspect-[9/16] snap-center rounded-[24px] sm:rounded-[28px] overflow-hidden relative cursor-pointer bg-white ${
                   isActive
-                    ? "border-[3px] border-slate-900 ring-4 ring-slate-900/15 z-20 shadow-[0_20px_50px_rgba(15,23,42,0.28)] scale-[1.02]"
-                    : "border-2 border-slate-200/80 opacity-85 hover:opacity-100 hover:border-slate-300 shadow-lg"
+                    ? "border-[2.5px] border-[#16a34a] ring-4 ring-emerald-500/12 z-20 shadow-[0_14px_30px_rgba(22,163,74,0.14)]"
+                    : "border border-slate-200/90 hover:border-emerald-300 shadow-[0_8px_20px_rgba(15,23,42,0.08)] z-10"
                 }`}
               >
                 {/* Instant Lightweight Poster Image Underneath So Low-Network Mobile Devices Never See Black Boxes */}
@@ -457,68 +518,83 @@ export default function WatchOurStorySection() {
                   </div>
                 )}
 
-                {/* Bottom Caption & Controls on Active Reel */}
+                {/* Bottom Caption & Controls on Active Reel (NO 1/11 Numbering!) */}
                 <div className="absolute bottom-3.5 inset-x-3.5 z-30 flex flex-col gap-2">
                   <p className="text-white text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 drop-shadow-xs text-left">
                     {reel.caption}
                   </p>
 
                   {isActive && (
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-                      <span className="text-[10px] font-mono text-white/70">
-                        {index + 1} / {REELS.length}
-                      </span>
+                    <>
+                      <div className="w-full h-[2.5px] rounded-full bg-white/25 overflow-hidden">
+                        <div
+                          className="h-full bg-[#4ade80] rounded-full transition-[width] duration-150"
+                          style={{ width: `${Math.max(4, reelProgress)}%` }}
+                        />
+                      </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2 pt-0.5">
                         <a
                           href={`https://www.instagram.com/p/${reel.shortcode}/`}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shadow-md transition-all active:scale-90 shrink-0"
-                          title="View Reel on Instagram"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-[10.5px] font-bold transition-all"
+                          title="Watch on Instagram"
                         >
-                          <Instagram className="w-3.5 h-3.5 text-pink-300" />
+                          <Instagram className="w-3 h-3 text-pink-300" />
+                          <span>Watch Reel</span>
                         </a>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNextReel();
-                          }}
-                          className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-950 flex items-center justify-center shadow-lg transition-all active:scale-90 cursor-pointer shrink-0"
-                          aria-label="Next reel"
-                          title="Next Video"
-                        >
-                          <ArrowRight className="w-4 h-4 text-slate-900" />
-                        </button>
                       </div>
-                    </div>
+                    </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
+
+          {/* Final Carousel Card: Watch More Stories -> Opens @railquick Instagram */}
+          <motion.a
+            href="https://www.instagram.com/railquick/"
+            target="_blank"
+            rel="noopener noreferrer"
+            animate={{ y: 16, scale: 0.94, rotate: 0, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 25 }}
+            className="flex-shrink-0 w-[224px] sm:w-[250px] aspect-[9/16] snap-center rounded-[24px] sm:rounded-[28px] overflow-hidden relative bg-gradient-to-br from-[#0e1b13] via-[#13291b] to-[#166534] border-2 border-emerald-500/35 shadow-xl flex flex-col items-center justify-center p-5 text-center text-white group z-10"
+          >
+            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 flex items-center justify-center shadow-lg mb-4 group-hover:scale-105 transition-transform">
+              <Instagram className="w-6.5 h-6.5 text-white" />
+            </div>
+            <span className="text-[10.5px] font-black uppercase tracking-[0.18em] text-[#86efac] mb-2">
+              @railquick
+            </span>
+            <h3 className="text-lg sm:text-xl font-black tracking-tight leading-snug mb-2">
+              Watch More Stories
+            </h3>
+            <p className="text-xs text-emerald-100/80 font-medium mb-5 max-w-[180px]">
+              See all platform drops, passenger reviews &amp; daily updates on Instagram.
+            </p>
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#091a11] font-black text-xs shadow-lg group-hover:bg-emerald-50 transition-colors">
+              <span>Open Instagram</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#16a34a] group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </motion.a>
         </div>
 
-        {/* Carousel Dot Indicators */}
-        <div className="flex justify-center items-center gap-2 mt-6">
-          {REELS.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => handleSelectReel(idx)}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                idx === activeReelIndex
-                  ? "bg-slate-900 shadow-md w-7"
-                  : "bg-slate-300 hover:bg-slate-400 w-2.5"
-              }`}
-              aria-label={`Go to reel ${idx + 1}`}
-            />
-          ))}
+        {/* Homepage-Theme Mechanical Keycap Watch Next Button Spaced Cleanly Below */}
+        <div className="flex items-center justify-center mt-3.5 sm:mt-4 pb-2 relative z-20">
+          <button
+            type="button"
+            onClick={handleNextReel}
+            className="inline-flex items-center gap-2.5 pl-2.5 pr-5 py-2 rounded-full bg-white hover:bg-[#f0fdf4] text-[#09090b] border-[1.5px] border-[#16a34a] border-b-[4px] border-b-[#15803d] active:border-b-[1.5px] active:translate-y-[2.5px] shadow-[0_8px_18px_rgba(22,163,74,0.16)] text-xs sm:text-sm font-black tracking-tight transition-all duration-100 cursor-pointer select-none"
+          >
+            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#16a34a] text-white flex items-center justify-center shadow-2xs shrink-0">
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2.8]" />
+            </span>
+            <span>Watch Next</span>
+          </button>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

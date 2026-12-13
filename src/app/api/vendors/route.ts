@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildRailQuickEmailHtml, escapeHtml, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
+import { guardApiRequest } from '@/lib/apiSecurity';
 
 export async function POST(request: NextRequest) {
+  const denied = guardApiRequest(request, { scope: 'vendors', limitPerMinute: 8, requireJsonPost: true });
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const {

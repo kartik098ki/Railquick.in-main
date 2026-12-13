@@ -25,6 +25,7 @@ import OpenAppModal from "@/components/OpenAppModal";
 import CheckPnrModal from "@/components/CheckPnrModal";
 import TicketPnrButton from "@/components/TicketPnrButton";
 import Navbar from "@/components/Navbar";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 
 const HIRING_API = '/api/hiring';
 
@@ -139,12 +140,13 @@ export default function HiringPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-7 duration-700 delay-300">
-            <Button
+            <OpenAppPillButton
               onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="w-full sm:w-auto h-12 px-8 bg-slate-900 hover:bg-slate-800 text-white rounded-full font-medium shadow-lg shadow-slate-900/10 transition-all hover:shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5"
-            >
-              View Open Roles
-            </Button>
+              icon="arrow"
+              label="View Open Roles"
+              size="md"
+              surface="light"
+            />
             <Link href="/about" className="w-full sm:w-auto">
               <Button variant="outline" className="w-full h-12 px-8 rounded-full border-slate-200 hover:bg-slate-50 hover:text-slate-900 font-medium">
                 Learn about us
@@ -336,20 +338,19 @@ export default function HiringPage() {
                 />
               </div>
 
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-blue-500/15 transition-all hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed mt-4"
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Submitting Application...
-                  </span>
-                ) : (
-                  'Submit Application'
-                )}
-              </Button>
+              <div className="pt-4">
+                <OpenAppPillButton
+                  type="submit"
+                  disabled={isSubmitting}
+                  isLoading={isSubmitting}
+                  loadingLabel="Submitting Application..."
+                  icon="send"
+                  label="Submit Application"
+                  fullWidth
+                  size="lg"
+                  surface="light"
+                />
+              </div>
             </form>
           </div>
         </div>
@@ -382,12 +383,15 @@ export default function HiringPage() {
                 Thank you for applying. We have received your application and will review it shortly.
               </p>
 
-              <Button
+              <OpenAppPillButton
+                type="button"
                 onClick={() => setShowSuccessOverlay(false)}
-                className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-full font-bold text-sm shadow-sm transition-all active:scale-[0.97]"
-              >
-                Awesome
-              </Button>
+                icon="check"
+                label="Awesome"
+                fullWidth
+                size="md"
+                surface="light"
+              />
             </motion.div>
           </motion.div>
         )}

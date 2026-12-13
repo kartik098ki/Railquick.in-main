@@ -2,6 +2,7 @@ export interface TrainSuggestion {
   trainNo: string;
   trainName: string;
   route: string;
+  runningDays?: string[];
 }
 
 interface CacheEntry {
@@ -36,21 +37,20 @@ export function isValidTrainSearchQuery(raw: string, allowFourDigitOnSubmit = fa
     return false;
   }
 
-  // If the user is typing a train number (digits only), wait until full 5 digits are entered
-  // (or 4-5 digits when explicitly submitted)
+  // Support both train numbers (3-5 digits) and train names (2+ chars) cleanly in one input
   if (/^\d+$/.test(normalized)) {
     return allowFourDigitOnSubmit
       ? normalized.length >= 4 && normalized.length <= 5
-      : normalized.length === 5;
+      : normalized.length >= 3 && normalized.length <= 5;
   }
 
-  if (normalized.length < 3) {
+  if (normalized.length < 2) {
     return false;
   }
 
-  // Must contain at least 3 letters/digits for a train name search
+  // Must contain at least 2 letters/digits for a train name search
   const alphaNumCount = (normalized.match(/[a-z0-9]/g) || []).length;
-  return alphaNumCount >= 3;
+  return alphaNumCount >= 2;
 }
 
 /**

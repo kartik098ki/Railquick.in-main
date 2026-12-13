@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import Logo from "@/components/Logo";
 import TicketPnrButton from "@/components/TicketPnrButton";
 import CheckPnrModal from "@/components/CheckPnrModal";
@@ -15,8 +16,8 @@ interface NavbarProps {
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Cities", href: "/cities" },
-  { label: "Contact", href: "/contact" },
-  { label: "Vendor", href: "/vendor" },
+  { label: "Live Train", href: "/check-train" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export default function Navbar({ onOpenPnrModal, transparentHero = false }: NavbarProps) {
@@ -59,19 +60,15 @@ export default function Navbar({ onOpenPnrModal, transparentHero = false }: Navb
       >
         <div className="w-full px-4 md:px-[6%] lg:px-[8%] relative z-30">
           <div className="flex items-center justify-between h-16 sm:h-17 md:h-[74px]">
-            {/* Subtle light contrast edge shadow behind black RailQuick lettering */}
-            <div className="shrink-0 relative z-30">
-              <Logo
-                className="h-9 sm:h-10 md:h-11 w-auto"
-                style={
-                  transparentHero && !headerScrolled
-                    ? {
-                        filter:
-                          "drop-shadow(0 1px 5px rgba(255,255,255,0.82)) drop-shadow(0 0 11px rgba(255,255,255,0.56))",
-                      }
-                    : undefined
-                }
-              />
+            {/* Crisp frosted white pill behind RailQuick logo on dark hero photography */}
+            <div
+              className={`shrink-0 relative z-30 transition-all duration-300 ${
+                transparentHero && !headerScrolled
+                  ? "bg-white/95 backdrop-blur-xl px-2.5 sm:px-3.5 py-1 rounded-full border border-white shadow-[0_6px_22px_rgba(0,0,0,0.22)]"
+                  : ""
+              }`}
+            >
+              <Logo className="h-7 sm:h-8.5 md:h-9.5 w-auto" />
             </div>
 
             {/* Desktop Nav */}
@@ -84,24 +81,25 @@ export default function Navbar({ onOpenPnrModal, transparentHero = false }: Navb
             >
               {NAV_LINKS.map((item) => {
                 const isActive = pathname === item.href;
-                const isVendor = item.label === "Vendor";
                 return (
                   <Link
                     key={item.label}
                     href={item.href}
-                    className={`relative px-5 lg:px-6 py-1.5 rounded-full text-xs lg:text-sm font-bold transition-all duration-200 flex items-center justify-center ${
+                    className={`relative px-5 lg:px-6 py-1.5 rounded-full text-xs lg:text-sm font-bold transition-colors duration-200 flex items-center justify-center active:scale-[0.96] ${
                       isActive
-                        ? "bg-white text-[#15803d] shadow-[0_2px_8px_rgba(22,163,74,0.12)] border border-emerald-200/80"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                        ? "text-[#15803d]"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    <span className="relative inline-flex items-center">
+                    {isActive && (
+                      <motion.span
+                        layoutId="desktop-nav-active-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_rgba(22,163,74,0.14)] border border-emerald-200/80 z-0"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center">
                       <span>{item.label}</span>
-                      {isVendor && (
-                        <span className="absolute -top-2.5 -right-4 px-1.5 py-[1.5px] rounded-full bg-[#16a34a] text-white text-[8px] font-black uppercase tracking-wider shadow-xs leading-none pointer-events-none">
-                          Join
-                        </span>
-                      )}
                     </span>
                   </Link>
                 );
@@ -140,24 +138,25 @@ export default function Navbar({ onOpenPnrModal, transparentHero = false }: Navb
             <div className="flex items-center justify-between gap-1 w-full">
               {NAV_LINKS.map((item) => {
                 const isActive = pathname === item.href;
-                const isVendor = item.label === "Vendor";
                 return (
                   <Link
                     key={item.label}
                     href={item.href}
-                    className={`relative flex-1 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs whitespace-nowrap tracking-tight transition-all duration-200 text-center flex items-center justify-center ${
+                    className={`relative flex-1 px-2 py-1.5 rounded-full text-[11px] sm:text-xs whitespace-nowrap tracking-tight transition-colors duration-200 text-center flex items-center justify-center active:scale-[0.95] ${
                       isActive
-                        ? "bg-white text-[#15803d] font-extrabold shadow-2xs border border-emerald-200/80"
+                        ? "text-[#15803d] font-extrabold"
                         : "text-slate-600 hover:text-slate-900 font-bold"
                     }`}
                   >
-                    <span className="relative inline-flex items-center">
+                    {isActive && (
+                      <motion.span
+                        layoutId="mobile-nav-active-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-2xs border border-emerald-200/80 z-0"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center">
                       <span>{item.label}</span>
-                      {isVendor && (
-                        <span className="absolute -top-2 -right-3.5 px-1.5 py-[1px] rounded-full bg-[#16a34a] text-white text-[7px] font-black uppercase tracking-wider shadow-xs leading-none pointer-events-none">
-                          Join
-                        </span>
-                      )}
                     </span>
                   </Link>
                 );

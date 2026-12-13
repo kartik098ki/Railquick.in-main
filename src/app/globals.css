@@ -126,8 +126,13 @@
 
   html,
   body {
-    touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -165,17 +170,16 @@
   background: #94a3b8;
 }
 
-/* Smooth Scroll & App-Like Mobile Feel (no pinch/overscroll glitches) */
+/* Smooth Scroll & App-Like Mobile Feel (clip horizontal overflow without trapping vertical wheel/touch scroll) */
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
   width: 100%;
 }
 
 body {
-  overflow-x: hidden;
   overscroll-behavior-x: none;
   width: 100%;
   position: relative;
@@ -834,9 +838,12 @@ section {
   will-change: transform;
 }
 
-.marquee-pause-hover:hover .animate-rq-marquee-left,
-.marquee-pause-hover:hover .animate-rq-marquee-right {
-  animation-play-state: paused;
+/* Only pause an individual row when directly hovering that row on a fine-pointer desktop mouse (never freeze the whole section or touch screens) */
+@media (hover: hover) and (pointer: fine) {
+  .rq-marquee-row:hover .animate-rq-marquee-left,
+  .rq-marquee-row:hover .animate-rq-marquee-right {
+    animation-play-state: paused;
+  }
 }
 
 /* Reduced Motion */

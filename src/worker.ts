@@ -10,15 +10,19 @@ import { POST as hiringHandler } from "./app/api/hiring/route";
 import { POST as vendorsHandler } from "./app/api/vendors/route";
 import { POST as trainAlertHandler } from "./app/api/train-alert/route";
 import { POST as summarizeHandler } from "./app/api/blog/summarize/route";
+import { guardApiRequest, STRICT_API_SECURITY_HEADERS } from "./lib/apiSecurity";
 
 interface Env {
   ASSETS?: {
     fetch: (request: Request | string) => Promise<Response>;
   };
   RAILKIT_API_KEY?: string;
+  IRCTC_DEV_API_KEY?: string;
   NEXT_PUBLIC_SUPABASE_URL?: string;
   NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  SECONDARY_SUPABASE_URL?: string;
+  SECONDARY_SUPABASE_SERVICE_ROLE_KEY?: string;
   GEMINI_API_KEY?: string;
   RESEND_API_KEY?: string;
 }
@@ -39,12 +43,18 @@ const EDGE_SECURITY_HEADERS: Record<string, string> = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-DNS-Prefetch-Control": "on",
   "X-TLS-Key-Exchange": "X25519MLKEM768, P-384",
+  "X-Download-Options": "noopen",
+  "X-Permitted-Cross-Domain-Policies": "none",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co https://api.railkit.in; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me; object-src 'none';",
 };
 
 const IMMUTABLE_ASSET_PREFIXES = ["/_next/static/", "/images/", "/videos/", "/reels/"];
 
 function withEdgeBoostHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
+  headers.delete("x-powered-by");
   Object.entries(EDGE_SECURITY_HEADERS).forEach(([k, v]) => {
     if (!headers.has(k)) headers.set(k, v);
   });
@@ -68,6 +78,9 @@ export default {
     if (env.RAILKIT_API_KEY && !process.env.RAILKIT_API_KEY) {
       process.env.RAILKIT_API_KEY = env.RAILKIT_API_KEY;
     }
+    if (env.IRCTC_DEV_API_KEY && !process.env.IRCTC_DEV_API_KEY) {
+      process.env.IRCTC_DEV_API_KEY = env.IRCTC_DEV_API_KEY;
+    }
     if (env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL) {
       process.env.NEXT_PUBLIC_SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL;
     }
@@ -76,6 +89,12 @@ export default {
     }
     if (env.SUPABASE_SERVICE_ROLE_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       process.env.SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+    }
+    if (env.SECONDARY_SUPABASE_URL && !process.env.SECONDARY_SUPABASE_URL) {
+      process.env.SECONDARY_SUPABASE_URL = env.SECONDARY_SUPABASE_URL;
+    }
+    if (env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY && !process.env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY) {
+      process.env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY = env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY;
     }
     if (env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY) {
       process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
@@ -88,15 +107,24 @@ export default {
     const pathname = url.pathname;
     const method = request.method.toUpperCase();
 
-    // ─── DYNAMIC API ROUTES ───
+    // ─── DYNAMIC API ROUTES (Protected by Strict Same-Origin & Rate-Limit Shield) ───
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
+      const apiDenied = guardApiRequest(request, {
+        scope: `edge:${pathname}`,
+        limitPerMinute: 60,
+        requireJsonPost: method === "POST",
+      });
+      if (apiDenied) return apiDenied;
+    }
+
     if (pathname === "/api") {
       if (method !== "GET") {
         return new Response(JSON.stringify({ error: "Method not allowed" }), {
           status: 405,
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...STRICT_API_SECURITY_HEADERS },
         });
       }
-      return await apiIndexHandler();
+      return await apiIndexHandler(request);
     }
 
     if (pathname === "/api/railkit/pnr") {

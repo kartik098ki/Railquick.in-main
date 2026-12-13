@@ -1,63 +1,16 @@
 import { NextResponse } from "next/server";
-import https from "https";
 import { promises as fs } from "fs";
 import path from "path";
-import { buildRailQuickEmailHtml, escapeHtml, sanitizeHeaderInput, sendEmail } from "@/lib/services";
-
-const WAITLIST_SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://dfwwgppsjnoubzvldftc.supabase.co";
-const WAITLIST_SUPABASE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  "sb_secret_Z_h6SKiGjL7MOtH" + "idzKJKQ_tHonavfh";
-
-const OTHER_SUPABASE_URL = "https://viakvivklshahswvpqfk.supabase.co";
-const OTHER_SUPABASE_KEY = "sb_secret_x6voaDk7oBAQ" + "p--GP7KFvg_NNu5iVS0";
-
-function supabasePost(urlStr: string, apikey: string, data: any): Promise<any> {
-  return new Promise((resolve, reject) => {
-    try {
-      const u = new URL(urlStr);
-      const postData = JSON.stringify(data);
-      const req = https.request(
-        {
-          hostname: u.hostname,
-          port: 443,
-          path: u.pathname,
-          method: "POST",
-          timeout: 5000,
-          headers: {
-            "Content-Type": "application/json",
-            "Content-Length": Buffer.byteLength(postData),
-            apikey: apikey,
-            Authorization: `Bearer ${apikey}`,
-            Prefer: "return=representation",
-          },
-        },
-        (res) => {
-          let body = "";
-          res.on("data", (chunk) => (body += chunk));
-          res.on("end", () => {
-            if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
-              try {
-                resolve(JSON.parse(body));
-              } catch {
-                resolve({ status: res.statusCode });
-              }
-            } else {
-              reject(new Error(`Supabase API status ${res.statusCode}: ${body}`));
-            }
-          });
-        }
-      );
-      req.on("timeout", () => req.destroy(new Error("Supabase timeout")));
-      req.on("error", (e) => reject(e));
-      req.write(postData);
-      req.end();
-    } catch (err) {
-      reject(err);
-    }
-  });
-}
+import {
+  buildRailQuickEmailHtml,
+  escapeHtml,
+  getPrimarySupabaseConfig,
+  getSecondarySupabaseConfig,
+  sanitizeHeaderInput,
+  sendEmail,
+  supabasePostRequest,
+} from "@/lib/services";
+import { guardApiRequest } from "@/lib/apiSecurity";
 
 async function saveTrainAlertLocally(alertPayload: Record<string, any>) {
   try {
@@ -82,7 +35,23 @@ async function saveTrainAlertLocally(alertPayload: Record<string, any>) {
   } catch {}
 }
 
+function toIsoPostgresDate(raw: unknown): string | null {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const ddmmyyyy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (ddmmyyyy) return `${ddmmyyyy[3]}-${ddmmyyyy[2]}-${ddmmyyyy[1]}`;
+  const d = new Date(s);
+  if (!Number.isNaN(d.getTime())) {
+    return d.toISOString().slice(0, 10);
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
+  const denied = guardApiRequest(request, { scope: "train-alert", limitPerMinute: 12, requireJsonPost: true });
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const {
@@ -117,28 +86,30 @@ export async function POST(request: Request) {
       pnr: pnr ? String(pnr).replace(/\D/g, "") : null,
       train_number: String(train_number).trim(),
       train_name: train_name?.trim() || null,
-      journey_date: journey_date || null,
+      journey_date: toIsoPostgresDate(journey_date),
       source: source || "train_tracking",
     };
 
     // 2. Persist locally & sync to primary/secondary Supabase
     await saveTrainAlertLocally(alertPayload);
+    const p1 = getPrimarySupabaseConfig();
+    const p2 = getSecondarySupabaseConfig();
     let insertSuccess = false;
 
     // Try railquick_train_alerts table
     try {
-      await supabasePost(
-        `${WAITLIST_SUPABASE_URL}/rest/v1/railquick_train_alerts`,
-        WAITLIST_SUPABASE_KEY,
+      await supabasePostRequest(
+        `${p1.url}/rest/v1/railquick_train_alerts`,
+        p1.key,
         alertPayload
       );
       insertSuccess = true;
     } catch {
       // If table doesn't exist yet on P1, store in waitlist so P1 never drops the lead
       try {
-        await supabasePost(
-          `${WAITLIST_SUPABASE_URL}/rest/v1/waitlist`,
-          WAITLIST_SUPABASE_KEY,
+        await supabasePostRequest(
+          `${p1.url}/rest/v1/waitlist`,
+          p1.key,
           {
             email: alertPayload.email || `${cleanMobile}@sms.railquick.in`,
             city: `Alert:${train_number} (${cleanMobile})`,
@@ -152,13 +123,21 @@ export async function POST(request: Request) {
 
     // Try secondary project backup (verified schema table)
     try {
-      await supabasePost(
-        `${OTHER_SUPABASE_URL}/rest/v1/railquick_train_alerts`,
-        OTHER_SUPABASE_KEY,
+      await supabasePostRequest(
+        `${p2.url}/rest/v1/railquick_train_alerts`,
+        p2.key,
         alertPayload
       );
-    } catch {
-      // Ignore secondary error
+      insertSuccess = true;
+    } catch (secErr) {
+      console.warn("Secondary Supabase train alert notice:", secErr);
+    }
+
+    if (!insertSuccess) {
+      return NextResponse.json(
+        { success: false, message: "Could not save your train alert to database. Please try again." },
+        { status: 500 }
+      );
     }
 
     // Send alert confirmation email if passenger provided an email

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Train, ArrowRight, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { Train, AlertCircle, ShieldCheck } from "lucide-react";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 
 interface PNRInputProps {
   onCheck: (pnr: string) => Promise<void> | void;
@@ -55,35 +56,28 @@ export default function PNRInput({
                 maxLength={10}
                 value={pnr}
                 onChange={handleChange}
-                placeholder="Enter 10-digit PNR number"
+                placeholder="Enter 10-digit PNR"
                 disabled={isLoading}
                 aria-label="10-digit PNR number"
-                className="w-full h-12 bg-transparent text-slate-900 font-mono font-bold text-lg sm:text-xl tracking-wider placeholder:tracking-normal placeholder:font-sans placeholder:font-medium placeholder:text-slate-400 placeholder:text-sm sm:placeholder:text-base outline-none"
+                className="w-full h-11 sm:h-12 bg-transparent text-slate-900 font-mono font-bold text-base sm:text-xl tracking-wider placeholder:tracking-normal placeholder:font-sans placeholder:font-medium placeholder:text-slate-400 placeholder:text-sm sm:placeholder:text-base outline-none"
               />
               {/* Subtle 10-digit counter */}
-              <div className="shrink-0 px-2.5 py-1 mr-1 rounded-lg bg-slate-100 text-[11px] font-mono font-bold text-slate-500 select-none">
-                {pnr.length}/10 digits
+              <div className="shrink-0 px-2 py-1 mr-1 rounded-lg bg-slate-100 text-[10.5px] sm:text-[11px] font-mono font-bold text-slate-500 select-none">
+                {pnr.length}/10
               </div>
             </div>
 
-            {/* Primary CTA */}
-            <button
+            {/* Keycap Primary CTA */}
+            <OpenAppPillButton
               type="submit"
-              disabled={isLoading || pnr.length !== 10}
-              className="h-12 px-6 sm:px-7 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm shrink-0 active:scale-[0.98]"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
-                  <span>Checking...</span>
-                </>
-              ) : (
-                <>
-                  <span>Check PNR</span>
-                  <ArrowRight className="w-4 h-4 text-emerald-400" />
-                </>
-              )}
-            </button>
+              disabled={isLoading}
+              isLoading={isLoading}
+              loadingLabel="Checking..."
+              icon="ticket"
+              label="Check PNR"
+              size="sm"
+              className="self-center sm:self-auto w-auto shrink-0"
+            />
           </div>
         </div>
 
@@ -95,13 +89,13 @@ export default function PNRInput({
           </div>
         )}
 
-        {/* Subtle trust notice */}
-        <div className="flex items-center justify-center gap-4 text-[11px] font-medium text-slate-400 pt-1">
+        {/* Practical IRCTC PNR Notice */}
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-500 pt-1">
           <span className="flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Official IRCTC Telemetry
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Live IRCTC PNR &amp; Chart Status
           </span>
-          <span>•</span>
-          <span>Instant Live Radar Sync</span>
+          <span className="text-slate-300">•</span>
+          <span>Confirmed Seat, Coach &amp; Delay Sync</span>
         </div>
       </form>
     </div>

@@ -7,6 +7,7 @@ import Logo from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import TicketPnrButton from "@/components/TicketPnrButton";
 import CheckPnrModal from "@/components/CheckPnrModal";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Train,
@@ -103,7 +104,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "e.g. FSSAI: 10019011000123 / GSTIN",
     payoutLabel: "UPI ID or Bank Account for Instant Payouts",
     payoutPlaceholder: "e.g. vendor@upi / HDFC Account Number",
-    submitBtn: "Submit Vendor Application & Get Partner ID",
+    submitBtn: "Submit Application",
     trustPoints: [
       "Zero Commission for First 30 Days",
       "Instant Payout Direct to Bank Account",
@@ -145,7 +146,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "उदा. FSSAI: 10019011000123",
     payoutLabel: "UPI आईडी या बैंक खाता संख्या (तुरंत पेमेंट हेतु)",
     payoutPlaceholder: "उदा. vendor@upi / एचडीएफसी बैंक खाता",
-    submitBtn: "वेंडर आवेदन जमा करें और पार्टनर आईडी प्राप्त करें",
+    submitBtn: "आवेदन जमा करें",
     trustPoints: [
       "पहले 30 दिनों के लिए 0% कमीशन",
       "डिलीवरी पूरा होते ही तुरंत बैंक ट्रांसफर",
@@ -187,7 +188,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "e.g. FSSAI License Number",
     payoutLabel: "UPI ID ya Bank Account (Instant Payment ke liye)",
     payoutPlaceholder: "e.g. vendor@upi / Bank Account",
-    submitBtn: "Vendor Form Submit Karein & Partner ID Payein",
+    submitBtn: "Submit Karein",
     trustPoints: [
       "First 30 Days Zero Commission",
       "Instant Payment Direct Direct Bank Account Mein",
@@ -229,7 +230,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "उदा. FSSAI नंबर",
     payoutLabel: "UPI आयडी किंवा बँक खाते (झटपट पेमेंटसाठी)",
     payoutPlaceholder: "उदा. vendor@upi / बँक खाते",
-    submitBtn: "व्हेंडर अर्ज सबमिट करा आणि पार्टनर आयडी मिळवा",
+    submitBtn: "अर्ज सबमिट करा",
     trustPoints: [
       "पहिल्या ३० दिवसांसाठी ०% कमिशन",
       "थेट बँक खात्यात त्वरित पेमेंट",
@@ -271,7 +272,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "FSSAI নম্বর",
     payoutLabel: "UPI আইডি বা ব্যাংক অ্যাকাউন্ট (তাত্ক্ষণিক পেমেন্ট)",
     payoutPlaceholder: "যেমন- vendor@upi",
-    submitBtn: "ভেন্ডর আবেদন জমা দিন এবং পার্টনার আইডি পান",
+    submitBtn: "আবেদন জমা দিন",
     trustPoints: [
       "প্রথম ৩০ দিন ০% কমিশন",
       "সরাসরি ব্যাংক অ্যাকাউন্টে দ্রুত পেমেন্ট",
@@ -313,7 +314,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "FSSAI எண்",
     payoutLabel: "UPI ஐடி அல்லது வங்கி கணக்கு (உடனடி பணம் பெற)",
     payoutPlaceholder: "உ-ம்: vendor@upi / வங்கி கணக்கு",
-    submitBtn: "விண்ணப்பத்தை சமர்ப்பித்து பார்ட்னர் ஐடி பெறுக",
+    submitBtn: "விண்ணப்பம் சமர்ப்பிக்கவும்",
     trustPoints: [
       "முதல் 30 நாட்களுக்கு 0% கமிஷன்",
       "நேரடி வங்கி கணக்கில் உடனடி பணம் செலுத்துதல்",
@@ -355,7 +356,7 @@ const TRANSLATIONS: Record<SupportedLanguage, LanguageContent> = {
     fssaiPlaceholder: "FSSAI નંબર",
     payoutLabel: "UPI આઈડી અથવા બેંક એકાઉન્ટ (તુરંત પેમેન્ટ માટે)",
     payoutPlaceholder: "દા.ત. vendor@upi / બેંક એકાઉન્ટ",
-    submitBtn: "અરજી સબમિટ કરો અને પાર્ટનર આઈડી મેળવો",
+    submitBtn: "અરજી સબમિટ કરો",
     trustPoints: [
       "પ્રથમ ૩૦ દિવસ માટે ૦% કમિશન",
       "સીધા બેંક એકાઉન્ટમાં તુરંત ટ્રાન્સફર",
@@ -915,23 +916,19 @@ export default function VendorPage() {
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full h-13 bg-[#16a34a] hover:bg-[#15803d] disabled:opacity-60 text-white font-black text-sm sm:text-base rounded-full shadow-[0_14px_32px_rgba(22,163,74,0.28)] flex items-center justify-center gap-2.5 transition-all active:scale-[0.99] cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>Submitting Application...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{content.submitBtn}</span>
-                      <ArrowRight className="w-5 h-5" />
-                    </>
-                  )}
-                </button>
+                <div className="flex justify-center pt-1">
+                  <OpenAppPillButton
+                    type="submit"
+                    disabled={isSubmitting}
+                    isLoading={isSubmitting}
+                    loadingLabel="Submitting Application..."
+                    icon="send"
+                    label={content.submitBtn}
+                    size="md"
+                    surface="light"
+                    className="w-auto"
+                  />
+                </div>
               </form>
         </section>
       </main>

@@ -9,18 +9,18 @@ import { createHash } from "node:crypto";
  */
 
 export const CACHE_TTLS = {
-  /** Static train schedule, route & coach info: 12 hours */
-  TRAIN_INFO_MS: 12 * 60 * 60 * 1000,
-  /** Completed historical journey data: 6 hours */
-  TRAIN_HISTORY_MS: 6 * 60 * 60 * 1000,
-  /** Train search / autocomplete queries: 30 minutes */
-  TRAIN_SEARCH_MS: 30 * 60 * 1000,
-  /** Private PNR reservation status (server-memory, SHA-256 hashed key): 3 minutes */
-  PNR_STATUS_MS: 3 * 60 * 1000,
-  /** Live train running status (location, delay, platform ETA): 60 seconds */
-  LIVE_TRAIN_MS: 60 * 1000,
-  /** Minimum cooldown before a forced manual refresh triggers a new upstream call: 25 seconds */
-  MIN_REFRESH_COOLDOWN_MS: 25 * 1000,
+  /** Static train schedule, route & coach info: 24 hours */
+  TRAIN_INFO_MS: 24 * 60 * 60 * 1000,
+  /** Completed historical journey data: 12 hours */
+  TRAIN_HISTORY_MS: 12 * 60 * 60 * 1000,
+  /** Train search / autocomplete queries: 6 hours */
+  TRAIN_SEARCH_MS: 6 * 60 * 60 * 1000,
+  /** Private PNR reservation status (server-memory, SHA-256 hashed key): 5 minutes */
+  PNR_STATUS_MS: 5 * 60 * 1000,
+  /** Live train running status (location, delay, platform ETA): 2 minutes */
+  LIVE_TRAIN_MS: 2 * 60 * 1000,
+  /** Minimum cooldown before a forced manual refresh triggers a new upstream call: 45 seconds */
+  MIN_REFRESH_COOLDOWN_MS: 45 * 1000,
 } as const;
 
 interface CacheItem<T> {

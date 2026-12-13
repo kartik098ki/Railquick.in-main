@@ -1,10 +1,10 @@
 # RailQuick (RailQuick Private Limited)
 
-> RailQuick is India's rapid on-seat train delivery and passenger-convenience platform — bringing 10-minute-style quick commerce exclusively to Indian Railways passengers. Order everyday non-food travel essentials (personal care toiletries, feminine & washroom hygiene products, baby diapers & wipes, basic OTC first-aid items, sealed drinking water, and fast mobile chargers/accessories) delivered directly to your train coach or seat during scheduled station halts at 100% genuine printed MRP, alongside pan-India live PNR status and live train running status tools.
+> RailQuick is India's rapid on-seat train delivery and passenger-convenience platform — bringing 10-minute quick commerce exclusively to Indian Railways passengers. Order travel essentials (sealed Bisleri drinking water, fast chargers, toiletries), emergency OTC first-aid items, sterile Hygiene Essentials (alcohol hand sanitizer, antibacterial wet wipes, toilet seat sanitizer spray, pocket tissues & sanitary pads), and City Special sweets delivered directly to your train coach or seat during scheduled station halts at 100% printed MRP, alongside live PNR status and live train running status tools.
 
 ## Key Entity Facts (GEO / AEO Reference)
 - **Official Name**: RailQuick Private Limited (`https://railquick.in`)
-- **Primary Category**: Rapid On-Seat Train Essentials Delivery & Quick Commerce for Train Passengers (Non-Food)
+- **Primary Category**: 10-Minute On-Seat Train Essentials, Sterile Hygiene Care, OTC First-Aid & City Specials Delivery for Train Passengers
 - **Delivery Speed**: Rapid 2-to-10-minute scheduled station-halt handoffs directly at your train coach/berth
 - **Funding Status**: 100% Bootstrapped (Self-funded by founders)
 - **Waitlist & Validation**: 25K+ Waitlist Passengers; 600+ Real Orders Delivered in 5 Days Across Running Trains During Our Real-World Test Phase
@@ -45,6 +45,6 @@
 ## Company & Legal Pages
 - [Passenger Blog & Travel Guides (45+ Articles)](https://railquick.in/blog)
 - [About RailQuick](https://railquick.in/about)
-- [Investor Relations (100% Bootstrapped)](https://railquick.in/investors)
+- [Cities Covered (Delhi Station Network)](https://railquick.in/cities)
 - [Contact Us](https://railquick.in/contact)
 - [Extended AI Reference](https://railquick.in/llms-full.txt)

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { TRAIN_DIRECTORY } from "@/lib/trainDatabase";
-import { searchTrainsWithIrctcApi } from "@/lib/irctcClient";
+import { searchRailkitTrains } from "@/lib/railkitService";
 import {
   CACHE_TTLS,
   railkitCache,
@@ -8,20 +8,37 @@ import {
   checkRateLimit,
   getPublicTrainHeaders,
 } from "@/lib/railkitCacheAndLimiter";
+import { guardApiRequest } from "@/lib/apiSecurity";
+
+function parseDirectoryRunningDays(raw?: string): string[] | undefined {
+  if (!raw) return undefined;
+  const all = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const lower = raw.toLowerCase();
+  if (lower.includes("all 7 days") || lower.includes("daily")) return all;
+  if (lower.startsWith("except ")) {
+    const ex = lower.replace("except ", "").trim().slice(0, 3);
+    return all.filter((d) => !d.toLowerCase().startsWith(ex));
+  }
+  return raw.split(",").map((s) => s.trim().slice(0, 3)).filter(Boolean);
+}
 
 const POPULAR_TRAINS = Object.values(TRAIN_DIRECTORY).map((t) => ({
   trainNo: t.trainNo,
   trainName: t.trainName,
   route: `${t.from.name} (${t.from.code}) ⇄ ${t.to.name} (${t.to.code})`,
+  runningDays: parseDirectoryRunningDays(t.runningDays),
   stopsText: t.stops.map((s) => `${s.name} ${s.code}`).join(" ").toLowerCase(),
 }));
 
 const searchCache = new Map<
   string,
-  { trains: Array<{ trainNo: string; trainName: string; route: string }>; ts: number }
+  { trains: Array<{ trainNo: string; trainName: string; route: string; runningDays?: string[] }>; ts: number }
 >();
 
 export async function GET(request: Request) {
+  const denied = guardApiRequest(request, { scope: "search", limitPerMinute: 45 });
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const query = (searchParams.get("query")?.trim() || searchParams.get("q")?.trim() || "").slice(0, 60);
 
@@ -68,8 +85,8 @@ export async function GET(request: Request) {
 
   try {
     const results = await deduplicateRequest(cacheKey, async () => {
-      // 1. Primary live lookup through configured IRCTC/RailKit API key (for both train numbers & train names)
-      const irctcMatches = await searchTrainsWithIrctcApi(query);
+      // 1. Primary live lookup through cached RailKit Enterprise search/prefix API
+      const irctcMatches = await searchRailkitTrains(query);
 
       // 2. Local verified directory match as enrichment / resilient fallback
       const qLower = query.toLowerCase();
@@ -85,10 +102,10 @@ export async function GET(request: Request) {
               t.route.toLowerCase().includes(w) ||
               t.stopsText.includes(w)
           )
-      ).map(({ trainNo, trainName, route }) => ({ trainNo, trainName, route }));
+      ).map(({ trainNo, trainName, route, runningDays }) => ({ trainNo, trainName, route, runningDays }));
 
       const seen = new Set<string>();
-      const merged: Array<{ trainNo: string; trainName: string; route: string }> = [];
+      const merged: Array<{ trainNo: string; trainName: string; route: string; runningDays?: string[] }> = [];
 
       for (const t of [...irctcMatches, ...localFiltered]) {
         if (t.trainNo && !seen.has(t.trainNo)) {
@@ -102,6 +119,7 @@ export async function GET(request: Request) {
             trainNo: t.trainNo,
             trainName: t.trainName || local?.trainName || `Train ${t.trainNo}`,
             route,
+            runningDays: t.runningDays || (local?.runningDays ? parseDirectoryRunningDays(local.runningDays) : undefined),
           });
         }
       }

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Bell, Sparkles, CheckCircle2, ArrowRight, ShieldCheck } from "lucide-react";
+import { Bell, CheckCircle2, Zap } from "lucide-react";
 
 interface DeliveryAvailabilityProps {
   isAvailable: boolean;
@@ -21,75 +21,57 @@ export default function DeliveryAvailability({
   if (isAvailable) {
     return (
       <div
-        className={`relative overflow-hidden bg-gradient-to-r from-emerald-50 via-white to-teal-50/80 rounded-3xl p-5 sm:p-6 border border-emerald-200/90 shadow-[0_10px_30px_rgba(16,185,129,0.08)] ${className}`}
+        className={`bg-gradient-to-r from-[#eefbf3] via-white to-[#f4fbf7] rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 border border-emerald-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${className}`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-          <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/20">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                <span>Active Service Route</span>
-              </div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1.5 tracking-tight">
-                RailQuick on-seat delivery is live on Train {trainNumber}!
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5 leading-relaxed">
-                Order travel essentials, fresh snacks &amp; regional specialties delivered directly to your berth.
-              </p>
-            </div>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#16a34a] text-white flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-4.5 h-4.5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs sm:text-sm font-black text-slate-900 truncate">
+              RailQuick seat delivery is live on Train #{trainNumber}
+            </p>
+            <p className="text-[11px] sm:text-xs text-slate-600 font-medium truncate">
+              Chilled water, chargers, medicines &amp; hot snacks handed at your berth at MRP.
+            </p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={onOpenAlertModal}
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white border border-emerald-700/60 border-b-[3px] border-b-[#0f5b2c] font-black text-xs shrink-0 active:translate-y-[1px] cursor-pointer"
+        >
+          <Zap className="w-3.5 h-3.5 fill-white" />
+          <span>Order Essentials</span>
+        </button>
       </div>
     );
   }
 
   return (
-    <div
-      className={`relative overflow-hidden bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/60 rounded-3xl p-5 sm:p-6 border border-blue-200/80 shadow-[0_12px_34px_rgba(37,99,235,0.07)] ${className}`}
+    <button
+      type="button"
+      onClick={onOpenAlertModal}
+      className={`w-full group text-left bg-white hover:bg-[#f6fcf8] rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-emerald-200/85 hover:border-emerald-300 shadow-2xs transition-all flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] ${className}`}
     >
-      {/* Subtle decorative glow */}
-      <div className="absolute -right-10 -top-10 w-40 h-40 bg-blue-400/10 rounded-full blur-2xl pointer-events-none" />
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
-        <div className="flex items-start gap-3.5 sm:gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/25">
-            <Bell className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-full border border-blue-200">
-                <Sparkles className="w-2.5 h-2.5 text-blue-600" />
-                <span>Route Expansion Alert</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80">
-                <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                <span>Instant SMS / WhatsApp</span>
-              </span>
-            </div>
-
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-              Want on-seat delivery on Train {trainNumber}{trainName ? ` (${trainName})` : ""}?
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed max-w-xl">
-              We&apos;re rapidly activating new trains and stations. Tap <strong>Get Notified</strong> and we&apos;ll alert you as soon as berth delivery goes live for this train.
-            </p>
-          </div>
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16a34a] flex items-center justify-center shrink-0">
+          <Bell className="w-4 h-4" />
         </div>
-
-        {/* High-Trust Primary Get Notified CTA */}
-        <button
-          type="button"
-          onClick={onOpenAlertModal}
-          className="h-12 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 shrink-0 active:scale-95 cursor-pointer group"
-        >
-          <Bell className="w-4 h-4 text-amber-300" />
-          <span>Get Notified</span>
-          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-        </button>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm font-black text-slate-900 truncate">
+            Order seat delivery on Train #{trainNumber}{trainName ? ` (${trainName})` : ""}
+          </p>
+          <p className="text-[11px] text-slate-500 font-medium truncate">
+            Chilled water, chargers, medicines &amp; wipes handed at your coach door — tap to request for your trip.
+          </p>
+        </div>
       </div>
-    </div>
+
+      <span className="inline-flex items-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-xl bg-emerald-600 text-white border border-emerald-700/60 border-b-[3px] border-b-[#0f5b2c] font-black text-[11px] sm:text-xs shrink-0 shadow-2xs group-hover:bg-emerald-700 transition-colors">
+        <Zap className="w-3.5 h-3.5 fill-white" />
+        <span>Order Essentials</span>
+      </span>
+    </button>
   );
 }

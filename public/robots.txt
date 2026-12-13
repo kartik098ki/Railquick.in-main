@@ -1,49 +1,83 @@
-# RailQuick (https://railquick.in) — Search & AI Crawler Policy
-# Search & Answer Engine Citation Bots: Allowed on all public pages
-User-agent: *
-Allow: /
-Allow: /llms.txt
-Allow: /llms-full.txt
-Disallow: /api/
-Disallow: /pnr/result
-Disallow: /_next/
-
+# RailQuick (https://railquick.in) — Search Discovery & Anti-Scraping Policy
+# Public Search Engines: Allowed on public SEO pages only; API & internals strictly blocked
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
 Disallow: /pnr/result
+Disallow: /_next/
+Disallow: /db/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
 Disallow: /pnr/result
+Disallow: /_next/
+Disallow: /db/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /pnr/result
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /api/
-Disallow: /pnr/result
+Disallow: /_next/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
 Disallow: /pnr/result
+Disallow: /_next/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /pnr/result
+Disallow: /_next/
+
+# Block offline website downloaders, mirror copiers & bulk dataset scrapers
+User-agent: HTTrack
+Disallow: /
+
+User-agent: SiteSucker
+Disallow: /
+
+User-agent: WebCopier
+Disallow: /
+
+User-agent: Wget
+Disallow: /
+
+User-agent: curl
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
 
 User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: ia_archiver
+Disallow: /
+
+User-agent: *
 Allow: /
-Allow: /llms.txt
-Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /pnr/result
+Disallow: /_next/
+Disallow: /db/
 
 Sitemap: https://railquick.in/sitemap.xml
 Host: https://railquick.in

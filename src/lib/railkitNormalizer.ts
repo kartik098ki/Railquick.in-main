@@ -41,6 +41,8 @@ export interface NormalizedLiveTelemetry {
   totalDistance?: number;
   progress?: number; // 0 - 100
   currentSpeed?: string;
+  speedKmh?: number;
+  livePositionKind?: "at_station" | "en_route" | "completed" | "upcoming";
   journeyState: "live" | "completed" | "upcoming" | "not_running";
   lastUpdated?: string;
   stations: NormalizedStation[];
@@ -108,37 +110,44 @@ export function normalizePNRResponse(raw: any, pnr: string): NormalizedJourneyDa
   const sourceName =
     pnrData?.journey?.source?.name ||
     pnrData?.journey?.boardingPoint?.name ||
+    pnrData?.from?.name ||
     pnrData?.boarding_station ||
     pnrData?.from_station_name ||
+    pnrData?.from?.code ||
     "Origin";
 
   const sourceCode =
     pnrData?.journey?.source?.code ||
     pnrData?.journey?.boardingPoint?.code ||
+    pnrData?.from?.code ||
     pnrData?.from_station_code ||
     pnrData?.boarding_station_code ||
     "";
 
   const destName =
     pnrData?.journey?.destination?.name ||
+    pnrData?.to?.name ||
     pnrData?.reservation_upto ||
     pnrData?.to_station_name ||
+    pnrData?.to?.code ||
     "Destination";
 
   const destCode =
     pnrData?.journey?.destination?.code ||
+    pnrData?.to?.code ||
     pnrData?.to_station_code ||
     "";
 
   const journeyDate =
     pnrData?.journey?.dateOfJourney ||
+    pnrData?.journeyDate ||
     pnrData?.date_of_journey ||
     pnrData?.doj ||
     "";
 
   const travelClass = pnrData?.journey?.class || pnrData?.class || pnrData?.travel_class || "";
   const quota = pnrData?.journey?.quota || pnrData?.quota || "";
-  const chartStatus = pnrData?.chart?.status || pnrData?.chart_prepared || "";
+  const chartStatus = pnrData?.chart?.status || pnrData?.chartStatus || pnrData?.chart_prepared || "";
   const fare = pnrData?.booking?.fare || pnrData?.booking?.ticketFare || undefined;
   const distance = pnrData?.journey?.distance || undefined;
 
@@ -171,11 +180,11 @@ export function normalizePNRResponse(raw: any, pnr: string): NormalizedJourneyDa
         p?.coach_position ||
         "";
       const seat = String(
+        p?.seat ??
         p?.current?.berthNo ??
         p?.booking?.berthNo ??
         p?.berth_number ??
-        p?.berth ??
-        p?.seat ??
+        (p?.berth && /^\d+$/.test(String(p.berth)) ? p.berth : "") ??
         ""
       );
       const rawBerth =
@@ -183,6 +192,7 @@ export function normalizePNRResponse(raw: any, pnr: string): NormalizedJourneyDa
         p?.booking?.berthCode ||
         p?.berth_type ||
         p?.berthType ||
+        (!/^\d+$/.test(String(p?.berth || "")) ? p?.berth : "") ||
         "";
       const berthType = BERTH_MAP[rawBerth.toUpperCase()]
         ? `${BERTH_MAP[rawBerth.toUpperCase()]} (${rawBerth.toUpperCase()})`
@@ -191,6 +201,7 @@ export function normalizePNRResponse(raw: any, pnr: string): NormalizedJourneyDa
       const rawStatus =
         p?.current?.status ||
         p?.booking?.status ||
+        p?.currentStatus ||
         p?.current_status ||
         p?.status ||
         "";
@@ -199,15 +210,16 @@ export function normalizePNRResponse(raw: any, pnr: string): NormalizedJourneyDa
       const details =
         p?.current?.details ||
         p?.booking?.details ||
+        p?.raw ||
         "";
 
       return {
-        number: idx + 1,
+        number: p?.number || idx + 1,
         coach,
         seat,
         berthType,
         status,
-        bookingStatus: p?.booking?.status || "",
+        bookingStatus: p?.booking?.status || p?.bookingStatus || p?.raw || "",
         details,
       };
     });
@@ -254,25 +266,64 @@ export function normalizePNRResponse(raw: any, pnr: string): NormalizedJourneyDa
   };
 }
 
+/** Extracts clean HH:MM from strings like "16:21 13-Dec" while keeping "SRC"/"DSTN" filtered out. */
+function cleanRailkitTime(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = String(raw).trim();
+  if (!trimmed || trimmed === "--" || trimmed === "SRC" || trimmed === "DSTN" || trimmed === "-") {
+    return undefined;
+  }
+  const timeMatch = trimmed.match(/\b(\d{1,2}:\d{2})\b/);
+  return timeMatch ? timeMatch[1] : trimmed;
+}
+
+/** Converts UPPERCASE IRCTC/NTES station names to clean Title Case preserving railway suffixes. */
+function cleanStationName(raw?: string | null): string {
+  const s = String(raw || "").trim().replace(/\s*\([a-zA-Z]{2,5}\)\s*$/, "").trim();
+  if (!s) return "";
+  if (s !== s.toUpperCase()) return s;
+  return s
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => {
+      if (w === "jn" || w === "jn.") return "Jn";
+      if (w === "cantt" || w === "cantt.") return "Cantt";
+      if (w === "sf") return "SF";
+      if (w.length <= 4 && /^(ndls|bct|mmct|csmt|anvt|nzm|sbc|mas|hwh|tvc|wl|bza|rdm|lko|pnbe|mci)$/i.test(w)) {
+        return w.toUpperCase();
+      }
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    })
+    .join(" ");
+}
+
 /**
- * Normalizes raw RailKit Live Train status response.
- * Maps exact timeline, speed, progress, halts without fabricating any field.
+ * Normalizes raw RailKit Live Train status response (V1 NTES or V2 WIMT).
+ * Maps exact timeline, speed, progress, and authentic platforms without fabricating any field.
  */
 export function normalizeLiveTrainResponse(raw: any, trainNumber: string, date?: string): NormalizedJourneyData | null {
   if (!raw) return null;
   const trainData = raw?.data || raw;
   if (!trainData || typeof trainData !== "object") return null;
 
-  const realTrainNo = String(trainData.trainNo || trainData.train_number || trainNumber);
-  const realTrainName = String(trainData.trainName || trainData.train_name || `Train ${realTrainNo}`);
-  const journeyDate = String(trainData.date || date || "");
+  const isV2 = Array.isArray(trainData.route) && Array.isArray(trainData.trainInfo);
+  const v2Info = isV2 ? trainData.trainInfo?.[0] : undefined;
 
-  const statusNote = trainData.statusNote || "";
-  const lastUpdated = trainData.lastUpdate || "";
-  const totalDistance = typeof trainData.totalDistanceKm === "number" ? trainData.totalDistanceKm : undefined;
-  const avgSpeed = trainData.averageSpeedKmph ? `${trainData.averageSpeedKmph} km/h` : undefined;
+  const realTrainNo = String(trainData.trainNo || trainData.train_number || v2Info?.number || trainNumber);
+  const rawName = String(trainData.trainName || trainData.train_name || v2Info?.name || `Train ${realTrainNo}`);
+  const realTrainName = cleanStationName(rawName);
+  const journeyDate = String(trainData.date || trainData.startDate || date || "");
 
-  // Progress metrics from RailKit
+  const statusNote = String(trainData.statusNote || trainData.statusText || "").trim();
+  const lastUpdated = String(trainData.lastUpdate || trainData.lastUpdatedAt || "Just now").trim();
+  const speedVal = Number(trainData.averageSpeedKmph);
+  const speedKmh = Number.isFinite(speedVal) && speedVal > 0 ? Math.round(speedVal) : undefined;
+  const totalDistance =
+    typeof trainData.totalDistanceKm === "number" && trainData.totalDistanceKm > 0
+      ? Math.round(trainData.totalDistanceKm)
+      : undefined;
+
+  // Progress metrics from RailKit V1 NTES
   const progressObj = trainData.progress;
   const progressPct = typeof progressObj?.percent === "number"
     ? progressObj.percent
@@ -281,64 +332,95 @@ export function normalizeLiveTrainResponse(raw: any, trainNumber: string, date?:
     : undefined;
 
   const distanceCovered = typeof progressObj?.currentDistanceKm === "number"
-    ? progressObj.currentDistanceKm
+    ? Math.round(progressObj.currentDistanceKm)
     : undefined;
 
   const distanceRemaining = typeof progressObj?.distanceRemainingKm === "number"
-    ? progressObj.distanceRemainingKm
+    ? Math.round(progressObj.distanceRemainingKm)
     : undefined;
 
-  const rawJourneyStatus = progressObj?.journeyStatus || "";
+  const rawJourneyStatus = String(progressObj?.journeyStatus || trainData.status || "").toLowerCase();
+  const statusNoteLower = statusNote.toLowerCase();
   const journeyState: "live" | "completed" | "upcoming" | "not_running" =
-    rawJourneyStatus === "completed"
+    rawJourneyStatus === "completed" ||
+    rawJourneyStatus === "reached" ||
+    statusNoteLower.includes("reached destination") ||
+    statusNoteLower.includes("arrived at destination")
       ? "completed"
-      : rawJourneyStatus === "upcoming"
+      : rawJourneyStatus === "upcoming" ||
+        rawJourneyStatus === "yet_to_start" ||
+        rawJourneyStatus === "scheduled" ||
+        statusNoteLower.includes("yet to start")
       ? "upcoming"
-      : rawJourneyStatus === "not_running"
+      : rawJourneyStatus === "cancelled" || rawJourneyStatus === "not_running"
       ? "not_running"
       : "live";
 
-  // Map timeline
+  const avgSpeed = speedKmh
+    ? journeyState === "completed"
+      ? `Avg ${speedKmh} km/h`
+      : journeyState === "upcoming"
+      ? `Sched ${speedKmh} km/h`
+      : `~${speedKmh} km/h`
+    : undefined;
+
+  // Map timeline (V1 timeline[] stoppages OR V2 route[] halts)
   const rawTimeline = Array.isArray(trainData.timeline)
     ? trainData.timeline
+    : Array.isArray(trainData.route)
+    ? trainData.route
     : Array.isArray(trainData.stations)
     ? trainData.stations
     : [];
 
-  // Filter to stoppages / halts for clean passenger journey, or all timeline if only few
-  const stoppageStations = rawTimeline.filter((item: any) => item.type === "stoppage");
+  const stoppageStations = rawTimeline.filter(
+    (item: any) => item.type === "stoppage" || item.isHalt === true
+  );
   const stationsToUse = stoppageStations.length > 0 ? stoppageStations : rawTimeline;
 
   const stations: NormalizedStation[] = stationsToUse.map((item: any) => {
-    const code = item.stationCode || item.code || "";
-    const name = item.stationName || item.name || code;
-    const platform = item.platform || undefined;
-    const distanceKm = typeof item.distanceKm === "number"
-      ? item.distanceKm
-      : item.distanceKm
-      ? parseInt(item.distanceKm, 10)
-      : undefined;
+    const code = String(item.stationCode || item.stnCode || item.code || "").trim().toUpperCase();
+    const rawStName = item.stationName || item.stnName || item.name || code;
+    const name = cleanStationName(rawStName) || code;
+    const rawPf = item.platform ? String(item.platform).trim() : "";
+    const platform = rawPf && rawPf !== "-" && rawPf !== "0" ? rawPf : undefined;
 
-    const scheduledArrival = item.arrival?.scheduled !== "SRC" && item.arrival?.scheduled !== "--"
-      ? item.arrival?.scheduled
-      : undefined;
-    const actualArrival = item.arrival?.actual !== "SRC" && item.arrival?.actual !== "--"
-      ? item.arrival?.actual
-      : undefined;
+    const rawDistVal = item.distanceKm ?? item.distance;
+    const distanceKm =
+      typeof rawDistVal === "number"
+        ? Math.round(rawDistVal)
+        : rawDistVal !== undefined && rawDistVal !== null && !isNaN(Number(rawDistVal))
+        ? Math.round(Number(rawDistVal))
+        : undefined;
 
-    const scheduledDeparture = item.departure?.scheduled !== "DSTN" && item.departure?.scheduled !== "--"
-      ? item.departure?.scheduled
-      : undefined;
-    const actualDeparture = item.departure?.actual !== "DSTN" && item.departure?.actual !== "--"
-      ? item.departure?.actual
-      : undefined;
+    const scheduledArrival = cleanRailkitTime(item.arrival?.scheduled);
+    const actualArrival = cleanRailkitTime(item.arrival?.actual);
+    const scheduledDeparture = cleanRailkitTime(item.departure?.scheduled);
+    const actualDeparture = cleanRailkitTime(item.departure?.actual);
 
-    const delayText = item.arrival?.delay || item.departure?.delay || undefined;
+    const rawDelayStr = item.arrival?.delay || item.departure?.delay;
+    let stopDelayMins = 0;
+    if (typeof rawDelayStr === "number") {
+      stopDelayMins = rawDelayStr;
+    } else if (typeof rawDelayStr === "string") {
+      const colonMatch = rawDelayStr.match(/^(\d{1,2}):(\d{2})$/);
+      if (colonMatch) {
+        stopDelayMins = parseInt(colonMatch[1], 10) * 60 + parseInt(colonMatch[2], 10);
+      } else {
+        const numMatch = rawDelayStr.match(/(\d+)/);
+        if (numMatch) stopDelayMins = parseInt(numMatch[1], 10);
+      }
+    }
 
+    const rawItemStatus = String(item.status || "").toLowerCase();
     const state: "completed" | "current" | "upcoming" =
-      item.status === "passed"
+      journeyState === "completed"
         ? "completed"
-        : item.status === "current"
+        : journeyState === "upcoming"
+        ? "upcoming"
+        : rawItemStatus === "passed" || rawItemStatus === "departed" || rawItemStatus === "completed"
+        ? "completed"
+        : rawItemStatus === "current" || rawItemStatus === "arrived" || rawItemStatus === "at_station"
         ? "current"
         : "upcoming";
 
@@ -351,54 +433,120 @@ export function normalizeLiveTrainResponse(raw: any, trainNumber: string, date?:
       actualArrival,
       scheduledDeparture,
       actualDeparture,
-      delayText,
+      delayText: typeof rawDelayStr === "string" ? rawDelayStr : undefined,
+      delayMinutes: stopDelayMins,
       state,
       deliveryAvailable: isRailQuickAvailable(realTrainNo, code),
     };
   });
 
-  // Extract source & destination from stations
   if (stations.length === 0) {
     return null;
+  }
+
+  // Ensure timeline highlights exact current/destination stop cleanly
+  if (journeyState === "completed" && stations.length > 0) {
+    stations[stations.length - 1].state = "current";
+  } else if (journeyState === "live" && !stations.some((s) => s.state === "current")) {
+    const currCodeUpper = String(trainData.currentStationCode || "").trim().toUpperCase();
+    const matchedCodeIdx = currCodeUpper
+      ? stations.findIndex((s) => s.code.toUpperCase() === currCodeUpper)
+      : -1;
+    if (matchedCodeIdx >= 0) {
+      stations[matchedCodeIdx].state = "current";
+    } else {
+      let lastPassed = -1;
+      for (let i = stations.length - 1; i >= 0; i--) {
+        if (stations[i].state === "completed") {
+          lastPassed = i;
+          break;
+        }
+      }
+      if (lastPassed >= 0) {
+        stations[lastPassed].state = "current";
+      }
+    }
   }
 
   const firstStation = stations[0];
   const lastStation = stations[stations.length - 1];
 
-  const sourceName = firstStation?.name || "Origin";
-  const sourceCode = firstStation?.code || "";
-  const destName = lastStation?.name || "Destination";
-  const destCode = lastStation?.code || "";
+  const sourceName = cleanStationName(v2Info?.source?.name) || firstStation?.name || "Origin";
+  const sourceCode = (v2Info?.source?.code || firstStation?.code || "").toUpperCase();
+  const destName = cleanStationName(v2Info?.destination?.name) || lastStation?.name || "Destination";
+  const destCode = (v2Info?.destination?.code || lastStation?.code || "").toUpperCase();
 
-  // Derive current location headline
   const currentStn = stations.find((s) => s.state === "current");
   const passedStations = stations.filter((s) => s.state === "completed");
   const upcomingStations = stations.filter((s) => s.state === "upcoming");
 
+  const resolvedTotalDist =
+    totalDistance ??
+    (typeof lastStation?.distanceKm === "number" && lastStation.distanceKm > 0
+      ? lastStation.distanceKm
+      : undefined);
+
   const computedProgressPct =
-    progressPct !== undefined
-      ? Math.round(progressPct)
-      : Math.min(100, Math.round((passedStations.length / Math.max(1, stations.length)) * 100));
+    journeyState === "completed"
+      ? 100
+      : journeyState === "upcoming"
+      ? 0
+      : progressPct !== undefined
+      ? Math.min(99, Math.max(1, Math.round(progressPct)))
+      : resolvedTotalDist && distanceCovered !== undefined
+      ? Math.min(99, Math.max(1, Math.round((distanceCovered / resolvedTotalDist) * 100)))
+      : undefined;
 
-  const prevStn = passedStations.length > 0 ? passedStations[passedStations.length - 1] : undefined;
-  const nextStn = upcomingStations.length > 0 ? upcomingStations[0] : undefined;
+  const isEnRoute =
+    journeyState === "live" &&
+    (statusNoteLower.includes("departed") ||
+      statusNoteLower.includes("crossed") ||
+      statusNoteLower.includes("left") ||
+      (currentStn?.state === "current" && trainData.currentStationCode && trainData.currentStationCode !== currentStn.code));
 
-  let currentStationTitle = "";
-  if (statusNote) {
-    currentStationTitle = statusNote;
-  } else if (currentStn) {
-    currentStationTitle = `At ${currentStn.name} (${currentStn.code})`;
-  } else if (nextStn) {
-    currentStationTitle = `Approaching ${nextStn.name} (${nextStn.code})`;
-  } else if (journeyState === "completed") {
-    currentStationTitle = `Journey Completed at ${destName}`;
-  } else {
-    currentStationTitle = `In Transit on Route`;
-  }
+  const livePositionKind: NormalizedLiveTelemetry["livePositionKind"] =
+    journeyState === "completed"
+      ? "completed"
+      : journeyState === "upcoming"
+      ? "upcoming"
+      : isEnRoute
+      ? "en_route"
+      : "at_station";
 
-  // Derive delay minutes from statusNote or delayText if parseable
-  let delayMinutes: number | undefined = undefined;
-  if (statusNote) {
+  // Extract clean previous station name (prefer departed location from statusNote when running between halts)
+  const departedMatch = statusNote.match(/(?:departed\s+from|crossed|left)\s+([A-Z0-9 .()-]+?)(?:\s+at|\s+\d{1,2}:|$)/i);
+  const parsedDepartedName = departedMatch ? cleanStationName(departedMatch[1]) : undefined;
+
+  const prevStopObj =
+    journeyState === "completed"
+      ? passedStations[passedStations.length - 1]
+      : isEnRoute
+      ? currentStn || passedStations[passedStations.length - 1]
+      : passedStations[passedStations.length - 1];
+  const nextStn =
+    journeyState === "completed"
+      ? undefined
+      : journeyState === "upcoming"
+      ? stations[0]
+      : upcomingStations[0];
+
+  const currentStationTitle =
+    statusNote ||
+    (journeyState === "completed"
+      ? `Reached Destination · ${destName}`
+      : currentStn
+      ? `At ${currentStn.name}${currentStn.code ? ` (${currentStn.code})` : ""}`
+      : nextStn
+      ? `Approaching ${nextStn.name}`
+      : "In Transit on Route");
+
+  // Prefer explicit trainDelay integer over regex fallback
+  let delayMinutes: number = 0;
+  if (typeof trainData.trainDelay === "number" && Number.isFinite(trainData.trainDelay)) {
+    delayMinutes = Math.max(0, Math.round(trainData.trainDelay));
+  } else if (typeof trainData.delayMinutes === "number" && Number.isFinite(trainData.delayMinutes)) {
+    delayMinutes = Math.max(0, Math.round(trainData.delayMinutes));
+  } else if (statusNote) {
     const delayMatch = statusNote.match(/Delay:\s*(\d+):(\d+)|Delay:\s*(\d+)\s*min/i);
     if (delayMatch) {
       if (delayMatch[1] && delayMatch[2]) {
@@ -410,29 +558,33 @@ export function normalizeLiveTrainResponse(raw: any, trainNumber: string, date?:
   }
 
   const statusText =
-    delayMinutes !== undefined && delayMinutes > 0
-      ? `${delayMinutes} min late`
-      : delayMinutes === 0
-      ? "Running On Time"
-      : statusNote
-      ? "Live Status Updated"
-      : "Running";
+    journeyState === "upcoming"
+      ? "Scheduled · Not Departed"
+      : journeyState === "completed"
+      ? delayMinutes > 0
+        ? `Arrived ${delayMinutes} min late`
+        : "Arrived On Time"
+      : delayMinutes > 0
+      ? `Delayed by ${delayMinutes} min`
+      : "Running On Time";
 
   const liveTelemetry: NormalizedLiveTelemetry = {
-    statusNote,
+    statusNote: currentStationTitle,
     currentStation: currentStationTitle,
-    currentStationCode: trainData.currentStationCode || currentStn?.code,
+    currentStationCode: String(trainData.currentStationCode || currentStn?.code || "").toUpperCase(),
     nextStation: nextStn?.name,
     nextStationCode: nextStn?.code,
-    previousStation: prevStn?.name,
-    previousStationCode: prevStn?.code,
+    previousStation: isEnRoute && parsedDepartedName ? parsedDepartedName : prevStopObj?.name,
+    previousStationCode: prevStopObj?.code,
     statusText,
     delay: delayMinutes,
     distanceCovered,
     distanceRemaining,
-    totalDistance,
+    totalDistance: resolvedTotalDist,
     progress: computedProgressPct,
     currentSpeed: avgSpeed,
+    speedKmh,
+    livePositionKind,
     journeyState,
     lastUpdated,
     stations,
@@ -449,6 +601,7 @@ export function normalizeLiveTrainResponse(raw: any, trainNumber: string, date?:
       sourceCode,
       destination: destName,
       destinationCode: destCode,
+      distance: resolvedTotalDist,
     },
     passenger: {
       coach: "",

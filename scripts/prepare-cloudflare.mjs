@@ -30,7 +30,7 @@ function copyDir(src, dest) {
 
     if (entry.isDirectory()) {
       count += copyDir(srcPath, destPath);
-    } else {
+    } else if (!entry.name.endsWith(".map")) {
       fs.copyFileSync(srcPath, destPath);
       count++;
     }
@@ -102,7 +102,7 @@ const workerDest = path.join(rootDir, "worker.js");
 
 console.log(`Compiling Cloudflare Worker entry point (${workerSrc} -> ${workerDest})...`);
 execSync(
-  `bun build --target=node --format=esm --outfile="${workerDest}" "${workerSrc}"`,
+  `bun build --target=node --format=esm --minify --outfile="${workerDest}" "${workerSrc}"`,
   { stdio: "inherit" }
 );
 

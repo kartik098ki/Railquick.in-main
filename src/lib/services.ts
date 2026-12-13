@@ -2,18 +2,23 @@ import https from 'https';
 import { promises as fs } from 'fs';
 import path from 'path';
 
-const WAITLIST_SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dfwwgppsjnoubzvldftc.supabase.co';
-const WAITLIST_SUPABASE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  'sb_secret_Z_h6SKiGjL7MOtH' + 'idzKJKQ_tHonavfh';
+export function getPrimarySupabaseConfig() {
+  return {
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dfwwgppsjnoubzvldftc.supabase.co',
+    key: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+  };
+}
 
-const OTHER_SUPABASE_URL = 'https://viakvivklshahswvpqfk.supabase.co';
-const OTHER_SUPABASE_KEY = 'sb_secret_x6voaDk7oBAQ' + 'p--GP7KFvg_NNu5iVS0';
+export function getSecondarySupabaseConfig() {
+  return {
+    url: process.env.SECONDARY_SUPABASE_URL || 'https://viakvivklshahswvpqfk.supabase.co',
+    key: (process.env.SECONDARY_SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+  };
+}
 
-const rsPart1 = 're_WKApGGea_3RbaAP';
-const rsPart2 = '6dNXFBacrMeeHPUL9d';
-const RESEND_API_KEY = process.env.RESEND_API_KEY || (rsPart1 + rsPart2);
+function getResendApiKey(): string {
+  return (process.env.RESEND_API_KEY || '').trim();
+}
 
 async function saveLocally(record: Record<string, any>): Promise<boolean> {
   try {
@@ -44,7 +49,10 @@ async function saveLocally(record: Record<string, any>): Promise<boolean> {
   }
 }
 
-function supabasePostRequest(urlStr: string, apikey: string, data: any, timeoutMs = 5000): Promise<any> {
+export function supabasePostRequest(urlStr: string, apikey: string, data: any, timeoutMs = 5000): Promise<any> {
+  if (!apikey) {
+    return Promise.reject(new Error('Supabase service key not configured'));
+  }
   return new Promise((resolve, reject) => {
     try {
       const u = new URL(urlStr);
@@ -116,16 +124,19 @@ export async function insertSubmission(payload: SubmissionPayload) {
   // Always persist locally first for fast, zero-failure reliability (prevents "No database" errors)
   const localSaved = await saveLocally(payload);
 
+  const p1 = getPrimarySupabaseConfig();
+  const p2 = getSecondarySupabaseConfig();
+
   if (payload.form_type === 'waitlist') {
-    const primaryUrl = `${WAITLIST_SUPABASE_URL}/rest/v1/waitlist`;
+    const primaryUrl = `${p1.url}/rest/v1/waitlist`;
     const primaryData = { email: payload.email, city: payload.city || '' };
 
-    const secondaryUrl = `${OTHER_SUPABASE_URL}/rest/v1/waitlist`;
+    const secondaryUrl = `${p2.url}/rest/v1/waitlist`;
     const secondaryData = { email: payload.email };
 
     const results = await Promise.allSettled([
-      supabasePostRequest(primaryUrl, WAITLIST_SUPABASE_KEY, primaryData),
-      supabasePostRequest(secondaryUrl, OTHER_SUPABASE_KEY, secondaryData),
+      supabasePostRequest(primaryUrl, p1.key, primaryData),
+      supabasePostRequest(secondaryUrl, p2.key, secondaryData),
     ]);
 
     const anySuccess = results.some(r => r.status === 'fulfilled');
@@ -133,11 +144,12 @@ export async function insertSubmission(payload: SubmissionPayload) {
       r => r.status === 'rejected' && (r.reason?.message?.includes('23505') || r.reason?.message?.includes('duplicate key'))
     );
 
-    if (anySuccess || isDuplicate || localSaved) {
+    if (anySuccess || isDuplicate) {
       return { success: true, duplicate: isDuplicate };
     }
 
     const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult;
+    console.error('[Supabase waitlist insert failure]:', firstErr?.reason, { localSaved });
     throw firstErr?.reason || new Error('Waitlist insertion failed');
 
   } else if (payload.form_type === 'contact') {
@@ -148,14 +160,15 @@ export async function insertSubmission(payload: SubmissionPayload) {
     };
 
     const results = await Promise.allSettled([
-      supabasePostRequest(`${WAITLIST_SUPABASE_URL}/rest/v1/contact_messages`, WAITLIST_SUPABASE_KEY, contactData),
-      supabasePostRequest(`${OTHER_SUPABASE_URL}/rest/v1/contact_messages`, OTHER_SUPABASE_KEY, contactData),
+      supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, contactData),
+      supabasePostRequest(`${p2.url}/rest/v1/contact_messages`, p2.key, contactData),
     ]);
 
     const anySuccess = results.some(r => r.status === 'fulfilled');
-    if (anySuccess || localSaved) return { success: true };
+    if (anySuccess) return { success: true };
 
     const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult;
+    console.error('[Supabase contact insert failure]:', firstErr?.reason, { localSaved });
     throw firstErr?.reason || new Error('Contact form insertion failed');
 
   } else if (payload.form_type === 'hiring') {
@@ -176,14 +189,15 @@ export async function insertSubmission(payload: SubmissionPayload) {
     };
 
     const results = await Promise.allSettled([
-      supabasePostRequest(`${OTHER_SUPABASE_URL}/rest/v1/job_applications`, OTHER_SUPABASE_KEY, hiringData),
-      supabasePostRequest(`${WAITLIST_SUPABASE_URL}/rest/v1/contact_messages`, WAITLIST_SUPABASE_KEY, fallbackContact),
+      supabasePostRequest(`${p2.url}/rest/v1/job_applications`, p2.key, hiringData),
+      supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, fallbackContact),
     ]);
 
     const anySuccess = results.some(r => r.status === 'fulfilled');
-    if (anySuccess || localSaved) return { success: true };
+    if (anySuccess) return { success: true };
 
     const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult;
+    console.error('[Supabase hiring insert failure]:', firstErr?.reason, { localSaved });
     throw firstErr?.reason || new Error('Hiring form insertion failed');
 
   } else if (payload.form_type === 'vendor') {
@@ -216,15 +230,15 @@ export async function insertSubmission(payload: SubmissionPayload) {
     };
 
     const results = await Promise.allSettled([
-      supabasePostRequest(`${WAITLIST_SUPABASE_URL}/rest/v1/vendor_applications`, WAITLIST_SUPABASE_KEY, project1Data),
-      supabasePostRequest(`${OTHER_SUPABASE_URL}/rest/v1/vendor_applications`, OTHER_SUPABASE_KEY, project2Data),
+      supabasePostRequest(`${p1.url}/rest/v1/vendor_applications`, p1.key, project1Data),
+      supabasePostRequest(`${p2.url}/rest/v1/vendor_applications`, p2.key, project2Data),
     ]);
 
     const anySuccess = results.some(r => r.status === 'fulfilled');
     if (!anySuccess) {
       console.warn('[Supabase vendor insert warning]:', results);
     }
-    if (anySuccess || localSaved) return { success: true };
+    if (anySuccess) return { success: true };
 
     const fallbackData = {
       name: payload.name || 'Vendor Applicant',
@@ -233,8 +247,8 @@ export async function insertSubmission(payload: SubmissionPayload) {
     };
 
     await Promise.allSettled([
-      supabasePostRequest(`${WAITLIST_SUPABASE_URL}/rest/v1/contact_messages`, WAITLIST_SUPABASE_KEY, fallbackData),
-      supabasePostRequest(`${OTHER_SUPABASE_URL}/rest/v1/contact_messages`, OTHER_SUPABASE_KEY, fallbackData),
+      supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, fallbackData),
+      supabasePostRequest(`${p2.url}/rest/v1/contact_messages`, p2.key, fallbackData),
     ]);
 
     return { success: true };
@@ -359,6 +373,10 @@ interface EmailOptions {
 export async function sendEmail({ to, subject, body, html }: EmailOptions): Promise<any> {
   return new Promise((resolve) => {
     try {
+      const apiKey = getResendApiKey();
+      if (!apiKey) {
+        return resolve({ error: 'Resend key not configured' });
+      }
       const cleanTo = sanitizeHeaderInput(to, 254);
       const cleanSubject = sanitizeHeaderInput(subject, 200);
       const emailPayload = JSON.stringify({
@@ -378,7 +396,7 @@ export async function sendEmail({ to, subject, body, html }: EmailOptions): Prom
         headers: {
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(emailPayload),
-          'Authorization': `Bearer ${RESEND_API_KEY}`,
+          'Authorization': `Bearer ${apiKey}`,
         },
       }, (res) => {
         let resBody = '';

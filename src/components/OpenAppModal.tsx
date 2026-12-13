@@ -4,7 +4,9 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { Mail, MapPin, Loader2, ArrowRight, X, Sparkles } from "lucide-react";
+import { MapPin, Loader2, X, Zap } from "lucide-react";
+import SmartContactInput from "@/components/SmartContactInput";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 
 interface OpenAppModalProps {
   isOpen: boolean;
@@ -34,6 +36,15 @@ export default function OpenAppModal({
     }
   }, [isOpen, defaultEmail, defaultCity]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSubmitting) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanEmail = email.trim();
@@ -42,11 +53,22 @@ export default function OpenAppModal({
     if (!cleanEmail || !cleanCity) {
       toast({
         title: "Required Details",
-        description: "Please enter both your email address and current station or city.",
+        description: "Please enter your email or mobile number and your current station or city.",
         variant: "destructive",
       });
       return;
     }
+
+    if (/^\d+$/.test(cleanEmail) && cleanEmail.length !== 10) {
+      toast({
+        title: "Enter 10 Digits",
+        description: "Please enter a valid 10-digit Indian mobile number.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const payloadEmail = /^\d{10}$/.test(cleanEmail) ? `+91${cleanEmail}` : cleanEmail;
 
     setIsSubmitting(true);
 
@@ -56,7 +78,7 @@ export default function OpenAppModal({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email: cleanEmail, city: cleanCity }),
+        body: JSON.stringify({ email: payloadEmail, city: cleanCity }),
       });
 
       const resData = await response.json().catch(() => ({}));
@@ -107,7 +129,7 @@ export default function OpenAppModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -119,12 +141,14 @@ export default function OpenAppModal({
           />
 
           <motion.div
-            initial={{ scale: 0.94, opacity: 0, y: 16 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.94, opacity: 0, y: 16 }}
-            transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-100 z-10 overflow-y-auto max-h-[90vh]"
+            initial={{ y: 40, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 40, opacity: 0, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+            className="relative w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-3xl p-6 pb-8 sm:p-8 shadow-2xl border border-emerald-100 z-10 overflow-y-auto max-h-[90vh]"
           >
+            {/* Mobile Bottom Sheet Drag Indicator */}
+            <div className="sm:hidden w-11 h-1.5 rounded-full bg-slate-300/90 mx-auto -mt-2 mb-4" />
             <button
               type="button"
               onClick={onClose}
@@ -137,15 +161,26 @@ export default function OpenAppModal({
 
             {step === "form" ? (
               <>
-                <div className="text-center mb-6">
-                  <div className="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs">
-                    <Sparkles className="w-7 h-7" />
+                <div className="text-center mb-5">
+                  <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#f4fbf7] border border-emerald-200/90 shadow-2xs mx-auto mb-3.5">
+                    <img
+                      src="/images/logo-full.png"
+                      alt="RailQuick"
+                      className="h-7 w-auto object-contain"
+                    />
+                    <span className="w-6 h-6 rounded-full bg-[#16a34a] flex items-center justify-center shadow-2xs">
+                      <Zap className="w-3.5 h-3.5 text-white fill-white" />
+                    </span>
                   </div>
-                  <h3 className="text-2xl font-black text-slate-900 tracking-tight">
-                    Open RailQuick App
+                  <h3 className="text-[25px] sm:text-[27px] font-black text-[#09090b] tracking-[-0.03em] leading-tight">
+                    Open{" "}
+                    <span className="text-[#16a34a] font-serif italic font-bold">
+                      RailQuick
+                    </span>{" "}
+                    App
                   </h3>
-                  <p className="text-sm text-slate-500 max-w-xs mx-auto leading-relaxed mt-1.5 font-medium">
-                    Enter your email and station/city to launch the live ordering platform.
+                  <p className="text-xs sm:text-[13px] text-slate-500 mt-1.5 font-semibold whitespace-nowrap">
+                    Enter your details to open RailQuick.
                   </p>
                 </div>
 
@@ -154,18 +189,14 @@ export default function OpenAppModal({
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block pl-1">
                       Email Address or Mobile
                     </label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        placeholder="name@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        disabled={isSubmitting}
-                        className="w-full h-13 pl-12 pr-4 bg-slate-50/70 border border-slate-200 rounded-2xl focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 transition-all text-slate-900 placeholder-slate-400 outline-none text-base font-semibold shadow-2xs"
-                      />
-                    </div>
+                    <SmartContactInput
+                      value={email}
+                      onChange={setEmail}
+                      disabled={isSubmitting}
+                      required
+                      placeholder="name@example.com or 10-digit mobile"
+                      variant="modal"
+                    />
                   </div>
 
                   <div className="space-y-1.5">
@@ -177,7 +208,7 @@ export default function OpenAppModal({
                       <input
                         type="text"
                         required
-                        placeholder="e.g. ANVT / New Delhi"
+                        placeholder="Enter station or city"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         disabled={isSubmitting}
@@ -186,21 +217,18 @@ export default function OpenAppModal({
                     </div>
                   </div>
 
-                  <Button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full h-13 mt-4 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-2xl font-bold text-base transition-all duration-200 shadow-lg shadow-emerald-600/20 active:scale-[0.98] cursor-pointer"
-                  >
-                    {isSubmitting ? (
-                      <span className="flex items-center gap-2">
-                        <Loader2 className="w-5 h-5 animate-spin text-white" /> Connecting...
-                      </span>
-                    ) : (
-                      <span className="flex items-center justify-center gap-2 group">
-                        Open App <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    )}
-                  </Button>
+                  <div className="flex justify-center pt-1">
+                    <OpenAppPillButton
+                      type="submit"
+                      disabled={isSubmitting}
+                      isLoading={isSubmitting}
+                      loadingLabel="Connecting..."
+                      label="Open App"
+                      size="md"
+                      surface="light"
+                      className="w-auto sm:w-full"
+                    />
+                  </div>
                 </form>
               </>
             ) : (

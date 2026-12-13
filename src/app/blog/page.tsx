@@ -97,14 +97,28 @@ export default function BlogPage() {
       <Navbar onOpenPnrModal={() => setIsCheckPnrOpen(true)} />
 
       <main className="flex-1 pt-34 sm:pt-38 pb-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
-        {/* Clean Blog Hero (Removed RAILQUICK TRAVEL JOURNAL • INDIAN RAILWAYS EDITION badge) */}
+        {/* Clean Blog Hero + Investor Ground Proof Strip */}
         <div className="text-center max-w-3xl mx-auto mb-9 sm:mb-12">
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-slate-950 tracking-tight leading-[1.08] mb-4">
-            Train Travel Guides &amp; Stories
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-1.5 rounded-full bg-white border border-emerald-200/80 shadow-2xs text-[11px] sm:text-xs font-extrabold text-slate-700 mb-5">
+            <span className="inline-flex items-center gap-1.5 text-[#15803d]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+              {BLOG_ARTICLES.length}+ Ground Field Guides
+            </span>
+            <span className="text-slate-300">|</span>
+            <span>10 Delhi Stations Mapped</span>
+            <span className="text-slate-300">|</span>
+            <span>EN &middot; HI &middot; Hinglish</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-6xl lg:text-[62px] font-black text-slate-950 tracking-[-0.035em] leading-[1.05] mb-4">
+            RailQuick{" "}
+            <span className="text-[#16a34a] font-serif italic font-bold">
+              Field Journal
+            </span>
           </h1>
 
           <p className="text-base sm:text-xl text-slate-600 font-medium leading-relaxed max-w-2xl mx-auto">
-            Practical stories, verified checklists, and passenger insights to make every train journey more convenient.
+            Passenger playbooks, live station insights, and ground execution stories from India&rsquo;s train quick-commerce network.
           </p>
 
           {/* Search Bar */}

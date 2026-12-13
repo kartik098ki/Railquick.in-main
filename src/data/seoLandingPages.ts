@@ -1122,12 +1122,16 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     h1: "Train Hygiene Products — Sanitary Pads, Wet Wipes, Sanitizer & Washroom Care",
     subtitle:
       "Stay clean and comfortable on long-distance Indian trains with essential washroom, hand, and feminine hygiene supplies.",
-    seoTitle: "Train Hygiene Products | Sanitary Pads, Wet Wipes & Sanitizer | RailQuick",
+    seoTitle: "Train Hygiene Products | Sanitizer, Toilet Seat Spray, Wet Wipes & Pads | RailQuick",
     metaDescription:
-      "Looking for train hygiene products during your journey? Explore sanitary pads, wet wipes, hand sanitizer, pocket soap strips & toilet seat sprays with RailQuick.",
+      "Need clean train hygiene supplies onboard? Order sealed hand sanitizer, antibacterial wet wipes, toilet seat disinfectant spray, pocket tissues & sanitary pads directly to your train seat at printed MRP.",
     keywords: [
       "train hygiene products",
+      "toilet seat sanitizer spray in train",
+      "dirty train washroom hygiene kit India",
+      "antibacterial wet wipes hand sanitizer train seat",
       "ट्रेन में हाइजीन प्रोडक्ट कैसे मंगाएं",
+      "ट्रेन टॉयलेट सीट सैनिटाइज़र और वाइप्स",
       "train me sanitary pads kaise mangaye",
       "wet wipes and sanitizer in train",
       "feminine hygiene on Indian trains",

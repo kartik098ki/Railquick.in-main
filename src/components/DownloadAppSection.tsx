@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Smartphone } from "lucide-react";
+import SmartContactInput from "@/components/SmartContactInput";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 
 interface DownloadAppSectionProps {
   waitlistEmail: string;
@@ -13,42 +14,7 @@ interface DownloadAppSectionProps {
   onOpenApp: () => void;
 }
 
-function StoreBadgesRow({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={`flex flex-wrap items-center gap-3 ${compact ? "justify-center" : "justify-start"}`}>
-      {/* App Store — Apple First */}
-      <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0f172a] text-white border border-slate-700/80 shadow-sm">
-        <svg className="w-6 h-6 fill-white shrink-0" viewBox="0 0 24 24">
-          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
-        </svg>
-        <div className="text-left leading-none">
-          <span className="block text-[9px] font-semibold text-slate-300 uppercase tracking-wider">
-            COMING SOON ON
-          </span>
-          <span className="block text-sm font-bold text-white mt-0.5">App Store</span>
-        </div>
-      </div>
-
-      {/* Google Play */}
-      <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0f172a] text-white border border-slate-700/80 shadow-sm">
-        <svg className="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none">
-          <path d="M7.35 5.43C6.8 6.01 6.5 6.91 6.5 8.08V39.92C6.5 41.09 6.8 41.99 7.35 42.57L7.49 42.7L25.33 24.86V24.44L7.49 5.3L7.35 5.43Z" fill="#3BCCFF" />
-          <path d="M31.27 30.8L25.33 24.86V24.14L31.28 18.2L31.41 18.28L38.45 22.28C40.46 23.42 40.46 25.29 38.45 26.44L31.41 30.44L31.27 30.8Z" fill="#FFCE00" />
-          <path d="M31.41 30.44L25.33 24.36L7.35 42.34C8.01 43.04 9.11 43.13 10.35 42.43L31.41 30.44Z" fill="#F14336" />
-          <path d="M31.41 18.28L10.35 6.29C9.11 5.59 8.01 5.68 7.35 6.38L25.33 24.36L31.41 18.28Z" fill="#00F076" />
-        </svg>
-        <div className="text-left leading-none">
-          <span className="block text-[9px] font-semibold text-slate-300 uppercase tracking-wider">
-            COMING SOON ON
-          </span>
-          <span className="block text-sm font-bold text-white mt-0.5">Google Play</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AppleIPhoneComingSoon({
+function AppleIPhoneShowcase({
   compact = false,
   onClick,
 }: {
@@ -59,9 +25,9 @@ function AppleIPhoneComingSoon({
     <button
       type="button"
       onClick={onClick}
-      aria-label="RailQuick iOS & Android App Coming Soon — Click to Try Web App Now"
+      aria-label="RailQuick Web App — Click to Open App"
       className={`group relative mx-auto block text-center select-none cursor-pointer ${
-        compact ? "w-[228px] h-[276px]" : "w-[292px] lg:w-[314px] h-[368px]"
+        compact ? "w-[222px] h-[270px]" : "w-[280px] lg:w-[298px] h-[348px]"
       }`}
     >
       {/* Left Titanium Hardware Side Buttons */}
@@ -84,19 +50,16 @@ function AppleIPhoneComingSoon({
       />
 
       {/* Outer Chamfered Titanium Bezel */}
-      <div className="w-full h-full rounded-t-[48px] p-[3px] pb-0 bg-gradient-to-b from-[#94a3b8] via-[#475569] to-[#1e293b] shadow-[0_26px_65px_rgba(15,23,42,0.20)]">
-        {/* Inner Black OLED Glass Bezel matching Reference Image 3 */}
-        <div className="w-full h-full rounded-t-[45px] border-[7px] border-b-0 border-[#09090b] bg-gradient-to-b from-[#f5fcf7] via-white to-[#f0fdf4] relative overflow-hidden flex flex-col justify-between">
-          {/* Authentic Apple iOS Status Bar + Dynamic Island */}
+      <div className="w-full h-full rounded-t-[46px] p-[3px] pb-0 bg-gradient-to-b from-[#94a3b8] via-[#475569] to-[#1e293b] shadow-[0_24px_55px_rgba(15,23,42,0.18)]">
+        <div className="w-full h-full rounded-t-[43px] border-[7px] border-b-0 border-[#09090b] bg-gradient-to-b from-[#f5fcf7] via-white to-[#f0fdf4] relative overflow-hidden flex flex-col justify-between">
+          {/* iOS Status Bar + Dynamic Island */}
           <div className="relative z-20 flex items-center justify-between px-5 pt-2.5 pb-1">
             <span className="text-[11px] font-bold tracking-tight text-slate-900">9:41</span>
-
-            <div className="w-[82px] h-[22px] rounded-full bg-[#09090b] flex items-center justify-end pr-2 shadow-inner">
+            <div className="w-[80px] h-[21px] rounded-full bg-[#09090b] flex items-center justify-end pr-2 shadow-inner">
               <span className="w-2.5 h-2.5 rounded-full bg-[#111827] ring-1 ring-slate-700/80 flex items-center justify-center">
                 <span className="w-1 h-1 rounded-full bg-sky-400/75" />
               </span>
             </div>
-
             <div className="flex items-center gap-1 text-slate-900">
               <svg className="w-3.5 h-2.5 fill-current" viewBox="0 0 16 11">
                 <rect x="0.5" y="7" width="2.2" height="3.5" rx="0.6" />
@@ -110,30 +73,29 @@ function AppleIPhoneComingSoon({
             </div>
           </div>
 
-          {/* Centerpiece Exact Match to Reference Image 3: RailQuick Logo + COMING SOON + Try Web App Now */}
           <div className="relative z-10 px-5 flex-1 flex flex-col items-center justify-center">
             <img
               src="/images/logo-full.png"
               alt="RailQuick"
-              className={`${compact ? "h-8" : "h-9 lg:h-10"} w-auto object-contain mb-4`}
+              className={`${compact ? "h-8" : "h-9 lg:h-10"} w-auto object-contain mb-3.5`}
             />
 
             <p
               className={`${
-                compact ? "text-[26px]" : "text-[30px] lg:text-[32px]"
-              } font-black tracking-tight text-[#0f172a] leading-[0.98]`}
+                compact ? "text-[22px]" : "text-[25px] lg:text-[27px]"
+              } font-black tracking-tight text-[#0f172a] leading-[1.06]`}
             >
-              COMING
-              <span className="block text-[#16a34a] mt-0.5">SOON</span>
+              RAILQUICK
+              <span className="block text-[#16a34a] mt-0.5">ON TRAIN</span>
             </p>
 
-            <p className="text-[10.5px] sm:text-[11px] font-semibold text-slate-500 mt-3 max-w-[195px] leading-snug">
-              Native apps launching soon on{" "}
-              <strong className="font-bold text-slate-700">iPhone &amp; Android</strong>
+            <p className="text-[10.5px] sm:text-[11px] font-semibold text-slate-500 mt-2.5 max-w-[190px] leading-snug">
+              Straight-to-seat delivery &amp;{" "}
+              <strong className="font-bold text-slate-700">live PNR tracking</strong>
             </p>
 
             <span className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0f172a] group-hover:bg-[#16a34a] text-white text-[10.5px] font-extrabold tracking-tight shadow-md transition-colors">
-              <span className="w-2 h-2 rounded-full bg-[#22c55e] group-hover:bg-white animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#22c55e] group-hover:bg-white" />
               Try Web App Now
             </span>
           </div>
@@ -155,94 +117,114 @@ export default function DownloadAppSection({
   onOpenApp,
 }: DownloadAppSectionProps) {
   return (
-    <section id="waitlist" className="scroll-mt-24 pt-14 pb-20 sm:pt-22 sm:pb-28 bg-white rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden">
-      {/* Desktop Layout: Exact Match to Reference Image 3 */}
-      <div className="hidden md:block max-w-6xl mx-auto px-6">
-        <div className="rounded-[34px] bg-[#f4f8f5] border border-emerald-200/75 shadow-[0_14px_44px_rgba(15,23,42,0.055)] px-10 lg:px-16 pt-12 pb-0 overflow-hidden flex items-center justify-between gap-10">
-          <div className="max-w-lg pb-12 text-left">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-emerald-200 text-[#15803d] text-[10.5px] font-black uppercase tracking-[0.14em] mb-4 shadow-2xs">
-              <Smartphone className="w-3 h-3" /> Mobile App · Coming Soon
-            </span>
-
-            <h2 className="text-4xl lg:text-[42px] font-black text-[#0f172a] tracking-[-0.025em] leading-[1.08] mb-3">
+    <section
+      id="waitlist"
+      className="scroll-mt-24 pt-8 pb-16 sm:pt-12 sm:pb-24 bg-white relative overflow-hidden"
+    >
+      {/* Desktop Clean Architectural Double-Framed Card */}
+      <div className="hidden md:block max-w-5xl mx-auto px-6">
+        <div className="p-[6px] rounded-[36px] bg-gradient-to-br from-emerald-100/75 via-white to-emerald-100/65 shadow-[0_22px_58px_-14px_rgba(22,163,74,0.14),0_8px_24px_rgba(15,23,42,0.04)] border border-emerald-200/70">
+          <div className="rounded-[30px] bg-gradient-to-br from-[#f3fbf6] via-[#f9fdfb] to-[#edf8f1] border border-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] px-10 lg:px-14 pt-10 pb-0 overflow-hidden flex items-center justify-between gap-10">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-lg pb-10 text-left"
+          >
+            <h2 className="text-4xl lg:text-[42px] font-black text-[#0f172a] tracking-[-0.03em] leading-[1.08] mb-3">
               Download the app now!
             </h2>
 
-            <p className="text-[15px] text-slate-600 font-medium leading-relaxed mb-7">
-              Seamless{" "}
-              <strong className="font-extrabold text-slate-900">coach-side train delivery</strong>{" "}
+            <p className="text-[15.5px] text-slate-600 font-medium leading-relaxed mb-6">
+              Quick{" "}
+              <strong className="font-extrabold text-slate-900">straight-to-seat delivery</strong>{" "}
               &amp;{" "}
-              <strong className="font-extrabold text-slate-900">live PNR seat sync</strong> — launching soon on iPhone and Android. Join early access below.
+              <strong className="font-extrabold text-slate-900">live PNR</strong>.
             </p>
 
-            <StoreBadgesRow />
-
-            <form onSubmit={onSubmit} className="mt-7 flex items-center gap-2.5 max-w-md">
-              <Input
-                type="text"
-                placeholder="Enter mobile or email for early access"
+            <form onSubmit={onSubmit} className="flex items-center gap-2.5 max-w-md">
+              <SmartContactInput
+                id="waitlist-input-desktop"
                 value={waitlistEmail}
-                onChange={(e) => setWaitlistEmail(e.target.value)}
+                onChange={setWaitlistEmail}
                 required
-                className="flex-1 h-12 px-4 bg-white border border-slate-200 focus:border-[#16a34a] text-slate-900 placeholder:text-slate-400 rounded-xl text-sm shadow-2xs"
+                disabled={isSubmitting}
+                placeholder="Enter mobile or email"
+                variant="card"
+                className="flex-1"
               />
-              <Button
+              <OpenAppPillButton
                 type="submit"
                 disabled={isSubmitting}
-                className="h-12 px-6 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-xl font-extrabold text-sm shrink-0 shadow-sm cursor-pointer"
-              >
-                {isSubmitting ? "Saving..." : "Notify Me"}
-              </Button>
+                isLoading={isSubmitting}
+                loadingLabel="Saving..."
+                label="Notify Me"
+                size="md"
+                surface="light"
+                className="shrink-0"
+              />
             </form>
-          </div>
+          </motion.div>
 
-          <div className="self-end shrink-0 pt-2">
-            <AppleIPhoneComingSoon onClick={onOpenApp} />
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            className="self-end shrink-0 pt-2"
+          >
+            <AppleIPhoneShowcase onClick={onOpenApp} />
+          </motion.div>
           </div>
         </div>
       </div>
 
-      {/* Mobile Layout: Exact Same iPhone COMING SOON Screen & Action Form */}
+      {/* Mobile Classic Order: Phone Preview on Top -> Headline -> Smart Email/Mobile Form Below */}
       <div className="md:hidden px-4">
-        <div className="rounded-[28px] bg-[#f4f8f5] border border-emerald-200/75 pt-7 pb-8 px-5 text-center shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
-          <div className="mb-6 border-b border-emerald-100/90 overflow-hidden">
-            <AppleIPhoneComingSoon compact onClick={onOpenApp} />
+        <div className="p-[5px] rounded-[30px] bg-gradient-to-br from-emerald-100/80 via-white to-emerald-100/70 border border-emerald-200/75 shadow-[0_14px_34px_rgba(22,163,74,0.1)]">
+          <div className="rounded-[25px] bg-gradient-to-br from-[#f3fbf6] via-[#f9fdfb] to-[#edf8f1] border border-white/95 pt-6 pb-6 px-4 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+            <div className="mb-5 overflow-hidden flex justify-center relative">
+              <AppleIPhoneShowcase compact onClick={onOpenApp} />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#f6fcf8] to-transparent"
+              />
+            </div>
+
+            <h2 className="text-[26px] font-black text-slate-900 tracking-tight leading-tight mb-2">
+              Download the app now!
+            </h2>
+
+            <p className="text-[13.5px] text-slate-600 font-medium leading-relaxed max-w-[270px] mx-auto mb-5">
+              Quick{" "}
+              <strong className="font-extrabold text-slate-900">straight-to-seat delivery</strong>{" "}
+              &amp;{" "}
+              <strong className="font-extrabold text-slate-900">live PNR</strong>.
+            </p>
+
+            <form onSubmit={onSubmit} className="flex flex-col gap-2 max-w-[300px] mx-auto">
+              <SmartContactInput
+                id="waitlist-input-mobile"
+                value={waitlistEmail}
+                onChange={setWaitlistEmail}
+                required
+                disabled={isSubmitting}
+                placeholder="Enter mobile or email"
+                variant="card"
+              />
+              <OpenAppPillButton
+                type="submit"
+                disabled={isSubmitting}
+                isLoading={isSubmitting}
+                loadingLabel="Saving..."
+                label="Notify Me"
+                fullWidth
+                size="md"
+                surface="light"
+              />
+            </form>
           </div>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200 text-[#15803d] text-[10px] font-black uppercase tracking-[0.14em] mb-3 shadow-2xs">
-            <Smartphone className="w-3 h-3" /> Mobile App · Coming Soon
-          </span>
-
-          <h2 className="text-[28px] font-black text-slate-900 tracking-tight leading-tight mb-2">
-            Download the app now!
-          </h2>
-
-          <p className="text-[13px] text-slate-600 font-medium leading-relaxed max-w-[290px] mx-auto mb-5">
-            Seamless{" "}
-            <strong className="font-extrabold text-slate-900">coach-side train delivery</strong>{" "}
-            &amp;{" "}
-            <strong className="font-extrabold text-slate-900">live PNR seat sync</strong> — launching soon on iPhone &amp; Android.
-          </p>
-
-          <StoreBadgesRow compact />
-
-          <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-2.5 max-w-xs mx-auto">
-            <Input
-              type="text"
-              placeholder="Enter mobile or email for early access"
-              value={waitlistEmail}
-              onChange={(e) => setWaitlistEmail(e.target.value)}
-              required
-              className="h-11 px-4 bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl text-sm text-center"
-            />
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="h-11 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-xl font-extrabold text-sm cursor-pointer"
-            >
-              {isSubmitting ? "Saving..." : "Notify Me"}
-            </Button>
-          </form>
         </div>
       </div>
     </section>

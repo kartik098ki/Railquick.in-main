@@ -111,23 +111,23 @@ export default function ArticleClientWrapper({
     <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-slate-950 font-sans">
       {/* Top Reading Progress Bar */}
       <div
-        className="fixed top-0 left-0 h-1 bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 z-[100] transition-all duration-150"
+        className="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#22c55e] via-[#16a34a] to-[#059669] z-[100] transition-all duration-150"
         style={{ width: `${scrollProgress}%` }}
       />
 
       <CheckPnrModal isOpen={isCheckPnrOpen} onClose={() => setIsCheckPnrOpen(false)} />
       <Navbar onOpenPnrModal={() => setIsCheckPnrOpen(true)} />
 
-      <main className="flex-1 pt-36 sm:pt-40 pb-24 px-4 sm:px-6">
+      <main className="flex-1 pt-28 sm:pt-32 pb-24 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           {/* Top Magazine Breadcrumb & Kicker */}
           <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 flex-wrap text-xs font-bold uppercase tracking-wider">
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100/80 hover:bg-amber-200/80 text-amber-950 border border-amber-300 transition-all shadow-2xs group"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#15803d] border border-emerald-200 transition-all shadow-2xs group"
               >
-                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform text-amber-800" />
+                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform text-[#16a34a]" />
                 <span>All Guides</span>
               </Link>
               <span className="text-slate-300 font-normal">/</span>
@@ -519,17 +519,17 @@ export default function ArticleClientWrapper({
                 )}
 
                 {/* Quick PNR Tracker Card */}
-                <div className="bg-slate-900 text-white p-6 rounded-3xl border border-slate-800 shadow-lg">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-3">
-                    Fast &amp; Accurate
+                <div className="bg-gradient-to-br from-[#091a11] to-[#11241a] text-white p-6 rounded-3xl border border-emerald-900/50 shadow-lg">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[#4ade80] text-[11px] font-bold uppercase tracking-wider mb-3">
+                    Live Railway Utility
                   </div>
                   <h4 className="font-bold text-base mb-1.5">Checking your train?</h4>
-                  <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-                    Check your 10-digit PNR for verified coach, seat, and live running updates via RailKit.
+                  <p className="text-xs text-slate-300 mb-4 leading-relaxed">
+                    Check your 10-digit PNR for verified coach, seat, and live running updates.
                   </p>
                   <button
                     onClick={() => setIsCheckPnrOpen(true)}
-                    className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md cursor-pointer"
+                    className="w-full py-2.5 bg-[#16a34a] hover:bg-[#15803d] text-white font-black rounded-xl text-xs transition-all shadow-md cursor-pointer"
                   >
                     Open PNR Tracker
                   </button>

@@ -1,0 +1,23 @@
+{
+  "name": "RailQuick - India's Train Delivery App",
+  "short_name": "RailQuick",
+  "description": "Order chilled drinking water, phone chargers, urgent OTC care, and snacks delivered straight to your train seat during station stops.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

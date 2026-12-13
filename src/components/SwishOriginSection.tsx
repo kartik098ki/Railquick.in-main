@@ -88,27 +88,48 @@ const STORY_STICKERS = [
 
 export default function SwishOriginSection() {
   return (
-    <section className="py-12 sm:py-18 bg-white relative overflow-hidden">
+    <section className="pt-11 pb-10 sm:pt-14 sm:pb-14 bg-white relative overflow-hidden">
+      {/* Subtle Horizontal Hairline Separating Reviews from Brand Story */}
+      <div className="max-w-xl mx-auto px-8 mb-8 sm:mb-10">
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-emerald-200/80 to-transparent" />
+      </div>
+
       <div className="max-w-3xl mx-auto px-5 sm:px-6 text-center relative z-10">
-        {/* Refined Editorial Typography Manifesto */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.35 }}
-        >
-          <h2 className="text-[20px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.32] mb-5 max-w-2xl mx-auto">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10.5px] font-black uppercase tracking-[0.18em] text-[#15803d] mb-4">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+          <span>Our Purpose</span>
+        </div>
+
+        {/* Clean Unboxed Editorial Manifesto */}
+        <motion.h2
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4 }}
+            className="text-[20px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.32] mb-5 max-w-2xl mx-auto"
+          >
             RailQuick was built to make{" "}
             <span className="font-serif italic font-bold text-[#15803d] underline decoration-emerald-300/80 decoration-[3px] underline-offset-[6px]">
               train journeys more convenient
             </span>{" "}
             by bringing everyday essentials right to passengers&rsquo; coaches.
-          </h2>
+          </motion.h2>
 
-          <p className="text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.85] max-w-[650px] mx-auto">
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4, delay: 0.08 }}
+            className="text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.85] max-w-[650px] mx-auto"
+          >
             From drinking water, snacks and chargers to urgent medicines, personal
-            care and other travel necessities, passengers can get what they need
-            without rushing through crowded platforms or stepping off their train.
+            hygiene and other travel necessities, passengers can get what they need
+            without rushing through crowded platforms or stepping off their train
+            &mdash; where there is always the{" "}
+            <strong className="font-extrabold text-slate-900">
+              fear the train might leave without you
+            </strong>{" "}
+            or not even knowing where to find urgent items on unfamiliar stations.
             Every order is carefully packed in{" "}
             <span className="font-extrabold text-[#09090b] bg-amber-100/75 px-1.5 py-0.5 rounded-md">
               Carry bags
@@ -123,17 +144,29 @@ export default function SwishOriginSection() {
             </strong>{" "}
             &mdash; just a simpler, more convenient way to access essentials while
             travelling.
-          </p>
+          </motion.p>
 
           {/* Editorial Ornament Divider */}
-          <div className="flex items-center justify-center gap-3 mt-7 mb-5">
+          <motion.div
+            initial={{ opacity: 0, scaleX: 0.5 }}
+            whileInView={{ opacity: 1, scaleX: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35, delay: 0.12 }}
+            className="flex items-center justify-center gap-3 mt-7 mb-5"
+          >
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-r from-transparent to-emerald-300" />
             <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-l from-transparent to-emerald-300" />
-          </div>
+          </motion.div>
 
           {/* Showcase Serif-Italic Signature Quote */}
-          <blockquote className="relative inline-block max-w-2xl mx-auto px-4">
+          <motion.blockquote
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4, delay: 0.16 }}
+            className="relative inline-block max-w-2xl mx-auto px-2 sm:px-4"
+          >
             <p className="font-serif italic text-[20px] sm:text-[28px] lg:text-[31px] font-bold text-[#09090b] leading-[1.3] tracking-[-0.015em]">
               <span className="text-[#16a34a] text-[26px] sm:text-[34px] leading-none mr-1">&ldquo;</span>
               Your essentials,{" "}
@@ -142,8 +175,29 @@ export default function SwishOriginSection() {
               </span>
               <span className="text-[#16a34a] text-[26px] sm:text-[34px] leading-none ml-1">&rdquo;</span>
             </p>
-          </blockquote>
-        </motion.div>
+          </motion.blockquote>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35, delay: 0.2 }}
+            className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-7"
+          >
+            {[
+              "100% Printed MRP",
+              "In Running Train",
+              "Direct Coach Handoff",
+            ].map((pill) => (
+              <span
+                key={pill}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f6fbf8] border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold text-slate-700 shadow-2xs"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+                <span>{pill}</span>
+              </span>
+            ))}
+          </motion.div>
       </div>
     </section>
   );

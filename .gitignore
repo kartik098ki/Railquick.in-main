@@ -26,10 +26,12 @@ yarn-error.log*
 *.log
 dev.log
 
-# Local env files
+# Local env & runtime data files (never push customer records or secrets)
 .env*.local
 .env
 db/submissions.json
+db/*.db
+db/*.sqlite*
 
 # Vercel
 .vercel

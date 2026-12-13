@@ -1,13 +1,13 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { MapPin, ShieldCheck, Train } from "lucide-react";
 
 const PILL_STATS = [
   {
     value: "100% MRP",
-    label: "no coach markup",
+    label: "normal retail rate",
     icon: ShieldCheck,
     mobileClass: "-rotate-2 -ml-3 z-10",
   },
@@ -19,15 +19,28 @@ const PILL_STATS = [
   },
   {
     value: "Coach Berth",
-    label: "direct seat handoff",
+    label: "straight to your seat",
     icon: Train,
     mobileClass: "-rotate-1 mr-3 -mt-1.5 z-30",
   },
 ];
 
 export default function BetterTravelSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 110, damping: 28 });
+  const leftY = useTransform(smoothScroll, [0, 1], [-12, 14]);
+  const rightTopY = useTransform(smoothScroll, [0, 1], [12, -12]);
+  const rightBotY = useTransform(smoothScroll, [0, 1], [-10, 12]);
+
   return (
-    <section className="py-16 sm:py-22 bg-gradient-to-b from-[#effaf3] via-[#f6fcf8] to-[#ffffff] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden">
+    <section
+      ref={sectionRef}
+      className="py-16 sm:py-22 bg-gradient-to-b from-[#effaf3] via-[#f6fcf8] to-[#ffffff] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden"
+    >
       {/* Subtle Ambient Architectural Curves */}
       <svg
         aria-hidden="true"
@@ -48,48 +61,39 @@ export default function BetterTravelSection() {
         />
       </svg>
 
-      {/* Left: Chargers & Wireless Earbuds Bundle — Visible Cleanly on BOTH Desktop & Mobile */}
+      {/* Left: Chargers & Wireless Earbuds Bundle */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0, x: -24 }}
-        whileInView={{ opacity: 0.94, x: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55 }}
-        className="flex items-center justify-center absolute -left-2 sm:left-6 lg:left-16 top-4 sm:top-1/2 sm:-translate-y-1/2 w-[108px] sm:w-44 lg:w-54 pointer-events-none select-none z-0"
+        style={{ y: leftY }}
+        className="flex items-center justify-center absolute -left-2 sm:left-6 lg:left-16 top-4 sm:top-1/2 sm:-translate-y-1/2 -rotate-[7deg] w-[108px] sm:w-44 lg:w-54 pointer-events-none select-none z-0 will-change-transform"
       >
         <div className="absolute inset-3 rounded-full bg-emerald-200/35 blur-2xl" />
         <img
           src="/images/cutout-tech-earbuds.png"
           alt="Fast wall charger, braided USB-C cable and wireless earbuds"
-          className="relative w-full h-auto mix-blend-multiply opacity-90 -rotate-6"
+          className="relative w-full h-auto mix-blend-multiply opacity-90"
         />
       </motion.div>
 
-      {/* Top-Right: Chilled Snacks, Water & Wafers — Visible Cleanly on BOTH Desktop & Mobile */}
+      {/* Top-Right: Chilled Snacks, Water & Wafers */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0, x: 24 }}
-        whileInView={{ opacity: 0.94, x: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, delay: 0.08 }}
-        className="flex items-center justify-center absolute -right-2 sm:right-6 lg:right-16 top-4 sm:top-10 w-[108px] sm:w-44 lg:w-52 pointer-events-none select-none z-0"
+        style={{ y: rightTopY }}
+        className="flex items-center justify-center absolute -right-2 sm:right-6 lg:right-16 top-4 sm:top-10 rotate-[7deg] w-[108px] sm:w-44 lg:w-52 pointer-events-none select-none z-0 will-change-transform"
       >
         <div className="absolute inset-3 rounded-full bg-amber-100/50 blur-2xl" />
         <img
           src="/images/cutout-snacks-hd.png"
           alt="Chilled water, chips and wafers"
-          className="relative w-full h-auto mix-blend-multiply opacity-90 rotate-6"
+          className="relative w-full h-auto mix-blend-multiply opacity-90"
         />
       </motion.div>
 
       {/* Bottom-Right: Paracetamol & ORS Electrolytes */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 0.9, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, delay: 0.14 }}
-        className="hidden sm:flex items-center justify-center absolute right-8 lg:right-20 bottom-8 w-36 lg:w-44 pointer-events-none select-none z-0"
+        style={{ y: rightBotY }}
+        className="hidden sm:flex items-center justify-center absolute right-8 lg:right-20 bottom-8 w-36 lg:w-44 pointer-events-none select-none z-0 will-change-transform"
       >
         <div className="absolute inset-3 rounded-full bg-emerald-100/50 blur-2xl" />
         <img

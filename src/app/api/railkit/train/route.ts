@@ -1,20 +1,18 @@
 import { NextResponse } from "next/server";
-import {
-  normalizeLiveTrainResponse,
-  buildFallbackJourneyFromDirectory,
-} from "@/lib/railkitNormalizer";
-import { irctcDevGet, formatDateForRailKit } from "@/lib/railkitClient";
-import { fetchLiveTrainWithIrctcApi } from "@/lib/irctcClient";
-import { TRAIN_DIRECTORY } from "@/lib/trainDatabase";
+import { fetchRailkitLiveTrain } from "@/lib/railkitService";
+import { formatDateForRailKit } from "@/lib/railkitClient";
 import {
   CACHE_TTLS,
   railkitCache,
-  deduplicateRequest,
   checkRateLimit,
   getPublicTrainHeaders,
 } from "@/lib/railkitCacheAndLimiter";
+import { guardApiRequest } from "@/lib/apiSecurity";
 
 export async function GET(request: Request) {
+  const denied = guardApiRequest(request, { scope: "train", limitPerMinute: 30 });
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const rawTrainNo =
     searchParams.get("trainNumber")?.trim() || searchParams.get("trainNo")?.trim() || "";
@@ -46,9 +44,9 @@ export async function GET(request: Request) {
   }
 
   const formattedDate = formatDateForRailKit(rawDate);
-  const trainCacheKey = `normalized:train:${trainNumber}:${(rawDate || "today").toLowerCase()}`;
+  const trainCacheKey = `route:train:v3:${trainNumber}:${formattedDate}`;
 
-  // Check smart cache (60s TTL for live train telemetry)
+  // Check smart cache (2-min TTL for live train telemetry; 45s manual refresh cooldown)
   const existingEntry = railkitCache.getEntry(trainCacheKey);
   if (existingEntry) {
     const ageMs = Date.now() - existingEntry.createdAt;
@@ -61,76 +59,44 @@ export async function GET(request: Request) {
           lastUpdatedAt: new Date(existingEntry.createdAt).toISOString(),
           ageSeconds: Math.floor(ageMs / 1000),
         },
-        { headers: getPublicTrainHeaders(45, 60) }
+        { headers: getPublicTrainHeaders(60, 120) }
       );
     }
   }
 
   try {
-    const resultData = await deduplicateRequest(trainCacheKey, async () => {
-      // Primary: Live IrctcApi SDK (live.getStatus + trains.getSchedule) using configured API key
-      const irctcTrain = await fetchLiveTrainWithIrctcApi(trainNumber, rawDate);
-      if (irctcTrain) {
-        return irctcTrain;
-      }
-
-      // Secondary: Direct api.irctc.dev live REST check using same single API key
-      const irctcToday = await irctcDevGet(`/api/v1/trains/${trainNumber}/live/today`, 6500);
-      if (irctcToday?.data) {
-        const normalized = normalizeLiveTrainResponse(irctcToday, trainNumber, formattedDate);
-        if (normalized) return normalized;
-      }
-
-      // Resilient fallback only when train is in verified directory
-      if (TRAIN_DIRECTORY[trainNumber]) {
-        return buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
-      }
-
-      return null;
-    });
-
-    if (!resultData) {
+    const outcome = await fetchRailkitLiveTrain(trainNumber, rawDate, forceRefresh);
+    if (!outcome.data) {
       return NextResponse.json(
         {
           success: false,
-          error: `Train ${trainNumber} was not found. Please check the 5-digit train number and try again.`,
+          error:
+            outcome.errorMessage ||
+            `Live status is unavailable for Train ${trainNumber}. Please verify the 5-digit train number.`,
         },
-        { status: 404 }
+        { status: outcome.statusCode || 404 }
       );
     }
 
-    const saved = railkitCache.set(trainCacheKey, resultData, CACHE_TTLS.LIVE_TRAIN_MS);
+    const saved = railkitCache.set(trainCacheKey, outcome.data, CACHE_TTLS.LIVE_TRAIN_MS);
 
     return NextResponse.json(
       {
         success: true,
-        data: resultData,
+        data: outcome.data,
         cached: false,
         lastUpdatedAt: new Date(saved.createdAt).toISOString(),
         ageSeconds: 0,
       },
-      { headers: getPublicTrainHeaders(45, 60) }
+      { headers: getPublicTrainHeaders(60, 120) }
     );
-  } catch (err: any) {
-    console.warn("Live train status upstream notice:", err?.message || err);
-    if (TRAIN_DIRECTORY[trainNumber]) {
-      const fallbackData = buildFallbackJourneyFromDirectory(trainNumber, formattedDate, rawDate);
-      return NextResponse.json(
-        {
-          success: true,
-          data: fallbackData,
-          cached: false,
-          lastUpdatedAt: new Date().toISOString(),
-        },
-        { headers: getPublicTrainHeaders(30, 30) }
-      );
-    }
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        error: `Live status could not be loaded for Train ${trainNumber}. Please verify the train number.`,
+        error: `Unable to load live status for Train ${trainNumber} right now. Please try again shortly.`,
       },
-      { status: 502 }
+      { status: 503 }
     );
   }
 }

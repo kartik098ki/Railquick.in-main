@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import {
   Phone,
   Star,
@@ -19,23 +20,23 @@ const STEPS = [
   {
     number: "1",
     pill: "STEP 1",
-    title: "Choose your essentials",
-    highlight: "travel essentials, OTC medicines",
-    subtitle: ", or regional city specials inside the RailQuick app.",
+    title: "Choose what you need",
+    highlight: "water, phone charger, or meds",
+    subtitle: " inside the RailQuick app in a few taps.",
   },
   {
     number: "2",
     pill: "STEP 2",
     title: "Confirm train & seat",
-    highlight: "PNR coach & berth",
-    subtitle: " with 100% genuine printed retail MRP and zero markup.",
+    highlight: "coach & berth details",
+    subtitle: " at normal printed retail MRP with zero extra fees.",
   },
   {
     number: "3",
     pill: "STEP 3",
     title: "Order delivered to seat",
-    highlight: "right to your coach door",
-    subtitle: " during your station halt by our verified runner.",
+    highlight: "straight to your train seat",
+    subtitle: " during your station stop so you never step out.",
   },
 ];
 
@@ -117,6 +118,17 @@ function IPhoneHardwareShell({
 
           <div className="relative flex-1 overflow-hidden">{children}</div>
         </div>
+      </div>
+
+      {/* Outer Soft Cloud-Mist Fade Over Bottom Bezel Edge (GPU-Stable, Zero Jitter) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -bottom-3 -inset-x-7 h-16 z-20 overflow-visible"
+      >
+        <div className="w-full h-full bg-gradient-to-t from-[#f6fcf8] via-[#f6fcf8]/96 to-transparent" />
+        <div className="absolute -bottom-1 left-2 w-24 h-8 rounded-full bg-white/90 blur-md" />
+        <div className="absolute -bottom-1 right-2 w-24 h-8 rounded-full bg-white/90 blur-md" />
+        <div className="absolute bottom-0 inset-x-4 h-7 rounded-full bg-[#f6fcf8]/95 blur-sm" />
       </div>
     </div>
   );
@@ -445,8 +457,8 @@ function PhoneStepMockup({ stepIndex }: { stepIndex: number }) {
           <ShieldCheck className="w-3.5 h-3.5" />
         </span>
         <div className="text-left leading-tight">
-          <p className="text-[8.5px] font-black text-slate-900 whitespace-nowrap">Handed on Seat</p>
-          <p className="text-[7px] font-bold text-[#16a34a] whitespace-nowrap">Zero-rush delivery</p>
+          <p className="text-[8.5px] font-black text-slate-900 whitespace-nowrap">Right at Seat</p>
+          <p className="text-[7px] font-bold text-[#16a34a] whitespace-nowrap">Printed MRP only</p>
         </div>
       </div>
     </div>
@@ -455,7 +467,13 @@ function PhoneStepMockup({ stepIndex }: { stepIndex: number }) {
 
 function StepBlock({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
   return (
-    <div className="flex flex-col items-center text-center pt-2 pb-2">
+    <motion.div
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.35, delay: index * 0.05 }}
+      className="flex flex-col items-center text-center pt-2 pb-2"
+    >
       <PhoneStepMockup stepIndex={index} />
 
       <div className="mt-5 flex flex-col items-center">
@@ -475,24 +493,25 @@ function StepBlock({ step, index }: { step: (typeof STEPS)[number]; index: numbe
           )}
           {index === 1 && (
             <>
-              Verify your <strong className="font-extrabold text-slate-900">{step.highlight}</strong>
+              Confirm <strong className="font-extrabold text-slate-900">{step.highlight}</strong>
               {step.subtitle}
             </>
           )}
           {index === 2 && (
             <>
-              Sealed bag handed <strong className="font-extrabold text-slate-900">{step.highlight}</strong>
+              Delivered <strong className="font-extrabold text-slate-900">{step.highlight}</strong>
               {step.subtitle}
             </>
           )}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export default function HowItWorksFlow() {
   const [activeSlide, setActiveSlide] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const isPausedRef = useRef(false);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -514,31 +533,6 @@ export default function HowItWorksFlow() {
     }
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (isPausedRef.current) return;
-      if (typeof window !== "undefined" && window.innerWidth >= 768) return;
-      setActiveSlide((prev) => {
-        const next = (prev + 1) % STEPS.length;
-        isProgrammaticRef.current = true;
-        if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
-        programmaticTimerRef.current = setTimeout(() => {
-          isProgrammaticRef.current = false;
-        }, 550);
-
-        if (carouselRef.current) {
-          carouselRef.current.scrollTo({
-            left: next * carouselRef.current.clientWidth,
-            behavior: "smooth",
-          });
-        }
-        return next;
-      });
-    }, 3400);
-
-    return () => clearInterval(interval);
-  }, []);
-
   const pauseAutoplayTemporarily = () => {
     isPausedRef.current = true;
     if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
@@ -558,14 +552,22 @@ export default function HowItWorksFlow() {
 
   return (
     <section
+      ref={sectionRef}
       id="how-it-works"
-      className="py-14 sm:py-22 bg-white relative overflow-hidden"
+      className="pt-14 pb-16 sm:pt-20 sm:pb-24 rounded-t-[32px] sm:rounded-t-[48px] bg-gradient-to-b from-[#e8f8ee] via-[#f6fcf8] to-white relative overflow-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-9 sm:mb-12">
-          <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] text-[#15803d] leading-none mb-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.4 }}
+          className="text-center max-w-3xl mx-auto mb-9 sm:mb-12"
+        >
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-emerald-200/90 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-3">
+            <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
             How RailQuick Works
-          </p>
+          </span>
           <h2 className="text-[28px] sm:text-5xl lg:text-[52px] font-black text-[#09090b] tracking-[-0.035em] leading-[1.06]">
             Order in{" "}
             <span className="text-[#16a34a] font-serif italic font-bold">
@@ -573,9 +575,9 @@ export default function HowItWorksFlow() {
             </span>
           </h2>
           <p className="mt-2.5 text-xs sm:text-[15.5px] text-slate-600 font-medium max-w-md mx-auto leading-snug">
-            Pick your travel needs, match your <strong className="font-extrabold text-slate-900">PNR seat</strong>, and collect on-seat at station halt.
+            Pick what you need, confirm your <strong className="font-extrabold text-slate-900">train &amp; seat</strong>, and get it delivered during the stop.
           </p>
-        </div>
+        </motion.div>
 
         {/* Desktop 3-Column Real Titanium iPhone Display */}
         <div className="hidden md:grid grid-cols-3 gap-8 lg:gap-10 items-start">

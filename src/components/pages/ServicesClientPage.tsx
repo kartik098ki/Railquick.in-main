@@ -14,72 +14,72 @@ import {
   Train,
   ChevronRight,
   ChevronDown,
-  Smartphone,
+  Zap,
 } from "lucide-react";
 
-const CATEGORY_SHOWCASE = [
+const PLANNED_CATEGORIES = [
   {
     title: "Fast Chargers & Cables",
     tag: "Tech & Comfort",
-    desc: "20W USB-C adapters, Type-C / Lightning cables, power banks, earphones & seat locks delivered straight to your coach.",
+    desc: "20W USB-C adapters, braided Type-C / Lightning cables & travel earphones delivered to your coach.",
     image: "/images/cat-electronics-sharp.jpg",
     contain: false,
-    items: ["20W Adapter", "USB-C Cable", "Power Bank"],
+    highlights: ["20W Adapter", "USB-C Cable", "Earphones"],
   },
   {
     title: "OTC Medicines & Wellness",
     tag: "Urgent Health",
-    desc: "First-aid kits, ORS oral rehydration salts, cough syrup, pain balm & approved OTC tablets at 100% printed MRP.",
+    desc: "First-aid kits, ORS hydration sachets, cough syrup, balm & approved OTC strips at 100% printed MRP.",
     image: "/images/cutout-medicines-real.png",
     contain: true,
-    items: ["First-Aid Kit", "ORS Sachets", "Relief Tablets"],
+    highlights: ["First-Aid Kit", "ORS Sachets", "Relief Care"],
   },
   {
-    title: "Sealed Drinking Water & Drinks",
-    tag: "Cold & Hydration",
-    desc: "Chilled factory-sealed 1L & 500ml mineral water bottles, electrolyte drinks & juices without any platform surcharge.",
+    title: "Bisleri Water & Cold Drinks",
+    tag: "Chilled Drinks",
+    desc: "Chilled factory-sealed Bisleri mineral water bottles & electrolyte drinks handed directly at your berth.",
     image: "/images/cat-drinks-sharp.jpg",
     contain: false,
-    items: ["Chilled Water", "ORS Drinks", "Cold Beverages"],
+    highlights: ["Bisleri 1L", "ORS Drinks", "Juices"],
   },
   {
     title: "Travel Snacks & Munchies",
-    tag: "Light Bites",
-    desc: "Trail mix pouches, biscuits, chocolates, roasted nuts & crispy sealed snacks ready for overnight rail journeys.",
+    tag: "Munchies",
+    desc: "Biscuits, chocolates, roasted nuts & airtight snacks curated for overnight rail journeys.",
     image: "/images/cat-snacks-sharp.jpg",
     contain: false,
-    items: ["Trail Mix", "Biscuit Packs", "Wafer Bars"],
+    highlights: ["Munchies", "Biscuits", "Wafer Bars"],
   },
   {
     title: "City Special Items",
     tag: "Regional Favs",
-    desc: "Regional sweets, besan laddoos, Agra petha, namkeen bhujia packs & local gifts packed cleanly for your train journey.",
+    desc: "Station-famous sweets, besan laddoos, Agra petha & crispy namkeen packs sealed for onboard travel.",
     image: "/images/cutout-city-real.png",
     contain: true,
-    items: ["Besan Laddoo", "Namkeen Bhujia", "Regional Gifts"],
+    highlights: ["Besan Laddoo", "Namkeen", "Regional Sweets"],
   },
   {
     title: "Personal Hygiene & Baby Care",
     tag: "Clean Transit",
-    desc: "Hand sanitizers, travel wet wipes, toilet seat spray, diapers, sanitary pads & toothbrushes when supplies run out en route.",
+    desc: "Hand sanitizers, wet wipes, toilet seat spray, baby supplies & compact comfort layers.",
     image: "/images/cat-hygiene-sharp.jpg",
     contain: false,
-    items: ["Hand Sanitizer", "Travel Wipes", "Dental Kit"],
+    highlights: ["Sanitizer", "Travel Wipes", "Hygiene Kit"],
   },
 ];
 
 const SERVICE_FAQS = [
   {
-    q: "Are all items charged strictly at printed MRP?",
-    a: "Yes. Every packaged water bottle, charger, biscuit pack, and OTC medicine item on RailQuick is billed transparently at 100% printed retail MRP.",
+    q: "Are essentials billed strictly at printed retail MRP?",
+    a: "Yes. Every packaged bottle, charger, biscuit pack, and OTC medicine item on RailQuick is billed at 100% printed retail MRP.",
   },
   {
     q: "How does RailQuick match my coach and seat during a short halt?",
-    a: "When you place an order, we verify your train running position, platform assignment, coach sequence, and seat number so our uniformed runner waits right beside your coach doorway before stoppage.",
+    a: "When active at a station, our system syncs train running position, platform number, coach sequence, and seat details so our runner waits right outside your coach doorway.",
   },
   {
-    q: "Can I also check my 10-digit PNR or live train running status here?",
-    a: "Yes. Use the Check PNR button in the top navigation anytime for pan-India seat/berth confirmation and real-time coach position tracking.",
+    q: "Can I track my live train or PNR status on RailQuick right now?",
+    a: "Yes. Tap Live Train in the top navigation or Check PNR anytime to check real-time running location, expected halts, and PNR seat confirmation.",
   },
 ];
 
@@ -94,8 +94,7 @@ export default function ServicesClientPage() {
       <CheckPnrModal isOpen={showCheckPnr} onClose={() => setShowCheckPnr(false)} />
       <Navbar onOpenPnrModal={() => setShowCheckPnr(true)} />
 
-      <main className="flex-1 pt-24 sm:pt-28">
-        {/* Clean Editorial Split Hero */}
+      <main className="flex-1 pt-28 sm:pt-28">
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 mb-6">
             <Link href="/" className="hover:text-[#16a34a] transition-colors">
@@ -108,7 +107,7 @@ export default function ServicesClientPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#15803d] text-[10.5px] font-black uppercase tracking-[0.16em] mb-4">
-                <ShieldCheck className="w-3.5 h-3.5" /> Verified Seat-Side Supply
+                <ShieldCheck className="w-3.5 h-3.5" /> On-Seat Train Essentials
               </span>
 
               <h1 className="text-[32px] sm:text-5xl font-black text-[#0f172a] tracking-[-0.03em] leading-[1.06] mb-4">
@@ -123,7 +122,7 @@ export default function ServicesClientPage() {
                 <strong className="font-extrabold text-slate-900">emergency OTC medicines</strong>{" "}
                 to{" "}
                 <strong className="font-extrabold text-slate-900">USB-C fast chargers</strong>{" "}
-                and regional packs — ordered from your berth, handed at your coach doorway at{" "}
+                and regional favourites — brought cleanly to your coach doorway at{" "}
                 <strong className="font-extrabold text-[#15803d]">100% printed MRP</strong>.
               </p>
 
@@ -131,20 +130,21 @@ export default function ServicesClientPage() {
                 <button
                   type="button"
                   onClick={() => setShowOpenApp(true)}
-                  className="group inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-sm shadow-[0_12px_28px_rgba(22,163,74,0.28)] transition-all cursor-pointer"
+                  className="group inline-flex items-center justify-center gap-2.5 h-12 px-5 rounded-[16px] bg-white hover:bg-[#f6fff8] text-[#09120c] font-black text-sm border border-emerald-200 border-b-[5px] border-b-[#15803d] shadow-[0_12px_24px_rgba(15,23,42,0.10)] active:translate-y-[4px] active:border-b-[1px] transition-all duration-75 cursor-pointer select-none"
                 >
-                  <Smartphone className="w-4 h-4" />
-                  <span>Open App to Order</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  <span className="w-7 h-7 rounded-[9px] bg-[#16a34a] text-white flex items-center justify-center">
+                    <Zap className="w-3.5 h-3.5 fill-white" />
+                  </span>
+                  <span>Join Early Access</span>
+                  <ArrowRight className="w-4 h-4 text-[#16a34a] group-hover:translate-x-0.5 transition-transform" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCheckPnr(true)}
-                  className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 text-slate-800 font-bold text-sm transition-colors cursor-pointer"
+                <Link
+                  href="/check-train"
+                  className="inline-flex items-center gap-2 h-12 px-6 rounded-[16px] bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors"
                 >
-                  <Train className="w-4 h-4 text-[#16a34a]" />
-                  <span>Check PNR Status</span>
-                </button>
+                  <Train className="w-4 h-4 text-[#4ade80]" />
+                  <span>Track Live Train</span>
+                </Link>
               </div>
             </div>
 
@@ -155,9 +155,9 @@ export default function ServicesClientPage() {
                   alt="RailQuick runner delivering sealed kraft travel bag at train doorway"
                   className="w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                  <span className="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-xs font-bold">
+                  <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-xs font-bold">
                     Tamper-Sealed Kraft Bags
                   </span>
                   <span className="px-3 py-1 rounded-full bg-[#16a34a] text-xs font-black">
@@ -169,10 +169,9 @@ export default function ServicesClientPage() {
           </div>
         </section>
 
-        {/* Signature What We Deliver Showcase */}
         <IndianRailwaysServicesSection onOpenApp={() => setShowOpenApp(true)} />
 
-        {/* Complete 6-Category Documentary Photo Grid */}
+        {/* Complete 6-Category Overview */}
         <section className="py-14 sm:py-20 bg-white">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
@@ -186,7 +185,7 @@ export default function ServicesClientPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {CATEGORY_SHOWCASE.map((cat) => (
+              {PLANNED_CATEGORIES.map((cat) => (
                 <button
                   key={cat.title}
                   type="button"
@@ -223,7 +222,7 @@ export default function ServicesClientPage() {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-200/70">
-                    {cat.items.map((item) => (
+                    {cat.highlights.map((item) => (
                       <span
                         key={item}
                         className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700"
@@ -240,7 +239,6 @@ export default function ServicesClientPage() {
 
         <WhyThisMomentSection />
 
-        {/* Clean Service FAQs */}
         <section className="pt-14 pb-24 sm:pt-18 sm:pb-28 bg-white">
           <div className="max-w-3xl mx-auto px-4 sm:px-6">
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 text-center mb-8 tracking-tight">

@@ -157,7 +157,7 @@ export default function TrainAlertModal({
                 <button
                   type="button"
                   onClick={handleResetAndClose}
-                  className="w-full mt-4 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-2xl text-sm transition-all shadow-md shadow-blue-600/20 cursor-pointer"
+                  className="w-full mt-4 h-12 bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold rounded-2xl text-sm transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
                 >
                   Done
                 </button>
@@ -166,35 +166,35 @@ export default function TrainAlertModal({
               /* Polished Alert Subscription Form */
               <div>
                 {/* Top Gradient Header Banner */}
-                <div className="bg-gradient-to-br from-blue-50 via-indigo-50/60 to-emerald-50/50 px-5 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5 border-b border-slate-100">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-600/10 border border-blue-500/25 text-blue-800 text-[10px] font-extrabold uppercase tracking-wider mb-2">
-                    <Bell className="w-3 h-3 text-blue-600" />
-                    <span>Instant Launch Notification</span>
+                <div className="bg-gradient-to-br from-[#ecfdf5] via-[#f4fbf7] to-white px-5 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5 border-b border-emerald-100">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600/10 border border-emerald-500/25 text-[#15803d] text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                    <Bell className="w-3 h-3 text-[#16a34a]" />
+                    <span>Seat Delivery Request</span>
                   </div>
 
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                    Get Notified for This Train
+                    Order Essentials on This Train
                   </h3>
                   <p className="text-xs sm:text-[13px] text-slate-600 font-medium mt-1 leading-relaxed">
-                    Enter your number to receive a priority WhatsApp/SMS alert when on-seat delivery goes live.
+                    Enter your WhatsApp/mobile number so our team can coordinate on-seat delivery &amp; availability along this route.
                   </p>
 
                   {/* Auto-populated Train Summary Chips */}
                   <div className="mt-3.5 flex flex-wrap gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-mono font-extrabold text-slate-900 bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
-                      <Train className="w-3.5 h-3.5 text-blue-600" />
+                    <span className="inline-flex items-center gap-1.5 font-mono font-extrabold text-slate-900 bg-white px-3 py-1.5 rounded-xl border border-emerald-200/90 shadow-2xs">
+                      <Train className="w-3.5 h-3.5 text-[#16a34a]" />
                       <span>
                         {trainNumber} {trainName}
                       </span>
                     </span>
                     {journeyDate && (
-                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
-                        <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200/90 shadow-2xs">
+                        <Calendar className="w-3.5 h-3.5 text-[#16a34a]" />
                         <span>{journeyDate}</span>
                       </span>
                     )}
                     {pnr && (
-                      <span className="inline-flex items-center font-mono font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+                      <span className="inline-flex items-center font-mono font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200/90 shadow-2xs">
                         PNR: {pnr}
                       </span>
                     )}
@@ -268,17 +268,17 @@ export default function TrainAlertModal({
                   <button
                     type="submit"
                     disabled={isSubmitting || mobile.length < 10}
-                    className="w-full h-12 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 disabled:shadow-none cursor-pointer"
+                    className="w-full h-12 rounded-2xl bg-[#16a34a] hover:bg-[#15803d] disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 disabled:shadow-none cursor-pointer"
                   >
                     {isSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Activating Alert...</span>
+                        <span>Submitting Request...</span>
                       </>
                     ) : (
                       <>
-                        <Bell className="w-4 h-4 text-amber-300" />
-                        <span>Notify Me When Live</span>
+                        <Bell className="w-4 h-4 text-emerald-100" />
+                        <span>Request Seat Delivery</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}

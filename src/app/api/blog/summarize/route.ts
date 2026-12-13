@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getArticleBySlug } from "@/data/blogArticles";
+import { guardApiRequest } from "@/lib/apiSecurity";
 
 export async function POST(request: Request) {
+  const denied = guardApiRequest(request, { scope: "blog-summarize", limitPerMinute: 20, requireJsonPost: true });
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { slug } = body;

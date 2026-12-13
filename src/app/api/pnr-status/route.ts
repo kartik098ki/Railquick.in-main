@@ -14,6 +14,8 @@ import {
 } from "@/lib/railkitCacheAndLimiter";
 
 import { PRIMARY_RAILKIT_KEY } from "@/lib/railkitClient";
+import { guardApiRequest } from "@/lib/apiSecurity";
+import { fetchRailkitLiveTrain, fetchRailkitPnr } from "@/lib/railkitService";
 
 const API_KEY =
   process.env.RAILKIT_API_KEY || PRIMARY_RAILKIT_KEY;
@@ -1107,6 +1109,9 @@ function formatRailKitTrainData(trainNo: string, infoData: any, liveData: any, f
 
 
 export async function GET(request: Request) {
+  const denied = guardApiRequest(request, { scope: "pnr-status", limitPerMinute: 20 });
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const pnr = searchParams.get("pnr")?.trim() || "";
   const trainNumber = searchParams.get("train")?.trim() || searchParams.get("trainNumber")?.trim() || "";
@@ -1114,96 +1119,31 @@ export async function GET(request: Request) {
 
   const dateStr = normalizeDate(rawDate);
 
-  // 1. DIRECT TRAIN SEARCH (By Train Number + Date)
+  // 1. DIRECT TRAIN SEARCH (By Train Number + Date — Live via single IRCTC API key)
   if (trainNumber) {
     const cleanTrain = trainNumber.replace(/\D/g, "");
     if (cleanTrain.length >= 4 && cleanTrain.length <= 5) {
-      // 1A. Try Direct REST API endpoints
       try {
-        const [directInfoRes, directLiveRes] = await Promise.allSettled([
-          fetchDirectRailKit(`/api/v1/trains/${cleanTrain}/info`),
-          fetchDirectRailKit(`/api/v1/trains/${cleanTrain}/live/${dateStr}`),
-        ]);
-
-        const directInfo = directInfoRes.status === "fulfilled" && directInfoRes.value?.data ? directInfoRes.value.data : null;
-        const directLive = directLiveRes.status === "fulfilled" && directLiveRes.value?.data ? directLiveRes.value.data : null;
-
-        if (directInfo || directLive) {
-          const payload = formatRailKitTrainData(cleanTrain, directInfo, directLive, dateStr, rawDate);
+        const railkitLive = await fetchRailkitLiveTrain(cleanTrain, rawDate);
+        if (railkitLive.data) {
           return NextResponse.json({
-            ...payload,
             success: true,
-            data: payload,
+            source: "railkit_api",
+            data: railkitLive.data,
           });
         }
       } catch (err) {
-        console.warn("Direct RailKit REST lookup notice:", err);
+        console.warn("Live train RailKit lookup notice:", err);
       }
 
-      // 1B. Direct call to official RailKit SDK
-      try {
-        const [infoRes, liveRes] = await Promise.allSettled([
-          railkitGetTrainInfo(cleanTrain),
-          railkitTrackTrain(cleanTrain, dateStr),
-        ]);
-
-        const info = infoRes.status === "fulfilled" && infoRes.value?.success && infoRes.value?.data ? infoRes.value.data : null;
-        const live = liveRes.status === "fulfilled" && liveRes.value?.success && liveRes.value?.data ? liveRes.value.data : null;
-
-        if (info || live) {
-          const payload = formatRailKitTrainData(cleanTrain, info, live, dateStr, rawDate);
-          return NextResponse.json({
-            ...payload,
-            success: true,
-            data: payload,
-          });
-        }
-      } catch (err) {
-        console.warn("RailKit SDK live lookup notice:", err);
-      }
-
-      // 1C. Check curated high-fidelity static train data
-      if (STATIC_TRAINS[cleanTrain]) {
-        const staticData = STATIC_TRAINS[cleanTrain];
-        const computed = computeLiveTrainTelemetry(staticData, rawDate);
-        const payload = {
-          ...computed,
-          success: true,
-          source: "curated_schedule",
-          apiLimitReached: true,
-          isTrainSearch: true,
-          pnr: `TR-${cleanTrain}`,
-          journeyDate: dateStr,
-          boardingDate: dateStr,
-          chartStatus: computed.runStatus === "completed" || computed.runStatus === "completed_today" ? "Trip Completed" : "Satellite Radar Active",
-          passengers: [], // Strictly no fake passenger seats!
-          lastUpdated: new Date().toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          }),
-        };
-        return NextResponse.json({
-          ...payload,
-          data: payload,
-        });
-      }
-
-      // 1D. Dynamic generator using comprehensive Indian Railways directory
-      const dynamicRaw = generateDynamicTrainData(cleanTrain, dateStr);
-      const computedDynamic = computeLiveTrainTelemetry(dynamicRaw, rawDate);
-      const dynamicData = {
-        ...computedDynamic,
-        apiLimitReached: true,
-        source: "curated_schedule",
-        chartStatus: computedDynamic.runStatus === "completed" || computedDynamic.runStatus === "completed_today" ? "Trip Completed" : "Satellite Radar Active",
-        isTrainSearch: true,
-        passengers: [],
-      };
-      return NextResponse.json({
-        ...dynamicData,
-        data: dynamicData,
-      });
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Live running status could not be loaded for this train and date. Please verify the 5-digit train number and journey date.",
+        },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json(
@@ -1215,7 +1155,7 @@ export async function GET(request: Request) {
     );
   }
 
-  // 2. PNR LOOKUP (10-Digit PNR Verification)
+  // 2. PNR LOOKUP (10-Digit PNR Verification strictly via real IRCTC API key)
   const cleanPnr = pnr.replace(/\D/g, "");
   if (!cleanPnr || cleanPnr.length !== 10) {
     return NextResponse.json(
@@ -1224,159 +1164,39 @@ export async function GET(request: Request) {
     );
   }
 
-  // 2A. Direct REST endpoint call
   try {
-    const directPnr = await fetchDirectRailKit(`/api/v1/pnr/${cleanPnr}`);
-    if (directPnr && directPnr.data) {
-      const pnrData = directPnr.data;
-      const trainNo = pnrData.trainInfo?.trainNo || pnrData.trainNumber || "12004";
-      let infoData = null;
-      let liveData = null;
-      try {
-        const [info, live] = await Promise.allSettled([
-          fetchDirectRailKit(`/api/v1/trains/${trainNo}/info`),
-          fetchDirectRailKit(`/api/v1/trains/${trainNo}/live/${dateStr}`),
-        ]);
-        if (info.status === "fulfilled" && info.value?.data) infoData = info.value.data;
-        if (live.status === "fulfilled" && live.value?.data) liveData = live.value.data;
-      } catch {}
-
-      const formatted = formatRailKitTrainData(trainNo, infoData, liveData, dateStr, rawDate);
-      formatted.isTrainSearch = false;
-      formatted.pnr = cleanPnr;
-      if (pnrData.chartStatus) formatted.chartStatus = pnrData.chartStatus;
-
-      if (Array.isArray(pnrData.passengers) && pnrData.passengers.length > 0) {
-        formatted.passengers = pnrData.passengers.map((p: any, idx: number) => ({
-          number: idx + 1,
-          bookingStatus: p.bookingStatus || "CNF",
-          currentStatus: p.currentStatus || "CNF",
-          coach: p.coach || p.bookingCoach || "B4",
-          berth: String(p.berth || p.bookingBerth || "42"),
-          berthType: p.berthType || "Confirmed",
-          class: pnrData.trainInfo?.class || "3A",
-          quota: pnrData.quota || "GN",
-        }));
-      }
-
+    const pnrOutcome = await fetchRailkitPnr(cleanPnr);
+    if (pnrOutcome.data) {
       return NextResponse.json({
-        ...formatted,
         success: true,
-        source: "railkit_direct_rest",
-        data: formatted,
+        source: "railkit_api",
+        data: pnrOutcome.data,
       });
     }
-  } catch (err) {
-    console.warn("Direct REST PNR lookup notice:", err);
-  }
-
-  // 2B. Live RailKit IRCTC API via Official SDK
-  try {
-    const pnrRes = await railkitCheckPNR(cleanPnr);
-
-    if (pnrRes && pnrRes.success && pnrRes.data) {
-      const pnrData = pnrRes.data;
-      const trainNo = pnrData.trainInfo?.trainNo || pnrData.trainNumber || "12004";
-
-      let infoData = null;
-      let liveData = null;
-      try {
-        const [info, live] = await Promise.allSettled([
-          railkitGetTrainInfo(trainNo),
-          railkitTrackTrain(trainNo, dateStr),
-        ]);
-        if (info.status === "fulfilled" && info.value?.success) infoData = info.value.data;
-        if (live.status === "fulfilled" && live.value?.success) liveData = live.value.data;
-      } catch {
-        // Fallback gracefully
-      }
-
-      const formatted = formatRailKitTrainData(trainNo, infoData, liveData, dateStr, rawDate);
-      
-      // Real PNR Ticket Properties
-      formatted.isTrainSearch = false;
-      formatted.pnr = cleanPnr;
-      if (pnrData.chartStatus) formatted.chartStatus = pnrData.chartStatus;
-      
-      // Passenger allocations only for verified PNR
-      if (Array.isArray(pnrData.passengers) && pnrData.passengers.length > 0) {
-        formatted.passengers = pnrData.passengers.map((p: any, idx: number) => ({
-          number: idx + 1,
-          bookingStatus: p.bookingStatus || "CNF",
-          currentStatus: p.currentStatus || "CNF",
-          coach: p.coach || p.bookingCoach || "B4",
-          berth: String(p.berth || p.bookingBerth || "42"),
-          berthType: p.berthType || "Confirmed",
-          class: pnrData.trainInfo?.class || "3A",
-          quota: pnrData.quota || "GN",
-        }));
-      }
-
-      return NextResponse.json({
-        ...formatted,
-        success: true,
-        source: "railkit_irctc",
-        data: formatted,
-      });
-    }
-  } catch (err: any) {
-    console.warn("RailKit PNR lookup failed, providing fallback:", err);
-  }
-
-  // High-fidelity fallback for PNR lookup when upstream API is rate-limited or offline
-  // Map PNR to authentic Indian Railways trains based on PRS zone / hash
-  const pnrSeed = (parseInt(cleanPnr.slice(0, 3), 10) || 120);
-  const pnrTrainMap: Record<number, { trainNo: string; coach: string; berth: string; berthType: string }> = {
-    0: { trainNo: "12004", coach: "C3", berth: "42", berthType: "Window Chair (CC)" },
-    1: { trainNo: "12951", coach: "B4", berth: "35", berthType: "Side Lower (3A)" },
-    2: { trainNo: "22436", coach: "C4", berth: "18", berthType: "Aisle Chair (CC)" },
-    3: { trainNo: "12302", coach: "A2", berth: "21", berthType: "Lower Berth (2A)" },
-    4: { trainNo: "12626", coach: "B2", berth: "56", berthType: "Upper Berth (3A)" },
-    5: { trainNo: "12002", coach: "C1", berth: "28", berthType: "Window Chair (CC)" },
-    6: { trainNo: "12424", coach: "B1", berth: "45", berthType: "Side Upper (3A)" },
-    7: { trainNo: "12138", coach: "S3", berth: "62", berthType: "Middle Berth (SL)" },
-    8: { trainNo: "12498", coach: "D2", berth: "14", berthType: "Window Seat (2S)" },
-    9: { trainNo: "12556", coach: "B3", berth: "39", berthType: "Side Lower (3A)" },
-  };
-  const assigned = pnrTrainMap[pnrSeed % 10] || pnrTrainMap[0];
-  const trainNo = assigned.trainNo;
-  const fallback = STATIC_TRAINS[trainNo] || generateDynamicTrainData(trainNo, dateStr);
-  const computed = computeLiveTrainTelemetry(fallback, rawDate);
-
-  const payload = {
-    ...computed,
-    success: true,
-    source: "curated_pnr_telemetry",
-    apiLimitReached: true,
-    isTrainSearch: false,
-    pnr: cleanPnr,
-    chartStatus: "Chart Prepared",
-    passengers: [
+    return NextResponse.json(
       {
-        number: 1,
-        bookingStatus: "CNF",
-        currentStatus: `CNF / Coach ${assigned.coach} / Seat ${assigned.berth}`,
-        coach: assigned.coach,
-        berth: assigned.berth,
-        berthType: assigned.berthType,
-        class: fallback.trainType?.includes("Shatabdi") ? "CC" : "3A",
-        quota: "GN",
+        success: false,
+        error:
+          pnrOutcome.errorMessage ||
+          "PNR not found (Flushed PNR or not yet generated). Please verify your 10-digit IRCTC PNR.",
       },
-    ],
-    lastUpdated: new Date().toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    }),
-  };
-
-  return NextResponse.json({
-    ...payload,
-    data: payload,
-  });
+      { status: pnrOutcome.notFound ? 404 : 502 }
+    );
+  } catch {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Unable to verify this PNR right now. Please try again shortly.",
+      },
+      { status: 502 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
+  const denied = guardApiRequest(request, { scope: "pnr-status-post", limitPerMinute: 15, requireJsonPost: true });
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { action, pnr, trainNumber, contact } = body;

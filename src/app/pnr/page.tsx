@@ -6,7 +6,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PNRInput from "@/components/pnr/PNRInput";
-import { Train, Clock, ShieldCheck, Sparkles, Navigation, ArrowRight } from "lucide-react";
+import { Train, Clock, ShieldCheck, Ticket, Navigation, ArrowRight } from "lucide-react";
 
 export default function PnrPage() {
   const router = useRouter();
@@ -72,18 +72,19 @@ export default function PnrPage() {
 
       <main className="flex-1 pt-32 sm:pt-36 pb-20 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto text-center">
-          {/* Subtle Live Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs font-black mb-4 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span>NEW LAUNCHED • Live Railway Telemetry</span>
+          {/* Authentic PNR Header Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#15803d] text-xs font-extrabold mb-4 shadow-2xs">
+            <Ticket className="w-3.5 h-3.5 text-[#16a34a]" />
+            <span>IRCTC PNR &amp; Seat Status Check</span>
           </div>
 
-          {/* Exact Headings as required (Section 1) */}
+          {/* Clear Real-World Heading */}
           <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-3">
-            Check Your PNR
+            Check Your{" "}
+            <span className="text-[#16a34a]">PNR Status</span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed font-medium mb-8">
-            Enter your 10-digit PNR to view your journey and track your train live.
+          <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed font-medium mb-7">
+            Enter your 10-digit IRCTC PNR number to view live coach &amp; berth allocation, chart preparation, and running train delay.
           </p>
 
           {/* Large 10-Digit PNR Input Form */}
@@ -91,14 +92,11 @@ export default function PnrPage() {
             <PNRInput onCheck={handleCheckPnr} isLoading={isLoading} />
           </div>
 
-          {/* Live Trust Micro-Copy: 40K+ Users Checked */}
+          {/* Live Trust Micro-Copy: 80K+ Users Checked */}
           <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-semibold text-slate-600 mb-6">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
+            <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500 shrink-0" />
             <span>
-              <strong className="font-extrabold text-slate-900">60,000+ users</strong> checked live train &amp; delivery availability
+              <strong className="font-extrabold text-slate-900">80,000+ users</strong> checked live train &amp; delivery availability
             </span>
           </div>
 
@@ -128,6 +126,37 @@ export default function PnrPage() {
               {errorMessage}
             </div>
           )}
+
+          {/* Practical 3-Feature Info Strip — Authentic Ticket & Coach Context */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-7 mb-2 text-left">
+            <div className="bg-white rounded-2xl p-3.5 border border-slate-200/85 shadow-2xs">
+              <div className="flex items-center gap-2 mb-1">
+                <Ticket className="w-4 h-4 text-[#16a34a]" />
+                <span className="text-xs font-black text-slate-900">Coach &amp; Seat Number</span>
+              </div>
+              <p className="text-[11px] text-slate-500 font-medium leading-snug">
+                Instant CNF / RAC / WL booking vs. current status &amp; chart prep check.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-3.5 border border-slate-200/85 shadow-2xs">
+              <div className="flex items-center gap-2 mb-1">
+                <Navigation className="w-4 h-4 text-[#16a34a]" />
+                <span className="text-xs font-black text-slate-900">Live Running Location</span>
+              </div>
+              <p className="text-[11px] text-slate-500 font-medium leading-snug">
+                Automatically links your PNR to real-time platform &amp; speed updates.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-3.5 border border-slate-200/85 shadow-2xs">
+              <div className="flex items-center gap-2 mb-1">
+                <ShieldCheck className="w-4 h-4 text-[#16a34a]" />
+                <span className="text-xs font-black text-slate-900">Where to find PNR?</span>
+              </div>
+              <p className="text-[11px] text-slate-500 font-medium leading-snug">
+                Printed at the top-left of your IRCTC e-ticket, PDF, or booking SMS.
+              </p>
+            </div>
+          </div>
 
           {/* Alternate flow link: Check Train directly without PNR (Section 11) */}
           <div className="mt-8 pt-6 border-t border-slate-200/60 flex items-center justify-center gap-2 text-xs text-slate-500">

@@ -8,19 +8,19 @@ import {
   Train,
   Ticket,
   Search,
-  ArrowRight,
   Loader2,
   Calendar,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
-  Zap,
 } from "lucide-react";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
 import {
   isValidTrainSearchQuery,
   searchTrainsOptimized,
   getCachedTrainSuggestions,
+  type TrainSuggestion,
 } from "@/lib/trainSearchCache";
+import { getNtesRunningDateOptions } from "@/lib/ntesDates";
 
 interface CheckPnrModalProps {
   isOpen: boolean;
@@ -28,14 +28,6 @@ interface CheckPnrModalProps {
   defaultPnr?: string;
   initialTab?: "pnr" | "train";
 }
-
-const POPULAR_TRAINS = [
-  { no: "12004", name: "Lucknow Shatabdi" },
-  { no: "12952", name: "Mumbai Rajdhani" },
-  { no: "22436", name: "Vande Bharat" },
-  { no: "12302", name: "Howrah Rajdhani" },
-  { no: "12626", name: "Kerala Express" },
-];
 
 export default function CheckPnrModal({
   isOpen,
@@ -56,30 +48,26 @@ export default function CheckPnrModal({
   // Tab 2: Train state
   const [trainInput, setTrainInput] = useState("");
   const [trainDate, setTrainDate] = useState("today");
-  const [customDate, setCustomDate] = useState("");
+  const [selectedModalTrain, setSelectedModalTrain] = useState<TrainSuggestion | null>(null);
+  const [modalRunningDays, setModalRunningDays] = useState<string[] | undefined>(undefined);
   const [trainError, setTrainError] = useState<string | null>(null);
-  const [trainSuggestions, setTrainSuggestions] = useState<
-    Array<{ trainNo: string; trainName: string; route: string }>
-  >([]);
+  const [trainSuggestions, setTrainSuggestions] = useState<TrainSuggestion[]>([]);
   const [isSearchingSuggestions, setIsSearchingSuggestions] = useState(false);
 
   const pnrInputRef = useRef<HTMLInputElement>(null);
   const trainInputRef = useRef<HTMLInputElement>(null);
-  const datePickerRef = useRef<HTMLInputElement>(null);
 
-  const now = new Date();
-  const yestDate = new Date(now.getTime() - 86400000);
-  const tomDate = new Date(now.getTime() + 86400000);
-  const fmtDayMonth = (d: Date) =>
-    d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-  const fmtWeekday = (d: Date) =>
-    d.toLocaleDateString("en-IN", { weekday: "short" });
-  const customDateFormatted = customDate
-    ? new Date(`${customDate}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-      })
-    : "";
+  const ntesModalDates = React.useMemo(
+    () => getNtesRunningDateOptions(modalRunningDays, 4),
+    [modalRunningDays]
+  );
+
+  useEffect(() => {
+    if (ntesModalDates.length > 0 && !ntesModalDates.some((d) => d.id === trainDate)) {
+      const todayOpt = ntesModalDates.find((d) => d.isToday);
+      setTrainDate(todayOpt ? todayOpt.id : ntesModalDates[0].id);
+    }
+  }, [ntesModalDates, trainDate]);
 
   // Synchronize when opened
   useEffect(() => {
@@ -99,6 +87,15 @@ export default function CheckPnrModal({
     }
   }, [isOpen, defaultPnr, initialTab]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   // Only call search API once the user has finished writing the full 5-digit train number
   // or paused after finishing a train name (900ms settle time)
   useEffect(() => {
@@ -113,12 +110,16 @@ export default function CheckPnrModal({
     const cached = getCachedTrainSuggestions(trimmed);
     if (cached !== null) {
       setTrainSuggestions(cached);
+      if (/^\d{5}$/.test(trimmed) && cached[0]?.runningDays) {
+        setModalRunningDays(cached[0].runningDays);
+        setSelectedModalTrain(cached[0]);
+      }
       setIsSearchingSuggestions(false);
       return;
     }
 
-    const isCompleteTrainNo = /^\d{5}$/.test(trimmed);
-    const settleDelayMs = isCompleteTrainNo ? 350 : 900;
+    const isNumeric = /^\d+$/.test(trimmed);
+    const settleDelayMs = isNumeric ? 180 : 280;
     const controller = new AbortController();
 
     const timer = setTimeout(async () => {
@@ -127,6 +128,10 @@ export default function CheckPnrModal({
         const results = await searchTrainsOptimized(trimmed, controller.signal);
         if (!controller.signal.aborted) {
           setTrainSuggestions(results);
+          if (/^\d{5}$/.test(trimmed) && results[0]?.runningDays) {
+            setModalRunningDays(results[0].runningDays);
+            setSelectedModalTrain(results[0]);
+          }
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -174,7 +179,7 @@ export default function CheckPnrModal({
   // Submit Train -> navigate to /check-train
   const handleTrainSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = trainInput.trim();
+    const clean = (selectedModalTrain?.trainNo || trainInput).trim();
 
     if (!clean) {
       setTrainError("Please enter a train number (e.g. 12004) or train name.");
@@ -227,19 +232,48 @@ export default function CheckPnrModal({
     setTrainError(`Could not find train "${clean}". Please enter a 5-digit train number (e.g. 12004).`);
   };
 
-  const handleSelectTrainSuggestion = (trainNo: string) => {
-    setTrainInput(trainNo);
+  const handleSelectTrainSuggestion = (item: TrainSuggestion) => {
+    setTrainInput(item.trainNo);
+    setSelectedModalTrain(item);
     setTrainSuggestions([]);
-    onClose();
-    router.push(
-      `/check-train?train=${trainNo}&date=${encodeURIComponent(trainDate)}`
-    );
+    if (item.runningDays && item.runningDays.length > 0) {
+      setModalRunningDays(item.runningDays);
+    } else {
+      searchTrainsOptimized(item.trainNo, undefined, true)
+        .then((res) => {
+          const match = res.find((r) => r.trainNo === item.trainNo) || res[0];
+          if (match?.runningDays && match.runningDays.length > 0) {
+            setModalRunningDays(match.runningDays);
+            setSelectedModalTrain(match);
+          }
+        })
+        .catch(() => {});
+    }
+  };
+
+  const handleSelectDateAndTrack = (dateVal: string) => {
+    setTrainDate(dateVal);
+    const clean = (selectedModalTrain?.trainNo || trainInput).trim();
+    if (/^\d{4,5}$/.test(clean)) {
+      setTrainError(null);
+      setTrainSuggestions([]);
+      onClose();
+      router.push(`/check-train?train=${clean}&date=${encodeURIComponent(dateVal)}`);
+      return;
+    }
+    if (trainSuggestions.length > 0) {
+      const top = trainSuggestions[0];
+      setTrainError(null);
+      setTrainSuggestions([]);
+      onClose();
+      router.push(`/check-train?train=${top.trainNo}&date=${encodeURIComponent(dateVal)}`);
+    }
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4">
           {/* Backdrop with frosted glass effect */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -249,16 +283,18 @@ export default function CheckPnrModal({
             className="absolute inset-0 bg-slate-950/70 backdrop-blur-md"
           />
 
-          {/* Modal Container — Compact & Sleek for Mobile */}
+          {/* Modal Container — Native Mobile Bottom Sheet / Desktop Card */}
           <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 12 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 12 }}
-            transition={{ type: "spring", stiffness: 380, damping: 28 }}
-            className="relative w-full max-w-[460px] z-10 text-slate-900"
+            initial={{ y: 40, scale: 0.98, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            exit={{ y: 40, scale: 0.98, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            className="relative w-full sm:max-w-[460px] z-10 text-slate-900"
           >
             {/* Modal Card Frame */}
-            <div className="relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 max-h-[88vh] overflow-y-auto">
+            <div className="relative bg-white rounded-t-[28px] sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 max-h-[90vh] overflow-y-auto">
+              {/* Mobile Sheet Drag Handle */}
+              <div className="sm:hidden w-11 h-1.5 rounded-full bg-slate-300/90 mx-auto mt-2.5 -mb-1 relative z-40" />
               {/* Close Button */}
               <button
                 onClick={onClose}
@@ -268,13 +304,11 @@ export default function CheckPnrModal({
                 <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
 
-              {/* Header with "NEW LAUNCHED" Badge */}
-              <div className="bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-emerald-50/50 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-3.5 border-b border-slate-100 text-left">
-                {/* NEW LAUNCHED BADGE */}
+              {/* Header */}
+              <div className="bg-gradient-to-br from-[#f2fbf6] via-white to-emerald-50/40 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-3.5 border-b border-slate-100 text-left">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-900 text-[10px] font-black uppercase tracking-wider mb-1.5 shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                  <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
-                  <span>NEW LAUNCHED</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  <span>LIVE RAILWAY STATUS</span>
                 </div>
 
                 <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
@@ -286,7 +320,7 @@ export default function CheckPnrModal({
                     : "Enter train number or name to check live running status."}
                 </p>
 
-                {/* Dual Tabs Switcher */}
+                {/* Dual Tabs Switcher with Sliding Active Indicator */}
                 <div className="mt-3 flex items-center p-1 rounded-xl bg-slate-200/70 border border-slate-200/80">
                   <button
                     type="button"
@@ -295,14 +329,21 @@ export default function CheckPnrModal({
                       setPnrError(null);
                       setTimeout(() => pnrInputRef.current?.focus(), 80);
                     }}
-                    className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                    className={`relative flex-1 py-1.5 px-2.5 rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-1.5 ${
                       activeTab === "pnr"
-                        ? "bg-white text-slate-900 shadow-xs"
+                        ? "text-slate-900"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    <Ticket className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Check by PNR</span>
+                    {activeTab === "pnr" && (
+                      <motion.span
+                        layoutId="pnr-modal-active-tab"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-white shadow-xs z-0"
+                      />
+                    )}
+                    <Ticket className="relative z-10 w-3.5 h-3.5 text-amber-600" />
+                    <span className="relative z-10">Check by PNR</span>
                   </button>
 
                   <button
@@ -312,14 +353,21 @@ export default function CheckPnrModal({
                       setTrainError(null);
                       setTimeout(() => trainInputRef.current?.focus(), 80);
                     }}
-                    className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                    className={`relative flex-1 py-1.5 px-2.5 rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-1.5 ${
                       activeTab === "train"
-                        ? "bg-white text-slate-900 shadow-xs"
+                        ? "text-slate-900"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    <Train className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Train No / Name</span>
+                    {activeTab === "train" && (
+                      <motion.span
+                        layoutId="pnr-modal-active-tab"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-white shadow-xs z-0"
+                      />
+                    )}
+                    <Train className="relative z-10 w-3.5 h-3.5 text-emerald-600" />
+                    <span className="relative z-10">Train No / Name</span>
                   </button>
                 </div>
               </div>
@@ -376,24 +424,19 @@ export default function CheckPnrModal({
                       Found on the top-left corner of your IRCTC ticket or SMS.
                     </div>
 
-                    {/* Submit CTA */}
-                    <button
-                      type="submit"
-                      disabled={isPnrSubmitting}
-                      className="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
-                    >
-                      {isPnrSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-                          <span>Checking your journey...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Check PNR</span>
-                          <ArrowRight className="w-4 h-4 text-amber-400" />
-                        </>
-                      )}
-                    </button>
+                    {/* Submit CTA — Compact Keycap Style */}
+                    <div className="flex justify-center pt-0.5">
+                      <OpenAppPillButton
+                        type="submit"
+                        disabled={isPnrSubmitting}
+                        isLoading={isPnrSubmitting}
+                        loadingLabel="Checking..."
+                        icon="ticket"
+                        label="Check PNR"
+                        size="sm"
+                        className="w-auto min-w-[168px] sm:min-w-[205px]"
+                      />
+                    </div>
                   </form>
                 )}
 
@@ -411,25 +454,32 @@ export default function CheckPnrModal({
                       </div>
 
                       <div className="relative">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Search className="w-4 h-4 text-emerald-600 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           ref={trainInputRef}
                           type="text"
                           value={trainInput}
                           onChange={(e) => {
-                            setTrainInput(e.target.value);
+                            const val = e.target.value;
+                            setTrainInput(val);
+                            if (selectedModalTrain && val.trim() !== selectedModalTrain.trainNo) {
+                              setSelectedModalTrain(null);
+                              setModalRunningDays(undefined);
+                            }
                             if (trainError) setTrainError(null);
                           }}
-                          placeholder="Search 12004, Rajdhani, Vande Bharat..."
+                          placeholder="Train No. or Name (e.g. 12626, Kerala)"
                           className="w-full h-11 pl-9 pr-8 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold text-xs sm:text-sm placeholder:text-slate-400 placeholder:font-normal focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
                         />
                         {isSearchingSuggestions ? (
-                          <Loader2 className="w-3.5 h-3.5 text-slate-400 animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+                          <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
                         ) : trainInput ? (
                           <button
                             type="button"
                             onClick={() => {
                               setTrainInput("");
+                              setSelectedModalTrain(null);
+                              setModalRunningDays(undefined);
                               setTrainSuggestions([]);
                             }}
                             className="w-4 h-4 rounded-full bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2"
@@ -437,33 +487,33 @@ export default function CheckPnrModal({
                             <X className="w-2.5 h-2.5" />
                           </button>
                         ) : null}
-
-                        {/* Autocomplete Dropdown */}
-                        {trainSuggestions.length > 0 && (
-                          <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden z-30 max-h-48 overflow-y-auto">
-                            {trainSuggestions.map((item) => (
-                              <button
-                                key={item.trainNo}
-                                type="button"
-                                onClick={() => handleSelectTrainSuggestion(item.trainNo)}
-                                className="w-full px-3 py-2 text-left hover:bg-emerald-50/80 border-b border-slate-100 last:border-0 flex items-center justify-between gap-2 transition-colors"
-                              >
-                                <div>
-                                  <span className="font-mono font-black text-slate-900 text-xs mr-2">
-                                    {item.trainNo}
-                                  </span>
-                                  <span className="text-xs font-bold text-slate-700">
-                                    {item.trainName}
-                                  </span>
-                                </div>
-                                <span className="text-[10px] font-mono text-slate-400 truncate max-w-[120px]">
-                                  {item.route}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
+
+                      {/* In-Flow Autocomplete List (Never Clipped by Modal Viewport) */}
+                      {trainSuggestions.length > 0 && (
+                        <div className="mt-2 bg-white rounded-xl border border-emerald-200 shadow-lg overflow-hidden max-h-44 overflow-y-auto">
+                          {trainSuggestions.map((item) => (
+                            <button
+                              key={item.trainNo}
+                              type="button"
+                              onClick={() => handleSelectTrainSuggestion(item)}
+                              className="w-full px-3 py-2 text-left hover:bg-[#f3fbf6] border-b border-slate-100 last:border-0 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <span className="font-mono font-black text-white bg-[#16a34a] px-1.5 py-0.5 rounded text-[10px] mr-2">
+                                  {item.trainNo}
+                                </span>
+                                <span className="text-xs font-bold text-slate-800 truncate">
+                                  {item.trainName}
+                                </span>
+                              </div>
+                              <span className="text-[10px] font-mono text-slate-400 truncate max-w-[110px] shrink-0">
+                                {item.route}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
 
                       {trainError && (
                         <div className="flex items-center gap-1.5 mt-1.5 text-rose-600 text-xs font-bold animate-fadeIn">
@@ -473,170 +523,88 @@ export default function CheckPnrModal({
                       )}
                     </div>
 
-                    {/* User-Friendly Journey Date Cards */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-emerald-600" />
-                          <span>When did your train start?</span>
-                        </label>
-                        {customDate && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCustomDate("");
-                              setTrainDate("today");
-                            }}
-                            className="text-[10px] font-bold text-emerald-700 hover:underline"
-                          >
-                            Reset to Today
-                          </button>
+                    {selectedModalTrain && (
+                      <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px]">
+                        <span className="font-extrabold text-slate-900 truncate">
+                          #{selectedModalTrain.trainNo} · {selectedModalTrain.trainName}
+                        </span>
+                        {modalRunningDays && (
+                          <span className="text-[9.5px] font-bold text-[#15803d] shrink-0">
+                            {modalRunningDays.length === 7 ? "Daily" : modalRunningDays.join(", ")}
+                          </span>
                         )}
                       </div>
+                    )}
 
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {[
-                          {
-                            id: "yesterday",
-                            label: "Yesterday",
-                            sub: `${fmtDayMonth(yestDate)} • ${fmtWeekday(yestDate)}`,
-                          },
-                          {
-                            id: "today",
-                            label: "Today",
-                            sub: `${fmtDayMonth(now)} • ${fmtWeekday(now)}`,
-                            liveDot: true,
-                          },
-                          {
-                            id: "tomorrow",
-                            label: "Tomorrow",
-                            sub: `${fmtDayMonth(tomDate)} • ${fmtWeekday(tomDate)}`,
-                          },
-                        ].map((d) => {
-                          const isSelected = trainDate === d.id && !customDate;
-                          return (
-                            <button
-                              key={d.id}
-                              type="button"
-                              onClick={() => {
-                                setTrainDate(d.id);
-                                setCustomDate("");
-                              }}
-                              className={`py-2 px-1.5 rounded-xl transition-all border flex flex-col items-center justify-center text-center cursor-pointer ${
-                                isSelected
-                                  ? "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/20"
-                                  : "bg-slate-50/90 text-slate-700 border-slate-200/90 hover:bg-slate-100 hover:border-slate-300"
-                              }`}
-                            >
-                              <span className="text-[11px] font-extrabold tracking-tight flex items-center gap-1 leading-tight">
-                                {d.liveDot && (
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full ${
-                                      isSelected ? "bg-white animate-pulse" : "bg-emerald-500"
-                                    }`}
-                                  />
-                                )}
-                                {d.label}
-                              </span>
-                              <span
-                                className={`text-[9.5px] font-semibold mt-0.5 leading-none ${
-                                  isSelected ? "text-emerald-100" : "text-slate-400"
+                    {/* Progressive Reveal: NTES Running Dates Appears After Train Input */}
+                    {Boolean(selectedModalTrain || trainInput.trim().length >= 2) && (
+                      <div className="rounded-xl bg-[#f4fbf6] border border-emerald-200/80 p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1">
+                            <Calendar className="w-3 h-3 text-[#16a34a]" />
+                            <span>Journey Start Date</span>
+                          </label>
+                          <span className="text-[9.5px] font-bold text-[#15803d]">
+                            Running Dates
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                          {ntesModalDates.map((d) => {
+                            const isSelected = trainDate === d.id;
+                            return (
+                              <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => handleSelectDateAndTrack(d.id)}
+                                className={`py-2 px-1.5 rounded-xl transition-all border flex flex-col items-center justify-center text-center cursor-pointer ${
+                                  isSelected
+                                    ? "bg-[#16a34a] text-white border-[#15803d] shadow-xs"
+                                    : "bg-white text-slate-700 border-emerald-200/75 hover:bg-emerald-50/70"
                                 }`}
                               >
-                                {d.sub}
-                              </span>
-                            </button>
-                          );
-                        })}
-
-                        {/* 4th Card: Interactive Calendar Date Picker Card */}
-                        <div
-                          onClick={() => {
-                            try {
-                              datePickerRef.current?.showPicker?.();
-                            } catch {
-                              datePickerRef.current?.focus();
-                            }
-                          }}
-                          className={`relative py-2 px-1.5 rounded-xl transition-all border flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden ${
-                            customDate
-                              ? "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/20"
-                              : "bg-slate-50/90 text-slate-700 border-slate-200/90 hover:bg-slate-100 hover:border-slate-300"
-                          }`}
-                        >
-                          <span className="text-[11px] font-extrabold tracking-tight flex items-center gap-1 leading-tight">
-                            <Calendar
-                              className={`w-3 h-3 ${
-                                customDate ? "text-white" : "text-emerald-600"
-                              }`}
-                            />
-                            <span>{customDate ? customDateFormatted : "Calendar"}</span>
-                          </span>
-                          <span
-                            className={`text-[9.5px] font-semibold mt-0.5 leading-none ${
-                              customDate ? "text-emerald-100" : "text-slate-400"
-                            }`}
-                          >
-                            {customDate ? "Selected" : "Pick Date"}
-                          </span>
-                          <input
-                            ref={datePickerRef}
-                            type="date"
-                            value={customDate}
-                            aria-label="Pick journey date"
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setCustomDate(val);
-                              if (val) {
-                                const [y, m, d] = val.split("-");
-                                setTrainDate(`${d}-${m}-${y}`);
-                              }
-                            }}
-                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                          />
+                                <span className="text-[11px] font-black tracking-tight flex items-center gap-1 leading-tight">
+                                  {d.isToday && (
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full ${
+                                        isSelected ? "bg-white" : "bg-[#16a34a]"
+                                      }`}
+                                    />
+                                  )}
+                                  {d.label}
+                                </span>
+                                <span
+                                  className={`text-[9px] font-semibold mt-0.5 leading-none ${
+                                    isSelected ? "text-emerald-100" : "text-slate-500"
+                                  }`}
+                                >
+                                  {d.sub}
+                                </span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
-                    </div>
+                    )}
 
-                    {/* Quick Popular Trains Chips */}
-                    <div>
-                      <span className="text-[10px] text-slate-400 font-bold block mb-1">
-                        Popular Trains:
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {POPULAR_TRAINS.map((t) => (
-                          <button
-                            key={t.no}
-                            type="button"
-                            onClick={() => handleSelectTrainSuggestion(t.no)}
-                            className="text-[10px] sm:text-[11px] font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 px-2 py-0.5 rounded-md border border-slate-200 transition-colors flex items-center gap-1"
-                          >
-                            <span className="font-mono font-bold text-slate-900">{t.no}</span>
-                            <span>{t.name}</span>
-                          </button>
-                        ))}
-                      </div>
+                    {/* Permanent Submit CTA — Visible Immediately Below Train Input & Beneath Date When Revealed */}
+                    <div className="flex justify-center pt-0.5">
+                      <OpenAppPillButton
+                        type="submit"
+                        icon="train"
+                        label="Track Train"
+                        size="sm"
+                        className="w-auto min-w-[168px] sm:min-w-[205px]"
+                      />
                     </div>
-
-                    {/* Submit CTA */}
-                    <button
-                      type="submit"
-                      className="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
-                    >
-                      <span>Track Train</span>
-                      <ArrowRight className="w-4 h-4 text-emerald-400" />
-                    </button>
                   </form>
                 )}
 
-                {/* Live Trust Micro-Copy: 40K+ Users Checked */}
+                {/* Live Trust Micro-Copy: 80K+ Users Checked */}
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-500 text-center">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
+                  <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500 shrink-0" />
                   <span>
-                    <strong className="font-extrabold text-slate-800">60,000+ users</strong> checked live train &amp; delivery availability
+                    <strong className="font-extrabold text-slate-800">80,000+ users</strong> checked live train &amp; delivery availability
                   </span>
                 </div>
               </div>

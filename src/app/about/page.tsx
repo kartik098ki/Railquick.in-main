@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import OpenAppModal from "@/components/OpenAppModal";
 import CheckPnrModal from "@/components/CheckPnrModal";
-import { ArrowRight, Compass, Target, Train, ShieldCheck, Clock3, Zap } from "lucide-react";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
+import { ArrowRight, Compass, Target, Train, ShieldCheck, Clock3, Zap, Users } from "lucide-react";
 
 const team = [
   {
@@ -22,7 +23,7 @@ const team = [
   },
   {
     name: "Harshit Sinha",
-    role: "Founder & Ops Head",
+    role: "Co-Founder & Operations Head",
     tagline: "Operations & Passenger Fulfilment",
     image: "/images/harshit.png",
     description:
@@ -31,7 +32,7 @@ const team = [
   },
   {
     name: "Avni Porwal",
-    role: "Founder & CMO",
+    role: "Co-Founder & CMO",
     tagline: "Customer Experience & Brand Vision",
     image: "/images/avni_latest.jpg",
     description:
@@ -40,12 +41,12 @@ const team = [
   },
   {
     isMoreCard: true,
-    name: "+ 5 Core Members",
-    role: "PRODUCT & OPERATIONS",
-    tagline: "Engineering, Station Runners & Support",
+    name: "+5 Team",
+    role: "Engineering, Station Ops & Runners",
+    tagline: "Platform Dispatch & Fulfilment",
     image: "",
     description:
-      "Dedicated software engineers and ground runners working across station platforms to keep every order reliable at printed MRP.",
+      "Dedicated software engineers, hub coordinators, and trained platform runners executing coach-door deliveries reliably at printed MRP.",
     linkedin: "",
   },
 ];
@@ -74,21 +75,38 @@ const values = [
 const milestones = [
   {
     year: "2025",
-    title: "The Spark on a Train Trip",
+    badge: "Origin",
+    title: "Started RailQuick",
     description:
-      "While travelling by train, Kartik Guleria forgot his mobile charger and key travel essentials — with zero way to get them onboard.",
+      "Started in 2025 after founder Kartik Guleria forgot his phone charger during a long train journey and realized passengers had no reliable way to get essentials onboard.",
   },
   {
     year: "2025",
-    title: "Founding Team Comes Together",
+    badge: "Founding Team",
+    title: "Built the Core Team",
     description:
-      "Harshit Sinha and Avni Porwal joined Kartik to tackle on-seat convenience for India's 23M+ daily railway passengers.",
+      "Brought together co-founders Harshit Sinha and Avni Porwal alongside engineering and station operations talent to design seat-side delivery.",
+  },
+  {
+    year: "2025",
+    badge: "Field Trials",
+    title: "10 Days of Real Platform Testing",
+    description:
+      "Went on-ground for 10 days across active platforms testing train arrival windows, runner dispatch speed, and tamper-sealed coach-door handoffs.",
+  },
+  {
+    year: "2025",
+    badge: "Delhi ⇄ Jaipur",
+    title: "108 Deliveries on Delhi–Jaipur Route",
+    description:
+      "Completed 108 live passenger orders aboard trains travelling between Delhi and Jaipur — and return trains back to Delhi.",
   },
   {
     year: "2026",
-    title: "Real On-Ground Validation & 25K+ Waitlist",
+    badge: "Scale & Milestones",
+    title: "More Deliveries & 25,000+ Waitlist",
     description:
-      "Completed 600+ real deliveries in 5 days, crossed 25K+ passenger waitlists, and launched station readiness across Delhi corridors.",
+      "Scaled past 600+ real passenger deliveries, achieved key corridor readiness milestones, and crossed 25,000+ passengers on the waitlist.",
   },
 ];
 
@@ -103,8 +121,8 @@ export default function AboutPage() {
 
       <Navbar onOpenPnrModal={() => setShowCheckPnrModal(true)} />
 
-      {/* 1. Hero Section */}
-      <section className="pt-28 pb-12 lg:pt-40 lg:pb-20 relative overflow-hidden bg-gradient-to-b from-[#f3fbf6] via-white to-white">
+      {/* 1. Hero Section — Generous Top Breathing Clearance Above Built for 23 Million+ */}
+      <section className="pt-36 pb-12 sm:pt-44 lg:pt-52 lg:pb-20 relative overflow-hidden bg-gradient-to-b from-[#f3fbf6] via-white to-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <h1 className="text-[32px] sm:text-5xl lg:text-[62px] font-black text-[#09090b] tracking-[-0.04em] leading-[1.05] mb-5 max-w-4xl mx-auto">
             Built for the{" "}
@@ -160,16 +178,14 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link href="/test-phase">
-                  <Button className="bg-[#16a34a] hover:bg-[#15803d] text-white rounded-full px-7 h-12 font-black text-sm shadow-lg shadow-emerald-600/20 cursor-pointer">
-                    Explore Test Phases <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
+                  <OpenAppPillButton icon="arrow" label="Explore Test Phases" size="md" surface="light" />
                 </Link>
                 <Link href="/contact">
                   <Button
                     variant="outline"
-                    className="rounded-full px-7 h-12 font-bold text-sm border-2 border-slate-200 hover:bg-slate-50 cursor-pointer"
+                    className="rounded-[15px] sm:rounded-[18px] px-7 h-[48px] sm:h-[50px] font-bold text-sm border-2 border-slate-200 hover:bg-slate-50 cursor-pointer"
                   >
                     Get in Touch
                   </Button>
@@ -188,9 +204,9 @@ export default function AboutPage() {
               <div className="bg-[#f4fbf7] rounded-[28px] p-5 sm:p-7 border border-emerald-100/90 shadow-[0_14px_38px_rgba(15,23,42,0.05)]">
                 <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100/70">
-                    <div className="text-2xl sm:text-3xl font-black text-[#15803d]">600+</div>
+                    <div className="text-2xl sm:text-3xl font-black text-[#15803d]">108 + 600+</div>
                     <div className="text-[11px] sm:text-xs font-extrabold text-slate-600 uppercase tracking-wider mt-1">
-                      Orders in 5 Days
+                      Pilot &amp; Route Deliveries
                     </div>
                   </div>
                   <div className="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100/70">
@@ -228,15 +244,19 @@ export default function AboutPage() {
         />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-[#15803d] mb-2">
-              Direction &amp; Purpose
-            </p>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10.5px] font-black uppercase tracking-[0.2em] text-[#15803d] mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+              <span>Direction &amp; Purpose</span>
+            </div>
             <h2 className="text-3xl sm:text-5xl font-black text-[#09090b] tracking-[-0.035em] leading-tight">
               Our{" "}
               <span className="text-[#16a34a] font-serif italic font-bold">
                 Mission &amp; Vision
               </span>
             </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600 font-medium">
+              Built for short railway halts today — and seamless moving-train convenience tomorrow.
+            </p>
           </div>
 
           {/* Harmonious Split Architectural Bento Card */}
@@ -333,58 +353,58 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4. Interactive Rail-Route Milestones Timeline */}
+      {/* 4. Interactive 5-Stop Rail-Route Milestones Timeline */}
       <section className="py-14 sm:py-22 bg-[#fafcf9] relative overflow-hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-[#15803d] mb-2">
-              Journey So Far
-            </p>
-            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#09090b] tracking-[-0.03em] leading-tight">
-              From a Train Struggle to{" "}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200/90 text-[10.5px] font-black uppercase tracking-[0.2em] text-[#15803d] mb-3 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+              <span>Journey So Far</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#09090b] tracking-[-0.035em] leading-tight">
+              From a Forgotten Charger to{" "}
               <span className="text-[#16a34a] font-serif italic font-bold">
-                Live Stations
+                25,000+ Waitlisted
               </span>
             </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600 font-medium">
+              10 days of live platform trials, 108 Delhi–Jaipur deliveries in 2025, and scaling across Indian Railways in 2026.
+            </p>
           </div>
 
-          {/* Desktop & Tablet Horizontal Rail-Track Timeline */}
-          <div className="hidden md:block relative">
-            {/* Continuous Station Rail Line */}
+          {/* Desktop 5-Stop Connected Railway Line Timeline */}
+          <div className="hidden lg:block relative">
             <div
               aria-hidden="true"
-              className="absolute top-[26px] left-[12%] right-[12%] h-[3px] rounded-full bg-gradient-to-r from-emerald-200 via-[#16a34a] to-emerald-700"
+              className="absolute top-[26px] left-[9%] right-[9%] h-[3px] rounded-full bg-gradient-to-r from-emerald-200 via-[#16a34a] to-emerald-800"
             />
-            <div className="grid grid-cols-3 gap-6 relative z-10">
+            <div className="grid grid-cols-5 gap-4 relative z-10">
               {milestones.map((m, idx) => (
                 <motion.div
                   key={m.title}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.35, delay: idx * 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06 }}
                   className="flex flex-col items-center text-center group"
                 >
                   {/* Station Node Ring */}
-                  <div className="relative w-13 h-13 rounded-full bg-white border-[3px] border-[#16a34a] shadow-[0_6px_18px_rgba(22,163,74,0.18)] flex items-center justify-center mb-5 group-hover:scale-108 transition-transform">
+                  <div className="relative w-13 h-13 rounded-full bg-white border-[3px] border-[#16a34a] shadow-[0_6px_18px_rgba(22,163,74,0.18)] flex items-center justify-center mb-4 group-hover:scale-108 transition-transform">
                     <span className="text-xs font-black text-[#15803d]">{m.year}</span>
                   </div>
 
                   {/* Station Stop Card */}
-                  <div className="w-full h-full rounded-[24px] bg-white border border-slate-200/90 group-hover:border-emerald-300 shadow-[0_10px_30px_rgba(15,23,42,0.04)] p-6 text-left flex flex-col justify-between transition-all">
+                  <div className="w-full h-full rounded-[22px] bg-white border border-slate-200/90 group-hover:border-emerald-300 shadow-[0_10px_28px_rgba(15,23,42,0.04)] p-4.5 text-left flex flex-col justify-between transition-all">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#15803d] bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
-                          Stop 0{idx + 1}
-                        </span>
-                        <span className="text-[11px] font-bold text-slate-400">
-                          {idx === milestones.length - 1 ? "Current Stage" : "Completed"}
+                      <div className="flex items-center justify-between gap-1.5 mb-2.5">
+                        <span className="text-[9.5px] font-black uppercase tracking-[0.14em] text-[#15803d] bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
+                          0{idx + 1} · {m.badge}
                         </span>
                       </div>
-                      <h3 className="text-lg font-black text-[#09090b] mb-2 leading-snug">
+                      <h3 className="text-[15px] font-black text-[#09090b] mb-1.5 leading-snug">
                         {m.title}
                       </h3>
-                      <p className="text-sm text-slate-600 leading-relaxed font-medium">
+                      <p className="text-[12.5px] text-slate-600 leading-relaxed font-medium">
                         {m.description}
                       </p>
                     </div>
@@ -394,8 +414,8 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Mobile Vertical Connected Rail-Track Timeline */}
-          <div className="md:hidden relative pl-7 space-y-5 before:content-[''] before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-[2.5px] before:rounded-full before:bg-gradient-to-b before:from-emerald-300 before:via-[#16a34a] before:to-emerald-700">
+          {/* Mobile & Tablet Vertical Connected Rail-Track Timeline */}
+          <div className="lg:hidden relative pl-7 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-[2.5px] before:rounded-full before:bg-gradient-to-b before:from-emerald-300 before:via-[#16a34a] before:to-emerald-700">
             {milestones.map((m, idx) => (
               <div key={m.title} className="relative">
                 <span
@@ -408,7 +428,7 @@ export default function AboutPage() {
                       {m.year}
                     </span>
                     <span className="text-[10px] font-black uppercase tracking-wider text-[#15803d]">
-                      Stage 0{idx + 1}
+                      Stop 0{idx + 1} · {m.badge}
                     </span>
                   </div>
                   <h3 className="text-[15px] font-black text-[#09090b] mb-1 leading-snug">
@@ -450,27 +470,29 @@ export default function AboutPage() {
                 className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 border border-slate-200 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
               >
                 {member.isMoreCard ? (
-                  <div className="flex flex-col items-center justify-between h-full py-1 sm:py-3 text-center">
-                    <div className="w-16 h-16 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl sm:rounded-2xl bg-[#0b130f] text-white flex flex-col items-center justify-center border border-slate-800 shadow-md mb-2.5 sm:mb-4">
-                      <span className="text-xl sm:text-3xl font-black text-white">+5</span>
-                      <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <div className="flex flex-col items-center justify-between h-full py-1 sm:py-2 text-center">
+                    <div className="w-16 h-16 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0e1b13] via-[#13291b] to-[#166534] text-white flex flex-col items-center justify-center border border-emerald-500/40 shadow-md mb-2.5 sm:mb-4">
+                      <span className="text-xl sm:text-3xl font-black text-white leading-none">+5</span>
+                      <span className="text-[9px] sm:text-[10.5px] font-extrabold uppercase tracking-widest text-[#86efac] mt-1">
                         Team
                       </span>
                     </div>
 
-                    <div className="space-y-1 sm:space-y-2 w-full">
-                      <span className="inline-block px-2 py-0.5 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-[#15803d] border border-emerald-200">
+                    <div className="space-y-1 sm:space-y-1.5 w-full">
+                      <h3 className="text-[14.5px] sm:text-xl font-black text-[#09090b] leading-tight">
+                        {member.name}
+                      </h3>
+                      <p className="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#15803d]">
                         {member.role}
-                      </span>
-                      <h3 className="text-sm sm:text-xl font-black text-slate-900 leading-tight">{member.name}</h3>
-                      <p className="text-[10px] sm:text-xs text-slate-500 font-semibold leading-tight">{member.tagline}</p>
-                      <p className="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed pt-0.5 line-clamp-3 sm:line-clamp-none">
+                      </p>
+                      <p className="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed pt-1 line-clamp-3 sm:line-clamp-none">
                         {member.description}
                       </p>
                     </div>
 
-                    <div className="w-full pt-2.5 sm:pt-4 mt-2.5 sm:mt-4 border-t border-slate-100 text-[9px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-tight">
-                      Ground Runners &amp; Engineering
+                    <div className="w-full pt-2.5 sm:pt-3.5 mt-2.5 sm:mt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[9.5px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <Users className="w-3.5 h-3.5 text-[#16a34a]" />
+                      <span>Active Execution Unit</span>
                     </div>
                   </div>
                 ) : (
@@ -484,13 +506,13 @@ export default function AboutPage() {
                       />
                     </div>
 
-                    <span className="inline-block px-2 py-0.5 rounded-full text-[8.5px] sm:text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-[#15803d] border border-emerald-200 max-w-full truncate">
-                      {member.role}
-                    </span>
-                    <h3 className="text-[13.5px] sm:text-xl font-black text-slate-900 tracking-tight pt-1.5 sm:pt-2 leading-tight">
+                    <h3 className="text-[14px] sm:text-xl font-black text-[#09090b] tracking-tight leading-tight">
                       {member.name}
                     </h3>
-                    <p className="text-[10px] sm:text-xs text-slate-500 font-semibold mb-1.5 sm:mb-2 leading-tight">
+                    <p className="text-[9.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#15803d] mt-1">
+                      {member.role}
+                    </p>
+                    <p className="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 mb-2 leading-tight">
                       {member.tagline}
                     </p>
                     <p className="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed mb-3 sm:mb-5 line-clamp-3 sm:line-clamp-none">
@@ -527,19 +549,17 @@ export default function AboutPage() {
           <p className="text-base sm:text-xl text-slate-600 mb-8 max-w-xl mx-auto font-medium">
             Be part of making Indian rail travel comfortable, connected, and stress-free right from your berth.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3.5 justify-center">
-            <Link href="/#waitlist">
-              <Button className="bg-[#16a34a] hover:bg-[#15803d] text-white rounded-full px-9 h-13 text-base font-black shadow-lg shadow-emerald-600/20 w-full sm:w-auto cursor-pointer">
-                Join Waitlist
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
-                variant="outline"
-                className="h-13 px-9 text-base font-bold rounded-full border-2 hover:bg-slate-50 w-full sm:w-auto cursor-pointer"
-              >
-                Contact Us
-              </Button>
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <OpenAppPillButton
+              onClick={() => setShowOpenAppModal(true)}
+              label="Join Waitlist"
+            />
+            <Link
+              href="/contact"
+              className="group relative inline-flex items-center gap-2.5 px-6 h-[50px] sm:h-[54px] rounded-full bg-white hover:bg-[#f0fdf4] text-[#09090b] font-black text-sm sm:text-[15.5px] tracking-tight border-[1.5px] border-emerald-200 border-b-[4px] border-b-[#16a34a] active:border-b-[1.5px] active:translate-y-[2.5px] shadow-[0_8px_18px_rgba(22,163,74,0.12)] transition-all duration-100"
+            >
+              <span>Contact Us</span>
+              <ArrowRight className="w-4 h-4 text-[#16a34a] group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
         </div>

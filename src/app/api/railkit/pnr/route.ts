@@ -1,48 +1,18 @@
 import { NextResponse } from "next/server";
-import { normalizePNRResponse, normalizeLiveTrainResponse } from "@/lib/railkitNormalizer";
-import { IRCTC_DEV_API_KEY, irctcDevGet } from "@/lib/railkitClient";
-import { fetchPnrWithIrctcApi } from "@/lib/irctcClient";
+import { fetchRailkitPnr } from "@/lib/railkitService";
 import {
   CACHE_TTLS,
   railkitCache,
   hashPnrCacheKey,
-  deduplicateRequest,
   checkRateLimit,
   getPrivatePnrHeaders,
 } from "@/lib/railkitCacheAndLimiter";
-
-async function fetchIrctcDevPnr(cleanPnr: string): Promise<any | null> {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    const res = await fetch(`https://api.irctc.dev/api/v1/pnr/${cleanPnr}`, {
-      method: "GET",
-      headers: {
-        "x-api-key": IRCTC_DEV_API_KEY,
-        accept: "application/json",
-      },
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) {
-      const errJson = await res.json().catch(() => null);
-      return {
-        _notFound: res.status === 404 || res.status === 400,
-        _error: errJson?.message || errJson?.error,
-      };
-    }
-    const json = await res.json();
-    if (json && (json.data || json.train_number || json.pnr_number || json.pnr)) {
-      return json.data ? json : { data: json };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
+import { guardApiRequest } from "@/lib/apiSecurity";
 
 export async function GET(request: Request) {
+  const denied = guardApiRequest(request, { scope: "pnr", limitPerMinute: 15 });
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const rawPnr = searchParams.get("pnr")?.trim() || "";
   const forceRefresh = searchParams.get("refresh") === "true" || searchParams.get("refresh") === "1";
@@ -79,7 +49,7 @@ export async function GET(request: Request) {
   }
 
   // 3. Check private hashed PNR cache (prevents duplicate API call when redirecting /pnr -> /pnr/result)
-  const pnrCacheKey = `normalized:${hashPnrCacheKey(cleanPnr)}`;
+  const pnrCacheKey = `normalized:pnr:rk:${hashPnrCacheKey(cleanPnr)}`;
   const existingEntry = railkitCache.getEntry(pnrCacheKey);
   if (existingEntry) {
     const ageMs = Date.now() - existingEntry.createdAt;
@@ -98,83 +68,32 @@ export async function GET(request: Request) {
   }
 
   try {
-    // 4. Lookup strictly through our configured IRCTC/RailKit API key
-    const lookupOutcome = await deduplicateRequest(pnrCacheKey, async () => {
-      const irctcOutcome = await fetchPnrWithIrctcApi(cleanPnr);
-      if (irctcOutcome.data) {
-        return { ok: true as const, data: irctcOutcome.data };
-      }
-
-      if (irctcOutcome.notFound) {
-        return {
-          ok: false as const,
-          status: 404,
-          error:
-            irctcOutcome.errorMessage ||
-            "PNR not found (Flushed or invalid 10-digit IRCTC PNR). Please verify your PNR number.",
-        };
-      }
-
-      // Secondary REST probe on the exact same single IRCTC API key
-      const pnrJson = await fetchIrctcDevPnr(cleanPnr);
-      if (pnrJson?._notFound) {
-        return {
-          ok: false as const,
-          status: 404,
-          error:
-            pnrJson._error ||
-            "PNR not found (Flushed or invalid 10-digit IRCTC PNR). Please verify your PNR number.",
-        };
-      }
-
-      if (pnrJson && pnrJson.data) {
-        const journeyData = normalizePNRResponse(pnrJson, cleanPnr);
-        if (journeyData && journeyData.train.number) {
-          const liveRest = await irctcDevGet(
-            `/api/v1/trains/${journeyData.train.number}/live/today`,
-            6500
-          );
-          if (liveRest?.data) {
-            const liveNorm = normalizeLiveTrainResponse(liveRest, journeyData.train.number, "today");
-            if (liveNorm?.live) {
-              journeyData.live = liveNorm.live;
-            }
-          }
-          return { ok: true as const, data: journeyData };
-        }
-      }
-
-      return {
-        ok: false as const,
-        status: 502,
-        error: "Unable to verify this PNR with railway servers right now. Please try again shortly.",
-      };
-    });
-
-    if (!lookupOutcome.ok) {
+    const outcome = await fetchRailkitPnr(cleanPnr, forceRefresh);
+    if (!outcome.data) {
       return NextResponse.json(
         {
           success: false,
-          error: lookupOutcome.error,
+          error:
+            outcome.errorMessage ||
+            "PNR not found (Flushed or not yet generated). Please verify your 10-digit IRCTC PNR.",
         },
-        { status: lookupOutcome.status, headers: getPrivatePnrHeaders() }
+        { status: outcome.notFound ? 404 : 502, headers: getPrivatePnrHeaders() }
       );
     }
 
-    const saved = railkitCache.set(pnrCacheKey, lookupOutcome.data, CACHE_TTLS.PNR_STATUS_MS);
+    const saved = railkitCache.set(pnrCacheKey, outcome.data, CACHE_TTLS.PNR_STATUS_MS);
 
     return NextResponse.json(
       {
         success: true,
-        data: lookupOutcome.data,
+        data: outcome.data,
         cached: false,
         lastUpdatedAt: new Date(saved.createdAt).toISOString(),
         ageSeconds: 0,
       },
       { headers: getPrivatePnrHeaders() }
     );
-  } catch (err: any) {
-    console.warn("PNR lookup error:", err?.message || err);
+  } catch {
     return NextResponse.json(
       {
         success: false,

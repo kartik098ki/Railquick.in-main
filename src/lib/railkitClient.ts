@@ -10,43 +10,109 @@ import {
 const BASE_URL = "https://api.railkit.in";
 const SDK_VERSION = "1";
 const DEFAULT_SDK_SIGNING_SECRET =
+  process.env.RAILKIT_SDK_SIGNING_SECRET ||
   "97c56e08b27b161124f88acd4f24d1bd50f48075f11dc23b9ea6c0bc9b2f8794";
 
-export const IRCTC_DEV_API_KEY =
-  process.env.IRCTC_DEV_API_KEY ||
-  process.env.RAILKIT_API_KEY ||
-  "re_live_5ac9de93f841f9062511bfa2eb91266f";
+export const PRIMARY_RAILKIT_KEY = process.env.RAILKIT_API_KEY || "";
 
-export async function irctcDevGet(path: string, timeoutMs = 10000): Promise<any | null> {
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const res = await fetch(`https://api.irctc.dev${cleanPath}`, {
-      method: "GET",
-      headers: {
-        "x-api-key": IRCTC_DEV_API_KEY,
-        accept: "application/json",
-      },
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
+export function getRailkitApiKey(): string {
+  return (process.env.RAILKIT_API_KEY || PRIMARY_RAILKIT_KEY || "").trim();
 }
 
-export const PRIMARY_RAILKIT_KEY = IRCTC_DEV_API_KEY;
-
+export const IRCTC_DEV_API_KEY = PRIMARY_RAILKIT_KEY;
 export const RAILKIT_API_KEYS = [PRIMARY_RAILKIT_KEY];
 
-try {
-  configureRailkitSDK(PRIMARY_RAILKIT_KEY);
-} catch (e) {
-  console.warn("Railkit SDK configure warning:", e);
+export interface RailkitRestResult {
+  status: number;
+  ok: boolean;
+  json: any | null;
+}
+
+/**
+ * Direct RailKit Enterprise REST client (`https://api.railkit.in`) with smart TTL caching,
+ * in-flight request deduplication, and zero redundant retries to conserve API quota.
+ */
+export async function railkitRestGetWithStatus(
+  path: string,
+  timeoutMs = 10000,
+  forceRefresh = false
+): Promise<RailkitRestResult> {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const cacheKey = getUpstreamPathCacheKey(cleanPath);
+  const ttlMs = getUpstreamPathTtlMs(cleanPath);
+
+  if (!forceRefresh) {
+    const cached = railkitCache.get(cacheKey);
+    if (cached) {
+      return { status: 200, ok: true, json: cached };
+    }
+  }
+
+  return deduplicateRequest(`rest:${cacheKey}`, async () => {
+    try {
+      const apiKey = getRailkitApiKey();
+      if (!apiKey) {
+        return { status: 500, ok: false, json: { success: false, error: "Railway telemetry key not configured." } };
+      }
+      const securityHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey);
+      const res = await fetch(`${BASE_URL}${cleanPath}`, {
+        method: "GET",
+        headers: {
+          "x-api-key": apiKey,
+          accept: "application/json",
+          ...securityHeaders,
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: "no-store",
+      });
+
+      const clockShifted = updateClockOffsetFromHeader(res.headers.get("date"));
+      const json = await res.json().catch(() => null);
+
+      if (res.ok && json && json.success !== false) {
+        railkitCache.set(cacheKey, json, ttlMs);
+        return { status: res.status, ok: true, json };
+      }
+
+      // Only retry once on 401/403 clock-skew failure (never duplicate billable 400/404 calls)
+      if ((res.status === 401 || res.status === 403) && clockShifted) {
+        const retryHeaders = buildSdkSecurityHeaders("GET", cleanPath, apiKey, "", getServerNowMs());
+        const retryRes = await fetch(`${BASE_URL}${cleanPath}`, {
+          method: "GET",
+          headers: {
+            "x-api-key": apiKey,
+            accept: "application/json",
+            ...retryHeaders,
+          },
+          signal: AbortSignal.timeout(timeoutMs),
+          cache: "no-store",
+        });
+        const retryJson = await retryRes.json().catch(() => null);
+        if (retryRes.ok && retryJson && retryJson.success !== false) {
+          railkitCache.set(cacheKey, retryJson, ttlMs);
+          return { status: retryRes.status, ok: true, json: retryJson };
+        }
+        return { status: retryRes.status, ok: false, json: retryJson };
+      }
+
+      return { status: res.status, ok: false, json };
+    } catch {
+      return { status: 502, ok: false, json: null };
+    }
+  });
+}
+
+export async function irctcDevGet(path: string, timeoutMs = 10000): Promise<any | null> {
+  const result = await railkitRestGetWithStatus(path, timeoutMs, false);
+  return result.ok ? result.json : null;
+}
+
+if (getRailkitApiKey()) {
+  try {
+    configureRailkitSDK(getRailkitApiKey());
+  } catch (e) {
+    console.warn("Railkit SDK configure warning:", e);
+  }
 }
 
 // Automatically tracks offset between local machine clock and real upstream server clock

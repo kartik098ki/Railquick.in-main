@@ -243,43 +243,52 @@ function PnrResultContent() {
         </div>
       </div>
 
-      {/* ─── TOP SECTION: YOUR TRAIN & YOUR SEAT (SECTIONS 4, 6, 10) ─── */}
+      {/* ─── TOP SECTION: YOUR TRAIN & YOUR SEAT ─── */}
       <PNRJourneyCard data={data} />
 
-      {/* ─── SECTION 15: DELIVERY AVAILABILITY CARD (CRITICAL FOR RAILQUICK) ─── */}
-      <DeliveryAvailability
-        isAvailable={deliveryAvailable}
-        trainNumber={data.train.number}
-        trainName={data.train.name}
-        onOpenAlertModal={() => setIsAlertModalOpen(true)}
-      />
-
-      {/* ─── LIVE TELEMETRY OR LIVE UNAVAILABLE CARD ─── */}
+      {/* ─── LIVE TELEMETRY FIRST -> DELIVERY ALERT -> TIMELINE ─── */}
       {data.live ? (
         <>
-          {/* SECTION 7: LIVE TRAIN LOCATION */}
           <TrainLocation data={data} />
 
-          {/* SECTION 8: JOURNEY PROGRESS */}
           {data.live?.progress !== undefined && <TrainProgress data={data} />}
 
-          {/* SECTION 9: LIVE STATION TIMELINE */}
+          <DeliveryAvailability
+            isAvailable={deliveryAvailable}
+            trainNumber={data.train.number}
+            trainName={data.train.name}
+            onOpenAlertModal={() => setIsAlertModalOpen(true)}
+          />
+
           {data.live?.stations && data.live.stations.length > 0 && (
-            <StationTimeline stations={data.live.stations} />
+            <StationTimeline
+              stations={data.live.stations}
+              journeyState={data.live.journeyState}
+              livePositionKind={data.live.livePositionKind}
+              nextStation={data.live.nextStation}
+            />
           )}
         </>
       ) : (
-        <div className="bg-amber-50/80 rounded-3xl border border-amber-200/90 p-5 sm:p-6 text-center shadow-xs">
-          <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2">
-            <Clock className="w-5 h-5" />
+        <>
+          <DeliveryAvailability
+            isAvailable={deliveryAvailable}
+            trainNumber={data.train.number}
+            trainName={data.train.name}
+            onOpenAlertModal={() => setIsAlertModalOpen(true)}
+          />
+          <div className="bg-amber-50/80 rounded-3xl border border-amber-200/90 p-5 sm:p-6 text-center shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2">
+              <Clock className="w-5 h-5" />
+            </div>
+            <h4 className="text-sm sm:text-base font-bold text-amber-950">
+              Live running status is currently unavailable for this train.
+            </h4>
+            <p className="text-xs text-amber-800/80 mt-1 max-w-md mx-auto">
+              Live train location will appear automatically once Indian Railways updates running status for this trip.
+            </p>
           </div>
-          <h4 className="text-sm sm:text-base font-bold text-amber-950">
-            Live running status is currently unavailable for this train.
-          </h4>
-          <p className="text-xs text-amber-800/80 mt-1 max-w-md mx-auto">
-            Live train location will appear automatically once Indian Railways updates running status for this trip.
-          </p>
-        </div>
+        </>
       )}
 
       {/* ─── SECTION 16: GET ALERT MODAL ─── */}
@@ -301,7 +310,7 @@ export default function PnrResultPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-emerald-100 selection:text-emerald-900">
       <Navbar />
 
-      <main className="flex-1 pt-32 sm:pt-36 pb-20 px-4 sm:px-6">
+      <main className="flex-1 pt-28 sm:pt-28 pb-20 px-4 sm:px-6">
         <Suspense
           fallback={
             <div className="max-w-4xl mx-auto py-12 text-center text-slate-400 font-bold">

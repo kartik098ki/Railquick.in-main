@@ -16,15 +16,14 @@ import HowItWorksFlow from "@/components/HowItWorksFlow";
 import ServingCitiesSection from "@/components/ServingCitiesSection";
 import WhyThisMomentSection from "@/components/WhyThisMomentSection";
 import SwishOriginSection from "@/components/SwishOriginSection";
+import OpenAppPillButton from "@/components/OpenAppPillButton";
+import TopSuccessBanner from "@/components/TopSuccessBanner";
 
 const BetterTravelSection = dynamic(() => import("@/components/BetterTravelSection"));
 const DownloadAppSection = dynamic(() => import("@/components/DownloadAppSection"));
 const WatchOurStorySection = dynamic(() => import("@/components/WatchOurStorySection"));
 const TestimonialsGridSection = dynamic(() => import("@/components/TestimonialsGridSection"));
 import {
-  CheckCircle2,
-  Star,
-  ArrowRight,
   ChevronDown,
   Zap,
 } from "lucide-react";
@@ -76,8 +75,30 @@ const faqs = [
 export default function HomePage() {
   const [showCheckPnrModal, setShowCheckPnrModal] = useState(false);
   const [showOpenAppModal, setShowOpenAppModal] = useState(false);
+  const [openAppBtnClicked, setOpenAppBtnClicked] = useState(false);
   const [orderItemIdx, setOrderItemIdx] = useState(0);
-  const [showStickyCta, setShowStickyCta] = useState(false);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.volume = 0;
+
+    const tryPlay = () => {
+      if (window.innerWidth < 768 && vid.paused) {
+        vid.play().catch(() => {});
+      }
+    };
+    tryPlay();
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") tryPlay();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   const [countersAnimated, setCountersAnimated] = useState(false);
   const [animatedValues, setAnimatedValues] = useState(stats.map((s) => s.numericValue));
@@ -131,21 +152,29 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setShowStickyCta(window.scrollY > window.innerHeight * 0.85);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const handleOpenApp = () => {
-    setShowOpenAppModal(true);
+    setOpenAppBtnClicked(true);
+    setTimeout(() => {
+      setOpenAppBtnClicked(false);
+      setShowOpenAppModal(true);
+    }, 110);
   };
 
   const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanInput = waitlistEmail.trim();
     if (!cleanInput) return;
+
+    if (/^\d+$/.test(cleanInput) && cleanInput.length !== 10) {
+      toast({
+        title: "Enter 10 Digits",
+        description: "Please enter a complete 10-digit mobile number.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const payloadContact = /^\d{10}$/.test(cleanInput) ? `+91${cleanInput}` : cleanInput;
 
     setIsSubmitting(true);
     try {
@@ -154,7 +183,7 @@ export default function HomePage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email: cleanInput, city: "Delhi" }),
+        body: JSON.stringify({ email: payloadContact, city: "Delhi" }),
       });
       const data = await response.json().catch(() => ({}));
 
@@ -170,8 +199,9 @@ export default function HomePage() {
       }
     } catch {
       toast({
-        title: "Saved Locally",
-        description: "We noted your request! Please try again in a moment if needed.",
+        title: "Connection Error",
+        description: "Could not save your details right now. Please try again in a moment.",
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -210,105 +240,108 @@ export default function HomePage() {
 
       <Navbar transparentHero onOpenPnrModal={() => setShowCheckPnrModal(true)} />
 
-      {/* 1. HERO — Full-Bleed Crisp HD Station Photography extending ALL the way behind navbar */}
-      <section className="relative bg-[#080d0a] text-white overflow-hidden pt-[110px] md:pt-[76px] h-[100dvh] min-h-[620px] flex flex-col justify-between">
-        {/* Background Still HD Photography (top-0 edge-to-edge, static crystal clarity) */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <picture className="block w-full h-full">
-            <source media="(min-width: 768px)" srcSet="/images/hero-v12-desktop.jpg" />
+      {/* 1. HERO — Desktop HD Station Photo · Mobile Full-Screen Curved Silent Looping Video + Dark Railway Order Ribbon */}
+      <div className="bg-[#0e1b13] rounded-b-[28px] md:rounded-b-[36px] h-[100dvh] min-h-[600px] flex flex-col relative z-20 shadow-[0_12px_30px_rgba(9,26,17,0.22)]">
+        <section
+          className="relative flex-1 min-h-0 bg-[#080d0a] text-white overflow-hidden pt-[104px] md:pt-[76px] rounded-b-[26px] md:rounded-b-[34px] border-b border-emerald-200/40 shadow-[0_14px_34px_rgba(0,0,0,0.28)] flex flex-col justify-between"
+        >
+          <div className="absolute inset-0 z-0 overflow-hidden bg-[#080d0a] rounded-b-[28px] md:rounded-b-[36px]">
+            {/* Desktop Only: Still HD Train Station Photography */}
             <img
-              src="/images/hero-v12-mobile.jpg"
-              alt="RailQuick runner delivering sealed kraft bag to passenger at Vande Bharat Express doorway"
+              src="/images/hero-v12-desktop.jpg"
+              alt="RailQuick delivery partner handing a bag of travel essentials at the train coach doorway"
               fetchPriority="high"
               loading="eager"
               decoding="sync"
-              className="w-full h-full object-cover object-[58%_35%] md:object-center"
+              className="hidden md:block w-full h-full object-cover object-center"
             />
-          </picture>
-          {/* Left editorial contrast scrim for desktop */}
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-[#060a08]/90 via-[#060a08]/55 to-transparent pointer-events-none"
-          />
-          {/* Top canopy gradient on mobile so above-runner text stays ultra readable + subtle bottom gradient for CTA */}
-          <div
-            aria-hidden="true"
-            className="md:hidden absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-black/78 via-black/48 to-transparent pointer-events-none"
-          />
-          <div
-            aria-hidden="true"
-            className="md:hidden absolute inset-x-0 bottom-0 h-[28%] bg-gradient-to-t from-black/68 via-black/28 to-transparent pointer-events-none"
-          />
-        </div>
 
-        {/* Desktop: Editorial Left Split | Mobile: Top Crisp Typography + Bottom Action Bar */}
-        <div className="relative z-10 flex-1 flex flex-col justify-between md:justify-center pt-4 pb-6 md:pt-0 md:pb-0 w-full max-w-[1380px] mx-auto px-5 md:pl-8 lg:pl-10 xl:pl-12">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-            className="flex flex-col items-center text-center md:items-start md:text-left max-w-[560px]"
-          >
-            <h1 className="text-[31px] sm:text-5xl lg:text-[56px] leading-[1.03] font-black tracking-[-0.04em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] mb-3 md:mb-4">
-              <span className="block md:whitespace-nowrap">Stay In Your Seat.</span>
-              <span className="block mt-0.5 md:whitespace-nowrap">
-                We&rsquo;ll{" "}
-                <span className="text-[#86efac] font-serif italic font-bold tracking-[-0.02em]">
-                  Bring It Over.
-                </span>
-              </span>
-            </h1>
-
-            <p className="text-[13.5px] sm:text-[15.5px] lg:text-[17px] text-white/90 font-medium leading-[1.52] md:mb-7 max-w-[345px] sm:max-w-[460px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-              <strong className="font-black text-white">Chilled water</strong>,{" "}
-              <strong className="font-black text-white">urgent meds</strong>,{" "}
-              <strong className="font-black text-white">fast chargers</strong> &amp; bites &mdash; delivered{" "}
-              <strong className="font-extrabold text-[#fde047] underline decoration-[#fde047]/60 underline-offset-4">
-                on seat
-              </strong>{" "}
-              during the halt.
-            </p>
-
-            {/* Desktop Normal Sleek Open App Button */}
-            <div className="hidden md:block">
-              <button
-                type="button"
-                onClick={handleOpenApp}
-                className="group inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-[0.98] text-[#09090b] text-[15.5px] font-black tracking-tight shadow-[0_12px_30px_rgba(0,0,0,0.34)] border border-white/90 transition-all cursor-pointer"
-              >
-                <span>Open App</span>
-                <ArrowRight className="w-4 h-4 text-[#16a34a] stroke-[2.8] transition-transform group-hover:translate-x-0.5" />
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Mobile Normal Sleek Open App Button cleanly anchored below hero subject */}
-          <div className="md:hidden flex justify-center">
-            <button
-              type="button"
-              onClick={handleOpenApp}
-              className="group inline-flex items-center justify-center gap-2 h-11 px-7 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-[0.98] text-[#09090b] text-[15px] font-black tracking-tight shadow-[0_12px_28px_rgba(0,0,0,0.38)] border border-white/90 transition-all cursor-pointer"
+            {/* Mobile Only: Full-Screen Silent Auto-Looping Video */}
+            <video
+              ref={heroVideoRef}
+              className="md:hidden w-full h-full object-cover object-center"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              disableRemotePlayback
+              aria-label="RailQuick train seat delivery background reel"
+              onEnded={(e) => {
+                const v = e.currentTarget;
+                v.currentTime = 0;
+                v.play().catch(() => {});
+              }}
             >
-              <span>Open App</span>
-              <ArrowRight className="w-4 h-4 text-[#16a34a] stroke-[2.8]" />
-            </button>
-          </div>
-        </div>
+              <source src="/videos/hero-mobile.mp4" type="video/mp4" />
+            </video>
 
-        {/* Bottom Dynamic Order Switcher Bar — Bolt Logo AFTER "Order"! */}
-        <div className="relative z-20 h-13 sm:h-14 shrink-0 bg-[#faf9f5] border-t border-b border-slate-200/85 flex items-center justify-center px-3 shadow-[0_-6px_22px_rgba(0,0,0,0.16)]">
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 text-sm sm:text-base md:text-[17.5px] font-black tracking-tight text-[#111827] whitespace-nowrap">
+            {/* Left editorial contrast scrim for desktop */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-[#060a08]/90 via-[#060a08]/55 to-transparent pointer-events-none"
+            />
+            {/* Top canopy gradient & bottom gradient on mobile so white typography and Open App stay clear over video */}
+            <div
+              aria-hidden="true"
+              className="md:hidden absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-black/78 via-black/45 to-transparent pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="md:hidden absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-black/80 via-black/36 to-transparent pointer-events-none"
+            />
+          </div>
+
+          {/* Desktop: Editorial Left Split | Mobile: Top Crisp Typography + Bottom Keycap CTA */}
+          <div className="relative z-10 flex-1 flex flex-col justify-between md:justify-center pt-7 pb-8 md:pt-3 md:pb-0 w-full max-w-[1380px] mx-auto px-5 md:pl-8 lg:pl-10 xl:pl-12">
+            <div className="flex flex-col items-center text-center md:items-start md:text-left max-w-[560px]">
+              <h1 className="text-[32px] sm:text-5xl lg:text-[58px] leading-[1.03] font-black tracking-[-0.04em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] mb-3 md:mb-4">
+                <span className="block md:whitespace-nowrap">Stay In Your Seat.</span>
+                <span className="block mt-1 md:whitespace-nowrap">
+                  We&rsquo;ll{" "}
+                  <span className="text-[#86efac] font-serif italic font-bold tracking-[-0.02em]">
+                    Bring It Over.
+                  </span>
+                </span>
+              </h1>
+
+              <p className="text-[14px] sm:text-[16px] lg:text-[17.5px] text-white/92 font-medium leading-[1.48] md:mb-7 max-w-[330px] sm:max-w-[445px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                Water, snacks, chargers &amp; daily travel needs &mdash;
+                <br className="hidden sm:inline" />{" "}
+                handed{" "}
+                <strong className="font-extrabold text-[#fde047] underline decoration-[#fde047]/65 underline-offset-4">
+                  straight to your seat
+                </strong>.
+              </p>
+
+              {/* Desktop Bistro Lifted Mechanical Keycap Open App Button */}
+              <div className="hidden md:block">
+                <OpenAppPillButton onClick={handleOpenApp} clicked={openAppBtnClicked} />
+              </div>
+            </div>
+
+            {/* Mobile Bistro Lifted Mechanical Keycap Open App Button */}
+            <div className="md:hidden flex justify-center">
+              <OpenAppPillButton onClick={handleOpenApp} clicked={openAppBtnClicked} size="md" />
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom Dynamic Order Switcher Ribbon — Dark Railway Forest & Rounded Cut Borders */}
+        <div className="relative z-20 h-13 sm:h-[58px] bg-[#0e1b13] rounded-b-[28px] md:rounded-b-[36px] border-t border-white/10 border-b border-emerald-950/60 flex items-center justify-center px-3">
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 text-[12.5px] sm:text-base md:text-[17px] font-black tracking-tight text-white whitespace-nowrap">
             <span>Order</span>
-            <Zap className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#16a34a] fill-[#16a34a] shrink-0" />
-            <span className="inline-flex items-center justify-center relative h-8 sm:h-9 w-[176px] sm:w-[224px] overflow-hidden rounded-full bg-[#16a34a] text-white shadow-xs px-3">
-              <AnimatePresence mode="wait">
+            <Zap className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-[#4ade80] fill-[#4ade80] shrink-0" />
+            <span className="inline-flex items-center justify-center relative h-8 sm:h-9 w-[156px] sm:w-[214px] overflow-hidden rounded-full bg-[#16a34a] border border-emerald-400/35 text-white shadow-[0_4px_12px_rgba(22,163,74,0.32)]">
+              <AnimatePresence initial={false}>
                 <motion.span
                   key={orderItemIdx}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.28, ease: "easeOut" }}
-                  className="text-white font-black tracking-tight text-center whitespace-nowrap"
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 flex items-center justify-center text-white font-black tracking-tight text-center whitespace-nowrap px-2"
                 >
                   {HERO_ORDER_ITEMS[orderItemIdx]}
                 </motion.span>
@@ -317,7 +350,7 @@ export default function HomePage() {
             <span>to Your Seat</span>
           </div>
         </div>
-      </section>
+      </div>
 
       {/* 2. DEDICATED INDIAN RAILWAYS PLATFORM — Non-AI Crisp Studio Packshots */}
       <IndianRailwaysServicesSection onOpenApp={handleOpenApp} />
@@ -328,23 +361,30 @@ export default function HomePage() {
       {/* 4. SERVING TRAIN STATIONS ACROSS INDIA — Snabbit Responsive Grid + ASAP Quick Sticker */}
       <ServingCitiesSection />
 
-      {/* 5. WHY THIS MOMENT MATTERS — Clean Architectural Halt Card */}
-      <WhyThisMomentSection />
-
-      {/* 5. BY THE NUMBERS / GROWING EVERY DAY */}
+      {/* 5. BY THE NUMBERS / GROWING EVERY DAY — Moved Higher Above Why Choose Us */}
       <section
         ref={statsRef}
-        className="py-12 sm:py-16 lg:py-20 bg-white"
+        className="pt-11 pb-8 sm:pt-14 sm:pb-12 bg-white rounded-t-[28px] sm:rounded-t-[44px] -mt-4 relative z-20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-10 sm:mb-12">
-            <p className="text-xs sm:text-sm font-black text-[#16a34a] uppercase tracking-[0.2em] mb-2">
-              By the numbers
-            </p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-[-0.03em]">
-              Growing every day
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4 }}
+            className="text-center mb-8 sm:mb-11"
+          >
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10.5px] sm:text-xs font-black text-[#15803d] uppercase tracking-[0.2em] mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+              <span>By the numbers</span>
+            </div>
+            <h2 className="text-[29px] sm:text-4xl lg:text-5xl font-black text-[#09090b] tracking-[-0.035em] leading-[1.08]">
+              Growing{" "}
+              <span className="text-[#16a34a] font-serif italic font-bold">
+                every day
+              </span>
             </h2>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {stats.map((stat, index) => (
@@ -390,6 +430,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 6. WHY CHOOSE US — 23M+ Passengers Travel Every Day + Solved for Real Train Struggles */}
+      <WhyThisMomentSection />
+
       {/* 6. BETTER ESSENTIALS FOR EVERY JOURNEY */}
       <BetterTravelSection />
 
@@ -403,38 +446,45 @@ export default function HomePage() {
       <SwishOriginSection />
 
       {/* 9. FAQ */}
-      <section className="py-14 sm:py-20 bg-white relative overflow-hidden">
+      <section className="relative pt-12 pb-14 sm:pt-16 sm:pb-20 bg-gradient-to-b from-[#eff9f3] via-[#f6fcf8] to-white border-t border-emerald-200/80 rounded-t-[28px] sm:rounded-t-[44px] shadow-[0_-12px_34px_rgba(22,163,74,0.06)] overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-45 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white to-transparent pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(#ccebd7_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none"
         />
         <div
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"
         />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="text-center mb-8 sm:mb-10">
-            <p className="text-xs sm:text-sm font-black text-[#15803d] uppercase tracking-[0.2em] mb-2">
-              FAQ
-            </p>
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4 }}
+            className="text-center mb-8 sm:mb-10"
+          >
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200/90 text-[10.5px] font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+              <span>FAQ &amp; Help</span>
+            </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#09090b] tracking-tight">
               Frequently Asked{" "}
               <span className="text-[#16a34a] font-serif italic font-bold">
                 Questions
               </span>
             </h2>
-          </div>
+          </motion.div>
 
           <div className="space-y-3 sm:space-y-3.5">
             {faqs.map((faq, index) => {
               const isOpen = activeFaq === index;
               return (
-                <div
+                <motion.div
                   key={index}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.35, delay: index * 0.05 }}
                   className={`rounded-2xl overflow-hidden bg-white transition-all duration-200 border ${
                     isOpen
                       ? "border-[#16a34a]/50 shadow-[0_10px_28px_rgba(22,163,74,0.08)]"
@@ -446,16 +496,7 @@ export default function HomePage() {
                     onClick={() => setActiveFaq(isOpen ? null : index)}
                     className="w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left font-bold text-slate-900 hover:bg-slate-50/70 transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-3 pr-2">
-                      <span
-                        className={`shrink-0 w-7 h-7 rounded-lg text-[11px] font-black flex items-center justify-center transition-colors ${
-                          isOpen
-                            ? "bg-[#16a34a] text-white"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                    <div className="pr-2">
                       <span className="text-sm sm:text-base font-extrabold text-[#09090b] leading-snug">
                         {faq.question}
                       </span>
@@ -471,11 +512,11 @@ export default function HomePage() {
                       isOpen ? "max-h-96" : "max-h-0"
                     }`}
                   >
-                    <p className="px-4 sm:px-5 pl-[56px] sm:pl-[60px] pb-4 sm:pb-5 text-sm sm:text-[15px] text-slate-600 leading-relaxed font-medium">
+                    <p className="px-4 sm:px-5 pb-4 sm:pb-5 text-sm sm:text-[15px] text-slate-600 leading-relaxed font-medium">
                       {faq.answer}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -491,76 +532,17 @@ export default function HomePage() {
         onOpenApp={handleOpenApp}
       />
 
-      {/* Clean Minimal Floating Mobile App Pill CTA (no bulky bottom black banner!) */}
-      <AnimatePresence>
-        {showStickyCta && !showOpenAppModal && (
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[90]"
-          >
-            <button
-              type="button"
-              onClick={handleOpenApp}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#16a34a] hover:bg-[#15803d] active:scale-95 text-white text-sm font-extrabold shadow-[0_12px_32px_rgba(22,163,74,0.42)] ring-2 ring-white/85 transition-transform cursor-pointer whitespace-nowrap"
-            >
-              <span>Open RailQuick App</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <Footer />
 
-      {/* Success Overlay */}
-      <AnimatePresence>
-        {showSuccessOverlay && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xl"
-          >
-            <motion.div
-              initial={{ scale: 0.95, y: 30, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.95, y: 30, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="bg-white rounded-[2rem] max-w-sm w-full text-center relative overflow-hidden shadow-2xl border border-emerald-100"
-            >
-              <div className="relative h-28 bg-[#09120d] flex items-center justify-center overflow-hidden">
-                <div className="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center border border-emerald-400/30">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                </div>
-              </div>
-
-              <div className="p-8 pt-6">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-[#15803d] rounded-full text-[10px] font-black uppercase tracking-widest mb-3 border border-emerald-200">
-                  <Star className="w-3 h-3 fill-emerald-600 text-emerald-600" />
-                  <span>Confirmed</span>
-                </div>
-
-                <h2 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">
-                  You&apos;re On Board!
-                </h2>
-                <p className="text-sm text-slate-500 mb-7 leading-relaxed px-2">
-                  Your spot is saved. We&apos;ll ping you when RailQuick launches at your station.
-                </p>
-
-                <Button
-                  onClick={() => setShowSuccessOverlay(false)}
-                  className="w-full h-13 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-2xl font-bold text-base cursor-pointer"
-                >
-                  Got It!
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Top Slide-Down Waitlist Notification (Light, non-blocking) */}
+      <TopSuccessBanner
+        open={showSuccessOverlay}
+        onClose={() => setShowSuccessOverlay(false)}
+        title="You're On Board!"
+        badge="Confirmed"
+        message="We'll notify you as soon as RailQuick launches at your station."
+        actionLabel="Got It"
+      />
     </div>
   );
 }

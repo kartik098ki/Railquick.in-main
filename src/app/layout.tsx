@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import WhatsAppFloatingButton from "@/components/WhatsAppFloatingButton";
+import SecurityShield from "@/components/SecurityShield";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -14,11 +15,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://railquick.in"),
   title: {
-    default: "RailQuick - India's Train Delivery App",
+    default: "RailQuick - Order Travel, Hygiene & Daily Essentials in 10 Min on Train",
     template: "%s | RailQuick - India's Train Delivery App",
   },
   description:
-    "Order travel essentials delivered to your train seat in minutes across Indian Railways. Sealed drinking water, fast phone chargers, emergency OTC medicines, hygiene products, baby-care essentials, and travel security locks delivered during station halts at printed retail MRP.",
+    "Order in 10 minutes to your train seat across Delhi Railway Stations (NDLS, ANVT, NZM, DLI) & Indian Railways. Sealed Bisleri water, fast chargers, emergency OTC medicines, sterile Hygiene Essentials (sanitizer, wet wipes, toilet seat spray & sanitary care), and City Specials — 100% printed MRP.",
   keywords: [
     // Rapid 10-Minute Train Quick-Commerce Intent (Trains Only)
     "10 minute train delivery",
@@ -114,12 +115,61 @@ export const metadata: Metadata = {
     "Hazrat Nizamuddin train travel essentials",
     "Northern India train seat delivery",
     "check PNR status live train tracking",
+    "train hygiene products delivery in train",
+    "toilet seat sanitizer spray delivery on train",
+    "antibacterial wet wipes hand sanitizer train seat",
+    "sanitary pads train delivery 10 minutes",
+    "clean hygienic coach essentials India railway",
+    "ट्रेन में हाइजीन और सैनिटाइज़र डिलीवरी",
+    "10 minute delivery at New Delhi Railway Station",
+    "10 minute train delivery Anand Vihar",
+    "order water charger medicine hygiene kit on train in 10 minutes",
+    // Live Train Tracking, PNR Status, Ticket & Platform Intent
+    "check PNR status online",
+    "IRCTC PNR status check 10 digit",
+    "PNR prediction confirmation probability India",
+    "live train running status today",
+    "where is my train live location",
+    "NTES live train running status",
+    "train running status by number and name",
+    "check train arrival departure time and platform number",
+    "next station train arrival ETA live",
+    "Indian Railways train timetable and route schedule",
+    "पीएनआर स्टेटस कैसे चेक करें",
+    "ट्रेन का लाइव स्टेटस कैसे देखें",
+    "ट्रेन अभी कहां है लाइव लोकेशन",
+    // Expanded Hygiene, Sanitation, Emergency OTC & Comfort Trends
+    "train washroom hygiene kit India",
+    "toilet seat disinfectant spray in train",
+    "hand sanitizer paper soap wet wipes train travel",
+    "sanitary pads tampons period care delivery on train",
+    "disposable travel bedsheet pillow cover Indian Railways",
+    "ORS electrolyte powder medicine delivery in train",
+    "headache cold fever paracetamol first aid kit on train",
+    "baby diapers wipes cerelac hot water in train",
+    "type c fast charger power bank earphones in train",
+    "neck pillow eye mask earplugs travel comfort kit",
+    "ट्रेन में चार्जर पावर बैंक डिलीवरी",
+    "ट्रेन में सैनिटरी पैड और दवाई डिलीवरी",
+    // Popular Trains & Corridors Intent
+    "Vande Bharat Express essentials delivery",
+    "Rajdhani Shatabdi Duronto Express seat delivery",
+    "Tejas Garib Rath Sampark Kranti train delivery",
+    "Delhi to Jaipur train essentials delivery",
+    "Delhi to Katra Mumbai Howrah train delivery",
+    "order city special snacks sweets chai at station",
   ],
   authors: [{ name: "RailQuick Private Limited" }],
   creator: "RailQuick Private Limited",
   publisher: "RailQuick Private Limited",
   alternates: {
     canonical: "https://railquick.in",
+  },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "RailQuick",
   },
   icons: {
     icon: [
@@ -141,7 +191,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/hero-v11-desktop.jpg",
+        url: "/images/hero-v12-desktop.jpg",
         width: 1920,
         height: 1080,
         alt: "RailQuick delivery runner handing a sealed kraft parcel bag and water bottle to a passenger at an Indian Railways AC coach doorway",
@@ -153,7 +203,7 @@ export const metadata: Metadata = {
     title: "RailQuick - India's Train Delivery App",
     description:
       "Delivering drinking water, phone chargers, OTC medicines, baby care & hygiene essentials to your train seat.",
-    images: ["/images/hero-v11-desktop.jpg"],
+    images: ["/images/hero-v12-desktop.jpg"],
   },
   robots: {
     index: true,
@@ -252,7 +302,17 @@ export default function RootLayout({
           { "@type": "TrainStation", name: "Delhi Sarai Rohilla (DEE)" },
         ],
         description:
-          "Rapid 10-minute-style on-seat delivery of everyday train essentials including sealed drinking water, mobile phone chargers, earbuds, emergency OTC health supplies, hygiene products, baby care items, and snacks at Delhi Railway Stations and across Indian Railways at 100% printed MRP.",
+          "Rapid 10-minute on-seat delivery of everyday train essentials including sealed Bisleri drinking water, mobile phone chargers, earbuds, emergency OTC medicines, sterile hygiene kits (hand sanitizer, antibacterial wet wipes, toilet seat sanitizer spray & sanitary care), and City Special sweets across Delhi Railway Stations (NDLS, ANVT, NZM, DLI) and Indian Railways at 100% printed MRP.",
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "RailQuick On-Seat Train, Hygiene & Essentials Catalog",
+          itemListElement: [
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Travel Essentials — Bisleri Water & Fast Chargers" } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Medicines — Emergency First-Aid, ORS & OTC Care" } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "Hygiene Essentials — Sanitizer, Wet Wipes, Toilet Seat Spray & Sanitary Care" } },
+            { "@type": "Offer", itemOffered: { "@type": "Service", name: "City Special Items — Regional Sweets & Namkeen" } },
+          ],
+        },
       },
     ],
   };
@@ -268,13 +328,6 @@ export default function RootLayout({
           media="(min-width: 768px)"
           fetchPriority="high"
         />
-        <link
-          rel="preload"
-          as="image"
-          href="/images/hero-v12-mobile.jpg"
-          media="(max-width: 767px)"
-          fetchPriority="high"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -283,6 +336,7 @@ export default function RootLayout({
       <body className="font-sans antialiased text-slate-900 bg-white">
         {children}
         <WhatsAppFloatingButton />
+        <SecurityShield />
         <Toaster />
       </body>
     </html>

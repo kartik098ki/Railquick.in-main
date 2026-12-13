@@ -114,7 +114,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/cities`,
       lastModified: currentDate,
       changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/services`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/how-railquick-works`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
       priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/delhi-railway-station-delivery`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.95,
     },
   ];
 
