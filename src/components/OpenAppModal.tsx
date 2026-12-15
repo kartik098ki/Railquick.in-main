@@ -32,6 +32,7 @@ export default function OpenAppModal({
   const [progress, setProgress] = useState(0);
   const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isRedirectingRef = useRef(false);
 
   const clearTimers = () => {
     if (progressTimerRef.current) {
@@ -44,8 +45,19 @@ export default function OpenAppModal({
     }
   };
 
+  const resetModalState = () => {
+    clearTimers();
+    setEmail("");
+    setCity("");
+    setIsSubmitting(false);
+    setSubmitError(null);
+    setStep("form");
+    setProgress(0);
+  };
+
   useEffect(() => {
     if (isOpen) {
+      isRedirectingRef.current = false;
       clearTimers();
       setEmail(defaultEmail || "");
       setCity(defaultCity || "");
@@ -57,6 +69,52 @@ export default function OpenAppModal({
     return () => clearTimers();
   }, [isOpen, defaultEmail, defaultCity]);
 
+  // Guarantee returning from railquickapp.com (bfcache Back button or external app return)
+  // always lands cleanly on railquick.in with zero leftover "Opening RailQuick App" modal.
+  useEffect(() => {
+    const closeAfterRedirectReturn = () => {
+      if (isRedirectingRef.current || isOpen || step === "connecting") {
+        isRedirectingRef.current = false;
+        resetModalState();
+        onClose();
+      }
+    };
+
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted || isRedirectingRef.current || step === "connecting") {
+        closeAfterRedirectReturn();
+      }
+    };
+
+    const handlePageHide = () => {
+      if (isRedirectingRef.current || step === "connecting") {
+        resetModalState();
+        onClose();
+      }
+    };
+
+    const handlePopState = () => {
+      closeAfterRedirectReturn();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && isRedirectingRef.current) {
+        closeAfterRedirectReturn();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("popstate", handlePopState);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("popstate", handlePopState);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [isOpen, step, onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -67,15 +125,30 @@ export default function OpenAppModal({
   }, [isOpen, isSubmitting, step, onClose]);
 
   const navigateToRailQuickApp = () => {
-    try {
-      if (window.top && window.top !== window.self) {
-        window.top.location.href = RAILQUICK_APP_URL;
-        return;
+    isRedirectingRef.current = true;
+    resetModalState();
+    onClose();
+
+    const performRedirect = () => {
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = RAILQUICK_APP_URL;
+          return;
+        }
+      } catch {
+        // Cross-origin frame — fall through to current window navigation
       }
-    } catch {
-      // Cross-origin frame — fall through to current window navigation
+      window.location.assign(RAILQUICK_APP_URL);
+    };
+
+    // Yield briefly so React flushes/unmounts the modal cleanly before bfcache snapshot
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        setTimeout(performRedirect, 30);
+      });
+    } else {
+      setTimeout(performRedirect, 30);
     }
-    window.location.assign(RAILQUICK_APP_URL);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -333,6 +406,13 @@ export default function OpenAppModal({
                   href={RAILQUICK_APP_URL}
                   target="_top"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    isRedirectingRef.current = true;
+                    setTimeout(() => {
+                      resetModalState();
+                      onClose();
+                    }, 0);
+                  }}
                   className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold tracking-tight shadow-md transition-colors"
                 >
                   <span>Continue to RailQuick App</span>

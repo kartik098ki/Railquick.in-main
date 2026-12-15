@@ -369,9 +369,17 @@ export function buildRailQuickEmailHtml({
           <!-- Logo Header -->
           <tr>
             <td style="padding:26px 28px 10px 28px;">
-              <a href="https://railquick.in" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">
-                <img src="https://railquick.in/icon.png" width="26" height="26" alt="RailQuick" style="display:inline-block;vertical-align:middle;border-radius:7px;margin-right:9px;border:0;" />
-                <span style="font-size:20px;font-weight:900;letter-spacing:-0.03em;color:#09090b;vertical-align:middle;">Rail<span style="color:#16a34a;">Quick</span></span>
+              <a href="https://railquick.in" target="_blank" style="text-decoration:none;display:inline-block;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="vertical-align:middle;padding-right:9px;">
+                      <img src="https://railquick.in/icon.png" width="26" height="26" alt="RailQuick" style="display:block;border-radius:7px;border:0;" />
+                    </td>
+                    <td style="vertical-align:middle;">
+                      <span style="font-size:20px;font-weight:900;letter-spacing:-0.03em;color:#09090b;line-height:1;">Rail<span style="color:#16a34a;">Quick</span></span>
+                    </td>
+                  </tr>
+                </table>
               </a>
             </td>
           </tr>
@@ -401,7 +409,7 @@ export function buildRailQuickEmailHtml({
                   </td>
                   <td style="padding:0 0 10px 0;vertical-align:middle;">
                     <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#f4f4f5;text-decoration:none;font-size:14px;font-weight:500;">
-                      <span style="display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:5px;background:linear-gradient(135deg,#f58529 0%,#dd2a7b 55%,#8134af 100%);color:#ffffff;font-size:9px;font-weight:800;vertical-align:middle;margin-right:7px;">IG</span>
+                      <span style="display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:5px;background-color:#e1306c;background:linear-gradient(135deg,#f58529 0%,#dd2a7b 55%,#8134af 100%);color:#ffffff;font-size:9px;font-weight:800;vertical-align:middle;margin-right:7px;">IG</span>
                       <span style="border-bottom:1px dotted #a1a1aa;padding-bottom:1px;">Instagram</span>
                       <span style="color:#d4d4d8;font-size:13px;margin-left:3px;">&#8599;</span>
                     </a>
@@ -438,54 +446,151 @@ interface EmailOptions {
   subject: string;
   body: string;
   html?: string;
+  replyTo?: string;
 }
 
-export async function sendEmail({ to, subject, body, html }: EmailOptions): Promise<any> {
+const RESEND_QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
+const resendQuotaCooldownUntil = new Map<string, number>();
+
+async function postResendEmail(
+  apiKey: string,
+  payload: { from: string; to: string[]; subject: string; text: string; html?: string; reply_to?: string }
+) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RESEND_TIMEOUT_MS);
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const resBody = await res.text();
+    if (res.ok) {
+      let id: string | undefined;
+      try {
+        id = JSON.parse(resBody)?.id;
+      } catch {}
+      return { ok: true, status: res.status, body: resBody, id };
+    }
+    const lowerBody = resBody.toLowerCase();
+    const quotaExceeded = res.status === 429 || lowerBody.includes('quota_exceeded');
+    const domainUnverified =
+      res.status === 403 &&
+      (lowerBody.includes('not verified') || lowerBody.includes('verify a domain'));
+    console.error(`[Resend] status=${res.status} from=${payload.from} to=${payload.to.join(',')} body=${resBody}`);
+    return { ok: false, status: res.status, body: resBody, quotaExceeded, domainUnverified };
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Resend timeout' : 'Resend network error';
+    console.error(`[Resend] ${msg} to=${payload.to.join(',')}`);
+    return { ok: false, status: 0, error: msg, quotaExceeded: false, domainUnverified: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const UNVERIFIED_SENDER_COOLDOWN_MS = 60 * 1000;
+const resendUnverifiedUntil = new Map<string, number>();
+
+export async function sendEmail({ to, subject, body, html, replyTo }: EmailOptions): Promise<any> {
   const primaryKey = getResendApiKey();
   const secondaryKey = getRuntimeEnv('SECONDARY_RESEND_API_KEY');
-  const keys = [primaryKey, secondaryKey].filter(Boolean);
-  if (keys.length === 0) {
+  const uniqueKeys = Array.from(new Set([primaryKey, secondaryKey].filter(Boolean)));
+  if (uniqueKeys.length === 0) {
     console.warn('[Resend] No RESEND_API_KEY configured');
     return { ok: false, error: 'Resend key not configured' };
   }
+
+  const now = Date.now();
+  const healthyKeys = uniqueKeys.filter((k) => (resendQuotaCooldownUntil.get(k) || 0) <= now);
+  const orderedKeys = healthyKeys.length > 0 ? [...healthyKeys, ...uniqueKeys.filter((k) => !healthyKeys.includes(k))] : uniqueKeys;
+
   const cleanTo = sanitizeHeaderInput(to, 254);
   const cleanSubject = sanitizeHeaderInput(subject, 200);
-  const emailPayload = JSON.stringify({
-    from: 'RailQuick <noreply@railquick.in>',
-    to: [cleanTo],
-    subject: cleanSubject,
-    text: body,
-    ...(html ? { html } : {}),
-  });
+  const cleanReplyTo = replyTo ? sanitizeHeaderInput(replyTo, 254) : undefined;
+  const primaryFrom = getRuntimeEnv('RESEND_FROM', 'RailQuick <noreply@railquick.in>');
+  const secondarySenders = Array.from(
+    new Set(
+      [
+        getRuntimeEnv('SECONDARY_RESEND_FROM'),
+        primaryFrom,
+        'RailQuick <noreply@mail.railquick.in>',
+      ].filter(Boolean)
+    )
+  );
+  const ownerFallback = getRuntimeEnv('SECONDARY_RESEND_OWNER_EMAIL', 'kartikgularia1@gmail.com');
 
   let lastResult: any = { ok: false, error: 'Email delivery failed' };
-  for (const apiKey of keys) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), RESEND_TIMEOUT_MS);
-    try {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-        },
-        body: emailPayload,
-        signal: controller.signal,
-      });
-      const resBody = await res.text();
-      if (res.ok) {
-        return { ok: true, status: res.status, body: resBody };
+
+  for (const apiKey of orderedKeys) {
+    const isSecondary = Boolean(secondaryKey && apiKey === secondaryKey && apiKey !== primaryKey);
+    const senderList = isSecondary ? secondarySenders : [primaryFrom];
+    let hitQuota = false;
+    let sawDomainUnverified = false;
+
+    for (const fromAddr of senderList) {
+      const cacheKey = `${apiKey.slice(-6)}:${fromAddr}`;
+      if ((resendUnverifiedUntil.get(cacheKey) || 0) > now) {
+        sawDomainUnverified = true;
+        continue;
       }
-      console.error(`[Resend] status=${res.status} to=${cleanTo} body=${resBody}`);
-      lastResult = { ok: false, status: res.status, body: resBody, quotaExceeded: res.status === 429 };
-    } catch (err: any) {
-      const msg = err?.name === 'AbortError' ? 'Resend timeout' : 'Resend network error';
-      console.error(`[Resend] ${msg} to=${cleanTo}`);
-      lastResult = { ok: false, error: msg };
-    } finally {
-      clearTimeout(timer);
+
+      const result = await postResendEmail(apiKey, {
+        from: fromAddr,
+        to: [cleanTo],
+        subject: cleanSubject,
+        text: body,
+        ...(html ? { html } : {}),
+        ...(cleanReplyTo ? { reply_to: cleanReplyTo } : {}),
+      });
+      if (result.ok) {
+        const via = isSecondary ? 'secondary' : 'primary';
+        console.log(`[Resend] sent via=${via} from=${fromAddr} to=${cleanTo} id=${result.id || 'ok'}`);
+        return { ...result, via, from: fromAddr, to: cleanTo };
+      }
+      lastResult = result;
+      if (result.quotaExceeded) {
+        resendQuotaCooldownUntil.set(apiKey, Date.now() + RESEND_QUOTA_COOLDOWN_MS);
+        hitQuota = true;
+        break;
+      }
+      if (result.domainUnverified) {
+        resendUnverifiedUntil.set(cacheKey, Date.now() + UNVERIFIED_SENDER_COOLDOWN_MS);
+        sawDomainUnverified = true;
+        continue;
+      }
+      break;
+    }
+
+    // If backup key lacks verified domain yet and this is an internal/owner inbox email,
+    // route safely through Resend's onboarding sender to the verified owner inbox so leads aren't lost.
+    if (
+      !hitQuota &&
+      sawDomainUnverified &&
+      isSecondary &&
+      ownerFallback &&
+      (cleanTo.toLowerCase() === 'contact@railquick.in' ||
+        cleanTo.toLowerCase() === ownerFallback.toLowerCase())
+    ) {
+      const ownerResult = await postResendEmail(apiKey, {
+        from: 'RailQuick <onboarding@resend.dev>',
+        to: [ownerFallback],
+        subject: cleanSubject,
+        text: body,
+        ...(html ? { html } : {}),
+        ...(cleanReplyTo ? { reply_to: cleanReplyTo } : {}),
+      });
+      if (ownerResult.ok) {
+        console.log(`[Resend] sent via=secondary_owner_fallback to=${ownerFallback} id=${ownerResult.id || 'ok'}`);
+        return { ...ownerResult, via: 'secondary_owner_fallback', from: 'onboarding@resend.dev', to: ownerFallback };
+      }
+      lastResult = ownerResult;
     }
   }
+
   return lastResult;
 }
 

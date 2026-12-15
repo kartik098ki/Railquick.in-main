@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildRailQuickEmailHtml, getSafeDbErrorMessage, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
+import { buildRailQuickEmailHtml, escapeHtml, getSafeDbErrorMessage, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
 import { guardApiRequest } from '@/lib/apiSecurity';
 
 export async function POST(request: NextRequest) {
@@ -105,17 +105,51 @@ https://railquick.in`;
         `,
       });
 
+      const safeReason = escapeHtml(String(reason || 'N/A').trim()).replace(/\n/g, '<br/>');
+      const safeJourney = escapeHtml(String(journey || 'N/A').trim()).replace(/\n/g, '<br/>');
+      const safeLinkedin = sanitizeHeaderInput(linkedin || '', 300);
+      const safeLinkedinHref = /^https?:\/\//i.test(safeLinkedin) ? safeLinkedin : safeLinkedin ? `https://${safeLinkedin}` : '';
+
+      const adminHtmlBody = buildRailQuickEmailHtml({
+        bodyHtml: `
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+            New Hiring Application
+          </div>
+          <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 16px 0;font-size:14px;line-height:1.65;">
+            <div style="margin-bottom:6px;"><strong style="color:#09090b;">Applicant:</strong> ${escapeHtml(safeName)}</div>
+            <div style="margin-bottom:6px;"><strong style="color:#09090b;">Role:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(safeRole || 'General Role')}</span></div>
+            <div style="margin-bottom:6px;"><strong style="color:#09090b;">Email:</strong> <a href="mailto:${escapeHtml(safeEmail)}" style="color:#15803d;font-weight:600;text-decoration:none;">${escapeHtml(safeEmail)}</a></div>
+            <div style="margin-bottom:6px;"><strong style="color:#09090b;">Phone:</strong> ${safePhone ? `<a href="tel:${escapeHtml(safePhone)}" style="color:#09090b;font-weight:600;text-decoration:none;">${escapeHtml(safePhone)}</a>` : 'N/A'}</div>
+            <div><strong style="color:#09090b;">LinkedIn:</strong> ${safeLinkedinHref ? `<a href="${escapeHtml(safeLinkedinHref)}" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">View Profile &#8599;</a>` : 'N/A'}</div>
+          </div>
+          <div style="margin:0 0 12px 0;">
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#52525b;margin-bottom:6px;">Why RailQuick</div>
+            <div style="background:#ffffff;border:1px solid #e4e4e7;border-radius:10px;padding:12px 14px;font-size:14px;color:#18181b;line-height:1.6;">${safeReason}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#52525b;margin-bottom:6px;">Background &amp; Journey</div>
+            <div style="background:#ffffff;border:1px solid #e4e4e7;border-radius:10px;padding:12px 14px;font-size:14px;color:#18181b;line-height:1.6;">${safeJourney}</div>
+          </div>
+        `,
+        signoffHtml: `
+          <div style="color:#52525b;font-size:13px;">Automated Alert · RailQuick Hiring Portal · <a href="https://railquick.in/hiring" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in/hiring</a></div>
+        `,
+      });
+
       await Promise.allSettled([
         sendEmail({
           to: safeEmail,
           subject: 'Application Received | RailQuick',
           body: emailBody,
           html: htmlBody,
+          replyTo: 'contact@railquick.in',
         }),
         sendEmail({
           to: 'contact@railquick.in',
           subject: `[RailQuick Hiring] ${safeName} — ${safeRole || 'General Role'}`,
           body: `New Hiring Application on RailQuick\n\nName: ${safeName}\nEmail: ${safeEmail}\nPhone: ${safePhone}\nRole: ${safeRole}\nLinkedIn: ${linkedin || 'N/A'}\n\nWhy RailQuick:\n${reason || 'N/A'}\n\nJourney:\n${journey || 'N/A'}`,
+          html: adminHtmlBody,
+          replyTo: safeEmail,
         }),
       ]);
     } catch (emailError) {

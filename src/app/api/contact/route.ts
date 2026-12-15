@@ -74,17 +74,23 @@ ${finalInquiry}
 
 Submitted at: ${new Date().toISOString()}`;
 
+      const contactHref = parsedContact.isPhone
+        ? `tel:${escapeHtml(parsedContact.tenDigitPhone)}`
+        : `mailto:${escapeHtml(parsedContact.emailForStorage)}`;
+
       const adminHtmlBody = buildRailQuickEmailHtml({
         bodyHtml: `
-          <p style="margin:0 0 12px 0;"><strong>New Direct Team Inbox Submission</strong></p>
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+            Direct Team Inbox
+          </div>
           <p style="margin:0 0 6px 0;"><strong>Name:</strong> ${escapeHtml(safeName)}</p>
-          <p style="margin:0 0 12px 0;"><strong>Contact:</strong> ${escapeHtml(safeContactLabel)}</p>
+          <p style="margin:0 0 12px 0;"><strong>Contact:</strong> <a href="${contactHref}" style="color:#15803d;font-weight:600;text-decoration:none;">${escapeHtml(safeContactLabel)}</a></p>
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;font-size:14px;color:#0f172a;line-height:1.6;">
             ${safeInquiryEscaped}
           </div>
         `,
         signoffHtml: `
-          <div style="color:#52525b;font-size:13px;">Automated Alert · RailQuick Contact System</div>
+          <div style="color:#52525b;font-size:13px;">Automated Alert · RailQuick Contact System · <a href="https://railquick.in/contact" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in/contact</a></div>
         `,
       });
 
@@ -94,6 +100,7 @@ Submitted at: ${new Date().toISOString()}`;
           subject: `[RailQuick Contact] ${safeName} (${safeContactLabel})`,
           body: adminEmailBody,
           html: adminHtmlBody,
+          replyTo: !parsedContact.isPhone ? parsedContact.emailForStorage : undefined,
         }),
       ];
 
@@ -151,6 +158,7 @@ https://railquick.in`;
             subject: "We've Received Your Message | RailQuick",
             body: emailBody,
             html: htmlBody,
+            replyTo: 'contact@railquick.in',
           })
         );
       }

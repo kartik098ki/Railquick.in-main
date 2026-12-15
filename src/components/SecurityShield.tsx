@@ -26,11 +26,48 @@ export default function SecurityShield() {
       }
     };
 
+    // Prevent pinch-to-zoom on iOS Safari / Android & browser shortcut/wheel zoom everywhere
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const handleMultiTouch = (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+      }
+    };
+
+    const handleWheelZoom = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    };
+
+    const handleKeyZoom = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) {
+        e.preventDefault();
+      }
+    };
+
     document.addEventListener("contextmenu", handleContextMenu);
     document.addEventListener("dragstart", handleDragStart);
+    document.addEventListener("gesturestart", preventGesture, { passive: false });
+    document.addEventListener("gesturechange", preventGesture, { passive: false });
+    document.addEventListener("gestureend", preventGesture, { passive: false });
+    document.addEventListener("touchstart", handleMultiTouch, { passive: false });
+    document.addEventListener("touchmove", handleMultiTouch, { passive: false });
+    window.addEventListener("wheel", handleWheelZoom, { passive: false });
+    window.addEventListener("keydown", handleKeyZoom);
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
       document.removeEventListener("dragstart", handleDragStart);
+      document.removeEventListener("gesturestart", preventGesture);
+      document.removeEventListener("gesturechange", preventGesture);
+      document.removeEventListener("gestureend", preventGesture);
+      document.removeEventListener("touchstart", handleMultiTouch);
+      document.removeEventListener("touchmove", handleMultiTouch);
+      window.removeEventListener("wheel", handleWheelZoom);
+      window.removeEventListener("keydown", handleKeyZoom);
     };
   }, []);
 

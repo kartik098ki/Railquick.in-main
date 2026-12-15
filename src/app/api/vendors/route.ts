@@ -66,13 +66,64 @@ export async function POST(request: NextRequest) {
       inquiry: `Shop: ${shop_name || 'N/A'}, Type: ${vendor_type || 'N/A'}, WhatsApp: ${whatsapp_number || 'N/A'}, Categories: ${categories || 'N/A'}, FSSAI: ${fssai_gstin || 'N/A'}, Payout: ${payout_details || 'N/A'}`,
     });
 
-    // Send automatic confirmation email when partner supplies a valid email address
-    if (hasRealEmail) {
-      const safeName = sanitizeHeaderInput(contactName, 120);
-      const safeStore = sanitizeHeaderInput(shop_name || 'Your Store', 150);
-      const safePartnerId = sanitizeHeaderInput(generatedPartnerId, 64);
-      const safePhone = sanitizeHeaderInput(contactPhone, 30);
+    // Send automatic confirmation + team inbox notification with rich branding
+    const safeName = sanitizeHeaderInput(contactName, 120);
+    const safeStore = sanitizeHeaderInput(shop_name || (hasRealEmail ? 'Your Store' : 'Partner Store'), 150);
+    const safePartnerId = sanitizeHeaderInput(generatedPartnerId, 64);
+    const safePhone = sanitizeHeaderInput(contactPhone, 30);
+    const safeWhatsapp = sanitizeHeaderInput(whatsapp_number || contactPhone, 30);
+    const safeCity = sanitizeHeaderInput(city || location_details || 'N/A', 120);
+    const safeCategories = sanitizeHeaderInput(categories || 'N/A', 200);
+    const safeFssai = sanitizeHeaderInput(fssai_gstin || 'N/A', 100);
+    const safeType = sanitizeHeaderInput(vendor_type || 'N/A', 100);
 
+    const adminEmailBody = `New Vendor Application on RailQuick
+
+Application ID: ${safePartnerId}
+Store: ${safeStore}
+Owner: ${safeName}
+Type: ${safeType}
+Phone: ${safePhone}
+WhatsApp: ${safeWhatsapp}
+Email: ${hasRealEmail ? trimmedEmail : 'Not provided'}
+City / Station: ${safeCity}
+Categories: ${safeCategories}
+FSSAI / GSTIN: ${safeFssai}
+IRCTC Tender: ${isIrctcTender ? 'Yes' : 'No'}`;
+
+    const adminHtmlBody = buildRailQuickEmailHtml({
+      bodyHtml: `
+        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+          New Vendor Partner Lead
+        </div>
+        <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 14px 0;font-size:14px;line-height:1.7;">
+          <div><strong style="color:#09090b;">Application ID:</strong> <span style="color:#15803d;font-weight:800;">${escapeHtml(safePartnerId)}</span></div>
+          <div><strong style="color:#09090b;">Store Name:</strong> ${escapeHtml(safeStore)}</div>
+          <div><strong style="color:#09090b;">Owner / Contact:</strong> ${escapeHtml(safeName)}</div>
+          <div><strong style="color:#09090b;">Phone:</strong> <a href="tel:${escapeHtml(safePhone)}" style="color:#15803d;font-weight:700;text-decoration:none;">${escapeHtml(safePhone)}</a> &middot; <strong style="color:#09090b;">WhatsApp:</strong> ${escapeHtml(safeWhatsapp)}</div>
+          <div><strong style="color:#09090b;">Email:</strong> ${hasRealEmail ? `<a href="mailto:${escapeHtml(trimmedEmail)}" style="color:#15803d;font-weight:600;text-decoration:none;">${escapeHtml(trimmedEmail)}</a>` : 'Not provided'}</div>
+          <div><strong style="color:#09090b;">Station / City:</strong> ${escapeHtml(safeCity)}</div>
+          <div><strong style="color:#09090b;">Vendor Type:</strong> ${escapeHtml(safeType)} &middot; <strong style="color:#09090b;">IRCTC Tender:</strong> ${isIrctcTender ? 'Yes' : 'No'}</div>
+          <div><strong style="color:#09090b;">Categories:</strong> ${escapeHtml(safeCategories)}</div>
+          <div><strong style="color:#09090b;">FSSAI / GSTIN:</strong> ${escapeHtml(safeFssai)}</div>
+        </div>
+      `,
+      signoffHtml: `
+        <div style="color:#52525b;font-size:13px;">Automated Alert · RailQuick Partner Desk · <a href="https://railquick.in/vendor" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in/vendor</a></div>
+      `,
+    });
+
+    const emailTasks: Promise<any>[] = [
+      sendEmail({
+        to: 'contact@railquick.in',
+        subject: `[RailQuick Vendor] ${safeStore} (${safePartnerId})`,
+        body: adminEmailBody,
+        html: adminHtmlBody,
+        replyTo: hasRealEmail ? trimmedEmail : undefined,
+      }),
+    ];
+
+    if (hasRealEmail) {
       const emailBody = `Hi ${safeName},
 
 Thank you for applying to become a part of RailQuick's Official Vendor Network!
@@ -135,30 +186,18 @@ https://railquick.in`;
         `,
       });
 
-      await Promise.allSettled([
+      emailTasks.push(
         sendEmail({
           to: trimmedEmail,
           subject: "Welcome to RailQuick's Vendor Network | Application Received",
           body: emailBody,
           html: htmlBody,
-        }),
-        sendEmail({
-          to: 'contact@railquick.in',
-          subject: `[RailQuick Vendor] ${safeStore} (${safePartnerId})`,
-          body: `New Vendor Application on RailQuick\n\nApplication ID: ${safePartnerId}\nStore: ${safeStore}\nOwner: ${safeName}\nPhone: ${safePhone}\nEmail: ${trimmedEmail}\nCity: ${city || location_details || 'N/A'}\nCategories: ${categories || 'N/A'}`,
-        }),
-      ]);
-    } else {
-      const safeName = sanitizeHeaderInput(contactName, 120);
-      const safeStore = sanitizeHeaderInput(shop_name || 'Partner Store', 150);
-      const safePartnerId = sanitizeHeaderInput(generatedPartnerId, 64);
-      const safePhone = sanitizeHeaderInput(contactPhone, 30);
-      await sendEmail({
-        to: 'contact@railquick.in',
-        subject: `[RailQuick Vendor] ${safeStore} (${safePartnerId})`,
-        body: `New Vendor Application on RailQuick\n\nApplication ID: ${safePartnerId}\nStore: ${safeStore}\nOwner: ${safeName}\nPhone: ${safePhone}\nCity: ${city || location_details || 'N/A'}\nCategories: ${categories || 'N/A'}`,
-      }).catch(() => {});
+          replyTo: 'contact@railquick.in',
+        })
+      );
     }
+
+    await Promise.allSettled(emailTasks);
 
     return NextResponse.json({
       success: true,

@@ -224,6 +224,7 @@ https://railquick.in`;
         subject: `Train Availability Alert Activated | ${safeTrainNo}`,
         body: emailBody,
         html: htmlBody,
+        replyTo: 'contact@railquick.in',
       }).catch(() => {});
     }
 

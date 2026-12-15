@@ -109,6 +109,7 @@ https://railquick.in`;
           subject: "Welcome to RailQuick | Registration Confirmed",
           body: emailBody,
           html: htmlBody,
+          replyTo: 'contact@railquick.in',
         });
       } catch (emailError) {
         console.error('Failed to send waitlist email via Resend:', emailError);

@@ -26,6 +26,9 @@ interface Env {
   SECONDARY_SUPABASE_SERVICE_ROLE_KEY?: string;
   GEMINI_API_KEY?: string;
   RESEND_API_KEY?: string;
+  SECONDARY_RESEND_API_KEY?: string;
+  SECONDARY_RESEND_FROM?: string;
+  SECONDARY_RESEND_OWNER_EMAIL?: string;
 }
 
 const PRIVATE_PNR_HEADERS: Record<string, string> = {
