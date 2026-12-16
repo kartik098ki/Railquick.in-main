@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import Logo from "@/components/Logo";
 import Navbar from "@/components/Navbar";
@@ -40,6 +41,7 @@ const phases = [
 ];
 
 export default function TestPhasePage() {
+  const router = useRouter();
   const [headerScrolled, setHeaderScrolled] = useState(false);
   const [showTestModal, setShowTestModal] = useState(false);
   const [testEmail, setTestEmail] = useState('');
@@ -80,7 +82,7 @@ export default function TestPhasePage() {
               setTestEmail('');
               setTestCity('');
               setTestProgress(0);
-              window.location.href = 'https://www.railquickapp.com';
+              router.push('/app');
             }, 300);
           }
         }, 80);

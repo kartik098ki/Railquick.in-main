@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -9,7 +10,7 @@ import SmartContactInput from "@/components/SmartContactInput";
 import OpenAppPillButton from "@/components/OpenAppPillButton";
 import { parseEmailOrIndianPhone } from "@/lib/contactInput";
 
-const RAILQUICK_APP_URL = "https://www.railquickapp.com";
+const RAILQUICK_APP_URL = "/app";
 
 interface OpenAppModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export default function OpenAppModal({
   defaultEmail = "",
   defaultCity = "",
 }: OpenAppModalProps) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -130,15 +132,7 @@ export default function OpenAppModal({
     onClose();
 
     const performRedirect = () => {
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.href = RAILQUICK_APP_URL;
-          return;
-        }
-      } catch {
-        // Cross-origin frame — fall through to current window navigation
-      }
-      window.location.assign(RAILQUICK_APP_URL);
+      router.push(RAILQUICK_APP_URL);
     };
 
     // Yield briefly so React flushes/unmounts the modal cleanly before bfcache snapshot
@@ -379,7 +373,7 @@ export default function OpenAppModal({
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 mb-1.5">Opening RailQuick App</h3>
                 <p className="text-xs text-slate-600 font-semibold">
-                  Saved in RailQuick! Redirecting you to railquickapp.com...
+                  Saved in RailQuick! Opening RailQuick App...
                 </p>
 
                 <div className="flex flex-col items-center mt-5 w-full">

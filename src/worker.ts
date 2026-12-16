@@ -12,6 +12,21 @@ import { POST as trainAlertHandler } from "./app/api/train-alert/route";
 import { POST as summarizeHandler } from "./app/api/blog/summarize/route";
 import { guardApiRequest, STRICT_API_SECURITY_HEADERS } from "./lib/apiSecurity";
 import { setWorkerRuntimeEnv } from "./lib/runtimeEnv";
+import {
+  handleAppHealth,
+  handleAppStoreStatus,
+  handleAppCatalog,
+  handleAppPnr,
+  handleAppTrainLive,
+  handleAppTrainSearch,
+  handleAppStationLive,
+  handleAppGetOrders,
+  handleAppCreateOrder,
+  handleAppUpdateOrderStatus,
+  handleAppSuggestProduct,
+  handleAppTrainRequest,
+  handleAppContact,
+} from "./lib/appServer";
 
 interface Env {
   ASSETS?: {
@@ -93,6 +108,54 @@ export default {
         requireJsonPost: method === "POST",
       });
       if (apiDenied) return apiDenied;
+    }
+
+    if (pathname.startsWith("/api/app/")) {
+      if (pathname === "/api/app/health" && method === "GET") {
+        return await handleAppHealth();
+      }
+      if (pathname === "/api/app/store-status" && method === "GET") {
+        return await handleAppStoreStatus();
+      }
+      if (pathname === "/api/app/catalog" && method === "GET") {
+        return await handleAppCatalog();
+      }
+      if (pathname === "/api/app/train/search" && method === "GET") {
+        return await handleAppTrainSearch(request);
+      }
+      if (pathname.startsWith("/api/app/pnr/") && method === "GET") {
+        const pnr = pathname.slice("/api/app/pnr/".length);
+        return await handleAppPnr(request, pnr);
+      }
+      const trainLiveMatch = pathname.match(/^\/api\/app\/train\/([^/]+)\/live$/);
+      if (trainLiveMatch && method === "GET") {
+        return await handleAppTrainLive(request, trainLiveMatch[1]);
+      }
+      const stationLiveMatch = pathname.match(/^\/api\/app\/station\/([^/]+)\/live$/);
+      if (stationLiveMatch && method === "GET") {
+        return await handleAppStationLive(request, stationLiveMatch[1]);
+      }
+      if (pathname === "/api/app/orders") {
+        if (method === "GET") return await handleAppGetOrders(request);
+        if (method === "POST") return await handleAppCreateOrder(request);
+      }
+      const orderStatusMatch = pathname.match(/^\/api\/app\/orders\/([^/]+)\/status$/);
+      if (orderStatusMatch && method === "PATCH") {
+        return await handleAppUpdateOrderStatus(request, orderStatusMatch[1]);
+      }
+      if (pathname === "/api/app/suggest-product" && method === "POST") {
+        return await handleAppSuggestProduct(request);
+      }
+      if (pathname === "/api/app/train-request" && method === "POST") {
+        return await handleAppTrainRequest(request);
+      }
+      if (pathname === "/api/app/contact" && method === "POST") {
+        return await handleAppContact(request);
+      }
+      return new Response(JSON.stringify({ success: false, error: "Not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json", ...STRICT_API_SECURITY_HEADERS },
+      });
     }
 
     if (pathname === "/api") {
