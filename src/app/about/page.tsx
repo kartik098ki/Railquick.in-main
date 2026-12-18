@@ -104,9 +104,9 @@ const milestones = [
   {
     year: "2026",
     badge: "Scale & Milestones",
-    title: "More Deliveries & 25,000+ Waitlist",
+    title: "More Deliveries & 1.30L+ Waitlist",
     description:
-      "Scaled past 600+ real passenger deliveries, achieved key corridor readiness milestones, and crossed 25,000+ passengers on the waitlist.",
+      "Scaled past 600+ real passenger deliveries, achieved key corridor readiness milestones, and crossed 1,30,000+ passengers on the waitlist.",
   },
 ];
 
@@ -210,7 +210,7 @@ export default function AboutPage() {
                     </div>
                   </div>
                   <div className="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100/70">
-                    <div className="text-2xl sm:text-3xl font-black text-[#09090b]">25K+</div>
+                    <div className="text-2xl sm:text-3xl font-black text-[#09090b]">1.30L+</div>
                     <div className="text-[11px] sm:text-xs font-extrabold text-slate-600 uppercase tracking-wider mt-1">
                       Customer Waitlist
                     </div>
@@ -364,7 +364,7 @@ export default function AboutPage() {
             <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#09090b] tracking-[-0.035em] leading-tight">
               From a Forgotten Charger to{" "}
               <span className="text-[#16a34a] font-serif italic font-bold">
-                25,000+ Waitlisted
+                1,30,000+ Waitlisted
               </span>
             </h2>
             <p className="mt-2.5 text-sm sm:text-base text-slate-600 font-medium">
@@ -550,10 +550,9 @@ export default function AboutPage() {
             Be part of making Indian rail travel comfortable, connected, and stress-free right from your berth.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5">
-            <OpenAppPillButton
-              onClick={() => setShowOpenAppModal(true)}
-              label="Join Waitlist"
-            />
+            <Link href="/#download">
+              <OpenAppPillButton label="Join Waitlist" />
+            </Link>
             <Link
               href="/contact"
               className="group relative inline-flex items-center gap-2.5 px-6 h-[50px] sm:h-[54px] rounded-full bg-white hover:bg-[#f0fdf4] text-[#09090b] font-black text-sm sm:text-[15.5px] tracking-tight border-[1.5px] border-emerald-200 border-b-[4px] border-b-[#16a34a] active:border-b-[1.5px] active:translate-y-[2.5px] shadow-[0_8px_18px_rgba(22,163,74,0.12)] transition-all duration-100"

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import OpenAppModal from "@/components/OpenAppModal";
@@ -49,7 +50,12 @@ const ALL_DELHI_HUBS = [
 ];
 
 export default function DelhiStationsClientPage() {
+  const router = useRouter();
   const [showOpenApp, setShowOpenApp] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/app");
+  }, [router]);
   const [showCheckPnr, setShowCheckPnr] = useState(false);
 
   return (
@@ -116,7 +122,7 @@ export default function DelhiStationsClientPage() {
 
             {/* 4. Fourth: Bistro Open App & Check PNR Buttons */}
             <div className="lg:col-span-6 lg:col-start-1 lg:row-start-3 flex flex-wrap items-center gap-3.5">
-              <OpenAppPillButton onClick={() => setShowOpenApp(true)} />
+              <OpenAppPillButton onClick={() => router.push("/app")} />
               <button
                 type="button"
                 onClick={() => setShowCheckPnr(true)}

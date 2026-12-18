@@ -479,31 +479,31 @@ function StepBlock({
   return (
     <div
       onClick={onSelect}
-      className={`flex flex-col items-center text-center pt-2 pb-2 transition-transform duration-300 ${
+      className={`flex flex-col items-center text-center pt-1 pb-1 sm:pt-2 sm:pb-2 transition-transform duration-300 ${
         isActive ? "md:-translate-y-1.5" : ""
       } ${onSelect ? "cursor-pointer" : ""}`}
     >
       <div
-        className={`rounded-[44px] transition-all duration-300 ${
+        className={`rounded-[44px] transition-all duration-300 scale-[0.84] origin-top -mb-16 sm:scale-100 sm:mb-0 ${
           isActive ? "md:ring-2 md:ring-[#16a34a]/50 md:ring-offset-4 md:ring-offset-[#f4fbf7]" : ""
         }`}
       >
         <PhoneStepMockup stepIndex={index} />
       </div>
 
-      <div className="mt-5 flex flex-col items-center">
+      <div className="mt-3 sm:mt-5 flex flex-col items-center">
         <span
-          className={`inline-flex items-center px-3.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider shadow-xs mb-2.5 transition-colors duration-300 ${
+          className={`inline-flex items-center px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-md text-[10.5px] sm:text-[11px] font-black uppercase tracking-wider shadow-xs mb-2 transition-colors duration-300 ${
             isActive ? "bg-[#091a11] text-[#4ade80]" : "bg-[#16a34a] text-white"
           }`}
         >
           {step.pill}
         </span>
 
-        <h3 className="text-xl sm:text-[22px] font-black text-slate-900 tracking-tight">
+        <h3 className="text-[18px] sm:text-[22px] font-black text-slate-900 tracking-tight">
           {step.title}
         </h3>
-        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1.5 max-w-[260px] leading-relaxed">
+        <p className="text-[11.5px] sm:text-sm text-slate-600 font-medium mt-1 max-w-[250px] sm:max-w-[260px] leading-snug sm:leading-relaxed">
           {index === 0 && (
             <>
               Pick <strong className="font-extrabold text-slate-900">{step.highlight}</strong>
@@ -608,21 +608,21 @@ export default function HowItWorksFlow() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="pt-14 pb-16 sm:pt-20 sm:pb-24 rounded-t-[32px] sm:rounded-t-[48px] bg-gradient-to-b from-[#e8f8ee] via-[#f6fcf8] to-white relative overflow-hidden"
+      className="pt-9 pb-9 sm:pt-20 sm:pb-24 rounded-t-[28px] sm:rounded-t-[48px] bg-gradient-to-b from-[#e8f8ee] via-[#f6fcf8] to-white relative overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-9 sm:mb-12">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-emerald-200/90 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-3">
-            <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
+        <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-12">
+          <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/90 border border-emerald-200/90 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] text-[#15803d] shadow-2xs mb-2 sm:mb-3">
+            <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#16a34a]" />
             How RailQuick Works
           </span>
-          <h2 className="text-[28px] sm:text-5xl lg:text-[52px] font-black text-[#09090b] tracking-[-0.035em] leading-[1.06]">
+          <h2 className="text-[24px] sm:text-5xl lg:text-[52px] font-black text-[#09090b] tracking-[-0.035em] leading-[1.06]">
             Order in{" "}
             <span className="text-[#16a34a] font-serif italic font-bold">
               3 Simple Steps
             </span>
           </h2>
-          <p className="mt-2.5 text-xs sm:text-[15.5px] text-slate-600 font-medium max-w-md mx-auto leading-snug">
+          <p className="mt-1.5 sm:mt-2.5 text-[11.5px] sm:text-[15.5px] text-slate-600 font-medium max-w-md mx-auto leading-snug">
             Pick what you need, confirm your <strong className="font-extrabold text-slate-900">train &amp; seat</strong>, and get it delivered during the stop.
           </p>
         </div>

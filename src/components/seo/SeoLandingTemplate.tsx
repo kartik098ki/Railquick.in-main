@@ -190,7 +190,7 @@ export default function SeoLandingTemplate({ data }: SeoLandingTemplateProps) {
               className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all"
             >
               <BookOpen className="w-4 h-4 text-[#16a34a]" />
-              <span>Join 25K+ Waitlist</span>
+              <span>Join 1.30L+ Waitlist</span>
             </Link>
           </div>
         </section>

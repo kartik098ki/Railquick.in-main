@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import CheckPnrModal from "@/components/CheckPnrModal";
 import OpenAppModal from "@/components/OpenAppModal";
@@ -38,10 +39,10 @@ const HERO_ORDER_ITEMS = [
 ];
 
 const stats = [
-  { value: "Express", numericValue: 0, suffix: "", displayText: "Fast Delivery", label: "Platform, Coach & Running Trains", hasRunnerCartoon: true },
-  { value: "600+", numericValue: 600, suffix: "+", displayText: "", label: "Orders in 5 Days", hasRunnerCartoon: false },
-  { value: "25K+", numericValue: 25, suffix: "K+", displayText: "", label: "Customers Waitlist", hasRunnerCartoon: false },
-  { value: "1.2L+", numericValue: 120000, suffix: "+", displayText: "1.2L+", label: "Checked PNR, Availability & Train", hasRunnerCartoon: false },
+  { value: "Express", numericValue: 0, suffix: "", displayText: "Fast Delivery", label: "Platform, Coach & Running Trains", hasRunnerCartoon: true, isHundredthsLakh: false, isLiveAnvt: false },
+  { value: "600+", numericValue: 600, suffix: "+", displayText: "", label: "Orders in 5 Days", hasRunnerCartoon: false, isHundredthsLakh: false, isLiveAnvt: false },
+  { value: "1.30L+", numericValue: 130, suffix: "L+", displayText: "", label: "Customers Waitlist", hasRunnerCartoon: false, isHundredthsLakh: true, isLiveAnvt: false },
+  { value: "Live at ANVT", numericValue: 0, suffix: "", displayText: "Live at ANVT", label: "Anand Vihar Terminal", hasRunnerCartoon: false, isHundredthsLakh: false, isLiveAnvt: true },
 ];
 
 const faqs = [
@@ -73,11 +74,16 @@ const faqs = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [showCheckPnrModal, setShowCheckPnrModal] = useState(false);
   const [showOpenAppModal, setShowOpenAppModal] = useState(false);
   const [openAppBtnClicked, setOpenAppBtnClicked] = useState(false);
   const [orderItemIdx, setOrderItemIdx] = useState(0);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    router.prefetch("/app");
+  }, [router]);
 
   useEffect(() => {
     const vid = heroVideoRef.current;
@@ -156,8 +162,8 @@ export default function HomePage() {
     setOpenAppBtnClicked(true);
     setTimeout(() => {
       setOpenAppBtnClicked(false);
-      setShowOpenAppModal(true);
-    }, 110);
+      router.push("/app");
+    }, 90);
   };
 
   const handleWaitlistSubmit = async (e: React.FormEvent) => {
@@ -368,15 +374,15 @@ export default function HomePage() {
       {/* 5. BY THE NUMBERS / GROWING EVERY DAY — Moved Higher Above Why Choose Us */}
       <section
         ref={statsRef}
-        className="pt-11 pb-8 sm:pt-14 sm:pb-12 bg-white rounded-t-[28px] sm:rounded-t-[44px] -mt-4 relative z-20"
+        className="pt-8 pb-6 sm:pt-14 sm:pb-12 bg-white rounded-t-[28px] sm:rounded-t-[44px] -mt-3 relative z-20"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-8 sm:mb-11">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10.5px] sm:text-xs font-black text-[#15803d] uppercase tracking-[0.2em] mb-3">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6">
+          <div className="text-center mb-6 sm:mb-11">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10px] sm:text-xs font-black text-[#15803d] uppercase tracking-[0.2em] mb-2.5 sm:mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
               <span>By the numbers</span>
             </div>
-            <h2 className="text-[29px] sm:text-4xl lg:text-5xl font-black text-[#09090b] tracking-[-0.035em] leading-[1.08]">
+            <h2 className="text-[26px] sm:text-4xl lg:text-5xl font-black text-[#09090b] tracking-[-0.035em] leading-[1.08]">
               Growing{" "}
               <span className="text-[#16a34a] font-serif italic font-bold">
                 every day
@@ -384,36 +390,51 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {stats.map((stat, index) => (
               <div
                 key={index}
-                className="group bg-[#f8fcfa] border border-emerald-100 rounded-3xl p-5 sm:p-7 text-center hover:bg-[#16a34a] hover:border-[#16a34a] transition-all duration-300 hover:shadow-xl hover:shadow-emerald-600/15 hover:-translate-y-1 flex flex-col items-center justify-center min-h-[145px] sm:min-h-[175px]"
+                className="group bg-[#f8fcfa] border border-emerald-100 rounded-2xl sm:rounded-3xl p-4 sm:p-7 text-center hover:bg-[#16a34a] hover:border-[#16a34a] transition-all duration-300 hover:shadow-xl hover:shadow-emerald-600/15 hover:-translate-y-1 flex flex-col items-center justify-center min-h-[126px] sm:min-h-[175px]"
               >
                 {stat.hasRunnerCartoon ? (
                   <>
-                    <div className="h-16 sm:h-18 mb-2 flex items-center justify-center">
+                    <div className="h-12 sm:h-18 mb-1.5 sm:mb-2 flex items-center justify-center">
                       <img
                         src="/images/cartoon-express-runner.png"
                         alt="RailQuick fast platform delivery runner dashing next to train"
                         className="h-full w-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_10px_rgba(15,23,42,0.12)]"
                       />
                     </div>
-                    <div className="text-base sm:text-lg lg:text-xl font-black text-slate-900 group-hover:text-white tracking-tight leading-tight transition-colors">
+                    <div className="text-[15px] sm:text-lg lg:text-xl font-black text-slate-900 group-hover:text-white tracking-tight leading-tight transition-colors">
                       {stat.displayText}
                     </div>
-                    <div className="text-[10px] sm:text-xs text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold mt-0.5 transition-colors leading-snug">
+                    <div className="text-[9.5px] sm:text-xs text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold mt-0.5 transition-colors leading-snug">
+                      {stat.label}
+                    </div>
+                  </>
+                ) : stat.isLiveAnvt ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/90 group-hover:bg-white/20 text-[#15803d] group-hover:text-white text-[9.5px] sm:text-[10.5px] font-black uppercase tracking-wider mb-1.5 sm:mb-2 transition-colors">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] group-hover:bg-white animate-pulse" />
+                      <span>Active Service</span>
+                    </span>
+                    <div className="text-[21px] sm:text-[26px] lg:text-[30px] font-black text-slate-900 group-hover:text-white tracking-tight leading-tight mb-1 sm:mb-1.5 transition-colors">
+                      {stat.displayText}
+                    </div>
+                    <div className="text-[10px] sm:text-xs text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold transition-colors max-w-[190px] mx-auto leading-snug">
                       {stat.label}
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 group-hover:text-white mb-2 transition-colors tabular-nums">
+                    <div className="text-[26px] sm:text-4xl lg:text-5xl font-black text-slate-900 group-hover:text-white mb-1.5 sm:mb-2 transition-colors tabular-nums">
                       {stat.displayText
                         ? stat.displayText
+                        : stat.isHundredthsLakh
+                        ? `${(animatedValues[index] / 100).toFixed(2)}${stat.suffix}`
                         : `${animatedValues[index]}${stat.suffix}`}
                     </div>
-                    <div className="text-xs sm:text-sm text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold transition-colors max-w-[190px] mx-auto leading-snug">
+                    <div className="text-[10.5px] sm:text-sm text-slate-500 group-hover:text-emerald-50 uppercase tracking-wider font-extrabold transition-colors max-w-[190px] mx-auto leading-snug">
                       {stat.label}
                     </div>
                   </>
@@ -440,7 +461,7 @@ export default function HomePage() {
       <SwishOriginSection />
 
       {/* 9. FAQ */}
-      <section className="relative pt-12 pb-14 sm:pt-16 sm:pb-20 bg-gradient-to-b from-[#eff9f3] via-[#f6fcf8] to-white border-t border-emerald-200/80 rounded-t-[28px] sm:rounded-t-[44px] shadow-[0_-12px_34px_rgba(22,163,74,0.06)] overflow-hidden">
+      <section className="relative pt-9 pb-10 sm:pt-16 sm:pb-20 bg-gradient-to-b from-[#eff9f3] via-[#f6fcf8] to-white border-t border-emerald-200/80 rounded-t-[28px] sm:rounded-t-[44px] shadow-[0_-12px_34px_rgba(22,163,74,0.06)] overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(#ccebd7_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none"

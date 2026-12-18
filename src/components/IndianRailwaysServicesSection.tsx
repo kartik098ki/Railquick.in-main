@@ -81,10 +81,10 @@ export default function IndianRailwaysServicesSection({
     <section
       ref={sectionRef}
       id="services"
-      className="pt-8 pb-9 sm:pt-16 sm:pb-16 bg-gradient-to-b from-[#f4faf6] via-[#ffffff] to-[#ffffff] -mt-2 sm:-mt-3 relative z-10 overflow-hidden"
+      className="pt-6 pb-7 sm:pt-16 sm:pb-16 bg-gradient-to-b from-[#f4faf6] via-[#ffffff] to-[#ffffff] -mt-2 sm:-mt-3 relative z-10 overflow-hidden"
     >
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 relative z-20">
-        {/* Bold Editorial Heading Lockup With Integrated Carry Bag on Desktop & Mobile */}
+      <div className="max-w-[1140px] mx-auto px-3.5 sm:px-6 relative z-20">
+        {/* Bold Editorial Heading Lockup With Integrated Carry Bag on Desktop & Balanced Centered Lockup on Mobile */}
         <div className="relative max-w-4xl mx-auto">
           {/* Desktop Grounded Carry Bag Positioned Cleanly Beside Heading Without Touching Letters */}
           <motion.div
@@ -101,26 +101,23 @@ export default function IndianRailwaysServicesSection({
             <div className="w-16 h-2.5 -mt-1.5 rounded-full bg-slate-900/15 blur-[5px]" />
           </motion.div>
 
-          {/* Mobile Upper-Left Carry Bag */}
-          <motion.div
-            aria-hidden="true"
-            style={{ y: bagY }}
-            className="md:hidden absolute left-2 top-3.5 w-[56px] -rotate-[5deg] pointer-events-none select-none z-10 will-change-transform"
-          >
-            <img
-              src="/images/cutout-kraft-bag-railquick.png"
-              alt=""
-              className="w-full h-auto object-contain drop-shadow-[0_8px_12px_rgba(15,23,42,0.16)]"
-            />
-          </motion.div>
-
-          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-14 pt-2 sm:pt-4 pl-10 pr-2 sm:px-0">
-            <p className="text-[10.5px] sm:text-xs font-black uppercase tracking-[0.24em] text-[#15803d] leading-none mb-2.5">
+          <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-14 pt-1 sm:pt-4 px-2 sm:px-0">
+            <div className="inline-flex md:hidden items-center justify-center mb-1.5">
+              <img
+                src="/images/cutout-kraft-bag-railquick.png"
+                alt=""
+                className="w-8 h-8 object-contain -rotate-6 mr-1.5 drop-shadow-xs"
+              />
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#15803d] leading-none">
+                What We Deliver
+              </p>
+            </div>
+            <p className="hidden md:block text-xs font-black uppercase tracking-[0.24em] text-[#15803d] leading-none mb-2.5">
               What We Deliver
             </p>
-            <h2 className="text-[25px] sm:text-[42px] lg:text-[46px] font-black text-[#0f172a] tracking-[-0.035em] leading-[1.15] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+            <h2 className="text-[22px] sm:text-[42px] lg:text-[46px] font-black text-[#0f172a] tracking-[-0.035em] leading-[1.14] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               <span>Built for</span>
-              <span className="inline-block bg-[#fde047] text-[#09090b] font-black uppercase tracking-[-0.025em] px-3 sm:px-4 py-0.5 sm:py-1 -rotate-1 rounded-[8px] shadow-[0_6px_18px_rgba(250,204,21,0.34)]">
+              <span className="inline-block bg-[#fde047] text-[#09090b] font-black uppercase tracking-[-0.025em] px-2.5 sm:px-4 py-0.5 sm:py-1 -rotate-1 rounded-[7px] sm:rounded-[8px] shadow-[0_6px_18px_rgba(250,204,21,0.34)]">
                 Indian Railways
               </span>
             </h2>
@@ -174,17 +171,17 @@ export default function IndianRailwaysServicesSection({
           ))}
         </div>
 
-        {/* Mobile: Symmetrical 2x2 Grid (Essentials, Medicines, Hygiene Essentials, City Special Items) */}
+        {/* Mobile: Compact Symmetrical 2x2 Grid (Fits cleanly together in 1 phone viewport) */}
         <div className="sm:hidden grid grid-cols-2 gap-2.5 relative z-20">
           {DELIVERY_CARDS.map((card) => (
             <button
               key={card.title}
               type="button"
               onClick={onOpenApp}
-              className="group bg-white rounded-[20px] pt-3.5 px-3 pb-2.5 text-left border border-emerald-100/90 shadow-[0_8px_22px_rgba(15,23,42,0.055)] active:scale-[0.97] transition-transform flex flex-col justify-between min-h-[196px] overflow-hidden"
+              className="group bg-white rounded-[18px] pt-3 px-2.5 pb-2 text-left border border-emerald-100/90 shadow-[0_8px_20px_rgba(15,23,42,0.05)] active:scale-[0.97] transition-transform flex flex-col justify-between min-h-[164px] overflow-hidden"
             >
               <div>
-                <h3 className="text-[13.5px] font-black tracking-[-0.03em] text-[#09090b] leading-[1.12]">
+                <h3 className="text-[13px] font-black tracking-[-0.03em] text-[#09090b] leading-[1.12]">
                   {card.titleLead}
                   {card.titleAccent ? (
                     <>
@@ -197,17 +194,17 @@ export default function IndianRailwaysServicesSection({
                     <span className="text-[#16a34a]">.</span>
                   )}
                 </h3>
-                <p className="mt-1 text-[10.5px] text-slate-600 font-medium leading-snug">
+                <p className="mt-1 text-[10px] text-slate-600 font-medium leading-snug">
                   <strong className="font-extrabold text-[#0f172a]">{card.highlight}</strong>
                   {card.rest}
                 </p>
-                <span className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ecfdf5] border border-emerald-200/80 text-[8.5px] font-black uppercase tracking-wider text-[#15803d]">
+                <span className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ecfdf5] border border-emerald-200/80 text-[8px] font-black uppercase tracking-wider text-[#15803d]">
                   {card.pill}
                   <ArrowRight className="w-2.5 h-2.5" />
                 </span>
               </div>
 
-              <div className="w-full h-[94px] flex items-end justify-center mt-2">
+              <div className="w-full h-[76px] flex items-end justify-center mt-1.5">
                 <img
                   src={card.image}
                   alt={card.alt}

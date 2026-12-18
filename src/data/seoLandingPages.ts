@@ -528,7 +528,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
   "deliver-in-10-min-at-delhi-railway-station": {
     slug: "deliver-in-10-min-at-delhi-railway-station",
     categoryBadge: "Delhi 10-Minute Express",
-    statusBadge: "25K+ Waitlist • Delhi NDLS, ANVT, NZM & DLI",
+    statusBadge: "1.30L+ Waitlist • Delhi NDLS, ANVT, NZM & DLI",
     h1: "Deliver in 10 Min at Delhi Railway Station — On-Seat Essentials at Your Coach Door",
     subtitle:
       "Fast 10-minute train essentials delivery built for New Delhi (NDLS), Anand Vihar (ANVT), Hazrat Nizamuddin (NZM), Old Delhi (DLI), and Sarai Rohilla (DEE). Chilled water, phone chargers, OTC care & snacks handed cleanly at your berth door at printed retail MRP.",
@@ -555,7 +555,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
     keyFacts: [
       { label: "Delivery Window", value: "In 10 Minutes • Synced to Scheduled Halts" },
       { label: "Delhi Coverage Hubs", value: "NDLS (New Delhi), ANVT, NZM, DLI & DEE" },
-      { label: "Passenger Demand", value: "25K+ Waitlist • 600+ Real Pilot Deliveries" },
+      { label: "Passenger Demand", value: "1.30L+ Waitlist • 600+ Real Pilot Deliveries" },
       { label: "Price Promise", value: "Zero Hidden Markup • Strict Retail MRP" },
     ],
     sections: [

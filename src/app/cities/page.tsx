@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -145,10 +146,17 @@ const DELHI_FAQS = [
 ];
 
 export default function CitiesPage() {
+  const router = useRouter();
   const [showOpenAppModal, setShowOpenAppModal] = useState(false);
   const [showPnrModal, setShowPnrModal] = useState(false);
   const [comingSoonCity, setComingSoonCity] = useState<(typeof EXPANDING_CITIES)[number] | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  useEffect(() => {
+    router.prefetch("/app");
+  }, [router]);
+
+  const openDirectApp = () => router.push("/app");
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -288,7 +296,7 @@ export default function CitiesPage() {
 
             {/* 4. Fourth: Open App & Check PNR Status */}
             <div className="lg:col-span-6 lg:col-start-1 lg:row-start-3 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-3.5 pt-1">
-              <OpenAppPillButton onClick={() => setShowOpenAppModal(true)} />
+              <OpenAppPillButton onClick={openDirectApp} />
 
               <button
                 type="button"
@@ -319,7 +327,7 @@ export default function CitiesPage() {
                 <button
                   key={card.title}
                   type="button"
-                  onClick={() => setShowOpenAppModal(true)}
+                  onClick={openDirectApp}
                   className="group rounded-[22px] bg-[#fafafa] hover:bg-white border border-slate-200/80 hover:border-emerald-300 p-3 sm:p-3.5 text-left shadow-[0_6px_20px_rgba(15,23,42,0.035)] hover:shadow-[0_16px_36px_rgba(15,23,42,0.08)] active:scale-[0.985] transition-all duration-200 flex flex-col justify-between cursor-pointer"
                 >
                   <div
@@ -383,7 +391,7 @@ export default function CitiesPage() {
                 <button
                   key={card.title}
                   type="button"
-                  onClick={() => setShowOpenAppModal(true)}
+                  onClick={openDirectApp}
                   className="group bg-white rounded-[18px] sm:rounded-[26px] overflow-hidden border border-slate-200/85 hover:border-emerald-300 shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_40px_rgba(22,163,74,0.12)] active:scale-[0.985] transition-all duration-200 text-left flex flex-row md:flex-col justify-between items-stretch cursor-pointer"
                 >
                   <div className="w-[104px] sm:w-[140px] md:w-full h-auto md:aspect-[16/10] bg-slate-100 overflow-hidden shrink-0">

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import OpenAppModal from "@/components/OpenAppModal";
@@ -9,7 +10,12 @@ import OpenAppPillButton from "@/components/OpenAppPillButton";
 import { Train, Home, Search, Headphones, MapPin } from "lucide-react";
 
 export default function NotFound() {
+  const router = useRouter();
   const [showOpenAppModal, setShowOpenAppModal] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/app");
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between">
@@ -90,7 +96,7 @@ export default function NotFound() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <OpenAppPillButton onClick={() => setShowOpenAppModal(true)} size="md" surface="light" />
+            <OpenAppPillButton onClick={() => router.push("/app")} size="md" surface="light" />
             <Link
               href="/contact"
               className="inline-flex items-center justify-center h-[52px] sm:h-[56px] px-6 rounded-[18px] bg-white hover:bg-emerald-50 text-slate-900 font-extrabold text-sm border border-slate-200 border-b-[4px] border-b-slate-300 active:translate-y-0.5 transition-all"

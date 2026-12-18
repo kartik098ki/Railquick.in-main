@@ -88,20 +88,20 @@ const STORY_STICKERS = [
 
 export default function SwishOriginSection() {
   return (
-    <section className="pt-11 pb-10 sm:pt-14 sm:pb-14 bg-white relative overflow-hidden">
+    <section className="pt-8 pb-8 sm:pt-14 sm:pb-14 bg-white relative overflow-hidden">
       {/* Subtle Horizontal Hairline Separating Reviews from Brand Story */}
-      <div className="max-w-xl mx-auto px-8 mb-8 sm:mb-10">
+      <div className="max-w-xl mx-auto px-8 mb-5 sm:mb-10">
         <div className="h-px w-full bg-gradient-to-r from-transparent via-emerald-200/80 to-transparent" />
       </div>
 
-      <div className="max-w-3xl mx-auto px-5 sm:px-6 text-center relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10.5px] font-black uppercase tracking-[0.18em] text-[#15803d] mb-4">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] border border-emerald-200/90 text-[10px] sm:text-[10.5px] font-black uppercase tracking-[0.18em] text-[#15803d] mb-3 sm:mb-4">
           <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
           <span>Our Purpose</span>
         </div>
 
         {/* Clean Unboxed Editorial Manifesto */}
-        <h2 className="text-[20px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.32] mb-5 max-w-2xl mx-auto">
+        <h2 className="text-[18.5px] sm:text-[26px] lg:text-[30px] font-black text-[#09090b] tracking-[-0.03em] leading-[1.3] mb-3.5 sm:mb-5 max-w-2xl mx-auto">
             RailQuick was built to make{" "}
             <span className="font-serif italic font-bold text-[#15803d] underline decoration-emerald-300/80 decoration-[3px] underline-offset-[6px]">
               train journeys more convenient
@@ -109,7 +109,7 @@ export default function SwishOriginSection() {
             by bringing everyday essentials right to passengers&rsquo; coaches.
           </h2>
 
-          <p className="text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.85] max-w-[650px] mx-auto">
+          <p className="text-[13.5px] sm:text-[16.5px] lg:text-[17.5px] text-slate-600 font-medium leading-[1.68] sm:leading-[1.85] max-w-[650px] mx-auto">
             From drinking water, snacks and chargers to urgent medicines, personal
             hygiene and other travel necessities, passengers can get what they need
             without rushing through crowded platforms or stepping off their train
@@ -135,7 +135,7 @@ export default function SwishOriginSection() {
           </p>
 
           {/* Editorial Ornament Divider */}
-          <div className="flex items-center justify-center gap-3 mt-7 mb-5">
+          <div className="flex items-center justify-center gap-3 mt-5 sm:mt-7 mb-4 sm:mb-5">
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-r from-transparent to-emerald-300" />
             <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
             <span className="h-[1px] w-10 sm:w-14 bg-gradient-to-l from-transparent to-emerald-300" />
@@ -143,17 +143,17 @@ export default function SwishOriginSection() {
 
           {/* Showcase Serif-Italic Signature Quote */}
           <blockquote className="relative inline-block max-w-2xl mx-auto px-2 sm:px-4">
-            <p className="font-serif italic text-[20px] sm:text-[28px] lg:text-[31px] font-bold text-[#09090b] leading-[1.3] tracking-[-0.015em]">
-              <span className="text-[#16a34a] text-[26px] sm:text-[34px] leading-none mr-1">&ldquo;</span>
+            <p className="font-serif italic text-[18px] sm:text-[28px] lg:text-[31px] font-bold text-[#09090b] leading-[1.3] tracking-[-0.015em]">
+              <span className="text-[#16a34a] text-[22px] sm:text-[34px] leading-none mr-1">&ldquo;</span>
               Your essentials,{" "}
               <span className="text-[#15803d]">
                 delivered right to your train seat.
               </span>
-              <span className="text-[#16a34a] text-[26px] sm:text-[34px] leading-none ml-1">&rdquo;</span>
+              <span className="text-[#16a34a] text-[22px] sm:text-[34px] leading-none ml-1">&rdquo;</span>
             </p>
           </blockquote>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-7">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-5 sm:mt-7">
             {[
               "100% Printed MRP",
               "In Running Train",

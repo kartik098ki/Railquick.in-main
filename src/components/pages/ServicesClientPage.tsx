@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import OpenAppModal from "@/components/OpenAppModal";
@@ -84,7 +85,12 @@ const SERVICE_FAQS = [
 ];
 
 export default function ServicesClientPage() {
+  const router = useRouter();
   const [showOpenApp, setShowOpenApp] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/app");
+  }, [router]);
   const [showCheckPnr, setShowCheckPnr] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -129,7 +135,7 @@ export default function ServicesClientPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setShowOpenApp(true)}
+                  onClick={() => router.push("/app")}
                   className="group inline-flex items-center justify-center gap-2.5 h-12 px-5 rounded-[16px] bg-white hover:bg-[#f6fff8] text-[#09120c] font-black text-sm border border-emerald-200 border-b-[5px] border-b-[#15803d] shadow-[0_12px_24px_rgba(15,23,42,0.10)] active:translate-y-[4px] active:border-b-[1px] transition-all duration-75 cursor-pointer select-none"
                 >
                   <span className="w-7 h-7 rounded-[9px] bg-[#16a34a] text-white flex items-center justify-center">
@@ -169,7 +175,7 @@ export default function ServicesClientPage() {
           </div>
         </section>
 
-        <IndianRailwaysServicesSection onOpenApp={() => setShowOpenApp(true)} />
+        <IndianRailwaysServicesSection onOpenApp={() => router.push("/app")} />
 
         {/* Complete 6-Category Overview */}
         <section className="py-14 sm:py-20 bg-white">
@@ -189,7 +195,7 @@ export default function ServicesClientPage() {
                 <button
                   key={cat.title}
                   type="button"
-                  onClick={() => setShowOpenApp(true)}
+                  onClick={() => router.push("/app")}
                   className="group bg-[#fafafa] hover:bg-white rounded-[24px] p-4 border border-slate-200/85 hover:border-emerald-300 shadow-[0_6px_20px_rgba(15,23,42,0.035)] hover:shadow-[0_18px_40px_rgba(15,23,42,0.08)] transition-all text-left flex flex-col justify-between cursor-pointer"
                 >
                   <div>

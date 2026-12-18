@@ -51,9 +51,9 @@ export default function ServingCitiesSection() {
   const [showRunningTrainModal, setShowRunningTrainModal] = useState(false);
 
   return (
-    <section className="py-14 sm:py-20 bg-[#f3fbf6] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-4xl mx-auto mb-8 sm:mb-11">
+    <section className="py-9 sm:py-20 bg-[#f3fbf6] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="text-center max-w-4xl mx-auto mb-5 sm:mb-11">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-emerald-200/90 text-[11px] font-black uppercase tracking-[0.16em] text-[#091a11] shadow-2xs mb-3">
             <svg
               aria-hidden="true"
@@ -68,30 +68,30 @@ export default function ServingCitiesSection() {
             </svg>
             <span>India</span>
           </div>
-          <h2 className="text-[27px] sm:text-4xl lg:text-[46px] font-black text-[#09090b] tracking-[-0.035em] leading-[1.1]">
+          <h2 className="text-[24px] sm:text-4xl lg:text-[46px] font-black text-[#09090b] tracking-[-0.035em] leading-[1.1]">
             Serving Train Passengers{" "}
             <span className="text-[#16a34a] font-serif italic font-bold">
               Across India
             </span>
           </h2>
-          <p className="mt-2.5 text-xs sm:text-[15px] text-slate-600 font-medium max-w-xl mx-auto">
+          <p className="mt-1.5 sm:mt-2.5 text-[11.5px] sm:text-[15px] text-slate-600 font-medium max-w-xl mx-auto">
             Verified station runners delivering at platform halts with direct coach-door handoffs.
           </p>
         </div>
 
         {/* 2x2 Clean Architectural Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 lg:gap-5 max-w-4xl mx-auto">
           {CITY_CARDS.map((city) => {
             const cardInner = (
               <div
-                className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[112px] sm:h-[138px] lg:h-[146px] pl-6 sm:pl-8 active:scale-[0.985]"
+                className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[16px] sm:rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[88px] sm:h-[138px] lg:h-[146px] pl-4 sm:pl-8 active:scale-[0.985]"
               >
                 <div className="relative z-10 text-left pr-2 shrink-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[20px] sm:text-[22px] lg:text-[24px] font-semibold text-[#111827] tracking-tight whitespace-nowrap">
+                    <span className="text-[17.5px] sm:text-[22px] lg:text-[24px] font-semibold text-[#111827] tracking-tight whitespace-nowrap">
                       {city.name}
                     </span>
-                    <ChevronRight className="w-5 h-5 text-slate-800 stroke-[2.2] transition-transform group-hover:translate-x-0.5 shrink-0" />
+                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-800 stroke-[2.2] transition-transform group-hover:translate-x-0.5 shrink-0" />
                   </div>
                   <p className="text-[11px] font-bold mt-1 whitespace-nowrap">
                     {city.active ? (
@@ -140,28 +140,28 @@ export default function ServingCitiesSection() {
         </div>
 
         {/* Running Trains Card matching Delhi / City Card style — click shows inside-train photo */}
-        <div className="mt-4 lg:mt-5 max-w-4xl mx-auto">
+        <div className="mt-2.5 sm:mt-4 lg:mt-5 max-w-4xl mx-auto">
           <button
             type="button"
             onClick={() => setShowRunningTrainModal(true)}
             className="w-full group text-left cursor-pointer block"
           >
             <div
-              className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[112px] sm:h-[138px] lg:h-[146px] pl-6 sm:pl-8 active:scale-[0.985]"
+              className="relative bg-gradient-to-r from-[#effaf3] via-white to-white rounded-[16px] sm:rounded-[18px] border border-emerald-100/90 shadow-[0_6px_22px_rgba(15,23,42,0.045)] group-hover:shadow-[0_16px_36px_rgba(22,163,74,0.14)] group-hover:border-emerald-300 transition-all duration-200 overflow-hidden flex flex-row items-center justify-between h-[94px] sm:h-[138px] lg:h-[146px] pl-4 sm:pl-8 active:scale-[0.985]"
             >
-              <div className="relative z-10 text-left pr-3 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[19px] sm:text-[22px] lg:text-[24px] font-semibold text-[#111827] tracking-tight truncate">
+              <div className="relative z-10 text-left pr-2 flex-1 min-w-0">
+                <div className="flex items-center gap-1">
+                  <span className="text-[16px] sm:text-[22px] lg:text-[24px] font-semibold text-[#111827] tracking-tight leading-tight whitespace-nowrap">
                     Inside Running Trains
                   </span>
-                  <ChevronRight className="w-5 h-5 text-slate-800 stroke-[2.2] transition-transform group-hover:translate-x-0.5 shrink-0" />
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-800 stroke-[2.2] transition-transform group-hover:translate-x-0.5 shrink-0" />
                 </div>
-                <p className="text-[11px] font-semibold text-slate-500 mt-1">
+                <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 sm:mt-1 leading-snug">
                   Delivering directly inside moving express coaches · Coming Soon
                 </p>
               </div>
 
-              <div className="relative z-0 h-full w-[42%] sm:w-[40%] shrink-0 overflow-hidden">
+              <div className="relative z-0 h-full w-[34%] sm:w-[40%] shrink-0 overflow-hidden">
                 <img
                   src="/images/running-train-delivery.jpg"
                   alt="RailQuick runner handing sealed kraft bag to seated passenger inside train"

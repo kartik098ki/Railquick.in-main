@@ -278,8 +278,8 @@ export function App() {
       (window.location.search.includes('code=') ||
         window.location.hash.includes('access_token='));
 
-    // Every app launch starts cleanly on the animated RailQuick logo splash (1.4s reveal)
-    Promise.all([supabase.auth.getSession(), new Promise((r) => setTimeout(r, 1400))]).then(
+    // Every app launch starts cleanly on the brisk animated RailQuick logo splash (650ms reveal)
+    Promise.all([supabase.auth.getSession(), new Promise((r) => setTimeout(r, 650))]).then(
       async ([sessionRes]) => {
         if (!mounted) return;
         let sessionUser = extractUserProfile(sessionRes.data?.session?.user);

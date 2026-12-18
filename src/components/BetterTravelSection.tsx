@@ -9,19 +9,19 @@ const PILL_STATS = [
     value: "100% MRP",
     label: "normal retail rate",
     icon: ShieldCheck,
-    mobileClass: "-rotate-2 -ml-3 z-10",
+    mobileClass: "-rotate-1 -ml-1 z-10",
   },
   {
     value: "Delhi",
     label: "station berth service",
     icon: MapPin,
-    mobileClass: "rotate-2 ml-4 -mt-1.5 z-20",
+    mobileClass: "rotate-1 ml-1 -mt-1.5 z-20",
   },
   {
     value: "Coach Berth",
     label: "straight to your seat",
     icon: Train,
-    mobileClass: "-rotate-1 mr-3 -mt-1.5 z-30",
+    mobileClass: "-rotate-1 -mt-1.5 z-30",
   },
 ];
 
@@ -39,7 +39,7 @@ export default function BetterTravelSection() {
   return (
     <section
       ref={sectionRef}
-      className="py-16 sm:py-22 bg-gradient-to-b from-[#effaf3] via-[#f6fcf8] to-[#ffffff] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden"
+      className="py-10 sm:py-22 bg-gradient-to-b from-[#effaf3] via-[#f6fcf8] to-[#ffffff] rounded-t-[28px] sm:rounded-t-[44px] relative overflow-hidden"
     >
       {/* Subtle Ambient Architectural Curves */}
       <svg
@@ -65,7 +65,7 @@ export default function BetterTravelSection() {
       <motion.div
         aria-hidden="true"
         style={{ y: leftY }}
-        className="flex items-center justify-center absolute -left-2 sm:left-6 lg:left-16 top-4 sm:top-1/2 sm:-translate-y-1/2 -rotate-[7deg] w-[108px] sm:w-44 lg:w-54 pointer-events-none select-none z-0 will-change-transform"
+        className="flex items-center justify-center absolute -left-2 sm:left-6 lg:left-16 top-2 sm:top-1/2 sm:-translate-y-1/2 -rotate-[7deg] w-[84px] sm:w-44 lg:w-54 pointer-events-none select-none z-0 will-change-transform"
       >
         <div className="absolute inset-3 rounded-full bg-emerald-200/35 blur-2xl" />
         <img
@@ -79,7 +79,7 @@ export default function BetterTravelSection() {
       <motion.div
         aria-hidden="true"
         style={{ y: rightTopY }}
-        className="flex items-center justify-center absolute -right-2 sm:right-6 lg:right-16 top-4 sm:top-10 rotate-[7deg] w-[108px] sm:w-44 lg:w-52 pointer-events-none select-none z-0 will-change-transform"
+        className="flex items-center justify-center absolute -right-2 sm:right-6 lg:right-16 top-2 sm:top-10 rotate-[7deg] w-[84px] sm:w-44 lg:w-52 pointer-events-none select-none z-0 will-change-transform"
       >
         <div className="absolute inset-3 rounded-full bg-amber-100/50 blur-2xl" />
         <img
@@ -103,15 +103,15 @@ export default function BetterTravelSection() {
         />
       </motion.div>
 
-      <div className="max-w-4xl mx-auto px-5 sm:px-6 pt-16 sm:pt-0 text-center relative z-10">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-11 sm:pt-0 text-center relative z-10">
         <div>
-          <h2 className="text-[30px] sm:text-5xl lg:text-[56px] font-black text-[#16a34a] tracking-[-0.035em] leading-[1.06] mb-4 px-2 sm:px-0">
+          <h2 className="text-[26px] sm:text-5xl lg:text-[56px] font-black text-[#16a34a] tracking-[-0.035em] leading-[1.06] mb-3 sm:mb-4 px-1 sm:px-0">
             Better essentials for
             <br />
             more passengers
           </h2>
 
-          <p className="text-[13.5px] sm:text-base lg:text-[17.5px] text-slate-600 font-medium max-w-lg mx-auto leading-relaxed mb-8 sm:mb-12 px-2 sm:px-0">
+          <p className="text-[12.5px] sm:text-base lg:text-[17.5px] text-slate-600 font-medium max-w-lg mx-auto leading-relaxed mb-6 sm:mb-12 px-1 sm:px-0">
             For every overnight train or express ride, get{" "}
             <strong className="font-black text-slate-900">sealed water</strong>,{" "}
             <strong className="font-black text-slate-900">OTC medicines</strong>,{" "}
