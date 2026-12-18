@@ -19,7 +19,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { AppTheme, JourneyContext, OrderRecord, ProductItem } from '../types';
-import { shareContentNative } from '../lib/supabase';
+import { shareContentNative, getAppAuthHeaders } from '../lib/supabase';
 
 interface BlinkitOrderTrackerProps {
   theme: AppTheme;
@@ -417,19 +417,18 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
     setMarkingDelivered(true);
     try {
       const targetId = order.id || order.order_code;
+      const authHeaders = await getAppAuthHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch(`/api/app/orders/${encodeURIComponent(targetId)}/status`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ status: 'delivered' }),
       });
       const json = await res.json();
-      if (json.success && onOrderUpdated) {
+      if (res.ok && json.success && onOrderUpdated) {
         onOrderUpdated({ ...order, ...(json.order || {}), status: 'delivered' });
-      } else if (onOrderUpdated) {
-        onOrderUpdated({ ...order, status: 'delivered' });
       }
     } catch {
-      onOrderUpdated?.({ ...order, status: 'delivered' });
+      // Keep server status intact when offline or request fails
     } finally {
       setMarkingDelivered(false);
     }
@@ -440,20 +439,18 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
     setCancellingOrder(true);
     try {
       const targetId = order.id || order.order_code;
+      const authHeaders = await getAppAuthHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch(`/api/app/orders/${encodeURIComponent(targetId)}/status`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ status: 'cancelled' }),
       });
       const json = await res.json();
-      if (json.success && onOrderUpdated) {
+      if (res.ok && json.success && onOrderUpdated) {
         onOrderUpdated({ ...order, ...(json.order || {}), status: 'cancelled' });
-      } else if (onOrderUpdated) {
-        onOrderUpdated({ ...order, status: 'cancelled' });
       }
       setConfirmCancelOpen(false);
     } catch {
-      onOrderUpdated?.({ ...order, status: 'cancelled' });
       setConfirmCancelOpen(false);
     } finally {
       setCancellingOrder(false);

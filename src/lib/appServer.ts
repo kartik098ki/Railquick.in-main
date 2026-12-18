@@ -14,18 +14,83 @@ import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/lib/appCatalogFallback
 
 const DEFAULT_APP_SUPABASE_URL = 'https://iywgzqgxgqjruaiojhnd.supabase.co';
 
-function getAppSupabaseAdmin(): SupabaseClient | null {
-  const url =
+const DEFAULT_APP_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IsbxXOl9mCehGfR2LvKdEA_oEm-Cvfh';
+
+function getAppSupabaseUrl(): string {
+  return (
     getRuntimeEnv('NEXT_PUBLIC_APP_SUPABASE_URL') ||
     getRuntimeEnv('APP_SUPABASE_URL') ||
-    DEFAULT_APP_SUPABASE_URL;
-  const secretKey =
+    DEFAULT_APP_SUPABASE_URL
+  );
+}
+
+let cachedAdmin: { key: string; client: SupabaseClient } | null = null;
+let cachedPublic: { key: string; client: SupabaseClient } | null = null;
+
+function getAppSupabaseAdmin(): SupabaseClient | null {
+  const secretKey = (
     getRuntimeEnv('APP_SUPABASE_SECRET_KEY') ||
-    getRuntimeEnv('SUPABASE_SECRET_KEY');
+    getRuntimeEnv('APP_SUPABASE_SERVICE_ROLE_KEY') ||
+    getRuntimeEnv('SUPABASE_SECRET_KEY') ||
+    ''
+  ).trim();
   if (!secretKey) return null;
-  return createClient(url, secretKey, {
+  if (cachedAdmin?.key === secretKey) return cachedAdmin.client;
+  const client = createClient(getAppSupabaseUrl(), secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  cachedAdmin = { key: secretKey, client };
+  return client;
+}
+
+/** Publishable-key client: used only for public reads (store open/closed) if the secret is missing. */
+function getAppSupabasePublic(): SupabaseClient {
+  const key = (
+    getRuntimeEnv('NEXT_PUBLIC_APP_SUPABASE_ANON_KEY') || DEFAULT_APP_SUPABASE_PUBLISHABLE_KEY
+  ).trim();
+  if (cachedPublic?.key === key) return cachedPublic.client;
+  const client = createClient(getAppSupabaseUrl(), key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  cachedPublic = { key, client };
+  return client;
+}
+
+type AppAuthUser = { id: string; email: string | null; name: string | null };
+
+/** Verifies the customer's Supabase access token (Authorization: Bearer ...). */
+async function resolveAppUser(request: Request): Promise<AppAuthUser | null> {
+  const header = request.headers.get('authorization') || '';
+  const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+  if (!token || token.length < 20) return null;
+  const client = getAppSupabaseAdmin() || getAppSupabasePublic();
+  try {
+    const { data, error } = await client.auth.getUser(token);
+    if (error || !data?.user) return null;
+    const meta = (data.user.user_metadata || {}) as Record<string, any>;
+    return {
+      id: data.user.id,
+      email: data.user.email || null,
+      name: meta.full_name || meta.name || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function readStoreSettings(): Promise<{ row: any | null; ok: boolean }> {
+  const client = getAppSupabaseAdmin() || getAppSupabasePublic();
+  try {
+    const { data, error } = await client
+      .from('store_settings')
+      .select('*')
+      .eq('station_code', 'ANVT')
+      .maybeSingle();
+    if (error) return { row: null, ok: false };
+    return { row: data || null, ok: true };
+  } catch {
+    return { row: null, ok: false };
+  }
 }
 
 let cachedRailkitKey = '';
@@ -280,10 +345,15 @@ function jsonNoStore(data: unknown, status = 200): Response {
 
 export async function handleAppHealth(): Promise<Response> {
   const supabaseAdmin = getAppSupabaseAdmin();
-  const key = await ensureAppRailkitKey();
+  const [{ row: storeRow }, key] = await Promise.all([
+    readStoreSettings(),
+    ensureAppRailkitKey(),
+  ]);
   return jsonNoStore({
     ok: true,
     supabaseConnected: Boolean(supabaseAdmin),
+    storeStatusSource: storeRow ? 'supabase' : 'unavailable',
+    storeOpen: storeRow ? Boolean(storeRow.is_open) : false,
     railkitConfigured: Boolean(key),
     railkitKeyPrefix: key ? `${key.slice(0, 10)}...` : null,
   });
@@ -305,45 +375,41 @@ export async function handleAppStoreStatus(): Promise<Response> {
     support_phone: '+91 8882779769',
   };
 
+  const { row: storeRow, ok: storeOk } = await readStoreSettings();
+  // If the database cannot be reached, fail CLOSED so nobody orders while the station is off.
+  const store = storeRow || {
+    ...fallbackStore,
+    is_open: storeOk ? fallbackStore.is_open : false,
+    closed_message: storeOk ? fallbackStore.closed_message : 'Ordering is paused for a moment. Please try again shortly.',
+  };
+
+  const configMap = { ...fallbackPublicConfig };
   const supabaseAdmin = getAppSupabaseAdmin();
-  if (!supabaseAdmin) {
-    return jsonNoStore({ store: fallbackStore, config: fallbackPublicConfig, source: 'fallback' });
-  }
-
-  try {
-    const [storeRes, cfgRes] = await Promise.all([
-      supabaseAdmin.from('store_settings').select('*').eq('station_code', 'ANVT').maybeSingle(),
-      supabaseAdmin.from('app_config').select('key,value').in('key', ['instagram_url', 'support_email', 'support_phone']),
-    ]);
-
-    const configMap = { ...fallbackPublicConfig };
-    if (Array.isArray(cfgRes.data)) {
-      for (const row of cfgRes.data) {
-        if (row.key in configMap && row.value) {
-          (configMap as any)[row.key] = row.value;
+  if (supabaseAdmin) {
+    try {
+      const cfgRes = await supabaseAdmin
+        .from('app_config')
+        .select('key,value')
+        .in('key', ['instagram_url', 'support_email', 'support_phone']);
+      if (Array.isArray(cfgRes.data)) {
+        for (const row of cfgRes.data) {
+          if (row.key in configMap && row.value) {
+            (configMap as any)[row.key] = row.value;
+          }
         }
       }
-    }
-
-    return jsonNoStore({
-      store: storeRes.data || fallbackStore,
-      config: configMap,
-      source: storeRes.data ? 'supabase' : 'fallback',
-    });
-  } catch {
-    return jsonNoStore({ store: fallbackStore, config: fallbackPublicConfig, source: 'fallback' });
+    } catch {}
   }
+
+  return jsonNoStore({ store, config: configMap, source: storeRow ? 'supabase' : 'fallback' });
 }
 
 export async function handleAppCatalog(): Promise<Response> {
-  const supabaseAdmin = getAppSupabaseAdmin();
-  if (!supabaseAdmin) {
-    return jsonNoStore({ categories: FALLBACK_CATEGORIES, products: FALLBACK_PRODUCTS, source: 'fallback' });
-  }
+  const supabaseClient = getAppSupabaseAdmin() || getAppSupabasePublic();
   try {
     const [catRes, prodRes] = await Promise.all([
-      supabaseAdmin.from('categories').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
-      supabaseAdmin.from('products').select('*').eq('in_stock', true).order('sort_order', { ascending: true }),
+      supabaseClient.from('categories').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
+      supabaseClient.from('products').select('*').eq('in_stock', true).order('sort_order', { ascending: true }),
     ]);
 
     const categories = !catRes.error && catRes.data?.length ? catRes.data : FALLBACK_CATEGORIES;
@@ -616,133 +682,215 @@ export async function handleAppStationLive(request: Request, rawCode: string): P
 }
 
 export async function handleAppGetOrders(request: Request): Promise<Response> {
-  const userId = request.headers.get('x-user-id');
-  const email = request.headers.get('x-user-email');
   const supabaseAdmin = getAppSupabaseAdmin();
-  if (!supabaseAdmin || (!userId && !email)) {
-    return jsonNoStore({ success: true, orders: [] });
+  if (!supabaseAdmin) {
+    return jsonNoStore({ success: false, orders: [], error: 'Orders service is not configured.' }, 503);
+  }
+  const user = await resolveAppUser(request);
+  if (!user) {
+    return jsonNoStore({ success: false, orders: [], error: 'Please sign in again to see your orders.' }, 401);
   }
   try {
-    let query = supabaseAdmin.from('orders').select('*').order('created_at', { ascending: false }).limit(25);
-    if (userId) query = query.eq('user_id', userId);
-    else if (email) query = query.eq('user_email', email);
-    const { data, error } = await query;
-    if (error) return jsonNoStore({ success: false, orders: [], error: error.message });
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    if (error) return jsonNoStore({ success: false, orders: [], error: error.message }, 500);
     return jsonNoStore({ success: true, orders: data || [] });
-  } catch {
-    return jsonNoStore({ success: true, orders: [] });
+  } catch (e: any) {
+    return jsonNoStore({ success: false, orders: [], error: e?.message || 'Could not load orders.' }, 500);
   }
+}
+
+function makeOrderCode(): string {
+  const bytes = new Uint8Array(4);
+  crypto.getRandomValues(bytes);
+  const n = ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
+  return `RQ-${100000 + (n % 900000)}`;
 }
 
 export async function handleAppCreateOrder(request: Request): Promise<Response> {
   const payload = await request.json().catch(() => ({}));
-  const trainNumber = String(payload.train_number || '').trim();
-  const coach = String(payload.coach || '').trim();
-  const seatNumber = String(payload.seat_number || '').trim();
-  const items = Array.isArray(payload.items) ? payload.items : [];
+  const trainNumber = String(payload.train_number || '').trim().slice(0, 10);
+  const coach = String(payload.coach || '').trim().toUpperCase().slice(0, 8);
+  const seatNumber = String(payload.seat_number || '').trim().slice(0, 8);
+  const rawItems: any[] = Array.isArray(payload.items) ? payload.items.slice(0, 40) : [];
 
-  if (!trainNumber || items.length === 0) {
+  if (!trainNumber || rawItems.length === 0) {
     return jsonNoStore(
-      {
-        success: false,
-        error: 'Valid train run and at least one cart item are required to place an order.',
-      },
+      { success: false, error: 'Valid train run and at least one cart item are required to place an order.' },
       400
     );
   }
   if (!coach || coach.toLowerCase() === 'coach' || !seatNumber || seatNumber.toLowerCase() === 'select seat') {
     return jsonNoStore(
-      {
-        success: false,
-        error: 'Please enter a valid Coach and Seat number before placing your order.',
-      },
+      { success: false, error: 'Please enter a valid Coach and Seat number before placing your order.' },
       400
     );
   }
 
-  const orderCode = `RQ-${Math.floor(100000 + Math.random() * 900000)}`;
-  const orderRecord = {
-    order_code: orderCode,
-    user_id: payload.user_id || null,
-    user_email: payload.user_email || null,
-    user_name: payload.user_name || null,
-    pnr_number: payload.pnr_number || null,
-    journey_date: payload.journey_date ? String(payload.journey_date) : null,
+  const supabaseAdmin = getAppSupabaseAdmin();
+  if (!supabaseAdmin) {
+    return jsonNoStore(
+      { success: false, error: 'Ordering is paused for a moment. Please try again shortly.' },
+      503
+    );
+  }
+
+  const user = await resolveAppUser(request);
+  if (!user) {
+    return jsonNoStore({ success: false, error: 'Your session expired. Please sign in again to order.' }, 401);
+  }
+
+  // 1. Station must be ON in store_settings (fail closed if it cannot be read)
+  const { row: storeRow, ok: storeOk } = await readStoreSettings();
+  if (!storeOk || !storeRow || storeRow.is_open === false) {
+    return jsonNoStore(
+      {
+        success: false,
+        storeClosed: true,
+        error: storeRow?.closed_message || 'The store was closed',
+      },
+      409
+    );
+  }
+
+  // 2. Re-price every item from the live catalog (never trust client prices)
+  const ids = Array.from(new Set(rawItems.map((i) => String(i?.id || '').trim()).filter(Boolean)));
+  const priceMap = new Map<string, any>();
+  try {
+    const { data: dbProducts } = await supabaseAdmin
+      .from('products')
+      .select('id,name,unit,price,category_id,mode,image_url,in_stock')
+      .in('id', ids);
+    for (const p of dbProducts || []) priceMap.set(String(p.id), p);
+  } catch {}
+  for (const p of FALLBACK_PRODUCTS as any[]) {
+    if (!priceMap.has(String(p.id))) priceMap.set(String(p.id), p);
+  }
+
+  const items: any[] = [];
+  const unavailable: string[] = [];
+  for (const raw of rawItems) {
+    const id = String(raw?.id || '').trim();
+    const product = priceMap.get(id);
+    if (!product || product.in_stock === false) {
+      unavailable.push(String(raw?.name || id || 'item'));
+      continue;
+    }
+    const quantity = Math.max(1, Math.min(20, Math.floor(Number(raw?.quantity) || 1)));
+    items.push({
+      id,
+      name: String(product.name || raw?.name || ''),
+      unit: String(product.unit || raw?.unit || ''),
+      price: Number(product.price) || 0,
+      quantity,
+      image_url: String(product.image_url || raw?.image_url || ''),
+      category_id: String(product.category_id || ''),
+      mode: String(product.mode || raw?.mode || 'essentials'),
+      preferences: Array.isArray(raw?.preferences) ? raw.preferences.slice(0, 8).map(String) : [],
+      note: raw?.note ? String(raw.note).slice(0, 200) : '',
+    });
+  }
+  if (unavailable.length > 0 || items.length === 0) {
+    return jsonNoStore(
+      {
+        success: false,
+        error: `Some items are no longer available: ${unavailable.slice(0, 3).join(', ')}. Please update your cart.`,
+      },
+      409
+    );
+  }
+
+  const itemTotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
+  const minFree = Number(storeRow.min_free_delivery ?? 199);
+  const fee = Number(storeRow.delivery_fee ?? 19);
+  const deliveryFee = itemTotal >= minFree ? 0 : fee;
+  const categoryIds = Array.from(new Set(items.map((i) => i.category_id).filter(Boolean)));
+
+  const baseRecord: Record<string, any> = {
+    user_id: user.id,
+    user_email: user.email || (payload.user_email ? String(payload.user_email) : null),
+    user_name: payload.user_name ? String(payload.user_name).slice(0, 80) : user.name,
+    pnr_number: payload.pnr_number ? String(payload.pnr_number).slice(0, 10) : null,
+    journey_date: payload.journey_date ? String(payload.journey_date).slice(0, 20) : null,
     train_number: trainNumber,
-    train_name: String(payload.train_name || ''),
+    train_name: String(payload.train_name || '').slice(0, 80),
     coach,
     seat_number: seatNumber,
     station_code: 'ANVT',
-    station_name: 'Anand Vihar Terminal',
+    station_name: storeRow.station_name || 'Anand Vihar Terminal',
     items,
-    item_total: Number(payload.item_total || 0),
-    delivery_fee: Number(payload.delivery_fee || 0),
-    grand_total: Number(payload.grand_total || 0),
-    payment_method: String(payload.payment_method || 'UPI / Cash on Seat'),
+    item_total: itemTotal,
+    delivery_fee: deliveryFee,
+    grand_total: itemTotal + deliveryFee,
+    payment_method: String(payload.payment_method || 'UPI / Cash on Seat').slice(0, 40),
     status: 'confirmed',
+    category_ids: categoryIds,
   };
 
-  const supabaseAdmin = getAppSupabaseAdmin();
-  if (supabaseAdmin) {
-    try {
-      const { data: storeRow } = await supabaseAdmin
-        .from('store_settings')
-        .select('is_open, closed_message')
-        .eq('station_code', 'ANVT')
-        .maybeSingle();
-      if (storeRow && storeRow.is_open === false) {
-        return jsonNoStore(
-          {
-            success: false,
-            storeClosed: true,
-            error: storeRow.closed_message || 'The store was closed',
-          },
-          409
-        );
-      }
-
-      const { data, error } = await supabaseAdmin.from('orders').insert(orderRecord).select().single();
-      if (!error && data) {
-        return jsonNoStore({ success: true, order: data });
-      }
-    } catch {}
+  let lastError = 'Could not place order. Please try again.';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const record = { ...baseRecord, order_code: makeOrderCode() };
+    let { data, error } = await supabaseAdmin.from('orders').insert(record).select().single();
+    if (error && /category_ids/i.test(error.message || '')) {
+      // Vendor SQL not applied yet: save without the category_ids column
+      const { category_ids: _omit, ...withoutCats } = record;
+      ({ data, error } = await supabaseAdmin.from('orders').insert(withoutCats).select().single());
+    }
+    if (!error && data) {
+      return jsonNoStore({ success: true, order: data });
+    }
+    lastError = error?.message || lastError;
+    if (!/duplicate|unique/i.test(lastError)) break;
   }
-
-  return jsonNoStore({
-    success: true,
-    order: { ...orderRecord, id: orderCode, created_at: new Date().toISOString() },
-  });
+  return jsonNoStore({ success: false, error: `Could not place order: ${lastError}` }, 500);
 }
 
 export async function handleAppUpdateOrderStatus(request: Request, rawId: string): Promise<Response> {
-  const idOrCode = String(rawId || '').trim();
+  const idOrCode = decodeURIComponent(String(rawId || '').trim());
   const body = await request.json().catch(() => ({}));
   const nextStatus = String(body?.status || '').trim().toLowerCase();
-  const allowed = new Set(['confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled']);
+  // Customers may only cancel their order or confirm they received it. Vendors update the rest.
+  const allowed = new Set(['delivered', 'cancelled']);
   if (!idOrCode || !allowed.has(nextStatus)) {
     return jsonNoStore({ success: false, error: 'Valid order id and status are required.' }, 400);
   }
 
   const supabaseAdmin = getAppSupabaseAdmin();
-  if (supabaseAdmin) {
-    try {
-      const col = idOrCode.startsWith('RQ-') ? 'order_code' : 'id';
-      const { data, error } = await supabaseAdmin
-        .from('orders')
-        .update({ status: nextStatus })
-        .eq(col, idOrCode)
-        .select()
-        .maybeSingle();
-      if (!error && data) {
-        return jsonNoStore({ success: true, order: data });
-      }
-    } catch {}
+  if (!supabaseAdmin) {
+    return jsonNoStore({ success: false, error: 'Orders service is not configured.' }, 503);
+  }
+  const user = await resolveAppUser(request);
+  if (!user) {
+    return jsonNoStore({ success: false, error: 'Please sign in again.' }, 401);
   }
 
-  return jsonNoStore({
-    success: true,
-    order: { id: idOrCode, order_code: idOrCode, status: nextStatus },
-  });
+  const col = idOrCode.startsWith('RQ-') ? 'order_code' : 'id';
+  const { data: existing, error: readErr } = await supabaseAdmin
+    .from('orders')
+    .select('id,status,user_id')
+    .eq(col, idOrCode)
+    .maybeSingle();
+  if (readErr || !existing || existing.user_id !== user.id) {
+    return jsonNoStore({ success: false, error: 'Order not found.' }, 404);
+  }
+  if (nextStatus === 'cancelled' && !['confirmed', 'preparing'].includes(String(existing.status))) {
+    return jsonNoStore({ success: false, error: 'This order can no longer be cancelled.' }, 409);
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from('orders')
+    .update({ status: nextStatus })
+    .eq('id', existing.id)
+    .select()
+    .maybeSingle();
+  if (error || !data) {
+    return jsonNoStore({ success: false, error: error?.message || 'Could not update order.' }, 500);
+  }
+  return jsonNoStore({ success: true, order: data });
 }
 
 export async function handleAppSuggestProduct(request: Request): Promise<Response> {

@@ -39,6 +39,12 @@ interface Env {
   SUPABASE_SERVICE_ROLE_KEY?: string;
   SECONDARY_SUPABASE_URL?: string;
   SECONDARY_SUPABASE_SERVICE_ROLE_KEY?: string;
+  NEXT_PUBLIC_APP_SUPABASE_URL?: string;
+  NEXT_PUBLIC_APP_SUPABASE_ANON_KEY?: string;
+  APP_SUPABASE_URL?: string;
+  APP_SUPABASE_SECRET_KEY?: string;
+  APP_SUPABASE_SERVICE_ROLE_KEY?: string;
+  SUPABASE_SECRET_KEY?: string;
   GEMINI_API_KEY?: string;
   RESEND_API_KEY?: string;
   SECONDARY_RESEND_API_KEY?: string;
@@ -99,6 +105,18 @@ export default {
     const url = new URL(request.url);
     const pathname = url.pathname;
     const method = request.method.toUpperCase();
+
+    // If Supabase OAuth falls back to Site URL ("/?code=..." or "/?error_description=..."),
+    // bounce straight back into "/app" before the marketing homepage ever renders.
+    if (pathname === "/" && method === "GET") {
+      const code = url.searchParams.get("code") || "";
+      const hasPkceCode = /^[0-9a-f-]{20,}$/i.test(code);
+      const hasOAuthError =
+        url.searchParams.has("error_description") && url.searchParams.has("error");
+      if (hasPkceCode || hasOAuthError) {
+        return Response.redirect(`${url.origin}/app${url.search}`, 302);
+      }
+    }
 
     // ─── DYNAMIC API ROUTES (Protected by Strict Same-Origin & Rate-Limit Shield) ───
     if (pathname === "/api" || pathname.startsWith("/api/")) {

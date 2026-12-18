@@ -33,7 +33,7 @@ import type {
 } from '../types';
 import { BlinkitOrderTracker } from './BlinkitOrderTracker';
 import { useBackHandler } from '../lib/backHandler';
-import { shareContentNative } from '../lib/supabase';
+import { shareContentNative, getAppAuthHeaders } from '../lib/supabase';
 import type { AnvtCutoffState } from '../lib/anvtTimer';
 
 interface CartSheetProps {
@@ -217,9 +217,11 @@ export const CartSheet: React.FC<CartSheetProps> = ({
     onUpdateSeat(coach.trim().toUpperCase(), seat.trim());
 
     try {
+      const authHeaders = await getAppAuthHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch('/api/app/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
+        cache: 'no-store',
         body: JSON.stringify({
           user_id: user.id,
           user_email: user.email,

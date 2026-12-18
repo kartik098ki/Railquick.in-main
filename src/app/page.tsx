@@ -82,6 +82,22 @@ export default function HomePage() {
   const heroVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    // Safety net: if Supabase OAuth redirects back to "/" with #access_token or ?code,
+    // immediately route the user into "/app" preserving the auth tokens.
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const hp = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const code = sp.get("code") || "";
+      const hasOAuth =
+        /^[0-9a-f-]{20,}$/i.test(code) ||
+        hp.has("access_token") ||
+        (sp.has("error") && sp.has("error_description")) ||
+        (hp.has("error") && hp.has("error_description"));
+      if (hasOAuth) {
+        window.location.replace(`/app${window.location.search}${window.location.hash}`);
+        return;
+      }
+    }
     router.prefetch("/app");
   }, [router]);
 
@@ -250,7 +266,7 @@ export default function HomePage() {
       <Navbar transparentHero onOpenPnrModal={() => setShowCheckPnrModal(true)} />
 
       {/* 1. HERO — Desktop HD Station Photo · Mobile Full-Screen Curved Silent Looping Video + Dark Railway Order Ribbon */}
-      <div className="bg-[#0e1b13] rounded-b-[28px] md:rounded-b-[36px] h-[100dvh] min-h-[600px] flex flex-col relative z-20 shadow-[0_12px_30px_rgba(9,26,17,0.22)]">
+      <div className="bg-[#0e1b13] rounded-b-[28px] md:rounded-b-[36px] h-[100svh] md:h-[100dvh] min-h-[600px] flex flex-col relative z-20 shadow-[0_12px_30px_rgba(9,26,17,0.22)]">
         <section
           className="relative flex-1 min-h-0 bg-[#080d0a] text-white overflow-hidden pt-[104px] md:pt-[76px] rounded-b-[26px] md:rounded-b-[34px] border-b border-emerald-200/40 shadow-[0_14px_34px_rgba(0,0,0,0.28)] flex flex-col justify-between"
         >
@@ -339,7 +355,7 @@ export default function HomePage() {
         </section>
 
         {/* Bottom Dynamic Order Switcher Ribbon — Dark Railway Forest & Rounded Cut Borders */}
-        <div className="relative z-20 h-13 sm:h-[58px] bg-[#0e1b13] rounded-b-[28px] md:rounded-b-[36px] border-t border-white/10 border-b border-emerald-950/60 flex items-center justify-center px-3">
+        <div className="relative z-20 h-[52px] sm:h-[58px] shrink-0 bg-[#0e1b13] rounded-b-[28px] md:rounded-b-[36px] border-t border-white/10 border-b border-emerald-950/60 flex items-center justify-center px-3">
           <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 text-[12.5px] sm:text-base md:text-[17px] font-black tracking-tight text-white whitespace-nowrap">
             <span>Order</span>
             <Zap className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] text-[#4ade80] fill-[#4ade80] shrink-0" />

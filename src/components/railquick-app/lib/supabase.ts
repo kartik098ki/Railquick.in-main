@@ -63,8 +63,29 @@ export async function shareContentNative(options: { title?: string; text: string
   return { copied: true, shared: false };
 }
 
+export async function getAppAuthHeaders(
+  extra: Record<string, string> = {}
+): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { ...extra };
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {}
+  return headers;
+}
+
 export async function signInWithGoogleOAuth() {
-  const redirectTo = `${window.location.origin}/app`;
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin.replace(/\/+$/, '')
+      : 'https://railquick.in';
+  const redirectTo = `${origin}/app`;
+  try {
+    window.sessionStorage.setItem('rq_oauth_started_at', String(Date.now()));
+  } catch {}
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {

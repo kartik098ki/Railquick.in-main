@@ -359,11 +359,11 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   const [seatModalOpen, setSeatModalOpen] = useState(false);
   const [editCoach, setEditCoach] = useState(journey.coach);
   const [editSeat, setEditSeat] = useState(journey.seatNumber);
-  const [navVisible, setNavVisible] = useState(true);
+  // Bottom nav, live-order bar and cart pill stay pinned in place (no hide-on-scroll bounce).
+  const navVisible = true;
   const [suggesting, setSuggesting] = useState(false);
   const [suggestedQuery, setSuggestedQuery] = useState<string | null>(null);
   const [trackingOrder, setTrackingOrder] = useState<OrderRecord | null>(null);
-  const lastScrollY = useRef(0);
 
   useBackHandler(
     freshSearchOpen,
@@ -482,28 +482,6 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
       cityLabel: cleanCity || 'Anand Vihar (Delhi)',
     };
   }, [journey]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const delta = y - lastScrollY.current;
-      if (y < 36) {
-        setNavVisible(true);
-      } else if (delta > 8) {
-        setNavVisible(false);
-      } else if (delta < -6) {
-        setNavVisible(true);
-      }
-      lastScrollY.current = y;
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    setNavVisible(true);
-  }, [activeTab, vertical]);
 
   useEffect(() => {
     setEditCoach(journey.coach);
@@ -1416,25 +1394,31 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
           <div className="w-full">
             {!searchQuery && (
               <>
-                {/* Persistent Travel Essentials Strip (Clean Neutral All Chip — NO bright green highlight!) */}
-                <div className="px-4 pt-3 pb-1">
-                  <div className="flex items-center justify-between mb-3">
-                    <h2
-                      className={`text-[17px] font-black tracking-tight ${
-                        isDark ? 'text-white' : 'text-[#0F172A]'
-                      }`}
-                    >
-                      Shop Categories
-                    </h2>
-                    <button
-                      onClick={() => onTabChange('categories')}
-                      className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
-                    >
-                      See all →
-                    </button>
-                  </div>
+                {/* Persistent Travel Essentials Strip — header scrolls, category strip pins cleanly at top */}
+                <div className="px-4 pt-3 pb-1 flex items-center justify-between">
+                  <h2
+                    className={`text-[17px] font-black tracking-tight ${
+                      isDark ? 'text-white' : 'text-[#0F172A]'
+                    }`}
+                  >
+                    Shop Categories
+                  </h2>
+                  <button
+                    onClick={() => onTabChange('categories')}
+                    className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
+                  >
+                    See all →
+                  </button>
+                </div>
 
-                  <div className="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                <div
+                  className={`sticky top-0 z-30 px-4 pt-2 pb-1.5 backdrop-blur-md border-b ${
+                    isDark
+                      ? 'bg-[#0C0F14]/95 border-white/[0.06]'
+                      : 'bg-white/95 border-slate-100'
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
                     {/* Contained "All" 2×2 Product Collage (Clean Tactile Card) */}
                     <button
                       type="button"

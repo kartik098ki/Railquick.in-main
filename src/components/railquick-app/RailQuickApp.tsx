@@ -10,6 +10,7 @@ import {
   saveUserProfilePhone,
   saveUserProfileName,
   handleOAuthRedirectUrl,
+  getAppAuthHeaders,
   isCapacitorNative,
   updateNativeSystemBars,
 } from './lib/supabase';
@@ -43,8 +44,9 @@ import { ProductDetailSheet } from './components/ProductDetailSheet';
 const DEFAULT_STORE: StoreSettings = {
   station_code: 'ANVT',
   station_name: 'Anand Vihar Terminal',
-  is_open: true,
-  closed_message: 'The store was closed',
+  // Fail closed on initial mount until /api/app/store-status confirms ANVT is ON in Supabase.
+  is_open: false,
+  closed_message: 'Checking live station availability...',
   open_hours: '06:00 AM - 11:30 PM',
   min_free_delivery: 199,
   delivery_fee: 19,
@@ -144,7 +146,7 @@ export function App() {
 
   const fetchStoreStatus = useCallback(async () => {
     try {
-      const res = await fetch('/api/app/store-status');
+      const res = await fetch('/api/app/store-status', { cache: 'no-store' });
       const json = await res.json();
       if (json.store && isNewPayload('store', json.store)) {
         setStoreSettings(json.store);
@@ -157,7 +159,7 @@ export function App() {
 
   const fetchCatalog = useCallback(async () => {
     try {
-      const res = await fetch('/api/app/catalog');
+      const res = await fetch('/api/app/catalog', { cache: 'no-store' });
       const json = await res.json();
       if (Array.isArray(json.categories) && isNewPayload('categories', json.categories)) {
         setCategories(json.categories);
@@ -170,8 +172,14 @@ export function App() {
 
   const fetchOrders = useCallback(async (u: UserProfile) => {
     try {
+      const authHeaders = await getAppAuthHeaders({
+        'x-user-id': u.id,
+        'x-user-email': u.email,
+      });
+      if (!authHeaders.Authorization) return;
       const res = await fetch('/api/app/orders', {
-        headers: { 'x-user-id': u.id, 'x-user-email': u.email },
+        headers: authHeaders,
+        cache: 'no-store',
       });
       const json = await res.json();
       if (json.success && Array.isArray(json.orders) && isNewPayload('orders', json.orders)) {
@@ -329,10 +337,15 @@ export function App() {
           setScreen('pnr_entry');
         }
       }
-      // Clean ?code=... query param from Web browser URL cleanly after login
-      if (!isCapacitorNative() && typeof window !== 'undefined' && window.location.search.includes('code=')) {
+      // Clean ?code=... or #access_token=... from Web browser URL cleanly while keeping /app
+      if (
+        !isCapacitorNative() &&
+        typeof window !== 'undefined' &&
+        (window.location.search.includes('code=') ||
+          window.location.hash.includes('access_token='))
+      ) {
         try {
-          window.history.replaceState({}, document.title, window.location.pathname || '/');
+          window.history.replaceState({}, document.title, '/app');
         } catch {}
       }
       if (syncedUserKey !== u.id) {
@@ -552,7 +565,7 @@ export function App() {
     async (j: JourneyContext) => {
       // Refresh latest live store_settings from Supabase before deciding
       try {
-        const res = await fetch('/api/app/store-status');
+        const res = await fetch('/api/app/store-status', { cache: 'no-store' });
         const json = await res.json();
         if (json.store) {
           setStoreSettings(json.store);
