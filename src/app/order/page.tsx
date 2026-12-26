@@ -4,12 +4,14 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { SEO_ITEM_PAGES, ITEM_CATEGORY_META, type ItemSeoCategory } from "@/data/seoItemPages";
 
-export const metadata: Metadata = {
-  title: "Order Essentials on Train — 84+ Items Directory | RailQuick",
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
+  title: "Order Essentials on Train — 84+ Items Directory",
   description:
     "Browse 84+ train travel items: blanket, soap, USB Type-C charger, power bank, earbuds, Dolo 650, ORS, Kurkure, Bisleri water, sanitary pads, baby diapers & cafe snacks.",
-  alternates: { canonical: "https://railquick.in/order" },
-};
+  canonicalPath: "/order",
+});
 
 const CATEGORIES = Object.keys(ITEM_CATEGORY_META) as ItemSeoCategory[];
 

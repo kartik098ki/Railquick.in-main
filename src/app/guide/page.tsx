@@ -4,11 +4,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { GUIDE_SEO_PAGES } from "@/data/seoHubPages";
 
-export const metadata: Metadata = {
-  title: "Indian Railways Guides — IRCTC PNR, Live Status, Food & Quick Delivery | RailQuick",
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
+  title: "Indian Railways Guides — IRCTC PNR, Live Status, Food & Quick Delivery",
   description: "Practical passenger guides for 10-minute train delivery, IRCTC PNR check, live train running status, overnight emergency kits, baby care & OTC first-aid.",
-  alternates: { canonical: "https://railquick.in/guide" },
-};
+  canonicalPath: "/guide",
+});
 
 export default function GuideHubPage() {
   return (

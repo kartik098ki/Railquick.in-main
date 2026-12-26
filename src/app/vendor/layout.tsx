@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Become a Station Vendor Partner | RailQuick",
+  title: "Become a Station Vendor Partner",
   description:
     "Own a pharmacy, general store, or retail shop near a major railway station? Apply to partner with RailQuick and fulfill essential orders for train passengers.",
   alternates: {

@@ -4,11 +4,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { TRAIN_SEO_PAGES } from "@/data/seoTrainPages";
 
-export const metadata: Metadata = {
-  title: "Train-Wise Essentials & Live Status Directory — 50 Major Trains | RailQuick",
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
+  title: "Train-Wise Essentials & Live Status Directory — 50 Major Trains",
   description: "Explore 50 major Indian Railways trains (Rajdhani, Vande Bharat, Shatabdi & Superfast) for live running status, PNR check, food & seat essentials delivery.",
-  alternates: { canonical: "https://railquick.in/train" },
-};
+  canonicalPath: "/train",
+});
 
 export default function TrainHubPage() {
   return (

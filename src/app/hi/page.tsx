@@ -4,11 +4,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { HI_SEO_PAGES } from "@/data/seoMultilingualPages";
 
-export const metadata: Metadata = {
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
   title: "RailQuick हिन्दी गाइड — ट्रेन में सामान, दवा, चार्जर, पानी व खाना",
   description: "ट्रेन में कंबल, साबुन, चार्जर, दवा (Dolo 650, ORS), कुरकुरे, पानी, चाय-समोसा और PNR स्टेटस की पूरी हिन्दी गाइड।",
-  alternates: { canonical: "https://railquick.in/hi", languages: { "hi-IN": "https://railquick.in/hi", "en-IN": "https://railquick.in/order" } },
-};
+  canonicalPath: "/hi",
+  lang: "hi-IN",
+  languages: { "hi-IN": "https://railquick.in/hi", "en-IN": "https://railquick.in/order", "x-default": "https://railquick.in/order" },
+});
 
 export default function HindiHubPage() {
   return (

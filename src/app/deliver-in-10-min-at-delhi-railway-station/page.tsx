@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { cleanSeoTitle } from "@/lib/seoMeta";
 import { SEO_LANDING_PAGES } from "@/data/seoLandingPages";
 import SeoLandingTemplate from "@/components/seo/SeoLandingTemplate";
 
 const pageData = SEO_LANDING_PAGES["deliver-in-10-min-at-delhi-railway-station"];
 
 export const metadata: Metadata = {
-  title: pageData.seoTitle,
+  title: cleanSeoTitle(pageData.seoTitle),
   description: pageData.metaDescription,
   keywords: pageData.keywords,
   alternates: {

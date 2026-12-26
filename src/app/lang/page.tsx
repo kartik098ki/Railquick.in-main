@@ -4,11 +4,25 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { REGIONAL_LANG_PAGES } from "@/data/seoMultilingualPages";
 
-export const metadata: Metadata = {
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
   title: "RailQuick in 8+ Indian Languages — Regional Passenger Guides",
   description: "Read how to order train essentials, water, chargers, medicines & snacks on Indian Railways in Tamil, Telugu, Marathi, Bengali, Gujarati, Punjabi, Kannada & Malayalam.",
-  alternates: { canonical: "https://railquick.in/lang" },
-};
+  canonicalPath: "/lang",
+  languages: {
+    "en-IN": "https://railquick.in/order",
+    "hi-IN": "https://railquick.in/hi",
+    "ta-IN": "https://railquick.in/lang/ta",
+    "te-IN": "https://railquick.in/lang/te",
+    "mr-IN": "https://railquick.in/lang/mr",
+    "bn-IN": "https://railquick.in/lang/bn",
+    "gu-IN": "https://railquick.in/lang/gu",
+    "pa-IN": "https://railquick.in/lang/pa",
+    "kn-IN": "https://railquick.in/lang/kn",
+    "ml-IN": "https://railquick.in/lang/ml",
+  },
+});
 
 export default function LangHubPage() {
   return (

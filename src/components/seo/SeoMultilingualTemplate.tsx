@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SeoShareBar from "@/components/seo/SeoShareBar";
 import { SEO_ITEM_MAP } from "@/data/seoItemPages";
 import type { MultiSeoPage } from "@/data/seoMultilingualPages";
 import { ArrowRight, CheckCircle2, HelpCircle, Sparkles, Train } from "lucide-react";
@@ -138,6 +139,7 @@ export default function SeoMultilingualTemplate({
             </div>
           </section>
         )}
+        <SeoShareBar url={canonicalUrl} title={page.h1} summary={page.nativeName} />
       </main>
       <Footer />
     </div>

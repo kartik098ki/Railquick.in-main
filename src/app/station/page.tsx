@@ -4,11 +4,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { STATION_SEO_PAGES } from "@/data/seoHubPages";
 
-export const metadata: Metadata = {
-  title: "Railway Station Delivery Directory — 24 Major Indian Stations | RailQuick",
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
+  title: "Railway Station Delivery Directory — 24 Major Indian Stations",
   description: "Live seat delivery at Anand Vihar Terminal (ANVT) plus 24/7 live train status and upcoming waitlists for NDLS, NZM, DLI, DEE, CSMT, MMCT, SBC, PNBE, HWH & more.",
-  alternates: { canonical: "https://railquick.in/station" },
-};
+  canonicalPath: "/station",
+});
 
 export default function StationHubPage() {
   return (

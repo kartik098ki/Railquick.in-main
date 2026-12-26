@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pilot Test Phase Results & Validation Journey | RailQuick",
+  title: "Pilot Test Phase Results & Validation Journey",
   description:
     "See how RailQuick is testing and validating scheduled station-halt essential deliveries, vendor coordination, and coach-gate handoffs across select routes.",
   alternates: {

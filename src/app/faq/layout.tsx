@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ) — English, Hindi & Hinglish | RailQuick",
+  title: "Frequently Asked Questions (FAQ) — English, Hindi & Hinglish",
   description:
     "Find clear answers about RailQuick train essentials delivery, coach-gate handoff, Delhi railway stations (NDLS, NZM, DLI, ANVT), PNR tracking, and hygiene/baby care products in English, Hindi, and Hinglish.",
   keywords: [
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     url: "https://railquick.in/faq",
     siteName: "RailQuick",
     type: "website",
-    images: ["/og-image.webp"],
+    images: ["/images/hero-v12-desktop.jpg"],
   },
   twitter: {
     card: "summary_large_image",
     title: "RailQuick FAQ — Train Essentials Delivery",
     description:
       "Answers in English, Hindi, and Hinglish for Indian railway passengers.",
-    images: ["/og-image.webp"],
+    images: ["/images/hero-v12-desktop.jpg"],
   },
 };
 

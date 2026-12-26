@@ -4,11 +4,14 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { HINGLISH_SEO_PAGES } from "@/data/seoMultilingualPages";
 
-export const metadata: Metadata = {
+import { buildSeoMetadata } from "@/lib/seoMeta";
+
+export const metadata: Metadata = buildSeoMetadata({
   title: "RailQuick Hinglish Guides — Train Me Saman Kaise Mangaye?",
   description: "Easy Hinglish guides for ordering blanket, soap, USB Type-C charger, earbuds, Dolo 650, Kurkure, water, food & PNR check on Indian Railways.",
-  alternates: { canonical: "https://railquick.in/hinglish" },
-};
+  canonicalPath: "/hinglish",
+  languages: { "en-IN": "https://railquick.in/hinglish", "hi-IN": "https://railquick.in/hi" },
+});
 
 export default function HinglishHubPage() {
   return (

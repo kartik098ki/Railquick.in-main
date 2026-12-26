@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SeoShareBar from "@/components/seo/SeoShareBar";
 import { SEO_ITEM_MAP } from "@/data/seoItemPages";
 import type { StationSeoPage, GuideSeoPage } from "@/data/seoHubPages";
 import type { TrainSeoPage } from "@/data/seoTrainPages";
@@ -12,6 +13,15 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
   const items = station.popularItems.map((s) => SEO_ITEM_MAP[s]).filter(Boolean);
 
   const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://railquick.in" },
+        { "@type": "ListItem", position: 2, name: "Stations", item: "https://railquick.in/station" },
+        { "@type": "ListItem", position: 3, name: `${station.name} (${station.code})`, item: canonicalUrl },
+      ],
+    },
     {
       "@context": "https://schema.org",
       "@type": "TrainStation",
@@ -101,6 +111,8 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
             ))}
           </div>
         </section>
+
+        <SeoShareBar url={canonicalUrl} title={station.h1} summary={`${station.name} (${station.code})`} />
       </main>
       <Footer />
     </div>
@@ -108,15 +120,31 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
 }
 
 export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
+  const canonicalUrl = `https://railquick.in/guide/${guide.slug}`;
   const items = guide.relatedOrderSlugs.map((s) => SEO_ITEM_MAP[s]).filter(Boolean);
   const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://railquick.in" },
+        { "@type": "ListItem", position: 2, name: "Guides", item: "https://railquick.in/guide" },
+        { "@type": "ListItem", position: 3, name: guide.h1, item: canonicalUrl },
+      ],
+    },
     {
       "@context": "https://schema.org",
       "@type": "Article",
       headline: guide.h1,
       description: guide.metaDescription,
+      image: ["https://railquick.in/images/hero-v12-desktop.jpg"],
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
       author: { "@type": "Organization", name: "RailQuick Private Limited" },
-      publisher: { "@type": "Organization", name: "RailQuick Private Limited" },
+      publisher: {
+        "@type": "Organization",
+        name: "RailQuick Private Limited",
+        logo: { "@type": "ImageObject", url: "https://railquick.in/logo.svg" },
+      },
     },
     {
       "@context": "https://schema.org",
@@ -192,6 +220,8 @@ export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
             </div>
           ))}
         </section>
+
+        <SeoShareBar url={canonicalUrl} title={guide.h1} summary={guide.badge} />
       </main>
       <Footer />
     </div>
@@ -199,8 +229,18 @@ export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
 }
 
 export function TrainSeoView({ train }: { train: TrainSeoPage }) {
+  const canonicalUrl = `https://railquick.in/train/${train.slug}`;
   const items = train.recommendedSlugs.map((s) => SEO_ITEM_MAP[s]).filter(Boolean);
   const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://railquick.in" },
+        { "@type": "ListItem", position: 2, name: "Trains", item: "https://railquick.in/train" },
+        { "@type": "ListItem", position: 3, name: `${train.number} ${train.name}`, item: canonicalUrl },
+      ],
+    },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -269,6 +309,8 @@ export function TrainSeoView({ train }: { train: TrainSeoPage }) {
             ))}
           </div>
         </section>
+
+        <SeoShareBar url={canonicalUrl} title={train.h1} summary={`Train #${train.number} (${train.route})`} />
       </main>
       <Footer />
     </div>

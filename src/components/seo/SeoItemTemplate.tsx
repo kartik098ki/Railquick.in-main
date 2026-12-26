@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SeoShareBar from "@/components/seo/SeoShareBar";
 import { SEO_ITEM_MAP, ITEM_CATEGORY_META, type SeoItemPage } from "@/data/seoItemPages";
 import {
   ArrowRight,
@@ -221,6 +222,12 @@ export default function SeoItemTemplate({ item }: { item: SeoItemPage }) {
             </div>
           </section>
         )}
+
+        <SeoShareBar
+          url={canonicalUrl}
+          title={item.h1}
+          summary={item.packSize}
+        />
 
         <div className="flex flex-wrap gap-2 text-xs font-bold pt-2">
           <Link href="/pnr" className="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-300">Check PNR</Link>

@@ -26,6 +26,7 @@ export default function robots(): MetadataRoute.Robots {
           "/llms.txt",
           "/llms-full.txt",
           "/.well-known/ai-catalog.json",
+          "/feed.xml",
           "/sitemap.xml",
           "/app",
           "/pnr",

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://railquick.in"),
   title: {
     default: "RailQuick - Order Travel, Hygiene & Daily Essentials in 10 Min on Train",
-    template: "%s | RailQuick - India's Train Delivery App",
+    template: "%s | RailQuick",
   },
   description:
     "Order in 10 minutes to your train seat across Delhi Railway Stations (NDLS, ANVT, NZM, DLI) & Indian Railways. Sealed Bisleri water, fast chargers, emergency OTC medicines, sterile Hygiene Essentials (sanitizer, wet wipes, toilet seat spray & sanitary care), and City Specials — 100% printed MRP.",
@@ -179,6 +179,11 @@ export const metadata: Metadata = {
       "kn-IN": "https://railquick.in/lang/kn",
       "ml-IN": "https://railquick.in/lang/ml",
       "x-default": "https://railquick.in",
+    },
+    types: {
+      "application/rss+xml": [
+        { url: "https://railquick.in/feed.xml", title: "RailQuick RSS Feed" },
+      ],
     },
   },
   manifest: "/manifest.json",

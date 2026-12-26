@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { BLOG_ARTICLES, getArticleBySlug, getAllArticles } from "@/data/blogArticles";
 import ArticleClientWrapper from "./ArticleClientWrapper";
 import { Lock, Calendar, Clock, ArrowRight } from "lucide-react";
+import { cleanSeoTitle } from "@/lib/seoMeta";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -23,21 +24,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!article) {
     return {
-      title: "Article Not Found | RailQuick Blog",
+      title: "Article Not Found",
     };
   }
 
   const canonicalUrl = `https://railquick.in/blog/${article.slug}`;
+  const cleanTitle = cleanSeoTitle(article.seoTitle);
 
   return {
-    title: article.seoTitle,
+    title: cleanTitle,
     description: article.metaDescription,
     keywords: article.keywords,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: article.seoTitle,
+      title: `${cleanTitle} | RailQuick`,
       description: article.metaDescription,
       url: canonicalUrl,
       siteName: "RailQuick",
@@ -56,9 +58,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: "summary_large_image",
-      title: article.seoTitle,
+      title: `${cleanTitle} | RailQuick`,
       description: article.metaDescription,
-      images: [article.image],
+      images: [
+        article.image.startsWith("http")
+          ? article.image
+          : `https://railquick.in${article.image}`,
+      ],
     },
   };
 }

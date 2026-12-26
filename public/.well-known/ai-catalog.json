@@ -25,6 +25,7 @@
     "regionalLanguages": "https://railquick.in/lang",
     "blog": "https://railquick.in/blog",
     "sitemap": "https://railquick.in/sitemap.xml",
+    "rssFeed": "https://railquick.in/feed.xml",
     "llmsTxt": "https://railquick.in/llms.txt"
   },
   "categories": [

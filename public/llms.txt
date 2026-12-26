@@ -22,4 +22,4 @@
 - [Regional Indian Languages (8 languages)](https://railquick.in/lang): Tamil, Telugu, Marathi, Bengali, Gujarati, Punjabi, Kannada & Malayalam
 - [Passenger Blog (48 Articles)](https://railquick.in/blog)
 - [Free PNR Status Check](https://railquick.in/pnr) & [Live Train Running Status](https://railquick.in/check-train)
-- [Extended AI Reference](https://railquick.in/llms-full.txt) & [Machine-Readable Catalog](https://railquick.in/.well-known/ai-catalog.json)
+- [Extended AI Reference](https://railquick.in/llms-full.txt), [Machine-Readable Catalog](https://railquick.in/.well-known/ai-catalog.json) & [RSS 2.0 Feed (Blog, Guides & Live ANVT Essentials)](https://railquick.in/feed.xml)
