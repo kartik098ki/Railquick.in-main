@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './app.css';
 
 export const metadata: Metadata = {
-  title: 'RailQuick App — Order Essentials & Cafe to Your Train Seat',
+  title: 'RailQuick App — Order Essentials & Meds to Your Train Seat',
   description:
-    'Enter your 10-digit PNR or train number to order travel essentials, medicines, snacks, and hot cafe items directly to your train seat.',
+    'Check live train running status, verify your PNR, and order travel essentials, OTC medicines, snacks, and hydration directly to your train seat.',
 };
 
 export default function RailQuickAppLayout({
@@ -13,7 +13,7 @@ export default function RailQuickAppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh w-full bg-[#080A0E] text-white antialiased">
+    <div className="rq-app-root min-h-dvh w-full bg-white text-slate-900 antialiased">
       {children}
     </div>
   );

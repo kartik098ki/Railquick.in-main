@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { JourneyContext, PublicConfig, UserProfile } from '../types';
 import { openInstagramDirect } from '../lib/supabase';
+import { submitTrainRequestDirect } from '../lib/analytics';
 import { useBackHandler } from '../lib/backHandler';
 
 interface ComingSoonScreenProps {
@@ -51,21 +52,14 @@ export const ComingSoonScreen: React.FC<ComingSoonScreenProps> = ({
   const handleRequestTrain = async () => {
     if (!requested) {
       setRequested(true);
-      try {
-        await fetch('/api/app/train-request', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: user.id,
-            user_email: user.email,
-            train_number: journey.trainNumber,
-            train_name: journey.trainName,
-            station_code: journey.boardingCode || journey.destinationCode || 'OTHER',
-            station_name: journey.boardingName || journey.destinationName || 'Outside ANVT',
-            pnr_number: journey.pnr || null,
-          }),
-        });
-      } catch {}
+      await submitTrainRequestDirect({
+        user,
+        trainNumber: journey.trainNumber,
+        trainName: journey.trainName,
+        stationCode: journey.boardingCode || journey.destinationCode || 'OTHER',
+        stationName: journey.boardingName || journey.destinationName || 'Outside ANVT',
+        pnrNumber: journey.pnr || null,
+      });
     }
     setShowToast(true);
     setTimeout(() => setShowToast(false), 2400);
@@ -114,7 +108,7 @@ export const ComingSoonScreen: React.FC<ComingSoonScreenProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.94 }}
             transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-extrabold"
+            className="fixed top-safe-4 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-extrabold"
           >
             <span className="w-2 h-2 rounded-full bg-[#4ADE80]" />
             <span>You&apos;re in!</span>
@@ -122,8 +116,8 @@ export const ComingSoonScreen: React.FC<ComingSoonScreenProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Top Header with Clean Unstyled "Unserviceable area" Typography (No Change PNR pill; tap still opens selector sheet) */}
-      <div className="relative z-10 px-4 pt-3.5">
+      {/* Top Header with Clean Unstyled "Unserviceable area" Typography */}
+      <div className="relative z-10 px-4 pt-safe-3.5">
         <div className="flex items-start justify-between gap-2">
           <button
             type="button"
@@ -170,7 +164,7 @@ export const ComingSoonScreen: React.FC<ComingSoonScreenProps> = ({
           <div className="mb-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 backdrop-blur-xs shadow-2xs">
             <Users className="w-2.5 h-2.5 text-[#0C831F] shrink-0" />
             <span className="text-[9.5px] font-black text-slate-800 tracking-tight">
-              1,20,000+ people trusted us
+              1,30,000+ customers waitlisted
             </span>
           </div>
 

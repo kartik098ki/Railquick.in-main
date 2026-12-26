@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
     scope: 'app:orders-post',
     limitPerMinute: 30,
     requireJsonPost: true,
+    maxContentLengthBytes: 131_072,
   });
   if (denied) return denied;
   return handleAppCreateOrder(request);

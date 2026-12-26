@@ -3,9 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   CheckCircle2,
-  ChefHat,
   Clock,
-  Coffee,
   Package,
   Phone,
   Share2,
@@ -17,9 +15,14 @@ import {
   Loader2,
   XCircle,
   RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  Receipt,
+  ShieldCheck,
 } from 'lucide-react';
 import type { AppTheme, JourneyContext, OrderRecord, ProductItem } from '../types';
-import { shareContentNative, getAppAuthHeaders } from '../lib/supabase';
+import { shareContentNative } from '../lib/supabase';
+import { updateOrderStatusClient } from '../lib/ordersClient';
 
 interface BlinkitOrderTrackerProps {
   theme: AppTheme;
@@ -30,7 +33,9 @@ interface BlinkitOrderTrackerProps {
   onClose: () => void;
   onSelectOrder?: (order: OrderRecord) => void;
   onOpenContact?: () => void;
+  onOpenVendorPortal?: () => void;
   onOrderUpdated?: (order: OrderRecord) => void;
+  onQuickAddProduct?: (product: ProductItem) => void;
   primaryCtaLabel?: string;
   onPrimaryCta?: () => void;
 }
@@ -45,6 +50,7 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
   onSelectOrder,
   onOpenContact,
   onOrderUpdated,
+  onQuickAddProduct,
   primaryCtaLabel = 'Back to Home Screen',
   onPrimaryCta,
 }) => {
@@ -52,7 +58,10 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
   const [markingDelivered, setMarkingDelivered] = useState(false);
   const [cancellingOrder, setCancellingOrder] = useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [itemsExpanded, setItemsExpanded] = useState(false);
   const [cancelSecondsLeft, setCancelSecondsLeft] = useState<number>(0);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [addedAdIds, setAddedAdIds] = useState<Record<string, boolean>>({});
   const [tipAmount, setTipAmount] = useState<number>(() => {
     try {
       const saved = window.localStorage.getItem(`rq_tip_${order.order_code}`);
@@ -79,10 +88,11 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
     if (st === 'delivered' || st === 'completed') return 4;
     if (st === 'at_coach') return 3;
     if (st === 'out_for_delivery' || st === 'dispatched') return 2;
-    if (st === 'preparing' || st === 'packed') return 1;
-    if (journey?.serviceability?.anvtStatus === 'current') return 2;
-    return 1;
-  }, [order.status, journey?.serviceability?.anvtStatus]);
+    if (st === 'confirmed' || st === 'preparing' || st === 'packed') return 1;
+    return 0;
+  }, [order.status]);
+
+  const isOrderReceived = liveStageIdx === 0 && String(order.status || '').toLowerCase() !== 'cancelled';
 
   const isCancelled = String(order.status || '').toLowerCase() === 'cancelled';
   const isDelivered = liveStageIdx === 4;
@@ -185,191 +195,76 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
     order.status,
   ]);
 
-  const productModeMap = useMemo(() => {
-    const map = new Map<string, 'essentials' | 'cafe'>();
-    products.forEach((p) => {
-      map.set(p.id, p.mode === 'cafe' ? 'cafe' : 'essentials');
-    });
-    return map;
-  }, [products]);
+  const safeItems = useMemo(
+    () => (Array.isArray(order?.items) ? order.items : []),
+    [order?.items]
+  );
 
-  const { essentialItems, cafeItems } = useMemo(() => {
-    const ess: typeof order.items = [];
-    const cafe: typeof order.items = [];
-    for (const item of order.items) {
-      const m =
-        item.mode ||
-        productModeMap.get(item.id) ||
-        (item.id.startsWith('cafe-') ? 'cafe' : 'essentials');
-      if (m === 'cafe') cafe.push(item);
-      else ess.push(item);
+  const totalItemsCount = useMemo(
+    () => safeItems.reduce((s, it) => s + (it.quantity || 1), 0),
+    [safeItems]
+  );
+
+  // Strict Stage-Matched Photo Card: shows ONLY the active status photo (no future stage leaks!)
+  const stageVisual = useMemo(() => {
+    if (isCancelled) {
+      return {
+        backdrop: '/assets/tracking-preparing.jpg',
+        fallback: '/assets/pnr-hero.jpg',
+        stageTag: 'Order Cancelled',
+        title: `Order ${order.order_code} cancelled — full UPI refund initiated`,
+      };
     }
-    return { essentialItems: ess, cafeItems: cafe };
-  }, [order.items, productModeMap]);
-
-  // Animated dynamic real visual slides tailored strictly to what the user ordered!
-  const visualSlides = useMemo(() => {
-    const orderedThumbs = order.items.map((it) => ({
-      img: it.image_url,
-      title: it.name,
-      isCafe:
-        (it.mode || productModeMap.get(it.id) || (it.id.startsWith('cafe-') ? 'cafe' : 'essentials')) ===
-        'cafe',
-    }));
-
-    const hasEss = essentialItems.length > 0;
-    const hasCafe = cafeItems.length > 0;
-
-    if (hasEss && hasCafe) {
-      return [
-        {
-          backdrop: '/assets/tracking-packed.jpg',
-          fallback: '/assets/tracking-preparing.jpg',
-          isCutout: true,
-          stageTag: 'Packing Essentials',
-          badge: 'ESSENTIALS • SEALING PARCEL',
-          title: `Packing ${essentialItems.length} essential item${essentialItems.length > 1 ? 's' : ''} cleanly at ${order.station_code} hub`,
-          cutouts: essentialItems.slice(0, 3).map((i) => i.image_url),
-        },
-        {
-          backdrop: '/assets/tracking-preparing.jpg',
-          fallback: cafeItems[0]?.image_url || '/cafe/masala-chai.jpg',
-          isCutout: false,
-          stageTag: 'Fresh Kitchen Prep',
-          badge: 'RAILQUICK CAFE • PREPARING HOT',
-          title: `Preparing fresh ${cafeItems[0]?.name || 'cafe bites'} in our ANVT kitchen`,
-          cutouts: [],
-        },
-        {
-          backdrop: '/assets/tracking-dispatched.jpg',
-          fallback: '/assets/tracking-packed.jpg',
-          isCutout: true,
-          stageTag: 'Runner Out',
-          badge: 'INSULATED BAG • PLATFORM DISPATCH',
-          title: `Runner carrying sealed bags to Coach ${order.coach}, Seat ${order.seat_number}`,
-          cutouts: orderedThumbs.slice(0, 3).map((x) => x.img),
-        },
-        {
-          backdrop: '/assets/tracking-delivered.jpg',
-          fallback: '/assets/pnr-hero.jpg',
-          isCutout: false,
-          stageTag: isDelivered ? 'Delivered' : 'Seat Handover',
-          badge: isDelivered ? '✓ DELIVERED TO BERTH' : 'COACH BERTH HANDOVER',
-          title: isDelivered
-            ? `Order delivered directly to Coach ${order.coach}, Seat ${order.seat_number}`
-            : `Arriving directly at Coach ${order.coach}, Seat ${order.seat_number} during ${order.station_code} halt`,
-          cutouts: [],
-        },
-      ];
-    }
-
-    if (hasCafe) {
-      return [
-        {
-          backdrop: '/assets/tracking-preparing.jpg',
-          fallback: cafeItems[0]?.image_url || '/cafe/samosa.jpg',
-          isCutout: false,
-          stageTag: 'Preparing Fresh',
-          badge: 'ANVT KITCHEN • PREPARING HOT',
-          title: `Preparing fresh ${cafeItems[0]?.name || 'order'} before ${order.station_code} arrival`,
-          cutouts: [],
-        },
-        {
-          backdrop: '/assets/tracking-packed.jpg',
-          fallback: '/assets/tracking-preparing.jpg',
-          isCutout: false,
-          stageTag: 'Packed & Sealed',
-          badge: 'TAMPER-SEALED HOT PACK',
-          title: `Sealing insulated thermal bag for Coach ${order.coach}, Seat ${order.seat_number}`,
-          cutouts: [],
-        },
-        {
-          backdrop: '/assets/tracking-dispatched.jpg',
-          fallback: '/assets/tracking-packed.jpg',
-          isCutout: false,
-          stageTag: 'Runner Out',
-          badge: 'DISPATCHED TO ANVT PLATFORM',
-          title: `Runner heading along platform for ${order.train_name} halt`,
-          cutouts: [],
-        },
-        {
-          backdrop: '/assets/tracking-delivered.jpg',
-          fallback: '/assets/pnr-hero.jpg',
-          isCutout: false,
-          stageTag: isDelivered ? 'Delivered' : 'Seat Handover',
-          badge: isDelivered ? '✓ DELIVERED TO BERTH' : 'COACH BERTH HANDOVER',
-          title: isDelivered
-            ? `Delivered cleanly at Coach ${order.coach}, Seat ${order.seat_number}`
-            : `Arriving straight at Coach ${order.coach}, Seat ${order.seat_number}`,
-          cutouts: [],
-        },
-      ];
-    }
-
-    // Pure Essentials order -> Real parcel packing, runner courier & coach delivery photos
-    return [
-      {
-        backdrop: '/assets/tracking-packed.jpg',
-        fallback: '/assets/tracking-preparing.jpg',
-        isCutout: true,
-        stageTag: 'Packing Order',
-        badge: 'STORE • SEALING PARCEL',
-        title: `Picking & tamper-sealing ${essentialItems.length} item${essentialItems.length > 1 ? 's' : ''} at ${order.station_code} hub`,
-        cutouts: essentialItems.slice(0, 3).map((i) => i.image_url),
-      },
-      {
-        backdrop: '/assets/tracking-dispatched.jpg',
-        fallback: '/assets/tracking-packed.jpg',
-        isCutout: true,
-        stageTag: 'Runner Out',
-        badge: 'THERMAL BAG • PLATFORM DISPATCH',
-        title: `Runner walking with sealed bag for Coach ${order.coach}, Seat ${order.seat_number}`,
-        cutouts: essentialItems.slice(0, 3).map((i) => i.image_url),
-      },
-      {
-        backdrop: '/assets/tracking-dispatched.jpg',
-        fallback: '/assets/tracking-delivered.jpg',
-        isCutout: true,
-        stageTag: 'At ANVT Platform',
-        badge: 'TRACKSIDE PLATFORM WAIT',
-        title: `Runner positioned at ANVT platform for #${order.train_number} arrival`,
-        cutouts: essentialItems.slice(0, 3).map((i) => i.image_url),
-      },
-      {
+    if (liveStageIdx === 4) {
+      return {
         backdrop: '/assets/tracking-delivered.jpg',
         fallback: '/assets/pnr-hero.jpg',
-        isCutout: true,
-        stageTag: isDelivered ? 'Delivered' : 'Coach Handover',
-        badge: isDelivered ? '✓ DELIVERED TO BERTH' : 'DELIVERED TO SEAT',
-        title: `Handover directly at Coach ${order.coach}, Seat ${order.seat_number}`,
-        cutouts: essentialItems.slice(0, 2).map((i) => i.image_url),
-      },
-    ];
-  }, [order.items, order.coach, order.seat_number, order.station_code, order.train_number, order.train_name, essentialItems, cafeItems, productModeMap, isDelivered]);
-
-  const [slideIdx, setSlideIdx] = useState(isDelivered ? 3 : 0);
-  useEffect(() => {
-    if (isDelivered) {
-      setSlideIdx(visualSlides.length - 1);
-      return;
+        stageTag: 'Order Delivered',
+        title: `Handed over to Coach ${order.coach}, Seat ${order.seat_number}`,
+      };
     }
-    const t = setInterval(() => {
-      setSlideIdx((i) => (i + 1) % visualSlides.length);
-    }, 3400);
-    return () => clearInterval(t);
-  }, [visualSlides.length, isDelivered]);
-
-  const currentSlide = visualSlides[slideIdx] || visualSlides[0];
+    if (liveStageIdx >= 2) {
+      return {
+        backdrop: '/assets/tracking-dispatched.jpg',
+        fallback: '/assets/tracking-packed.jpg',
+        stageTag: liveStageIdx === 3 ? 'At Your Coach' : 'Runner Dispatched to Platform',
+        title: `Runner arriving with Coach ${order.coach}, Seat ${order.seat_number} delivery`,
+      };
+    }
+    if (liveStageIdx === 1) {
+      return {
+        backdrop: '/assets/tracking-packed.jpg',
+        fallback: '/assets/tracking-preparing.jpg',
+        stageTag: 'Packing Order',
+        title: `Packing ${safeItems.length} item${safeItems.length > 1 ? 's' : ''} cleanly at ${order.station_code}`,
+      };
+    }
+    return {
+      backdrop: '/assets/tracking-preparing.jpg',
+      fallback: '/assets/tracking-packed.jpg',
+      stageTag: 'Order Received',
+      title: `Order received at ${order.station_code} hub for #${order.train_number}`,
+    };
+  }, [
+    isCancelled,
+    liveStageIdx,
+    order.order_code,
+    order.coach,
+    order.seat_number,
+    order.station_code,
+    safeItems.length,
+    order.train_number,
+  ]);
 
   const stageInfo = [
     {
-      headline: 'Order Confirmed',
-      sub: `Synced to ${order.train_name} • ${order.station_code}`,
+      headline: 'Order Received',
+      sub: `Queued at ANVT for ${order.train_name} • ${order.station_code}`,
       eta: anvtArrival !== 'scheduled halt' ? `Halt ${anvtArrival}` : 'At ANVT Halt',
     },
     {
-      headline: cafeItems.length > 0 ? 'Preparing Food & Packing Order' : 'Packing Your Essentials',
-      sub: `Timed 15 mins before ${order.station_code} arrival (${anvtArrival})`,
+      headline: 'Order Confirmed • Packing Started',
+      sub: `Timed 20 mins before ${order.station_code} arrival (${anvtArrival})`,
       eta: anvtArrival !== 'scheduled halt' ? `At ${anvtArrival}` : 'Synced to GPS',
     },
     {
@@ -391,23 +286,23 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
 
   const milestones = [
     {
-      title: 'Order confirmed & payment locked',
+      title: 'Order received',
       sub: `${order.order_code} • ${order.payment_method}`,
       Icon: CheckCircle2,
     },
     {
-      title: 'Synced with live train GPS',
+      title: 'Packing your items at ANVT',
+      sub: `Timed 20m prior to ANVT halt (${anvtArrival})`,
+      Icon: Package,
+    },
+    {
+      title: 'Runner dispatched to platform',
       sub: `Tracking #${order.train_number} towards ${order.station_code}`,
       Icon: TrainFront,
     },
     {
-      title: cafeItems.length > 0 ? 'Kitchen prep + Essentials packing' : 'Store packing started',
-      sub: `Timed 15m prior to halt (${anvtArrival})`,
-      Icon: cafeItems.length > 0 ? ChefHat : Package,
-    },
-    {
-      title: `Seat handover at Coach ${order.coach}, Seat ${order.seat_number}`,
-      sub: 'Runner meets directly inside your coach berth',
+      title: `Handover at Coach ${order.coach}, Seat ${order.seat_number}`,
+      sub: 'Delivered directly to your seat',
       Icon: UserCheck,
     },
   ];
@@ -417,18 +312,14 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
     setMarkingDelivered(true);
     try {
       const targetId = order.id || order.order_code;
-      const authHeaders = await getAppAuthHeaders({ 'Content-Type': 'application/json' });
-      const res = await fetch(`/api/app/orders/${encodeURIComponent(targetId)}/status`, {
-        method: 'PATCH',
-        headers: authHeaders,
-        body: JSON.stringify({ status: 'delivered' }),
-      });
-      const json = await res.json();
-      if (res.ok && json.success && onOrderUpdated) {
+      const json = await updateOrderStatusClient({ orderIdOrCode: targetId, status: 'delivered' });
+      if (json.success && onOrderUpdated) {
         onOrderUpdated({ ...order, ...(json.order || {}), status: 'delivered' });
+      } else if (onOrderUpdated) {
+        onOrderUpdated({ ...order, status: 'delivered' });
       }
     } catch {
-      // Keep server status intact when offline or request fails
+      onOrderUpdated?.({ ...order, status: 'delivered' });
     } finally {
       setMarkingDelivered(false);
     }
@@ -439,18 +330,15 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
     setCancellingOrder(true);
     try {
       const targetId = order.id || order.order_code;
-      const authHeaders = await getAppAuthHeaders({ 'Content-Type': 'application/json' });
-      const res = await fetch(`/api/app/orders/${encodeURIComponent(targetId)}/status`, {
-        method: 'PATCH',
-        headers: authHeaders,
-        body: JSON.stringify({ status: 'cancelled' }),
-      });
-      const json = await res.json();
-      if (res.ok && json.success && onOrderUpdated) {
+      const json = await updateOrderStatusClient({ orderIdOrCode: targetId, status: 'cancelled' });
+      if (json.success && onOrderUpdated) {
         onOrderUpdated({ ...order, ...(json.order || {}), status: 'cancelled' });
+      } else if (onOrderUpdated) {
+        onOrderUpdated({ ...order, status: 'cancelled' });
       }
       setConfirmCancelOpen(false);
     } catch {
+      onOrderUpdated?.({ ...order, status: 'cancelled' });
       setConfirmCancelOpen(false);
     } finally {
       setCancellingOrder(false);
@@ -459,71 +347,93 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
 
   const handleShareTracking = async () => {
     const text = `Tracking RailQuick Order ${order.order_code} on ${order.train_name} (${order.train_number}) — Coach ${order.coach}, Seat ${order.seat_number} arriving at ${order.station_code}.`;
-    await shareContentNative({
-      title: `RailQuick Order ${order.order_code}`,
-      text,
-    });
+    try {
+      await shareContentNative({
+        title: `RailQuick Order ${order.order_code}`,
+        text,
+      });
+    } catch {}
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      }
+    } catch {}
+    setShareCopied(true);
+    window.setTimeout(() => setShareCopied(false), 2200);
   };
 
   return (
     <div
-      className={`min-h-dvh w-full flex flex-col justify-between ${
+      className={`min-h-dvh w-full max-w-[440px] sm:max-w-[430px] mx-auto overflow-x-clip flex flex-col justify-between ${
         isDark ? 'bg-[#0C0F14] text-white' : 'bg-[#F3F5F7] text-[#0F172A]'
       }`}
     >
       <div>
-        {/* Blinkit Vibrant Status Header (Emerald for Active/Delivered, Rose-Amber for Cancelled) */}
+        {/* Authentic Blinkit Solid Header (Emerald for Active/Delivered, Clean Rose for Cancelled) */}
         <div
           className={`${
             isCancelled
-              ? 'bg-gradient-to-b from-[#9F1239] via-[#BE123C] to-[#9F1239]'
-              : 'bg-gradient-to-b from-[#076D19] via-[#0C831F] to-[#119627]'
-          } text-white px-4 pt-3.5 pb-6 rounded-b-[26px] shadow-md`}
+              ? 'bg-[#B91C1C]'
+              : 'bg-[#0C831F]'
+          } text-white px-4 pt-safe-3.5 pb-5 rounded-b-[24px] shadow-sm`}
         >
           <div className="flex items-center justify-between">
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider bg-black/25 px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide bg-black/20 px-3 py-1 rounded-full">
               {isCancelled ? (
                 <XCircle className="w-3.5 h-3.5 text-rose-200" />
               ) : isDelivered ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#86EFAC]" />
               ) : (
-                <span className="w-2 h-2 rounded-full bg-[#4ADE80] animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-[#4ADE80] animate-pulse" />
               )}
-              {isCancelled ? 'Order Cancelled' : isDelivered ? 'Order Delivered' : 'Order Live Status'}
+              {isCancelled ? 'Cancelled' : isDelivered ? 'Order Delivered' : `Order #${order.order_code}`}
             </span>
             <button
+              type="button"
               onClick={handleShareTracking}
-              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center cursor-pointer"
+              aria-label="Share tracking link"
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+              title="Share Order Status"
             >
-              <Share2 className="w-4 h-4" />
+              {shareCopied ? <CheckCircle2 className="w-4 h-4 text-[#86EFAC]" /> : <Share2 className="w-4 h-4" />}
             </button>
           </div>
+          {shareCopied && (
+            <div className="mt-2 flex justify-center">
+              <span className="px-3 py-1 rounded-full bg-white text-[#0C831F] text-[10.5px] font-black shadow-sm">
+                Order status copied to share ✓
+              </span>
+            </div>
+          )}
 
           <div className="mt-3 text-center px-2">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
-              {isCancelled
-                ? `Refund Initiated • ₹${order.grand_total}`
-                : countdownLabel || stageInfo.eta}
-            </p>
             <motion.h2
-              initial={{ y: 6, opacity: 0 }}
+              initial={{ y: 5, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              className="mt-1 text-[19.5px] font-black tracking-tight leading-snug"
+              className="text-[19px] font-black tracking-tight leading-snug"
             >
               {isCancelled
                 ? `Order ${order.order_code} Cancelled`
                 : isDelivered
                 ? `Delivered to Coach ${order.coach}, Seat ${order.seat_number}`
-                : `Delivering at ${order.station_code} to Coach ${order.coach}, Seat ${order.seat_number}`}
+                : stageInfo.headline}
             </motion.h2>
-            <p className="mt-1 text-[12px] font-bold text-white/90 truncate">
-              {order.train_name} (#{order.train_number})
+            <div className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/15 text-[11.5px] font-bold text-white/95">
+              <Clock className="w-3.5 h-3.5 shrink-0 opacity-90" />
+              <span>
+                {isCancelled
+                  ? `Full UPI refund of ₹${order.grand_total} initiated`
+                  : countdownLabel || stageInfo.eta}
+              </span>
+            </div>
+            <p className="mt-1.5 text-[11.5px] font-semibold text-white/85 truncate">
+              {order.train_name} (#{order.train_number}) • Coach {order.coach}, Seat {order.seat_number}
             </p>
           </div>
         </div>
@@ -576,25 +486,41 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
             </div>
           )}
 
-          {/* Clean Milestone Stage Progress Card (No verbose Live Order Timeline label) */}
+          {/* Clean Native Progress Stepper Card (Blinkit Style) */}
           <div
-            className={`rounded-[24px] border p-4 space-y-3.5 ${
-              isDark ? 'bg-[#141923] border-white/[0.1] shadow-lg' : 'bg-white border-slate-200/80 shadow-sm'
+            className={`rounded-[22px] border p-4 space-y-3.5 ${
+              isDark ? 'bg-[#141923] border-white/[0.08]' : 'bg-white border-slate-200/80 shadow-xs'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <p className={`text-[13px] font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                {isCancelled
-                  ? `Cancelled • Refund of ₹${order.grand_total} initiated`
-                  : stageInfo.headline}
-              </p>
-              <span className="text-[11px] font-black text-[#0C831F] bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-1 rounded-full shrink-0">
+              <div className="min-w-0">
+                <p className={`text-[13.5px] font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {isCancelled
+                    ? `Cancelled • Refund of ₹${order.grand_total} initiated`
+                    : 'Delivery Progress'}
+                </p>
+                {!isCancelled && (
+                  <p className="text-[11px] font-semibold text-slate-400 mt-0.5 truncate">
+                    {stageInfo.sub}
+                  </p>
+                )}
+              </div>
+              <span className="text-[11px] font-extrabold text-[#0C831F] bg-emerald-500/12 px-2.5 py-1 rounded-lg shrink-0">
                 {order.order_code}
               </span>
             </div>
 
+            {!isCancelled && (
+              <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-slate-100'}`}>
+                <div
+                  className="h-full bg-[#0C831F] rounded-full transition-all duration-500"
+                  style={{ width: `${Math.min(100, Math.max(18, ((liveStageIdx + 1) / 4) * 100))}%` }}
+                />
+              </div>
+            )}
+
             {isCancelled ? (
-              <div className="rounded-xl bg-rose-500/10 border border-rose-400/30 p-3 flex items-center gap-2.5 text-rose-500 text-xs font-bold">
+              <div className="rounded-xl bg-rose-500/10 border border-rose-400/25 p-3 flex items-center gap-2.5 text-rose-500 text-xs font-bold">
                 <RotateCcw className="w-4 h-4 shrink-0" />
                 <span>
                   Refund of ₹{order.grand_total} via {order.payment_method} has been initiated cleanly.
@@ -621,46 +547,29 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 relative z-10 ${
                         completed
-                          ? 'bg-[#0C831F] text-white shadow-xs'
+                          ? 'bg-[#0C831F] text-white'
                           : isDark
                           ? 'bg-white/10 text-slate-400 border border-white/10'
                           : 'bg-slate-100 text-slate-400'
-                      } ${isCurrent ? 'ring-4 ring-[#0C831F]/25' : ''}`}
+                      } ${isCurrent ? 'ring-3 ring-[#0C831F]/25' : ''}`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p
-                          className={`text-[12.5px] font-extrabold leading-tight ${
-                            completed
-                              ? isDark
-                                ? 'text-white'
-                                : 'text-slate-900'
-                              : isDark
-                              ? 'text-slate-400'
-                              : 'text-slate-500'
-                          }`}
-                        >
-                          {m.title}
-                        </p>
-                        <span
-                          className={`shrink-0 text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full ${
-                            isCurrent
-                              ? 'bg-emerald-500/20 text-[#4ADE80] border border-emerald-500/30'
-                              : completed
-                              ? isDark
-                                ? 'bg-white/10 text-emerald-300'
-                                : 'bg-emerald-50 text-[#0C831F]'
-                              : isDark
-                              ? 'bg-white/[0.05] text-slate-500'
-                              : 'bg-slate-100 text-slate-400'
-                          }`}
-                        >
-                          {isCurrent ? 'Active' : completed ? 'Done' : 'Next'}
-                        </span>
-                      </div>
-                      <p className="text-[10.5px] text-slate-400 leading-snug mt-0.5">{m.sub}</p>
+                      <p
+                        className={`text-[12.5px] font-extrabold leading-tight ${
+                          completed
+                            ? isDark
+                              ? 'text-white'
+                              : 'text-slate-900'
+                            : isDark
+                            ? 'text-slate-400'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        {m.title}
+                      </p>
+                      <p className="text-[11px] text-slate-400 leading-snug mt-0.5">{m.sub}</p>
                     </div>
                   </div>
                 );
@@ -668,110 +577,80 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
             )}
           </div>
 
-          {/* Clean Real Photo Showcase — zero giant cutouts obstructing photo, GPU crossfade */}
-          <div
-            className={`rounded-[24px] overflow-hidden border shadow-sm relative h-[176px] ${
-              isDark ? 'bg-[#11161E] border-white/10' : 'bg-[#072917] border-emerald-200/70'
-            }`}
-          >
-            {visualSlides.map((slide, idx) => (
-              <div
-                key={`${slide.stageTag}-${idx}`}
-                className={`absolute inset-0 transition-opacity duration-500 ${
-                  idx === slideIdx ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
-                }`}
-              >
-                <img
-                  src={slide.backdrop}
-                  alt={slide.badge}
-                  onError={(e) => {
-                    if (slide.fallback && e.currentTarget.src !== window.location.origin + slide.fallback) {
-                      e.currentTarget.src = slide.fallback;
-                    }
-                  }}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-              </div>
-            ))}
+          {/* Strict Stage-Exact Tracking Photo (Shows ONLY current order stage) */}
+          {!isCancelled && (
+            <div
+              className={`rounded-[22px] overflow-hidden border shadow-2xs relative h-[156px] ${
+                isDark ? 'bg-[#11161E] border-white/10' : 'bg-[#0F172A] border-slate-200'
+              }`}
+            >
+              <img
+                key={stageVisual.backdrop}
+                src={stageVisual.backdrop}
+                alt={stageVisual.stageTag}
+                onError={(e) => {
+                  if (
+                    stageVisual.fallback &&
+                    e.currentTarget.src !== window.location.origin + stageVisual.fallback
+                  ) {
+                    e.currentTarget.src = stageVisual.fallback;
+                  }
+                }}
+                className="w-full h-full object-cover transition-opacity duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/20" />
 
-            <div className="relative z-20 h-full p-4 flex flex-col justify-between text-white">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C7F938] text-[#052613] text-[9.5px] font-black uppercase tracking-wider shadow-xs">
-                  {currentSlide.badge}
-                </span>
-                <span className="text-[10px] font-bold text-white/95 bg-black/45 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
-                  #{order.train_number} • {order.station_code}
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-end justify-between gap-3">
-                  <p className="text-[13.5px] font-black leading-snug drop-shadow-sm line-clamp-2 flex-1">
-                    {currentSlide.title}
-                  </p>
-                  {currentSlide.cutouts.length > 0 && (
-                    <div className="flex items-center -space-x-2 shrink-0">
-                      {currentSlide.cutouts.slice(0, 3).map((src, i) => (
-                        <div
-                          key={`${src}-${i}`}
-                          className="w-8 h-8 rounded-full bg-white/95 border border-white/80 p-1 shadow-md flex items-center justify-center overflow-hidden"
-                        >
-                          <img loading="lazy" decoding="async" src={src} alt="" className="w-full h-full object-contain" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
+              <div className="absolute inset-0 z-20 p-4 flex flex-col justify-between text-white">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-black tracking-tight shadow-2xs ${
+                      isDelivered
+                        ? 'bg-[#22C55E] text-[#052E16]'
+                        : 'bg-white/95 text-[#0F172A]'
+                    }`}
+                  >
+                    {stageVisual.stageTag}
+                  </span>
+                  <span className="text-[10px] font-bold text-white/95 bg-black/45 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                    #{order.train_number} • {order.station_code}
+                  </span>
                 </div>
 
-                <div className="flex gap-1.5">
-                  {visualSlides.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSlideIdx(idx)}
-                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                        idx === slideIdx ? 'w-5 bg-[#4ADE80]' : 'w-1.5 bg-white/45'
-                      }`}
-                    />
-                  ))}
-                </div>
+                <p className="text-[13px] font-extrabold leading-snug line-clamp-2 drop-shadow-xs">
+                  {stageVisual.title}
+                </p>
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Dynamic Stage-Aware Partner / Kitchen Card + Runner Appreciation Tip Card (Blinkit Reference!) */}
+          {/* Dynamic Stage-Aware Partner / Packing Hub Card + Runner Appreciation Tip Card */}
           <div
             className={`rounded-[22px] border p-4 space-y-3.5 ${
               isDark ? 'bg-[#161B24] border-white/[0.08]' : 'bg-white border-slate-200/80 shadow-xs'
             }`}
           >
-            {/* Row 1: Stage-Matched Kitchen vs Assigned Delivery Partner Profile */}
+            {/* Row 1: Stage-Matched Packing Hub vs Assigned Delivery Partner Profile */}
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 border ${
                     liveStageIdx <= 1
-                      ? 'bg-amber-50 border-amber-200 text-amber-700'
+                      ? 'bg-emerald-50 border-emerald-200 text-[#0C831F]'
                       : 'bg-emerald-50 border-emerald-200 text-[#0C831F]'
                   }`}
                 >
                   {liveStageIdx <= 1 ? (
-                    cafeItems.length > 0 ? (
-                      <ChefHat className="w-5 h-5" />
-                    ) : (
-                      <Package className="w-5 h-5" />
-                    )
+                    <Package className="w-5 h-5" />
                   ) : (
                     <UserCheck className="w-5 h-5" />
                   )}
                 </div>
                 <div className="min-w-0">
                   <p className="text-[14px] font-black leading-tight truncate">
-                    {liveStageIdx <= 1
-                      ? cafeItems.length > 0
-                        ? 'Preparing your order'
-                        : 'Packing at ANVT Hub'
+                    {isOrderReceived
+                      ? 'Order Received at ANVT Hub'
+                      : liveStageIdx === 1
+                      ? 'Packing at ANVT Hub'
                       : liveStageIdx === 4
                       ? 'Delivered by Rohit'
                       : "I'm Rohit, your delivery partner"}
@@ -792,7 +671,6 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
               </a>
             </div>
 
-            {/* Soft Stage Message Strip */}
             <div
               className={`rounded-xl px-3 py-2 text-[11.5px] font-bold leading-snug ${
                 isDark
@@ -800,11 +678,13 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
                   : 'bg-[#E9F9EE] text-[#0C831F]'
               }`}
             >
-              {liveStageIdx <= 1
-                ? `We're preparing & tamper-sealing your items ahead of your ${order.station_code} arrival`
+              {isOrderReceived
+                ? `Order received for Coach ${order.coach}, Seat ${order.seat_number}. Packing begins ahead of ${order.station_code}.`
+                : liveStageIdx === 1
+                ? `Preparing your order ahead of ${order.station_code} arrival`
                 : liveStageIdx === 4
                 ? `Order delivered straight to Coach ${order.coach}, Seat ${order.seat_number}`
-                : `I have picked up your sealed parcel and I am heading to Coach ${order.coach}, Seat ${order.seat_number}`}
+                : `Order picked up and heading to Coach ${order.coach}, Seat ${order.seat_number}`}
             </div>
 
             {/* Optional Tip Strip for Delivery Runner (₹10, ₹20 Most Tipped, ₹30, Other) */}
@@ -903,158 +783,138 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
             </div>
           </div>
 
-          {/* Order Items Grouped Cleanly with Crisp Contrast in Both Dark & Light Themes */}
+          {/* One-Click Expandable Ordered Items & Blinkit Bill Card */}
           <div
-            className={`rounded-[24px] border p-4 space-y-3.5 ${
+            className={`rounded-[22px] border overflow-hidden ${
               isDark ? 'bg-[#141923] border-white/[0.1] shadow-lg' : 'bg-white border-slate-200/80 shadow-xs'
             }`}
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <p
-                  className={`text-[12px] font-black uppercase tracking-wider ${
-                    isDark ? 'text-slate-200' : 'text-slate-600'
-                  }`}
-                >
-                  Items in this delivery
-                </p>
-                <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
-                  {order.items.reduce((s, it) => s + it.quantity, 0)} items •{' '}
-                  {order.station_code} Halt ({anvtArrival})
-                </p>
-              </div>
-              <span className="text-xs font-black text-[#4ADE80] bg-[#0C831F]/25 border border-[#22C55E]/35 px-2.5 py-1 rounded-full">
-                {order.order_code}
-              </span>
-            </div>
-
-            {essentialItems.length > 0 && (
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-[#22C55E] border border-emerald-500/25">
-                  <ShoppingBag className="w-3 h-3" />
-                  <span>RailQuick Essentials</span>
-                </div>
-                <div className="space-y-2">
-                  {essentialItems.map((it) => (
+            <button
+              type="button"
+              onClick={() => setItemsExpanded((v) => !v)}
+              className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer active:scale-[0.99] transition-transform"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center -space-x-2 shrink-0">
+                  {safeItems.slice(0, 3).map((it, i) => (
                     <div
-                      key={it.id}
-                      className={`flex items-center gap-3 p-2.5 rounded-2xl border ${
+                      key={`${it.id}-${i}`}
+                      className="w-9 h-9 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-2xs"
+                    >
+                      <img src={it.image_url} alt={it.name} className="w-full h-full object-contain" />
+                    </div>
+                  ))}
+                </div>
+                <div className="min-w-0">
+                  <p className={`text-[13.5px] font-black leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {totalItemsCount} {totalItemsCount === 1 ? 'item' : 'items'} in your order
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate-400 mt-0.5 truncate">
+                    Tap to {itemsExpanded ? 'hide' : 'view'} items &amp; bill details • ₹{order.grand_total}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-black text-[#0C831F] bg-emerald-500/12 px-2.5 py-1 rounded-full">
+                  {itemsExpanded ? 'Hide' : 'View'}
+                </span>
+                {itemsExpanded ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                )}
+              </div>
+            </button>
+
+            <AnimatePresence>
+              {itemsExpanded && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className={`overflow-hidden border-t ${isDark ? 'border-white/[0.08]' : 'border-slate-100'}`}
+                >
+                  <div className="p-4 pt-3 space-y-3">
+                    <div className="space-y-2">
+                      {safeItems.map((it) => (
+                        <div
+                          key={it.id}
+                          className={`flex items-center gap-3 p-2.5 rounded-2xl border ${
+                            isDark
+                              ? 'bg-[#1C2230] border-white/[0.08]'
+                              : 'bg-[#F8FAFC] border-slate-200/80'
+                          }`}
+                        >
+                          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center p-1 shrink-0">
+                            <img
+                              loading="lazy"
+                              decoding="async"
+                              src={it.image_url}
+                              alt={it.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-[12.5px] font-extrabold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                              {it.name}
+                            </p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-0.5">
+                              Qty {it.quantity} • {it.unit}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-[12.5px] font-black shrink-0 px-2.5 py-1 rounded-lg ${
+                              isDark ? 'bg-[#11151E] text-emerald-300' : 'bg-white text-slate-900 border border-slate-200/70'
+                            }`}
+                          >
+                            ₹{it.price * it.quantity}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div
+                      className={`rounded-2xl p-3.5 space-y-1.5 border text-xs ${
                         isDark
-                          ? 'bg-[#1C2230] border-white/[0.1] shadow-2xs'
+                          ? 'bg-[#0F141D] border-white/10'
                           : 'bg-[#F8FAFC] border-slate-200/80'
                       }`}
                     >
-                      <div className="w-11 h-11 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center p-1 shrink-0 shadow-2xs">
-                        <img loading="lazy" decoding="async"
-                          src={it.image_url}
-                          alt={it.name}
-                          className="w-full h-full object-contain"
-                        />
+                      <div className="flex items-center gap-1.5 pb-1.5 mb-1 border-b border-dashed border-slate-400/25">
+                        <Receipt className="w-3.5 h-3.5 text-[#0C831F]" />
+                        <span className="font-black text-[12px]">Bill details</span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className={`text-[12.5px] font-extrabold truncate ${
-                            isDark ? 'text-white' : 'text-slate-900'
-                          }`}
-                        >
-                          {it.name}
-                        </p>
-                        <p className="text-[11px] text-slate-400 font-semibold mt-0.5">
-                          Qty {it.quantity} • {it.unit}
-                        </p>
-                        {((it.preferences && it.preferences.length > 0) || it.note) && (
-                          <p className="text-[10px] font-bold text-[#0C831F] mt-0.5 truncate">
-                            {[...(it.preferences || []), it.note].filter(Boolean).join(' • ')}
-                          </p>
-                        )}
+                      <div className="flex justify-between text-slate-500">
+                        <span>Items total</span>
+                        <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>₹{order.item_total}</span>
                       </div>
-                      <span
-                        className={`text-[13px] font-black shrink-0 px-2.5 py-1 rounded-lg ${
-                          isDark ? 'bg-[#11151E] text-emerald-300' : 'bg-white text-slate-900 border border-slate-200/70'
-                        }`}
-                      >
-                        ₹{it.price * it.quantity}
-                      </span>
+                      <div className="flex justify-between text-slate-500">
+                        <span>GST (5%)</span>
+                        <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          ₹{order.gst_amount ?? Math.round(order.item_total * 0.05)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-slate-500">
+                        <span>Handling charge</span>
+                        <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>₹{order.handling_fee ?? 5}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-500">
+                        <span>Delivery charge</span>
+                        <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>₹{order.delivery_fee}</span>
+                      </div>
+                      <div className="pt-2 border-t border-dashed border-slate-400/25 flex items-center justify-between">
+                        <div>
+                          <p className={`text-xs font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>Grand total</p>
+                          <p className="text-[10px] font-semibold text-slate-400">{order.payment_method}</p>
+                        </div>
+                        <span className="text-[16px] font-black text-[#0C831F]">₹{order.grand_total}</span>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {cafeItems.length > 0 && (
-              <div
-                className={`space-y-2 ${
-                  essentialItems.length > 0 ? 'pt-3 border-t border-white/10' : ''
-                }`}
-              >
-                <div className="inline-flex items-center gap-1.5 text-[10.5px] font-black px-2.5 py-1 rounded-full bg-[#0C831F]/12 text-[#0C831F] border border-[#0C831F]/25">
-                  <Coffee className="w-3.5 h-3.5" />
-                  <span>RailQuick Cafe</span>
-                </div>
-                <div className="space-y-2">
-                  {cafeItems.map((it) => (
-                    <div
-                      key={it.id}
-                      className={`flex items-center gap-3 p-2.5 rounded-2xl border ${
-                        isDark
-                          ? 'bg-[#1C2230] border-amber-500/20 shadow-2xs'
-                          : 'bg-amber-50/55 border-amber-200/70'
-                      }`}
-                    >
-                      <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-white/30 shadow-2xs">
-                        <img loading="lazy" decoding="async"
-                          src={it.image_url}
-                          alt={it.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className={`text-[12.5px] font-extrabold truncate ${
-                            isDark ? 'text-white' : 'text-slate-900'
-                          }`}
-                        >
-                          {it.name}
-                        </p>
-                        <p className="text-[11px] text-slate-400 font-semibold mt-0.5">
-                          Qty {it.quantity} • {it.unit}
-                        </p>
-                        {((it.preferences && it.preferences.length > 0) || it.note) && (
-                          <p className="text-[10px] font-bold text-[#0C831F] mt-0.5 truncate">
-                            {[...(it.preferences || []), it.note].filter(Boolean).join(' • ')}
-                          </p>
-                        )}
-                      </div>
-                      <span
-                        className={`text-[13px] font-black shrink-0 px-2.5 py-1 rounded-lg ${
-                          isDark ? 'bg-[#11151E] text-amber-300' : 'bg-white text-slate-900 border border-amber-200/70'
-                        }`}
-                      >
-                        ₹{it.price * it.quantity}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div
-              className={`rounded-2xl p-3.5 flex items-center justify-between border ${
-                isDark
-                  ? 'bg-gradient-to-r from-emerald-950/80 to-emerald-900/40 border-emerald-500/30'
-                  : 'bg-[#F0FDF4] border-emerald-200/90'
-              }`}
-            >
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Total Payment
-                </p>
-                <p className={`text-xs font-extrabold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  {order.payment_method}
-                </p>
-              </div>
-              <span className="text-[19px] font-black text-[#22C55E]">₹{order.grand_total}</span>
-            </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Need Help / Direct Contact Desk Card inside Live Order Tracker */}
@@ -1075,134 +935,210 @@ export const BlinkitOrderTracker: React.FC<BlinkitOrderTrackerProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {onOpenContact && (
-                <button
-                  type="button"
-                  onClick={onOpenContact}
-                  className="py-2.5 px-3 rounded-xl bg-[#0C831F]/10 hover:bg-[#0C831F]/15 border border-[#0C831F]/25 text-[#0C831F] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Headphones className="w-3.5 h-3.5" />
-                  <span>Contact Support</span>
-                </button>
-              )}
-              <a
-                href={`https://wa.me/918882779769?text=${encodeURIComponent(
-                  `Hi RailQuick Support, need help with order ${order.order_code} on #${order.train_number} (Coach ${order.coach}, Seat ${order.seat_number})`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`py-2.5 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 ${
-                  onOpenContact ? '' : 'col-span-2'
-                } ${
-                  isDark
-                    ? 'bg-[#0F131A] border-white/10 text-emerald-300'
-                    : 'bg-emerald-50 border-emerald-200 text-[#0C831F]'
-                }`}
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>WhatsApp Help</span>
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenContact) {
+                  onOpenContact();
+                } else {
+                  window.open(
+                    `https://wa.me/918882779769?text=${encodeURIComponent(
+                      `Hi RailQuick Support, need help with order ${order.order_code} on #${order.train_number} (Coach ${order.coach}, Seat ${order.seat_number})`
+                    )}`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  );
+                }
+              }}
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#0C831F]/12 hover:bg-[#0C831F]/18 border border-[#0C831F]/30 text-[#0C831F] text-xs font-black flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+            >
+              <Headphones className="w-3.5 h-3.5" />
+              <span>Contact Support</span>
+            </button>
 
-            {/* Cancel Order Option in Need Help (10-Minute Window after Order Creation for Instant Refund) */}
+            {/* Structured Order Cancellation Row inside Need Help */}
             {!isDelivered && !isCancelled && (
-              cancelSecondsLeft > 0 ? (
-                confirmCancelOpen ? (
-                  <div
-                    className={`rounded-2xl border p-3.5 space-y-2.5 ${
-                      isDark ? 'bg-rose-950/35 border-rose-500/35' : 'bg-rose-50 border-rose-200'
-                    }`}
-                  >
-                    <p className="text-xs font-extrabold text-rose-500 leading-snug">
-                      Cancel {order.order_code}? Full refund of ₹{order.grand_total} will be processed to {order.payment_method}.
-                    </p>
-                    <div className="flex gap-2">
+              <div className={`pt-3 border-t ${isDark ? 'border-white/[0.08]' : 'border-slate-100'}`}>
+                {cancelSecondsLeft > 0 ? (
+                  confirmCancelOpen ? (
+                    <div
+                      className={`rounded-2xl border p-3.5 space-y-2.5 ${
+                        isDark ? 'bg-rose-950/35 border-rose-500/35' : 'bg-rose-50/90 border-rose-200'
+                      }`}
+                    >
+                      <p className="text-[12px] font-extrabold text-rose-500 leading-snug">
+                        Cancel {order.order_code}? Full ₹{order.grand_total} UPI refund processes immediately.
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={cancellingOrder}
+                          onClick={handleCancelOrder}
+                          className="flex-1 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                        >
+                          {cancellingOrder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
+                          <span>Confirm Cancel</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCancelOpen(false)}
+                          className={`flex-1 h-9 rounded-xl text-xs font-extrabold cursor-pointer ${
+                            isDark ? 'bg-white/10 text-slate-200' : 'bg-white border border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          Keep Order
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[12.5px] font-extrabold leading-tight">
+                          Need to cancel this order?
+                        </p>
+                        <p className="text-[10.5px] font-semibold text-slate-400 mt-0.5 tabular-nums">
+                          Instant UPI refund open • {formattedCancelLeft} remaining
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        disabled={cancellingOrder}
-                        onClick={handleCancelOrder}
-                        className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-                      >
-                        {cancellingOrder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
-                        <span>Confirm Cancel &amp; Refund</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmCancelOpen(false)}
-                        className={`px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${
-                          isDark ? 'bg-white/10 text-slate-200' : 'bg-white border border-slate-200 text-slate-700'
+                        onClick={() => setConfirmCancelOpen(true)}
+                        className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[11px] font-black cursor-pointer active:scale-95 transition-transform ${
+                          isDark
+                            ? 'bg-rose-500/12 border-rose-500/30 text-rose-300 hover:bg-rose-500/18'
+                            : 'bg-white border-rose-200 text-rose-600 hover:bg-rose-50 shadow-2xs'
                         }`}
                       >
-                        Keep Order
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>Cancel</span>
                       </button>
                     </div>
-                  </div>
+                  )
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmCancelOpen(true)}
-                    className={`w-full py-2.5 px-3.5 rounded-xl border text-xs font-black flex items-center justify-between cursor-pointer ${
+                  <div
+                    className={`rounded-xl px-3 py-2 text-[10.5px] font-semibold border flex items-center gap-1.5 ${
                       isDark
-                        ? 'bg-rose-500/12 border-rose-500/30 text-rose-300 hover:bg-rose-500/18'
-                        : 'bg-rose-50/80 border-rose-200 text-rose-700 hover:bg-rose-100/70'
+                        ? 'bg-white/[0.04] border-white/[0.08] text-slate-400'
+                        : 'bg-slate-50 border-slate-200/80 text-slate-500'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      <XCircle className="w-3.5 h-3.5" />
-                      <span>Cancel Order &amp; Refund</span>
-                    </span>
-                    <span className="text-[10.5px] font-black bg-rose-500/15 px-2 py-0.5 rounded-full tabular-nums">
-                      {formattedCancelLeft} left
-                    </span>
-                  </button>
-                )
-              ) : (
-                <div
-                  className={`rounded-xl px-3 py-2 text-[10.5px] font-semibold border ${
-                    isDark
-                      ? 'bg-white/[0.04] border-white/[0.08] text-slate-400'
-                      : 'bg-slate-50 border-slate-200/80 text-slate-500'
-                  }`}
-                >
-                  Self-cancellation window (10 mins after ordering) has closed — use Contact Support above for urgent changes.
-                </div>
-              )
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0C831F] shrink-0" />
+                    <span>Order queued for packing — contact Support above for urgent changes.</span>
+                  </div>
+                )}
+              </div>
             )}
 
             {isCancelled && (
               <div className="rounded-xl px-3 py-2.5 bg-emerald-500/12 border border-emerald-500/25 text-[#0C831F] text-xs font-extrabold flex items-center gap-2">
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                <span>Refund of ₹{order.grand_total} initiated to {order.payment_method}</span>
+                <span>Refund of ₹{order.grand_total} initiated • Check Account → Refunds</span>
               </div>
             )}
-
-            {!isDelivered && !isCancelled && onOrderUpdated && (
-              <button
-                type="button"
-                disabled={markingDelivered}
-                onClick={handleMarkDelivered}
-                className={`w-full py-2.5 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 ${
-                  isDark
-                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20'
-                    : 'bg-[#F0FDF4] border-emerald-300 text-[#0C831F] hover:bg-emerald-100/70'
-                }`}
-              >
-                {markingDelivered ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                )}
-                <span>Confirm Order Received ✓</span>
-              </button>
-            )}
           </div>
+
+          {/* Authentic Brand Ad Banners Inside Order Received / Active Tracker */}
+          {!isCancelled && (() => {
+            const brandAds = [
+              {
+                id: 'coca-cola-can',
+                brand: 'COCA-COLA',
+                headline: 'Refresh Your Train Ride',
+                sub: 'Ice-cold Coca-Cola 300ml can • Coach delivery',
+                gradient: 'linear-gradient(135deg, #D90429 0%, #9E001A 100%)',
+                ctaBg: 'bg-white text-[#B9001E]',
+                fallbackImg: '/products/coca-cola-can.png',
+                fallbackPrice: 40,
+              },
+              {
+                id: 'kurkure-masala-munch',
+                brand: 'KURKURE',
+                headline: 'Chatpata Travel Crunch',
+                sub: 'Masala Munch 75g pack • Crispy & fresh',
+                gradient: 'linear-gradient(135deg, #EA580C 0%, #B45309 100%)',
+                ctaBg: 'bg-[#FEF3C7] text-[#451A03]',
+                fallbackImg: '/products/kurkure-masala-munch.png',
+                fallbackPrice: 20,
+              },
+              {
+                id: 'bisleri-1l',
+                brand: 'BISLERI',
+                headline: 'Stay Pure & Hydrated',
+                sub: 'Sealed 1L mineral water bottle',
+                gradient: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                ctaBg: 'bg-white text-[#0369A1]',
+                fallbackImg: '/products/bisleri-1l.png',
+                fallbackPrice: 20,
+              },
+            ].map((ad) => ({
+              ...ad,
+              product: products.find((p) => p.id === ad.id),
+            }));
+
+            return (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between px-1">
+                  <p className="text-[12px] font-black tracking-tight">Featured On-Board Campaigns</p>
+                  <span className="text-[9.5px] font-bold text-slate-400">Coach {order.coach}</span>
+                </div>
+
+                <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                  {brandAds.map((ad) => {
+                    const price = ad.product?.price ?? ad.fallbackPrice;
+                    const imgSrc = ad.product?.image_url || ad.fallbackImg;
+                    const isAdded = Boolean(addedAdIds[ad.id]);
+                    return (
+                      <div
+                        key={`ad-${ad.id}`}
+                        style={{ background: ad.gradient }}
+                        className="shrink-0 w-[262px] rounded-[22px] p-3.5 text-white shadow-md relative overflow-hidden flex items-center justify-between gap-2.5"
+                      >
+                        <div className="pointer-events-none absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15 blur-xl" />
+                        <div className="min-w-0 flex-1 relative z-10">
+                          <span className="inline-block px-2 py-0.5 rounded bg-black/25 text-white/95 text-[8.5px] font-black uppercase tracking-[0.16em]">
+                            {ad.brand}
+                          </span>
+                          <p className="mt-1.5 text-[14px] font-black leading-tight">
+                            {ad.headline}
+                          </p>
+                          <p className="mt-0.5 text-[10px] font-medium text-white/85 line-clamp-2 leading-snug">
+                            {ad.sub}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (ad.product && onQuickAddProduct) {
+                                onQuickAddProduct(ad.product);
+                                setAddedAdIds((prev) => ({ ...prev, [ad.id]: true }));
+                              } else {
+                                (onPrimaryCta || onClose)();
+                              }
+                            }}
+                            className={`mt-2.5 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10.5px] font-black shadow-sm cursor-pointer active:scale-95 transition-transform ${ad.ctaBg}`}
+                          >
+                            {isAdded ? `Added ✓` : `Order • ₹${price}`}
+                          </button>
+                        </div>
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={imgSrc}
+                          alt={ad.brand}
+                          className="w-16 h-20 object-contain shrink-0 relative z-10 drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)] rotate-6"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 
       {/* Bottom Tactile Bistro CTA */}
       <div
-        className={`sticky bottom-0 px-4 py-3.5 border-t ${
+        className={`sticky bottom-0 px-4 pt-3.5 pb-safe-3.5 border-t ${
           isDark ? 'bg-[#0C0F14]/95 border-white/10' : 'bg-white/95 border-slate-200'
         } backdrop-blur shadow-[0_-8px_24px_rgba(0,0,0,0.08)]`}
       >

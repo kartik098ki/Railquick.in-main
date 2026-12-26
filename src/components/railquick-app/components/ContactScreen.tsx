@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { PublicConfig, UserProfile } from '../types';
 import { openInstagramDirect, openWhatsAppDirect } from '../lib/supabase';
+import { submitContactMessageDirect } from '../lib/analytics';
 
 interface ContactScreenProps {
   user: UserProfile;
@@ -46,7 +47,7 @@ const FAQS = [
   },
   {
     q: 'What payment methods are accepted?',
-    a: 'We accept UPI and Cash on Delivery (COD) right at your berth.',
+    a: 'We accept UPI payments via Razorpay (GPay, PhonePe, Paytm, BHIM).',
   },
   {
     q: 'What items can I order on the train?',
@@ -86,6 +87,20 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({
       details.trim() ? `*Note:* ${details.trim()}` : null,
     ].filter(Boolean);
 
+    void submitContactMessageDirect({
+      user,
+      fullName: cleanName,
+      topic: selectedIssue,
+      pnrNumber: pnrNumber.trim() || null,
+      message: [
+        selectedIssue,
+        trainRef.trim() ? `Train #${trainRef.trim()}` : '',
+        details.trim(),
+      ]
+        .filter(Boolean)
+        .join(' — '),
+    });
+
     openWhatsAppDirect(supportPhoneDigits, lines.join('\n'));
     setSentOnWa(true);
   };
@@ -96,10 +111,10 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 14 }}
       transition={{ duration: 0.24 }}
-      className="min-h-dvh w-full bg-[#F5F7F9] text-slate-900 flex flex-col pb-12"
+      className="min-h-dvh w-full bg-[#F5F7F9] text-slate-900 flex flex-col pb-safe-6"
     >
       {/* Clean Sticky Header */}
-      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-4 py-3.5 flex items-center gap-3">
+      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-4 pt-safe-3.5 pb-3.5 flex items-center gap-3">
         <button
           onClick={onBack}
           className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition-transform"
@@ -274,11 +289,11 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({
 
         <div className="rounded-[22px] bg-gradient-to-br from-amber-50/75 via-white to-white border border-amber-200/80 border-b-[3px] border-b-amber-300/70 p-3.5 shadow-2xs">
           <span className="text-[9.5px] font-black uppercase tracking-wider text-amber-700">
-            Passenger Trust
+            Waitlist Community
           </span>
-          <p className="text-[13px] font-black text-slate-900 mt-1">1,20,000+ Travellers</p>
+          <p className="text-[13px] font-black text-slate-900 mt-1">1,30,000+ Waitlisted</p>
           <p className="text-[10px] font-bold text-slate-500 mt-0.5">
-            Travel Essentials &amp; Fresh Cafe
+            Travel Essentials on Seat
           </p>
         </div>
       </div>

@@ -27,7 +27,7 @@ export const StoreClosedScreen: React.FC<StoreClosedScreenProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-dvh w-full bg-[#0C0F14] text-white flex flex-col justify-between p-5"
+      className="min-h-dvh w-full bg-[#0C0F14] text-white flex flex-col justify-between px-5 pt-safe-5 pb-safe-5"
     >
       {/* Top Header */}
       <div className="flex items-start justify-between">

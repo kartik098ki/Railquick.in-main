@@ -19,36 +19,43 @@ import {
   X,
   CheckCircle2,
   Package,
-  Coffee,
   Send,
   Loader2,
   MapPin,
   ChevronRight,
   Navigation,
-  UtensilsCrossed,
-  ArrowLeft,
   Lock,
   Heart,
   ShieldCheck,
-  Wrench,
+  Mic,
+  ChevronUp,
+  RotateCcw,
+  Zap,
+  Flame,
+  ArrowUpRight,
+  ArrowLeft,
+  Moon,
 } from 'lucide-react';
 import type {
   AppTheme,
   CartItem,
   CategoryItem,
+  FeaturedSpotlightItem,
   JourneyContext,
   OrderRecord,
   ProductItem,
   StoreSettings,
   StoreTab,
-  StoreVertical,
+  UserLocationInfo,
   UserProfile,
 } from '../types';
-import { CafeView } from './CafeView';
-import { CafeClosedCard } from './CafeClosedCard';
 import { BlinkitOrderTracker } from './BlinkitOrderTracker';
 import { useBackHandler } from '../lib/backHandler';
+import { apiFetch } from '../lib/api';
+import { submitProductSuggestionDirect } from '../lib/analytics';
 import type { AnvtCutoffState } from '../lib/anvtTimer';
+import { groupItemsForDisplay } from '../lib/orderCategorizer';
+import { isCapacitorNative, nativeSpeechRecognition, shouldUseDirectSupabase } from '../lib/supabase';
 
 interface StoreHomeScreenProps {
   theme: AppTheme;
@@ -58,6 +65,7 @@ interface StoreHomeScreenProps {
   anvtCutoff?: AnvtCutoffState;
   categories: CategoryItem[];
   products: ProductItem[];
+  spotlights?: FeaturedSpotlightItem[];
   cart: Record<string, CartItem>;
   orders: OrderRecord[];
   activeTab: StoreTab;
@@ -67,221 +75,571 @@ interface StoreHomeScreenProps {
   onRemoveFromCart: (productId: string) => void;
   onSelectProduct: (product: ProductItem) => void;
   onOpenCart: () => void;
-  onOpenAccount: () => void;
+  onOpenAccount: (tab?: 'main' | 'orders' | 'refunds') => void;
   onOpenContact?: () => void;
   onOrderUpdated?: (order: OrderRecord) => void;
   onHeaderColorChange?: (hex: string) => void;
   onSwitchTrain: () => void;
   onUpdateSeat: (coach: string, seat: string) => void;
+  externalTrackingOrder?: OrderRecord | null;
+  onClearExternalTracking?: () => void;
+  userLocation?: UserLocationInfo | null;
+  onOpenPnrModal?: () => void;
+  onOpenCheckTrain?: (mode?: 'live' | 'coach') => void;
+  onRefreshLocation?: () => void;
+  onTrackBehavior?: (eventType: string, label: string, meta?: Record<string, unknown>) => void;
 }
 
 const ESSENTIALS_TYPING = [
+  'iPhone charger',
+  'Wireless earbuds',
   'Bisleri water',
   'Kurkure masala',
   'Dolo 650',
-  "Lay's chips",
-  'Type-C charger',
-  'Vicks VapoRub',
+  'Electral ORS',
 ];
 
-const CAFE_TYPING = [
-  'samosa, chai...',
-  'Aloo Paratha',
-  'Cold Coffee',
-  'Cheese Sandwich',
-  'Peri-Peri Fries',
-  'Gulab Jamun',
-];
+interface CampaignBannerSlide {
+  id: string;
+  topHex: string;
+  headerBg: string;
+  heroImage?: string;
+  hasStarburst?: boolean;
+  hasChecks?: boolean;
+  layoutType?: 'centered' | 'carnival-grand' | 'split-train' | 'spotlight-care' | 'wave-pharma' | 'wave-relief' | 'cyber-tech' | 'hero-left';
+  showcaseAssets?: string[];
+  glowHex: string;
+  styleVariant: 'carnival' | 'editorial' | 'genuine';
+  eyebrow: string;
+  badgeClass?: string;
+  headlinePrimary: string;
+  headlineAccent?: string;
+  accentColorClass?: string;
+  sub: string;
+  ctaText: string;
+  ctaClass: string;
+  ctaTargetCategory: string;
+  floatingPair?: {
+    leftMain: string;
+    leftSub?: string;
+    rightMain: string;
+    rightSub?: string;
+  };
+}
 
-const HOME_ALL_SLIDES = [
+const HOME_ALL_SLIDES: CampaignBannerSlide[] = [
   {
     id: 'railquick-hub',
-    topHex: '#16A34A',
-    heroImage: '/assets/hero-bg-green.jpg',
-    headerGradient: 'from-[#16A34A] via-[#0E7A36] to-[#083B1C]',
-    badge: 'RAILQUICK SEAT EXPRESS',
-    titleLine1: 'EVERYTHING YOU NEED',
-    titleLine2: 'AT YOUR BERTH',
-    badgeColor: 'text-[#DCFCE7]',
-    cutouts: ['/products/lays-magic-masala.png', '/products/bisleri-1l.png', '/products/dolo-650.png'],
+    topHex: '#0B2466',
+    headerBg: 'linear-gradient(155deg, #091E57 0%, #1743B5 54%, #0284C7 100%)',
+    layoutType: 'carnival-grand',
+    showcaseAssets: [
+      '/products/kurkure-masala-munch.png',
+      '/products/bisleri-1l.png',
+      '/products/lays-magic-masala.png',
+      '/products/coca-cola-can.png',
+      '/products/good-day.png',
+      '/products/dolo-650.png',
+    ],
+    glowHex: 'rgba(56, 189, 248, 0.36)',
+    styleVariant: 'carnival',
+    eyebrow: 'EXPRESS SEAT DELIVERY',
+    badgeClass: '-rotate-2 bg-[#FDE047] text-[#0A194E]',
+    headlinePrimary: 'Train Journey',
+    headlineAccent: 'ESSENTIALS',
+    accentColorClass: 'text-[#FEF08A]',
+    sub: 'delivered right to your seat',
+    ctaText: 'Explore essentials',
+    ctaClass: 'bg-[#090D16] border border-sky-200/35 text-white',
+    ctaTargetCategory: 'all',
   },
   {
-    id: 'route-speed',
-    topHex: '#0E7490',
-    heroImage: '/assets/hero-bg-cyan.jpg',
-    headerGradient: 'from-[#0E7490] via-[#0B5373] to-[#062C43]',
-    badge: '10-MIN HALT HANDOVER',
-    titleLine1: 'CHILLED DRINKS TO',
-    titleLine2: 'YOUR COACH SEAT',
-    badgeColor: 'text-[#CFFAFE]',
-    cutouts: ['/products/red-bull.png', '/products/thums-up-can.jpg', '/products/amul-kool.png'],
+    id: 'chilled-drinks-blast',
+    topHex: '#880E3E',
+    headerBg: 'linear-gradient(155deg, #6E0930 0%, #AD1450 52%, #D41C61 100%)',
+    heroImage: '/assets/zq-hero-drinks.jpg',
+    glowHex: 'rgba(251, 113, 133, 0.35)',
+    styleVariant: 'carnival',
+    eyebrow: 'CHILLED TO COACH',
+    badgeClass: '-rotate-1 bg-white text-[#880E3E]',
+    headlinePrimary: 'Ice-Cold Drinks',
+    headlineAccent: '& Mineral Water',
+    accentColorClass: 'text-[#FDE047]',
+    sub: 'Bisleri 1L, Coca-Cola, Sprite & Red Bull',
+    ctaText: 'Cool picks',
+    ctaClass: 'bg-[#FDE047] text-[#0F172A]',
+    ctaTargetCategory: 'water-drinks',
   },
   {
-    id: 'journey-value',
-    topHex: '#C25E12',
-    heroImage: '/assets/hero-bg-amber.jpg',
-    headerGradient: 'from-[#C25E12] via-[#923E0A] to-[#431407]',
-    badge: 'RAILQUICK SEAT EXPERIENCE',
-    titleLine1: 'CRUNCHY SNACKS &',
-    titleLine2: 'TRAVEL ESSENTIALS',
-    badgeColor: 'text-[#FEF08A]',
-    cutouts: ['/products/maggi-cuppa.png', '/products/doritos.png', '/products/bourbon.png'],
+    id: 'midnight-bites',
+    topHex: '#6E0A42',
+    headerBg: 'linear-gradient(155deg, #5F0839 0%, #8C0F52 52%, #B51867 100%)',
+    heroImage: '/assets/zq-hero-deals.jpg',
+    glowHex: 'rgba(244, 114, 182, 0.35)',
+    styleVariant: 'carnival',
+    eyebrow: 'STARTING AT ₹20',
+    badgeClass: '-rotate-1 bg-white text-[#7A0A47]',
+    headlinePrimary: 'Crispy Bites',
+    headlineAccent: 'Big Savings',
+    accentColorClass: 'text-[#FDE047]',
+    sub: "Kurkure, Lay's, biscuits & choco",
+    ctaText: 'Order now',
+    ctaClass: 'bg-[#090D16] border border-white/25 text-white',
+    ctaTargetCategory: 'snacks',
   },
   {
-    id: 'trusted-care',
-    topHex: '#0F766E',
-    heroImage: '/assets/hero-bg-teal.jpg',
-    headerGradient: 'from-[#0F766E] via-[#0D5852] to-[#053533]',
-    badge: 'ANVT HUB ASSURED',
-    titleLine1: 'SLEEP COMFORT &',
-    titleLine2: 'HEALTH CARE PACKS',
-    badgeColor: 'text-[#CCFBF1]',
-    cutouts: ['/products/neck-pillow.jpg', '/products/eno-fruit-salt.jpg', '/products/odomos-spray.jpg'],
+    id: 'pharmacy-247',
+    topHex: '#064E3B',
+    headerBg: 'linear-gradient(155deg, #043B2C 0%, #065F46 52%, #059669 100%)',
+    layoutType: 'wave-relief',
+    showcaseAssets: [
+      '/products/dolo-650.png',
+      '/products/saridon.png',
+      '/products/electral-ors.png',
+      '/products/vicks-vaporub.png',
+    ],
+    glowHex: 'rgba(16, 185, 129, 0.28)',
+    styleVariant: 'genuine',
+    eyebrow: '24/7 SEAT CARE',
+    badgeClass: 'bg-[#D9F94C] text-[#042F2E]',
+    headlinePrimary: 'Quick Relief',
+    headlineAccent: '& Hydration',
+    accentColorClass: 'text-[#FEF08A]',
+    sub: 'Electral ORS, Dolo 650, wipes & rubs',
+    ctaText: 'Shop care',
+    ctaClass: 'bg-[#D9F94C] text-[#042F2E]',
+    ctaTargetCategory: 'medicines',
+  },
+  {
+    id: 'rose-berry-cravings',
+    topHex: '#4A1D12',
+    headerBg: 'linear-gradient(150deg, #3A150D 0%, #6D2919 54%, #8E3722 100%)',
+    hasChecks: true,
+    glowHex: 'rgba(251, 191, 36, 0.30)',
+    styleVariant: 'carnival',
+    eyebrow: 'SWEET BERTH CRAVINGS',
+    badgeClass: 'rotate-1 bg-[#FDE68A] text-[#3A150D]',
+    headlinePrimary: 'Chocolates',
+    headlineAccent: '& Bakery Treats',
+    accentColorClass: 'text-[#FEF08A]',
+    sub: 'Dairy Milk, Perk, Bourbon cookies & sweets',
+    ctaText: 'Treat yourself',
+    ctaClass: 'bg-[#090D16] border border-white/25 text-white',
+    ctaTargetCategory: 'sweets-treats',
+    floatingPair: {
+      leftMain: '/products/dairy-milk.png',
+      leftSub: '/products/perk.png',
+      rightMain: '/products/soan-papdi.png',
+      rightSub: '/products/bourbon.png',
+    },
   },
 ];
 
-// Isolated typing input so 75ms cursor updates never re-render StoreHomeScreen grid cards!
+// Strictly category-pure scenic banners — ZERO assets shared with HOME_ALL_SLIDES!
+const CATEGORY_SLIDES_MAP: Record<string, CampaignBannerSlide[]> = {
+  'water-drinks': [
+    {
+      id: 'water-studio',
+      topHex: '#073566',
+      headerBg: 'linear-gradient(150deg, #05264A 0%, #0A4D8C 52%, #0284C7 100%)',
+      layoutType: 'wave-pharma',
+      showcaseAssets: [
+        '/products/coca-cola-can.png',
+        '/products/sprite-can.png',
+        '/products/red-bull.png',
+        '/products/amul-kool.png',
+      ],
+      glowHex: 'rgba(56, 189, 248, 0.34)',
+      styleVariant: 'genuine',
+      eyebrow: 'CHILLED COLD DRINKS',
+      headlinePrimary: 'Ice-Cold',
+      headlineAccent: 'sodas & fizz',
+      sub: 'Coca-Cola, Sprite, Red Bull & cold coffees',
+      ctaText: 'Shop drinks',
+      ctaClass: 'bg-[#FDE047] text-[#0F172A]',
+      ctaTargetCategory: 'water-drinks',
+    },
+  ],
+  snacks: [
+    {
+      id: 'snacks-crunch',
+      topHex: '#6F3609',
+      headerBg: 'linear-gradient(155deg, #5A2B07 0%, #8C4710 52%, #B55E15 100%)',
+      heroImage: '/assets/rq-hero-snacks.jpg',
+      glowHex: 'rgba(251, 191, 36, 0.28)',
+      styleVariant: 'editorial',
+      eyebrow: 'CRUNCHY CRAVINGS',
+      headlinePrimary: 'REIMAGINE',
+      headlineAccent: 'train snacks',
+      sub: "Kurkure, Lay's, biscuits & dark choco",
+      ctaText: 'Order snacks',
+      ctaClass: 'bg-[#FEF3C7] text-[#451A03]',
+      ctaTargetCategory: 'snacks',
+    },
+  ],
+  medicines: [
+    {
+      id: 'meds-genuine',
+      topHex: '#064E3B',
+      headerBg: 'linear-gradient(155deg, #043B2C 0%, #065F46 54%, #059669 100%)',
+      layoutType: 'wave-pharma',
+      showcaseAssets: [
+        '/products/dolo-650.png',
+        '/products/digene.png',
+        '/products/electral-ors.png',
+        '/products/strepsils-orange.png',
+      ],
+      glowHex: 'rgba(16, 185, 129, 0.30)',
+      styleVariant: 'genuine',
+      eyebrow: '100% GENUINE OTC PHARMACY',
+      headlinePrimary: 'OTC Relief',
+      headlineAccent: 'Medicines',
+      sub: 'Fever, headache, acidity & ORS care',
+      ctaText: '24/7 Care',
+      ctaClass: 'bg-[#D9F94C] text-[#052E16]',
+      ctaTargetCategory: 'medicines',
+    },
+  ],
+  'hygiene-baby': [
+    {
+      id: 'hygiene-care',
+      topHex: '#0F4B41',
+      headerBg: 'linear-gradient(155deg, #0C3D35 0%, #146356 54%, #1B7D6D 100%)',
+      heroImage: '/assets/rq-header-wellness.jpg',
+      glowHex: 'rgba(94, 234, 212, 0.26)',
+      styleVariant: 'editorial',
+      eyebrow: 'DAILY SEAT HYGIENE',
+      headlinePrimary: 'CLEAN &',
+      headlineAccent: 'fresh rides',
+      sub: '2-ply napkins, Dettol & wet wipes',
+      ctaText: 'Shop care',
+      ctaClass: 'bg-white text-[#0F172A]',
+      ctaTargetCategory: 'hygiene-baby',
+    },
+  ],
+  electronics: [
+    {
+      id: 'tech-essentials',
+      topHex: '#050B1F',
+      headerBg: 'linear-gradient(140deg, #030714 0%, #0B1B4B 52%, #133185 100%)',
+      layoutType: 'cyber-tech',
+      showcaseAssets: ['/products/tws-earbuds.png', '/products/iphone-20w-charger.png'],
+      glowHex: 'rgba(56, 189, 248, 0.34)',
+      styleVariant: 'editorial',
+      eyebrow: 'TRAVEL TECH & CHARGERS',
+      headlinePrimary: 'STAY CHARGED',
+      headlineAccent: '& wire-free',
+      sub: 'Wireless earbuds, 20W iPhone chargers & power banks',
+      ctaText: 'Shop tech',
+      ctaClass: 'bg-white text-[#0F172A]',
+      ctaTargetCategory: 'electronics',
+    },
+  ],
+  'sleep-comfort': [
+    {
+      id: 'sleep-berth-care',
+      topHex: '#0F152B',
+      headerBg: 'linear-gradient(145deg, #0D1226 0%, #1C2548 56%, #283566 100%)',
+      heroImage: '/assets/rq-header-sleep.jpg',
+      layoutType: 'hero-left',
+      glowHex: 'rgba(129, 140, 248, 0.34)',
+      styleVariant: 'editorial',
+      eyebrow: 'OVERNIGHT BERTH COMFORT',
+      headlinePrimary: 'SLEEP SAFE',
+      headlineAccent: '& wake fresh',
+      sub: 'Neck pillows, 3D masks, berth sheets & locks',
+      ctaText: 'Shop comfort',
+      ctaClass: 'bg-[#D9F94C] text-[#0F172A]',
+      ctaTargetCategory: 'sleep-comfort',
+    },
+  ],
+  'sweets-treats': [
+    {
+      id: 'sweets-treat-drop',
+      topHex: '#4A1D12',
+      headerBg: 'linear-gradient(150deg, #3A150D 0%, #6D2919 54%, #8E3722 100%)',
+      hasChecks: true,
+      glowHex: 'rgba(251, 191, 36, 0.30)',
+      styleVariant: 'editorial',
+      eyebrow: 'SWEET SEAT CRAVINGS',
+      headlinePrimary: 'CHOCOLATES',
+      headlineAccent: '& bakery treats',
+      sub: 'Dairy Milk, Perk, Bourbon cookies & sweets',
+      ctaText: 'Shop treats',
+      ctaClass: 'bg-[#FEF3C7] text-[#451A03]',
+      ctaTargetCategory: 'sweets-treats',
+      floatingPair: {
+        leftMain: '/products/dairy-milk.png',
+        leftSub: '/products/perk.png',
+        rightMain: '/products/soan-papdi.png',
+        rightSub: '/products/bourbon.png',
+      },
+    },
+  ],
+};
+
+// Isolated typing input for Search Pill + Live Voice Status Placeholder
 const TypingSearchField: React.FC<{
-  isCafe: boolean;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
   isClosedYellow: boolean;
   searchQuery: string;
+  isListening?: boolean;
+  voiceLiveText?: string;
+  voiceStatusNote?: string | null;
+  onFocus?: () => void;
+  onBlur?: () => void;
   onChange: (val: string) => void;
-}> = React.memo(({ isCafe, isClosedYellow, searchQuery, onChange }) => {
-  const [typedText, setTypedText] = useState('');
+}> = React.memo(
+  ({
+    inputRef,
+    isClosedYellow,
+    searchQuery,
+    isListening = false,
+    voiceLiveText = '',
+    voiceStatusNote = null,
+    onFocus,
+    onBlur,
+    onChange,
+  }) => {
+    const [typedText, setTypedText] = useState('');
 
-  useEffect(() => {
-    const phrases = isCafe ? CAFE_TYPING : ESSENTIALS_TYPING;
-    let phraseIdx = 0;
-    let charIdx = 0;
-    let deleting = false;
-    let pauseTicks = 0;
+    useEffect(() => {
+      const phrases = ESSENTIALS_TYPING;
+      let phraseIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+      let pauseTicks = 0;
 
-    setTypedText('');
-    const timer = setInterval(() => {
-      const current = phrases[phraseIdx];
-      if (pauseTicks > 0) {
-        pauseTicks -= 1;
-        return;
-      }
-      if (!deleting) {
-        charIdx += 1;
-        setTypedText(current.slice(0, charIdx));
-        if (charIdx >= current.length) {
-          deleting = true;
-          pauseTicks = 18;
+      setTypedText('');
+      const timer = setInterval(() => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        const current = phrases[phraseIdx];
+        if (pauseTicks > 0) {
+          pauseTicks -= 1;
+          return;
         }
-      } else {
-        charIdx -= 1;
-        setTypedText(current.slice(0, charIdx));
-        if (charIdx <= 0) {
-          deleting = false;
-          phraseIdx = (phraseIdx + 1) % phrases.length;
-          pauseTicks = 4;
+        if (!deleting) {
+          charIdx += 1;
+          setTypedText(current.slice(0, charIdx));
+          if (charIdx >= current.length) {
+            deleting = true;
+            pauseTicks = 18;
+          }
+        } else {
+          charIdx -= 1;
+          setTypedText(current.slice(0, charIdx));
+          if (charIdx <= 0) {
+            deleting = false;
+            phraseIdx = (phraseIdx + 1) % phrases.length;
+            pauseTicks = 4;
+          }
         }
-      }
-    }, 75);
+      }, 75);
 
-    return () => clearInterval(timer);
-  }, [isCafe]);
+      return () => clearInterval(timer);
+    }, []);
 
-  return (
-    <input
-      value={searchQuery}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={isCafe ? `Search for ${typedText}` : `Search "${typedText}"`}
-      className={`w-full bg-transparent text-[13.5px] font-medium focus:outline-none ${
-        isCafe
-          ? 'text-slate-900 placeholder:text-slate-500'
-          : isClosedYellow
-          ? 'text-[#1A1607] placeholder:text-[#6B571A]'
-          : 'text-white placeholder:text-white/85'
-      }`}
-    />
-  );
-});
+    return (
+      <input
+        ref={inputRef}
+        value={isListening && voiceLiveText && !searchQuery ? voiceLiveText : searchQuery}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={voiceStatusNote || `Search "${typedText || 'Bisleri 1L'}"`}
+        className={`w-full min-w-0 bg-transparent text-[13.5px] font-semibold focus:outline-none ${
+          isClosedYellow
+            ? 'text-[#1A1607] placeholder:text-[#6B571A]'
+            : 'text-slate-900 placeholder:text-slate-500'
+        }`}
+      />
+    );
+  }
+);
+
+interface SubTileItem {
+  id: string;
+  label: string;
+  regex: string;
+  image: string;
+  subImage?: string;
+}
 
 const ESSENTIALS_CATEGORY_THEMES: Record<
   string,
   {
     topHex: string;
     bgGradient: string;
-    compactHero?: boolean;
+    heroImage?: string;
+    pageLightBg: string;
+    pageDarkBg: string;
+    tileLightBg: string;
+    tileDarkBg: string;
+    accentText: string;
     badge: string;
     titleLine1: string;
     titleLine2: string;
-    subtitle?: string;
     badgeColor: string;
-    cutouts: string[];
+    podiumImages?: string[];
+    subTiles?: SubTileItem[];
   }
 > = {
   all: {
-    topHex: '#06341A',
-    bgGradient: 'from-[#06341A] via-[#0B5529]',
-    compactHero: true,
-    badge: 'SEAT-SIDE ESSENTIALS',
+    topHex: '#0A4723',
+    bgGradient: 'from-[#0A4723] via-[#0F6933]',
+    pageLightBg: '#FFFFFF',
+    pageDarkBg: '#0C0F14',
+    tileLightBg: '#F4F7FA',
+    tileDarkBg: '#171C26',
+    accentText: 'text-[#0C831F]',
+    badge: 'STATION ESSENTIALS',
     titleLine1: 'SNACKS, DRINKS',
     titleLine2: '& TRAVEL CARE',
     badgeColor: 'text-[#F8CB46]',
-    cutouts: [
-      '/products/lays-magic-masala.png',
-      '/products/red-bull.png',
-      '/products/kurkure-masala-munch.png',
-    ],
   },
   'water-drinks': {
-    topHex: '#034C7A',
-    bgGradient: 'from-[#034C7A] via-[#0284C7]',
-    badge: 'CHILLED HYDRATION',
-    titleLine1: 'COLD WATER',
+    topHex: '#073566',
+    bgGradient: 'from-[#073566] via-[#0A4D8C]',
+    pageLightBg: '#EFF8FF',
+    pageDarkBg: '#061523',
+    tileLightBg: '#DCEFFF',
+    tileDarkBg: '#0D263C',
+    accentText: 'text-[#0284C7]',
+    badge: 'CHILLED COLD DRINKS',
+    titleLine1: 'ICED SODAS',
     titleLine2: '& BEVERAGES',
     badgeColor: 'text-[#BAE6FD]',
-    cutouts: ['/products/bisleri-1l.png', '/products/amul-lassi.png', '/products/jaljeera.png'],
+    podiumImages: ['/products/coca-cola-can.png', '/products/sprite-can.png', '/products/red-bull.png'],
+    subTiles: [
+      { id: 'cola', label: 'Fizzy Cold Drinks', regex: 'coca|sprite|thums|cola', image: '/products/coca-cola-can.png', subImage: '/products/thums-up-can.png' },
+      { id: 'water', label: 'Mineral Water', regex: 'bisleri|water', image: '/products/bisleri-1l.png' },
+      { id: 'juices', label: 'Fruit Juices & Coolers', regex: 'aamras|tropicana|jaljeera', image: '/products/paper-boat-aamras.png', subImage: '/products/tropicana-orange.png' },
+      { id: 'dairy', label: 'Shakes & Lassi', regex: 'amul|lassi|milk|kool', image: '/products/amul-lassi.png', subImage: '/products/amul-kool.png' },
+      { id: 'energy', label: 'Energy Boost', regex: 'red bull', image: '/products/red-bull.png' },
+    ],
   },
   snacks: {
-    topHex: '#7C2D12',
-    bgGradient: 'from-[#7C2D12] via-[#EA580C]',
+    topHex: '#591127',
+    bgGradient: 'from-[#591127] via-[#8F1B3F]',
+    heroImage: '/assets/rq-header-snacks.jpg',
+    pageLightBg: '#FFF7ED',
+    pageDarkBg: '#190E08',
+    tileLightBg: '#FFEDD5',
+    tileDarkBg: '#331B0E',
+    accentText: 'text-[#EA580C]',
     badge: 'CRUNCHY CRAVINGS',
     titleLine1: 'CHIPS, BHUJIA',
     titleLine2: '& CUP NOODLES',
     badgeColor: 'text-[#FEF08A]',
-    cutouts: [
-      '/products/lays-magic-masala.png',
-      '/products/kurkure-masala-munch.png',
-      '/products/doritos.png',
+    podiumImages: ['/products/kurkure-masala-munch.png', '/products/lays-magic-masala.png', '/products/good-day.png'],
+    subTiles: [
+      { id: 'chips', label: 'Chips & Kurkure', regex: 'lays|kurkure|doritos', image: '/products/kurkure-masala-munch.png', subImage: '/products/lays-magic-masala.png' },
+      { id: 'namkeen', label: 'Desi Namkeen', regex: 'bhujia', image: '/products/haldiram-aloo-bhujia.png' },
+      { id: 'noodles', label: 'Hot Cup Noodles', regex: 'maggi', image: '/products/maggi-cuppa.png' },
+      { id: 'biscuits', label: 'Tea-Time Biscuits', regex: 'good day|bourbon', image: '/products/good-day.png', subImage: '/products/bourbon.png' },
+      { id: 'combos', label: 'Train Combo Packs', regex: 'combo|trio|soan', image: '/products/doritos.png', subImage: '/products/soan-papdi.png' },
     ],
   },
   medicines: {
-    topHex: '#0B534F',
-    bgGradient: 'from-[#0B534F] via-[#0D9488]',
-    badge: '✚ PHARMACY & WELLNESS',
-    titleLine1: 'MEDICINES',
-    titleLine2: '& FIRST AID',
-    badgeColor: 'text-[#99F6E4]',
-    compactHero: true,
-    cutouts: ['/products/dolo-650.png', '/products/electral-ors.png', '/products/vicks-vaporub.png'],
-  },
-  electronics: {
-    topHex: '#1E293B',
-    bgGradient: 'from-[#1E293B] via-[#334155]',
-    badge: 'POWER & CONNECTIVITY',
-    titleLine1: 'CABLES, AUDIO',
-    titleLine2: '& POWER BANKS',
-    badgeColor: 'text-[#CBD5E1]',
-    compactHero: true,
-    cutouts: ['/products/powerbank.png', '/products/boat-usbc.png', '/products/earphones.png'],
+    topHex: '#064E3B',
+    bgGradient: 'from-[#064E3B] via-[#059669]',
+    pageLightBg: '#ECFDF5',
+    pageDarkBg: '#061B14',
+    tileLightBg: '#D1FAE5',
+    tileDarkBg: '#0B2E23',
+    accentText: 'text-[#059669]',
+    badge: '24/7 OTC PHARMACY',
+    titleLine1: 'OTC MEDICINES',
+    titleLine2: '& TRAVEL RELIEF',
+    badgeColor: 'text-[#6EE7B7]',
+    podiumImages: ['/products/dolo-650.png', '/products/electral-ors.png', '/products/vicks-vaporub.png'],
+    subTiles: [
+      { id: 'fever', label: 'Fever & Cold Relief', regex: 'dolo|paracetamol|vicks|strepsil|nasoclear', image: '/products/dolo-650.png', subImage: '/products/vicks-vaporub.png' },
+      { id: 'pain', label: 'Headache & First Aid', regex: 'saridon|disprin|band-aid', image: '/products/saridon.png', subImage: '/products/band-aid.png' },
+      { id: 'stomach', label: 'Acidity & Gas Care', regex: 'eno|digene|fizz', image: '/products/eno-fruit-salt.png', subImage: '/products/digene.png' },
+      { id: 'ors', label: 'ORS & Fever Kits', regex: 'electral|ors|kit', image: '/products/electral-ors.png' },
+    ],
   },
   'hygiene-baby': {
-    topHex: '#831843',
-    bgGradient: 'from-[#831843] via-[#BE185D]',
+    topHex: '#12463D',
+    bgGradient: 'from-[#12463D] via-[#1C6458]',
+    heroImage: '/assets/rq-header-wellness.jpg',
+    pageLightBg: '#F4FBF9',
+    pageDarkBg: '#1A0B14',
+    tileLightBg: '#FCE7F3',
+    tileDarkBg: '#341326',
+    accentText: 'text-[#0F766E]',
     badge: 'CARE & HYGIENE',
-    titleLine1: 'SANITIZERS',
-    titleLine2: '& BABY CARE',
+    titleLine1: 'TOILET MIST,',
+    titleLine2: 'NAPKINS & WIPES',
     badgeColor: 'text-[#FBCFE8]',
-    compactHero: true,
-    cutouts: [
-      '/products/dettol-sanitizer.png',
-      '/products/pampers-diapers.png',
-      '/products/wet-wipes.png',
+    podiumImages: ['/products/paper-napkins.png', '/products/toilet-sanitizer.png', '/products/dettol-sanitizer.png'],
+    subTiles: [
+      { id: 'toilet', label: 'Seat Sanitizers', regex: 'toilet|seatguard|surface', image: '/products/toilet-sanitizer.png' },
+      { id: 'napkins', label: 'Paper Napkins', regex: 'napkin', image: '/products/paper-napkins.png' },
+      { id: 'sanitize', label: 'Hand Hygiene & Wipes', regex: 'dettol|wipe|duo', image: '/products/dettol-sanitizer.png', subImage: '/products/wet-wipes.png' },
+      { id: 'personal', label: 'Personal & Baby Care', regex: 'whisper|pampers|pad|diaper', image: '/products/whisper-pads.png', subImage: '/products/pampers-diapers.png' },
+    ],
+  },
+  electronics: {
+    topHex: '#092B5B',
+    bgGradient: 'from-[#092B5B] via-[#124A91]',
+    pageLightBg: '#F1F5F9',
+    pageDarkBg: '#0B1120',
+    tileLightBg: '#E2E8F0',
+    tileDarkBg: '#1E293B',
+    accentText: 'text-[#2563EB]',
+    badge: 'TRAVEL TECH & POWER',
+    titleLine1: 'EARBUDS, IPHONE',
+    titleLine2: 'CHARGERS & CABLES',
+    badgeColor: 'text-[#CBD5E1]',
+    podiumImages: ['/products/tws-earbuds.png', '/products/iphone-20w-charger.png', '/products/dual-fast-charger.png'],
+    subTiles: [
+      { id: 'earbuds', label: 'Wireless Earbuds', regex: 'tws|earbuds|earphone|audio', image: '/products/tws-earbuds.png', subImage: '/products/earphones.png' },
+      { id: 'iphone', label: 'iPhone & Fast Chargers', regex: 'iphone|lightning|20w|charger|adapter|dual', image: '/products/iphone-20w-charger.png', subImage: '/products/dual-fast-charger.png' },
+      { id: 'power', label: 'Powerbanks & Cables', regex: 'powerbank|boat|usb|cable', image: '/products/powerbank.png', subImage: '/products/boat-usbc.png' },
+      { id: 'alltech', label: 'All Berth Tech', regex: 'power|usb|earphone|earbuds|tws|iphone|charger', image: '/products/dual-fast-charger.png' },
+    ],
+  },
+  'sleep-comfort': {
+    topHex: '#10152B',
+    bgGradient: 'from-[#10152B] via-[#1C2548]',
+    heroImage: '/assets/rq-header-sleep.jpg',
+    pageLightBg: '#F3F4FA',
+    pageDarkBg: '#0D1020',
+    tileLightBg: '#E0E7FF',
+    tileDarkBg: '#1E2440',
+    accentText: 'text-[#4338CA]',
+    badge: 'BERTH SLEEP & SAFETY',
+    titleLine1: 'PILLOWS, MASKS',
+    titleLine2: '& CLEAN BERTH KITS',
+    badgeColor: 'text-[#C7D2FE]',
+    podiumImages: ['/products/neck-pillow.png', '/products/eye-mask-earplugs.png', '/products/bedsheet-liner.png'],
+    subTiles: [
+      { id: 'pillows', label: 'Pillows & Eye Masks', regex: 'pillow|neck|mask|earplug', image: '/products/neck-pillow.png', subImage: '/products/eye-mask-earplugs.png' },
+      { id: 'linen', label: 'Clean Berth Linen', regex: 'sheet|linen|liner', image: '/products/bedsheet-liner.png' },
+      { id: 'locks', label: 'Berth Security Locks', regex: 'lock|padlock|cable', image: '/products/luggage-lock.png' },
+      { id: 'night', label: 'Repellent & Dental', regex: 'odomos|repellent|colgate|dental', image: '/products/odomos-spray.png', subImage: '/products/colgate-travel.png' },
+    ],
+  },
+  'sweets-treats': {
+    topHex: '#5B1A33',
+    bgGradient: 'from-[#5B1A33] via-[#861F47]',
+    pageLightBg: '#FDF6F0',
+    pageDarkBg: '#180E12',
+    tileLightBg: '#FCE8EF',
+    tileDarkBg: '#321620',
+    accentText: 'text-[#BE185D]',
+    badge: 'CHOCOLATES & TREATS',
+    titleLine1: 'CHOCOLATES, WAFERS',
+    titleLine2: '& DESI MITHAI',
+    badgeColor: 'text-[#FEF08A]',
+    podiumImages: ['/products/dairy-milk.png', '/products/crispbreak-wafer.png', '/products/soan-papdi.png'],
+    subTiles: [
+      { id: 'choco', label: 'Chocolates & Wafers', regex: 'dairy milk|perk|crispbreak|wafer', image: '/products/dairy-milk.png', subImage: '/products/crispbreak-wafer.png' },
+      { id: 'cookies', label: 'Cream Biscuits', regex: 'bourbon|good day', image: '/products/bourbon.png', subImage: '/products/good-day.png' },
+      { id: 'mithai', label: 'Indian Sweets', regex: 'soan', image: '/products/soan-papdi.png' },
+      { id: 'alltreats', label: 'Share Treat Duos', regex: 'duo|pack|sweet', image: '/products/perk.png' },
     ],
   },
 };
@@ -298,6 +656,8 @@ function CategoryIcon({ name, className }: { name: string; className?: string })
       return <Headphones className={className} />;
     case 'Sparkles':
       return <Sparkles className={className} />;
+    case 'Moon':
+      return <Moon className={className} />;
     default:
       return <ShoppingBag className={className} />;
   }
@@ -311,6 +671,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   anvtCutoff,
   categories,
   products,
+  spotlights = [],
   cart,
   orders,
   activeTab,
@@ -326,54 +687,754 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   onHeaderColorChange,
   onSwitchTrain,
   onUpdateSeat,
+  externalTrackingOrder,
+  onClearExternalTracking,
+  userLocation,
+  onOpenPnrModal,
+  onOpenCheckTrain,
+  onRefreshLocation,
+  onTrackBehavior,
 }) => {
-  const [vertical, setVertical] = useState<StoreVertical>('essentials');
-  const isCafe = vertical === 'cafe';
   const storeClosed = storeSettings.is_open === false;
-  // Essentials follows user's Dark/White preference (default Dark); RailQuick Cafe always light Bistro!
-  const isDark = !isCafe && theme === 'dark';
+  const hasVerifiedServiceablePnr = Boolean(
+    journey.sourceType === 'pnr' &&
+    journey.isPnrVerified &&
+    journey.serviceability?.isArrivingAtAnvt
+  );
+  // Show Home's unavailable yellow UI only once a serviceable PNR is entered/verified
+  const showHomeClosedUi = storeClosed && hasVerifiedServiceablePnr;
+  const isCutoffLocked = Boolean(anvtCutoff?.isOrderingClosed);
+  // Keep browse & Add-to-Cart enabled when store is temporarily unavailable; lock final checkout in CartSheet
+  const isPortalLocked = isCutoffLocked;
+  const isDark = theme === 'dark';
   const [footerSuggestion, setFooterSuggestion] = useState('');
   const [footerSuggestSending, setFooterSuggestSending] = useState(false);
   const [footerSuggestSaved, setFooterSuggestSaved] = useState(false);
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [catSlideIdx, setCatSlideIdx] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
+  const [selectedSubTileId, setSelectedSubTileId] = useState<string | null>(null);
+  const [featuredCollection, setFeaturedCollection] = useState<{
+    categoryId: string;
+    title: string;
+    tile: SubTileItem;
+  } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const heroTouchStartX = useRef<number | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [homeFilter, setHomeFilter] = useState<'all' | 'under-30' | 'bestsellers' | 'cold-drinks' | 'snacks' | 'care'>('all');
+  const [voicePhase, setVoicePhase] = useState<'idle' | 'listening' | 'transitioning' | 'typing'>('idle');
+  const [voiceLiveTranscript, setVoiceLiveTranscript] = useState('');
+  const [voiceStatusNote, setVoiceStatusNote] = useState<string | null>(null);
+  const [voiceShowTapHelper, setVoiceShowTapHelper] = useState(false);
+  const isListening = voicePhase === 'listening';
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const overlaySearchInputRef = useRef<HTMLInputElement | null>(null);
+  const voiceRecRef = useRef<any>(null);
+  const voiceStopRequestedRef = useRef(false);
+  const voiceCompletedRef = useRef(false);
+  const voiceRestartCountRef = useRef(0);
+  const voiceSessionStartRef = useRef(0);
+  const voiceLiveTranscriptRef = useRef('');
+  const voiceSilenceTimerRef = useRef<number | null>(null);
+  const voiceMaxSessionTimerRef = useRef<number | null>(null);
+  const voiceTransitionTimerRef = useRef<number | null>(null);
+  const voiceTypeTimerRef = useRef<number | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const [voiceMode, setVoiceMode] = useState<'speech' | 'cloud-audio' | 'transcribing'>('speech');
+  const [cloudSttAvailable, setCloudSttAvailable] = useState(false);
 
   useEffect(() => {
-    if (isCafe || selectedCategory !== 'all' || searchQuery) return;
-    const t = setInterval(() => {
-      setHeroSlideIdx((i) => (i + 1) % HOME_ALL_SLIDES.length);
-    }, 4500);
-    return () => clearInterval(t);
-  }, [isCafe, selectedCategory, searchQuery, heroSlideIdx]);
+    if (shouldUseDirectSupabase()) return;
+    fetch('/api/app/voice/capabilities')
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.cloudSttAvailable) setCloudSttAvailable(true);
+      })
+      .catch(() => {});
+  }, []);
+  const [expandedOrderIds, setExpandedOrderIds] = useState<Record<string, boolean>>({});
+  const heroTouchStartX = useRef<number | null>(null);
+  const [heroDragX, setHeroDragX] = useState(0);
 
-  const [vegOnly] = useState(false);
-  const [freshArrivalsOpen, setFreshArrivalsOpen] = useState(false);
-  const [freshDietFilter, setFreshDietFilter] = useState<'all' | 'veg' | 'bestseller' | 'under-79'>('all');
-  const [freshSearchOpen, setFreshSearchOpen] = useState(false);
-  const [freshSearchQuery, setFreshSearchQuery] = useState('');
-  const [freshSuggesting, setFreshSuggesting] = useState(false);
-  const [freshSuggestedQuery, setFreshSuggestedQuery] = useState<string | null>(null);
+  const selectCategoryClean = (catId: string) => {
+    setSelectedCategory(catId);
+    setSelectedSubTileId(null);
+    setFeaturedCollection(null);
+    setCatSlideIdx(0);
+    if (catId !== 'all') {
+      onTrackBehavior?.('category_view', catId, { category_id: catId });
+    }
+  };
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2 || voicePhase === 'typing' || voicePhase === 'listening') return;
+    const timer = window.setTimeout(() => {
+      const hitsCount = matchingQueryProducts('all', null).length;
+      onTrackBehavior?.('search_typed', q, {
+        query: q,
+        results_count: hitsCount,
+        zero_results: hitsCount === 0,
+      });
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, voicePhase, products]);
+
+  const clearVoiceTimers = () => {
+    if (voiceSilenceTimerRef.current) {
+      window.clearTimeout(voiceSilenceTimerRef.current);
+      voiceSilenceTimerRef.current = null;
+    }
+    if (voiceMaxSessionTimerRef.current) {
+      window.clearTimeout(voiceMaxSessionTimerRef.current);
+      voiceMaxSessionTimerRef.current = null;
+    }
+    if (voiceTransitionTimerRef.current) {
+      window.clearTimeout(voiceTransitionTimerRef.current);
+      voiceTransitionTimerRef.current = null;
+    }
+    if (voiceTypeTimerRef.current) {
+      window.clearInterval(voiceTypeTimerRef.current);
+      voiceTypeTimerRef.current = null;
+    }
+  };
+
+  const normalizeSpokenText = (raw: string) => {
+    const devanagariMap: Record<string, string> = {
+      पानी: 'Bisleri water',
+      बिस्लेरी: 'Bisleri',
+      बिसलेरी: 'Bisleri',
+      कुरकुरे: 'Kurkure',
+      चिप्स: 'Lays chips',
+      लेज: 'Lays chips',
+      डोलो: 'Dolo 650',
+      दोलो: 'Dolo 650',
+      दवा: 'Medicine',
+      दवाई: 'Medicine',
+      पैरासिटामोल: 'Paracetamol',
+      ओआरएस: 'Electral ORS',
+      बिस्कुट: 'Good Day biscuit',
+      नैपकिन: 'Paper napkins',
+      चार्जर: 'Powerbank',
+      पावरबैंक: 'Powerbank',
+      इयरफोन: 'Earphones',
+      कोल्डड्रिंक: 'Cold drink',
+      कोक: 'Coca-Cola',
+      स्प्राइट: 'Sprite',
+      विक्स: 'Vicks',
+    };
+    let text = raw.replace(/[.,!?।]+/g, ' ').replace(/\s+/g, ' ').trim();
+    for (const [hi, en] of Object.entries(devanagariMap)) {
+      if (text.includes(hi)) {
+        text = text.replace(new RegExp(hi, 'g'), en);
+      }
+    }
+    const lower = text.toLowerCase();
+    const aliasRules: Array<[RegExp, string]> = [
+      [/\b(paani|pani|mineral water|drinking water|water bottle)\b/i, 'Bisleri'],
+      [/\b(coke|coca cola|thanda|cold drink)\b/i, 'Coca-Cola'],
+      [/\b(thums up|thumbs up|thunder)\b/i, 'Thunder Cola'],
+      [/\b(curd cure|kurkurey|kurkure)\b/i, 'Kurkure'],
+      [/\b(lays|potato chips|chips)\b/i, "Lay's"],
+      [/\b(dolo|fever tablet|paracetamol|sar dard)\b/i, 'Dolo 650'],
+      [/\b(ors|electral|dehydration)\b/i, 'Electral ORS'],
+      [/\b(toilet|seat sanitizer|toilet spray|seat guard)\b/i, 'SeatGuard'],
+      [/\b(eye mask|sleep mask|earplug|ear plug)\b/i, 'Eye Mask'],
+      [/\b(bedsheet|bed sheet|berth sheet|pillow cover|liner)\b/i, 'Clean Berth'],
+      [/\b(neck pillow|pillow)\b/i, 'Neck Pillow'],
+      [/\b(luggage lock|chain lock|padlock|number lock)\b/i, 'Luggage Lock'],
+      [/\b(earbuds|airpods|airdopes|ear phones|earphones|tws)\b/i, 'Earbuds'],
+      [/\b(iphone charger|apple charger|lightning cable)\b/i, 'iPhone Charger'],
+      [/\b(charger|fast charger|cable)\b/i, 'Charger'],
+      [/\b(napkin|tissue|paper napkin)\b/i, 'Paper Napkins'],
+      [/\b(kitkat|wafer|crispbreak|chocolate)\b/i, 'CrispBreak'],
+      [/\b(biscuit|cookies|good day|bourbon)\b/i, 'Good Day'],
+    ];
+    for (const [pattern, mapped] of aliasRules) {
+      if (pattern.test(lower)) {
+        return mapped;
+      }
+    }
+    return text.replace(/\s+/g, ' ').trim();
+  };
+
+  const stopCloudRecordingStreams = () => {
+    if (mediaRecorderRef.current) {
+      try {
+        if (mediaRecorderRef.current.state !== 'inactive') {
+          mediaRecorderRef.current.stop();
+        }
+      } catch {}
+      mediaRecorderRef.current = null;
+    }
+    if (mediaStreamRef.current) {
+      try {
+        mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      } catch {}
+      mediaStreamRef.current = null;
+    }
+    audioChunksRef.current = [];
+  };
+
+  const stopVoiceSession = (resetPhase = true) => {
+    voiceStopRequestedRef.current = true;
+    const prevRec = voiceRecRef.current;
+    voiceRecRef.current = null;
+    if (prevRec) {
+      prevRec.onresult = null;
+      prevRec.onerror = null;
+      prevRec.onend = null;
+      try {
+        prevRec.stop?.();
+      } catch {}
+    }
+    if (mediaRecorderRef.current) {
+      mediaRecorderRef.current.onstop = null;
+    }
+    stopCloudRecordingStreams();
+    clearVoiceTimers();
+    voiceLiveTranscriptRef.current = '';
+    setVoiceLiveTranscript('');
+    setVoiceShowTapHelper(false);
+    setVoiceMode('speech');
+    if (resetPhase) {
+      setVoicePhase('idle');
+    }
+  };
+
+  useEffect(() => {
+    return () => stopVoiceSession(true);
+  }, []);
+
+  const cancelVoiceAutoType = () => {
+    if (voiceTypeTimerRef.current) {
+      window.clearInterval(voiceTypeTimerRef.current);
+      voiceTypeTimerRef.current = null;
+    }
+    if (voiceTransitionTimerRef.current) {
+      window.clearTimeout(voiceTransitionTimerRef.current);
+      voiceTransitionTimerRef.current = null;
+    }
+    setVoicePhase((prev) => (prev === 'typing' || prev === 'transitioning' ? 'idle' : prev));
+  };
+
+  const transitionAndAutoTypeVoice = (spokenRaw: string) => {
+    if (voiceCompletedRef.current) return;
+    const finalPhrase = normalizeSpokenText(spokenRaw);
+    if (!finalPhrase) return;
+    voiceCompletedRef.current = true;
+    voiceStopRequestedRef.current = true;
+    try {
+      voiceRecRef.current?.stop?.();
+    } catch {}
+    clearVoiceTimers();
+    voiceRecRef.current = null;
+
+    setVoiceStatusNote(null);
+    setVoiceShowTapHelper(false);
+    setVoicePhase('transitioning');
+    onTrackBehavior?.('voice_search', finalPhrase, { transcript: finalPhrase });
+
+    // Close Google-style listening prompt -> smoothly glide into Search Bar -> auto-type word by word!
+    voiceTransitionTimerRef.current = window.setTimeout(() => {
+      voiceTransitionTimerRef.current = null;
+      setVoiceLiveTranscript('');
+      voiceLiveTranscriptRef.current = '';
+      setSearchQuery('');
+      setSearchOpen(true);
+      setVoicePhase('typing');
+      window.setTimeout(() => {
+        overlaySearchInputRef.current?.focus();
+      }, 60);
+
+      voiceTransitionTimerRef.current = window.setTimeout(() => {
+        voiceTransitionTimerRef.current = null;
+        let idx = 0;
+        const charDelay = Math.max(22, Math.min(36, Math.floor(380 / Math.max(1, finalPhrase.length))));
+        voiceTypeTimerRef.current = window.setInterval(() => {
+          idx += 1;
+          setSearchQuery(finalPhrase.slice(0, idx));
+          if (idx >= finalPhrase.length) {
+            if (voiceTypeTimerRef.current) {
+              window.clearInterval(voiceTypeTimerRef.current);
+              voiceTypeTimerRef.current = null;
+            }
+            setVoicePhase('idle');
+          }
+        }, charDelay);
+      }, 100);
+    }, 170);
+  };
+
+  const startCloudAudioRecording = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (voiceStopRequestedRef.current || voiceCompletedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+      mediaStreamRef.current = stream;
+      audioChunksRef.current = [];
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/mp4')
+        ? 'audio/mp4'
+        : 'audio/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorderRef.current = recorder;
+      setVoiceMode('cloud-audio');
+      setVoicePhase('listening');
+      setVoiceStatusNote('Speak now... auto-searches when you finish');
+
+      // Lightweight Web Audio silence detector so hands-free speech stops naturally after ~950ms pause
+      let audioCtx: AudioContext | null = null;
+      let vadTimer: number | null = null;
+      try {
+        const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+        if (Ctx) {
+          audioCtx = new Ctx();
+          const source = audioCtx.createMediaStreamSource(stream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          source.connect(analyser);
+          const buf = new Uint8Array(analyser.frequencyBinCount);
+          let spokeOnce = false;
+          let silentSince = 0;
+          const startedAt = Date.now();
+          vadTimer = window.setInterval(() => {
+            if (recorder.state !== 'recording') return;
+            analyser.getByteTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i += 1) {
+              const v = (buf[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / buf.length);
+            if (rms > 0.018) {
+              spokeOnce = true;
+              silentSince = 0;
+            } else if (spokeOnce && Date.now() - startedAt > 900) {
+              if (!silentSince) silentSince = Date.now();
+              if (Date.now() - silentSince >= 950) {
+                try {
+                  recorder.stop();
+                } catch {}
+              }
+            }
+          }, 90);
+        }
+      } catch {}
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        if (vadTimer) window.clearInterval(vadTimer);
+        if (audioCtx) audioCtx.close().catch(() => {});
+        const chunks = [...audioChunksRef.current];
+        if (mediaStreamRef.current) {
+          mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+          mediaStreamRef.current = null;
+        }
+        if (voiceStopRequestedRef.current || voiceCompletedRef.current || chunks.length === 0) return;
+        setVoiceMode('transcribing');
+        setVoiceStatusNote('Converting speech to text...');
+        try {
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+          if (blob.size < 250) {
+            stopVoiceSession(true);
+            setSearchOpen(true);
+            setVoiceStatusNote('Did not hear anything — tap the mic to speak again or type below.');
+            window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+            return;
+          }
+          const base64: string = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('read_error'));
+            reader.readAsDataURL(blob);
+          });
+          // Use apiFetch so authenticated Google session tokens are sent automatically
+          const res = await apiFetch('/api/voice/transcribe', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ audioBase64: base64, mimeType: recorder.mimeType || 'audio/webm' }),
+          });
+          const json = await res.json();
+          if (json?.success && json.text) {
+            transitionAndAutoTypeVoice(json.text);
+            return;
+          }
+          stopVoiceSession(true);
+          setSearchOpen(true);
+          setVoiceStatusNote(json?.error || 'Could not catch that — type to search or pick below.');
+          window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+        } catch {
+          stopVoiceSession(true);
+          setSearchOpen(true);
+          setVoiceStatusNote('Could not convert audio — type what you need below.');
+          window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+        }
+      };
+
+      recorder.start(250);
+      voiceMaxSessionTimerRef.current = window.setTimeout(() => {
+        try {
+          if (mediaRecorderRef.current?.state === 'recording') {
+            mediaRecorderRef.current.stop();
+          }
+        } catch {}
+      }, 5500);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const finishCloudRecordingNow = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      clearVoiceTimers();
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    } else if (voiceLiveTranscriptRef.current.trim()) {
+      transitionAndAutoTypeVoice(voiceLiveTranscriptRef.current);
+    }
+  };
+
+  const startHandsFreeRec = (langOverride?: string) => {
+    const SpeechRec =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) return false;
+    try {
+      const rec = new SpeechRec();
+      if (langOverride !== undefined) {
+        if (langOverride) rec.lang = langOverride;
+      } else {
+        rec.lang = 'en-IN';
+      }
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+      voiceRecRef.current = rec;
+      voiceCompletedRef.current = false;
+      voiceLiveTranscriptRef.current = '';
+
+      rec.onresult = (event: any) => {
+        if (voiceCompletedRef.current || voiceStopRequestedRef.current) return;
+        setVoiceStatusNote(null);
+        setVoiceShowTapHelper(false);
+        let latestText = '';
+        let hasFinal = false;
+        const catalogTokens = products.map((p) => p.name.toLowerCase());
+        for (let i = 0; i < event.results.length; i += 1) {
+          const resultObj = event.results[i];
+          let chosenPiece = String(resultObj[0]?.transcript || '').trim();
+          for (let alt = 0; alt < (resultObj.length || 1); alt += 1) {
+            const candidate = String(resultObj[alt]?.transcript || '').trim();
+            const normalizedCand = normalizeSpokenText(candidate).toLowerCase();
+            if (normalizedCand && catalogTokens.some((nm) => nm.includes(normalizedCand))) {
+              chosenPiece = candidate;
+              break;
+            }
+          }
+          if (chosenPiece) {
+            latestText = latestText ? `${latestText} ${chosenPiece}` : chosenPiece;
+          }
+          if (resultObj.isFinal) {
+            hasFinal = true;
+          }
+        }
+        const cleaned = normalizeSpokenText(latestText);
+        if (cleaned) {
+          voiceLiveTranscriptRef.current = cleaned;
+          setVoiceLiveTranscript(cleaned);
+        }
+
+        if (voiceSilenceTimerRef.current) {
+          window.clearTimeout(voiceSilenceTimerRef.current);
+          voiceSilenceTimerRef.current = null;
+        }
+
+        if (hasFinal && cleaned) {
+          voiceSilenceTimerRef.current = window.setTimeout(() => {
+            transitionAndAutoTypeVoice(cleaned);
+          }, 220);
+        } else if (cleaned) {
+          voiceSilenceTimerRef.current = window.setTimeout(() => {
+            transitionAndAutoTypeVoice(cleaned);
+          }, 800);
+        }
+      };
+
+      rec.onerror = (ev: any) => {
+        if (voiceCompletedRef.current || voiceStopRequestedRef.current) return;
+        const code = String(ev?.error || '');
+        if (code === 'aborted') return;
+        if (voiceLiveTranscriptRef.current.trim()) {
+          transitionAndAutoTypeVoice(voiceLiveTranscriptRef.current);
+          return;
+        }
+        const elapsed = Date.now() - voiceSessionStartRef.current;
+        if (
+          (code === 'network' || code === 'language-not-supported' || code === 'service-not-allowed') &&
+          cloudSttAvailable
+        ) {
+          startCloudAudioRecording().then((ok) => {
+            if (!ok) {
+              stopVoiceSession(true);
+              setSearchOpen(true);
+              setVoiceStatusNote('Mic unavailable here — type what you need or pick below.');
+              window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+            }
+          });
+          return;
+        }
+        if (
+          (code === 'language-not-supported' || (code === 'network' && voiceRestartCountRef.current < 1)) &&
+          elapsed < 2500
+        ) {
+          voiceRestartCountRef.current += 1;
+          window.setTimeout(() => {
+            if (!voiceStopRequestedRef.current && !voiceCompletedRef.current) {
+              startHandsFreeRec('');
+            }
+          }, 120);
+          return;
+        }
+        if (code === 'no-speech' && elapsed < 3500 && voiceRestartCountRef.current < 1) {
+          return;
+        }
+        const hint =
+          code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture'
+            ? 'Mic permission unavailable here — type what you need or tap a pick below.'
+            : 'Did not hear anything — type to search or tap the mic again.';
+        stopVoiceSession(true);
+        setSearchOpen(true);
+        setVoiceStatusNote(hint);
+        window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+      };
+
+      rec.onend = () => {
+        if (voiceCompletedRef.current || voiceStopRequestedRef.current) return;
+        const captured = voiceLiveTranscriptRef.current.trim();
+        if (captured) {
+          transitionAndAutoTypeVoice(captured);
+          return;
+        }
+        const elapsed = Date.now() - voiceSessionStartRef.current;
+        if (elapsed < 3500 && voiceRestartCountRef.current < 1) {
+          voiceRestartCountRef.current += 1;
+          window.setTimeout(() => {
+            if (!voiceStopRequestedRef.current && !voiceCompletedRef.current) {
+              startHandsFreeRec(langOverride);
+            }
+          }, 120);
+          return;
+        }
+        if (cloudSttAvailable) {
+          startCloudAudioRecording().then((ok) => {
+            if (!ok) {
+              stopVoiceSession(true);
+              setSearchOpen(true);
+              setVoiceStatusNote('Tap the mic again to speak or type what you need.');
+              window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+            }
+          });
+          return;
+        }
+        stopVoiceSession(true);
+        setSearchOpen(true);
+        setVoiceStatusNote('Tap the mic again to speak or type what you need.');
+        window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+      };
+
+      rec.start();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const openDedicatedSearch = () => {
+    cancelVoiceAutoType();
+    if (isListening) {
+      stopVoiceSession(true);
+    }
+    setVoiceStatusNote(null);
+    setSearchOpen(true);
+    onTrackBehavior?.('search_open', 'search_bar');
+    window.setTimeout(() => {
+      overlaySearchInputRef.current?.focus();
+    }, 60);
+  };
+
+  const closeDedicatedSearch = () => {
+    stopVoiceSession(true);
+    setSearchOpen(false);
+    setSearchQuery('');
+    setVoiceStatusNote(null);
+  };
+
+  const handleVoiceSearch = () => {
+    if (isListening) {
+      if (voiceMode === 'cloud-audio') {
+        finishCloudRecordingNow();
+        return;
+      }
+      const captured = voiceLiveTranscriptRef.current.trim();
+      if (captured) {
+        transitionAndAutoTypeVoice(captured);
+      } else {
+        setVoiceStatusNote(null);
+        stopVoiceSession(true);
+      }
+      return;
+    }
+
+    stopVoiceSession(true);
+    voiceStopRequestedRef.current = false;
+    voiceCompletedRef.current = false;
+    voiceRestartCountRef.current = 0;
+    voiceSessionStartRef.current = Date.now();
+    voiceLiveTranscriptRef.current = '';
+    setVoiceLiveTranscript('');
+    setVoiceStatusNote(null);
+    setVoiceShowTapHelper(false);
+    setVoiceMode('speech');
+    onTrackBehavior?.('voice_mic_tap', 'voice_search_start');
+
+    // Inside Capacitor Android APK, launch native Google Voice Dialog directly without "Listening..." popup box
+    if (isCapacitorNative()) {
+      nativeSpeechRecognition().then((nativeSpoken) => {
+        if (nativeSpoken) {
+          transitionAndAutoTypeVoice(nativeSpoken);
+        } else {
+          stopVoiceSession(true);
+          setSearchOpen(true);
+          window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+        }
+      });
+      return;
+    }
+
+    // In browsers, when Cloud STT (Groq Whisper / Gemini) is live, capture mic audio reliably with auto-silence stop
+    setSearchOpen(true);
+    if (cloudSttAvailable && typeof MediaRecorder !== 'undefined' && typeof navigator?.mediaDevices?.getUserMedia === 'function') {
+      setVoicePhase('listening');
+      setVoiceStatusNote('Requesting microphone...');
+      startCloudAudioRecording().then((ok) => {
+        if (!ok) {
+          // Fall back to synchronous browser SpeechRecognition if MediaRecorder isn't available
+          const startedFallback = startHandsFreeRec('en-IN');
+          if (!startedFallback) {
+            stopVoiceSession(true);
+            setVoiceStatusNote('Mic access unavailable — please allow mic permission or type below.');
+            window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+          } else {
+            setVoicePhase('listening');
+          }
+        }
+      });
+      return;
+    }
+
+    // Fallback: call browser SpeechRecognition synchronously inside tap gesture
+    const started = startHandsFreeRec('en-IN');
+    if (!started) {
+      stopVoiceSession(true);
+      setVoiceStatusNote('Voice input is unavailable in this browser — type what you need below.');
+      window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+      return;
+    }
+    setVoicePhase('listening');
+
+    voiceMaxSessionTimerRef.current = window.setTimeout(() => {
+      const captured = voiceLiveTranscriptRef.current.trim();
+      if (captured) {
+        transitionAndAutoTypeVoice(captured);
+      } else if (cloudSttAvailable) {
+        startCloudAudioRecording().then((ok) => {
+          if (!ok) {
+            stopVoiceSession(true);
+            setVoiceStatusNote('Tap the mic to speak again or type below.');
+            window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+          }
+        });
+      } else {
+        stopVoiceSession(true);
+        setVoiceStatusNote('Tap the mic to speak again or type below.');
+        window.setTimeout(() => overlaySearchInputRef.current?.focus(), 60);
+      }
+    }, 8000);
+  };
+
+  const activeCatSlides = useMemo(
+    () =>
+      selectedCategory !== 'all'
+        ? CATEGORY_SLIDES_MAP[selectedCategory] || HOME_ALL_SLIDES.slice(0, 2)
+        : HOME_ALL_SLIDES,
+    [selectedCategory]
+  );
+
   const [seatModalOpen, setSeatModalOpen] = useState(false);
   const [editCoach, setEditCoach] = useState(journey.coach);
   const [editSeat, setEditSeat] = useState(journey.seatNumber);
-  // Bottom nav, live-order bar and cart pill stay pinned in place (no hide-on-scroll bounce).
-  const navVisible = true;
+  const [navVisible, setNavVisible] = useState(true);
   const [suggesting, setSuggesting] = useState(false);
   const [suggestedQuery, setSuggestedQuery] = useState<string | null>(null);
   const [trackingOrder, setTrackingOrder] = useState<OrderRecord | null>(null);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    if (searchQuery || isCheckoutOpen || trackingOrder) return;
+    if (selectedCategory === 'all') {
+      const t = setInterval(() => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        setHeroSlideIdx((i) => (i + 1) % HOME_ALL_SLIDES.length);
+      }, 6500);
+      return () => clearInterval(t);
+    }
+    const len = activeCatSlides.length;
+    if (len <= 1) return;
+    const t = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setCatSlideIdx((i) => (i + 1) % len);
+    }, 6500);
+    return () => clearInterval(t);
+  }, [selectedCategory, searchQuery, isCheckoutOpen, trackingOrder, activeCatSlides.length]);
+
+  useEffect(() => {
+    if (externalTrackingOrder) {
+      setTrackingOrder(externalTrackingOrder);
+      onClearExternalTracking?.();
+    }
+  }, [externalTrackingOrder, onClearExternalTracking]);
 
   useBackHandler(
-    freshSearchOpen,
+    searchOpen,
     () => {
-      setFreshSearchOpen(false);
-      setFreshSearchQuery('');
-      setFreshSuggestedQuery(null);
+      closeDedicatedSearch();
       return true;
     },
-    34
+    40
+  );
+
+  useBackHandler(
+    Boolean(featuredCollection),
+    () => {
+      setFeaturedCollection(null);
+      return true;
+    },
+    38
   );
 
   useBackHandler(
@@ -383,17 +1444,6 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
       return true;
     },
     33
-  );
-
-  useBackHandler(
-    freshArrivalsOpen,
-    () => {
-      setFreshArrivalsOpen(false);
-      setFreshSearchOpen(false);
-      setFreshSearchQuery('');
-      return true;
-    },
-    32
   );
 
   useBackHandler(
@@ -421,15 +1471,6 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
     22
   );
 
-  useBackHandler(
-    isCafe && activeTab === 'home',
-    () => {
-      setVertical('essentials');
-      return true;
-    },
-    16
-  );
-
   const activeLiveOrders = useMemo(
     () =>
       orders.filter(
@@ -441,28 +1482,15 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   const consolidatedSameHaltCount = activeLiveOrders.filter(
     (o) => o.train_number === activeLiveOrder?.train_number
   ).length;
-  const freshArrivalProducts = useMemo(() => {
-    const q = freshSearchQuery.trim().toLowerCase();
-    return products
-      .filter((p) => {
-        if (p.mode !== 'cafe') return false;
-        if (freshDietFilter === 'veg' && p.is_veg === false) return false;
-        if (freshDietFilter === 'bestseller' && !p.is_featured) return false;
-        if (freshDietFilter === 'under-79' && p.price > 79) return false;
-        if (
-          q &&
-          !p.name.toLowerCase().includes(q) &&
-          !p.description.toLowerCase().includes(q)
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .slice(0, 14);
-  }, [products, freshDietFilter, freshSearchQuery]);
 
   // Upcoming station / city detection for "City Special Items"
   const upcomingCityInfo = useMemo(() => {
+    if (journey.sourceType !== 'pnr') {
+      return {
+        stationCode: 'EXPRESS',
+        cityLabel: userLocation?.city || 'Regional Route',
+      };
+    }
     const timeline = journey.timeline || [];
     const nextStop = timeline.find(
       (pt) => pt.type !== 'intermediate' && (pt.status === 'upcoming' || pt.status === 'current')
@@ -472,16 +1500,46 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
       nextStop?.stationName ||
       anvtStop?.stnName ||
       journey.destinationName ||
-      'Anand Vihar (Delhi NCR)';
+      'Destination Route';
     const cleanCity = rawName
       .replace(/\b(TERMINAL|JN|JUNCTION|CANTT|TRM)\b/gi, '')
       .trim()
       .replace(/\b\w/g, (l) => l.toUpperCase());
     return {
-      stationCode: nextStop?.stationCode || anvtStop?.stnCode || 'ANVT',
-      cityLabel: cleanCity || 'Anand Vihar (Delhi)',
+      stationCode: nextStop?.stationCode || anvtStop?.stnCode || 'EXPRESS',
+      cityLabel: cleanCity || 'Destination Route',
     };
-  }, [journey]);
+  }, [journey, userLocation?.city]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const delta = y - lastScrollY.current;
+        if (y < 36) {
+          setNavVisible((prev) => (prev ? prev : true));
+        } else if (delta > 10) {
+          setNavVisible((prev) => (!prev ? prev : false));
+        } else if (delta < -8) {
+          setNavVisible((prev) => (prev ? prev : true));
+        }
+        lastScrollY.current = y;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    setNavVisible(true);
+  }, [activeTab]);
 
   useEffect(() => {
     setEditCoach(journey.coach);
@@ -489,38 +1547,261 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   }, [journey.coach, journey.seatNumber]);
 
   const essentialsCategories = useMemo(
-    () => categories.filter((c) => (c.mode || 'essentials') === 'essentials'),
+    () => (Array.isArray(categories) ? categories : []),
     [categories]
   );
 
-  const allEssentials = useMemo(
-    () => products.filter((p) => (p.mode || 'essentials') === 'essentials'),
-    [products]
-  );
+  const allEssentials = useMemo(() => {
+    const raw = Array.isArray(products) ? products : [];
+    const seen = new Set<string>();
+    const unique: ProductItem[] = [];
+    for (const item of raw) {
+      if (item?.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        unique.push(item);
+      }
+    }
+    return unique;
+  }, [products]);
 
-  const citySpecialProducts = useMemo(
-    () =>
-      products.filter((p) =>
-        ['soan-papdi', 'amul-lassi', 'jaljeera', 'haldiram-aloo-bhujia'].includes(p.id)
-      ),
-    [products]
-  );
+  const matchingQueryProducts = (scopeCategory: string, scopeSubTileId: string | null) => {
+    const normalizedInput = normalizeSpokenText(searchQuery);
+    const q = normalizedInput.trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim();
+    const synonymMap: Record<string, string[]> = {
+      paani: ['water', 'bisleri'],
+      pani: ['water', 'bisleri'],
+      water: ['bisleri', 'ors'],
+      dawai: ['tablet', 'dolo', 'paracetamol', 'saridon', 'vicks', 'medicine'],
+      dawa: ['tablet', 'dolo', 'paracetamol', 'medicine'],
+      medicine: ['tablet', 'dolo', 'paracetamol', 'saridon', 'ors', 'vicks'],
+      fever: ['dolo', 'paracetamol', 'saridon'],
+      headache: ['saridon', 'dolo', 'paracetamol'],
+      cold: ['vicks', 'strepsils', 'nasoclear', 'sprite', 'coca'],
+      stomach: ['eno', 'digene', 'ors'],
+      pet: ['eno', 'digene', 'ors'],
+      chips: ['lays', 'kurkure', 'doritos'],
+      snack: ['kurkure', 'lays', 'doritos', 'bhujia', 'maggi'],
+      biscuit: ['good day', 'bourbon'],
+      tissue: ['napkin', 'wipe'],
+      napkin: ['paper-napkins', 'napkins'],
+      charger: ['usb', 'powerbank', 'cable', 'iphone', 'adapter', '20w'],
+      iphone: ['iphone', 'lightning', '20w', 'charger'],
+      earbuds: ['tws', 'earbuds', 'airdopes', 'earphone'],
+      earphone: ['earphones', 'audio', 'earbuds', 'tws'],
+      lock: ['lock', 'luggage', 'padlock'],
+      pillow: ['pillow', 'neck', 'sleep'],
+      mosquito: ['odomos', 'repellent'],
+    };
+    const rawTokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const fillerWords = new Set(['i', 'want', 'need', 'give', 'me', 'please', 'a', 'an', 'the', 'for', 'mujhe', 'chahiye', 'dena', 'lao', 'ek', 'do', 'search']);
+    const meaningTokens = rawTokens.filter((t) => !fillerWords.has(t));
+    const tokens = meaningTokens.length > 0 ? meaningTokens : rawTokens;
+    const expandedTokens = tokens.flatMap((t) => [t, ...(synonymMap[t] || [])]);
 
-  const essentialsProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const themeDef = ESSENTIALS_CATEGORY_THEMES[scopeCategory];
+    const activeTile =
+      scopeSubTileId && themeDef?.subTiles
+        ? themeDef.subTiles.find((t) => t.id === scopeSubTileId)
+        : null;
+    const subRegex = activeTile ? new RegExp(activeTile.regex, 'i') : null;
+
     return allEssentials.filter((p) => {
-      const catMatch = selectedCategory === 'all' || p.category_id === selectedCategory;
+      const effectiveCatId = p.category_id;
+      const catMatch = scopeCategory === 'all' || effectiveCatId === scopeCategory;
       if (!catMatch) return false;
-      if (!q) return true;
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.unit.toLowerCase().includes(q) ||
-        p.category_id.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
-      );
+      const haystack = `${p.name} ${p.brand} ${p.unit} ${effectiveCatId} ${p.description}`.toLowerCase();
+      if (subRegex && !subRegex.test(haystack)) {
+        return false;
+      }
+      if (expandedTokens.length === 0) return true;
+      return expandedTokens.some((tok) => haystack.includes(tok));
     });
-  }, [allEssentials, selectedCategory, searchQuery]);
+  };
+
+  const essentialsProducts = useMemo(
+    () => matchingQueryProducts(selectedCategory, selectedSubTileId),
+    [allEssentials, selectedCategory, selectedSubTileId, searchQuery]
+  );
+
+  const overlaySearchProducts = useMemo(
+    () => matchingQueryProducts('all', null),
+    [allEssentials, searchQuery]
+  );
+
+  const homeFilteredProducts = useMemo(() => {
+    switch (homeFilter) {
+      case 'under-30':
+        return allEssentials.filter((p) => p.price <= 30);
+      case 'bestsellers':
+        return allEssentials.slice(0, 6);
+      case 'cold-drinks':
+        return allEssentials.filter((p) => p.category_id === 'water-drinks');
+      case 'snacks':
+        return allEssentials.filter((p) => p.category_id === 'snacks');
+      case 'care':
+        return allEssentials.filter((p) => ['medicines', 'hygiene-baby'].includes(p.category_id));
+      default:
+        return allEssentials;
+    }
+  }, [allEssentials, homeFilter]);
+
+  // Strictly partition every Home shelf without repeating any product ID across sections
+  const homeShowcaseData = useMemo(() => {
+    const byId = new Map(allEssentials.map((p) => [p.id, p]));
+    const usedIds = new Set<string>();
+
+    const takeByIds = (
+      preferredIds: string[],
+      limit: number,
+      predicate?: (p: ProductItem) => boolean
+    ) => {
+      const picked: ProductItem[] = [];
+      for (const id of preferredIds) {
+        if (picked.length >= limit) break;
+        const item = byId.get(id);
+        if (item && !usedIds.has(item.id) && (!predicate || predicate(item))) {
+          usedIds.add(item.id);
+          picked.push(item);
+        }
+      }
+      if (picked.length < limit) {
+        for (const item of allEssentials) {
+          if (picked.length >= limit) break;
+          if (!usedIds.has(item.id) && (!predicate || predicate(item))) {
+            usedIds.add(item.id);
+            picked.push(item);
+          }
+        }
+      }
+      return picked;
+    };
+
+    const defaultSpotCfgs: Array<{
+      productId: string;
+      brandName: string;
+      badge: string;
+      themeColor: 'amber' | 'emerald' | 'sky' | 'rose' | 'violet';
+      headline: string;
+    }> = [
+      {
+        productId: 'kurkure-masala-munch',
+        brandName: 'KURKURE',
+        badge: 'Top Rated',
+        themeColor: 'amber',
+        headline: 'Kurkure Masala Munch',
+      },
+      {
+        productId: 'dolo-650',
+        brandName: 'MICRO LABS',
+        badge: '24/7 Care',
+        themeColor: 'emerald',
+        headline: 'Dolo 650 Tablets',
+      },
+      {
+        productId: 'bisleri-1l',
+        brandName: 'BISLERI',
+        badge: 'Ice Cold',
+        themeColor: 'sky',
+        headline: 'Bisleri Pure 1L',
+      },
+      {
+        productId: 'paper-napkins',
+        brandName: 'ORIGAMI',
+        badge: '2-Ply Soft',
+        themeColor: 'rose',
+        headline: 'Soft Tissue Napkins',
+      },
+    ];
+
+    const spotCfgs =
+      spotlights.length > 0
+        ? spotlights.map((s) => ({
+            productId: s.product_id,
+            brandName: s.brand_name,
+            badge: s.badge || 'Featured',
+            themeColor: (s.theme_color || 'amber') as
+              | 'amber'
+              | 'emerald'
+              | 'sky'
+              | 'rose'
+              | 'violet',
+            headline: s.headline,
+          }))
+        : defaultSpotCfgs;
+
+    const spotlightCards: Array<
+      (typeof spotCfgs)[number] & { product: ProductItem }
+    > = [];
+    for (const cfg of spotCfgs) {
+      const prod = byId.get(cfg.productId);
+      if (prod && !usedIds.has(prod.id)) {
+        usedIds.add(prod.id);
+        spotlightCards.push({ ...cfg, product: prod });
+      }
+    }
+
+    const bestsellers = takeByIds(['lays-magic-masala', 'coca-cola-can', 'electral-ors'], 3);
+    const passengerFavorites = takeByIds(
+      ['red-bull', 'dairy-milk', 'dettol-sanitizer', 'maggi-cuppa', 'tws-earbuds', 'amul-kool'],
+      6
+    );
+    const citySpecial = takeByIds(
+      ['soan-papdi', 'amul-lassi', 'jaljeera', 'haldiram-aloo-bhujia'],
+      4
+    );
+    const chilledDrinks = takeByIds(
+      [
+        'sprite-can',
+        'thums-up-can',
+        'paper-boat-aamras',
+        'tropicana-orange',
+        'bisleri-2pack',
+        'coca-cola-2pack',
+      ],
+      6,
+      (p) => p.category_id === 'water-drinks'
+    );
+    const crispyBites = takeByIds(
+      ['doritos', 'good-day', 'bourbon', 'rail-crunch-combo'],
+      3,
+      (p) => p.category_id === 'snacks'
+    );
+    const travelEssentialsKit = takeByIds(
+      [
+        'iphone-20w-charger',
+        'dual-fast-charger',
+        'powerbank',
+        'vicks-vaporub',
+        'saridon',
+        'wet-wipes',
+      ],
+      6
+    );
+    const overnightCarePicks = takeByIds(
+      ['neck-pillow', 'eye-mask-earplugs', 'toilet-sanitizer', 'odomos-spray'],
+      3,
+      (p) => ['sleep-comfort', 'medicines', 'hygiene-baby'].includes(p.category_id)
+    );
+    const chocoBakeryTreats = takeByIds(
+      ['dairy-milk', 'perk', 'bourbon', 'soan-papdi', 'munch', 'good-day'],
+      6,
+      (p) => p.category_id === 'sweets-treats' || /dairy milk|perk|bourbon|soan|choco/i.test(p.name)
+    );
+    const moreOnBoard = allEssentials.filter((p) => !usedIds.has(p.id));
+
+    return {
+      bestsellers,
+      spotlightCards,
+      passengerFavorites,
+      citySpecial,
+      chilledDrinks,
+      crispyBites,
+      travelEssentialsKit,
+      overnightCarePicks,
+      chocoBakeryTreats,
+      moreOnBoard,
+    };
+  }, [allEssentials, spotlights]);
 
   const cartStats = useMemo(() => {
     const list = Object.values(cart);
@@ -531,36 +1812,37 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   }, [cart]);
 
   const categoryPreviewItems = useMemo(() => {
+    const funnelOrder = ['snacks', 'water-drinks', 'medicines', 'hygiene-baby', 'sweets-treats', 'electronics', 'sleep-comfort'];
     const preferredThumb: Record<string, string> = {
-      'water-drinks': '/products/bisleri-1l.png',
-      snacks: '/products/lays-magic-masala.png',
+      snacks: '/products/kurkure-masala-munch.png',
+      'water-drinks': '/products/coca-cola-can.png',
       medicines: '/products/dolo-650.png',
-      electronics: '/products/powerbank.png',
-      'hygiene-baby': '/products/pampers-diapers.png',
+      'hygiene-baby': '/products/paper-napkins.png',
+      'sweets-treats': '/products/dairy-milk.png',
+      electronics: '/products/tws-earbuds.png',
+      'sleep-comfort': '/products/neck-pillow.png',
     };
-    return essentialsCategories.map((cat) => {
+    const sorted = [...essentialsCategories].sort((a, b) => {
+      const ia = funnelOrder.indexOf(a.id);
+      const ib = funnelOrder.indexOf(b.id);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    return sorted.map((cat) => {
       const rep = products.find((p) => p.category_id === cat.id);
       return {
         ...cat,
-        image: preferredThumb[cat.id] || rep?.image_url || '/products/bisleri-1l.png',
+        image: preferredThumb[cat.id] || rep?.image_url || '/products/coca-cola-can.png',
       };
     });
   }, [essentialsCategories, products]);
 
   const submitProductSuggestion = async (text: string) => {
-    try {
-      await fetch('/api/app/suggest-product', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: user.id,
-          user_email: user.email,
-          mode: vertical,
-          suggestion_text: text,
-          train_number: journey.trainNumber,
-        }),
-      });
-    } catch {}
+    onTrackBehavior?.('product_request', text, { suggestion_text: text, category: selectedCategory });
+    await submitProductSuggestionDirect({
+      user,
+      suggestionText: text,
+      trainNumber: journey.trainNumber || 'EXPRESS',
+    });
   };
 
   const handleEssentialSuggest = async () => {
@@ -572,45 +1854,24 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
     setSuggesting(false);
   };
 
-  const handleFreshSuggest = async () => {
-    const q = freshSearchQuery.trim();
-    if (!q || freshSuggesting) return;
-    setFreshSuggesting(true);
-    try {
-      await fetch('/api/app/suggest-product', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: user.id,
-          user_email: user.email,
-          mode: 'cafe',
-          suggestion_text: q,
-          train_number: journey.trainNumber,
-        }),
-      });
-    } catch {}
-    setFreshSuggestedQuery(q);
-    setFreshSuggesting(false);
-  };
-
   const activeCategoryTheme = useMemo(
     () => ESSENTIALS_CATEGORY_THEMES[selectedCategory] || ESSENTIALS_CATEGORY_THEMES.all,
     [selectedCategory]
   );
 
   const useSlidingAll =
-    activeTab === 'home' && !isCafe && selectedCategory === 'all' && !searchQuery;
+    activeTab === 'home' && selectedCategory === 'all' && !searchQuery;
   const activeSlide = HOME_ALL_SLIDES[heroSlideIdx] || HOME_ALL_SLIDES[0];
+  const activeCatSlide = activeCatSlides[catSlideIdx] || activeCatSlides[0] || HOME_ALL_SLIDES[0];
 
   const computedTopHex = useMemo(() => {
     if (activeTab !== 'home') {
       return isDark ? '#0C0F14' : '#FFFFFF';
     }
-    if (isCafe) return '#17BA5E';
-    if (storeClosed) return '#FDE28A';
+    if (showHomeClosedUi) return '#FDE28A';
     if (useSlidingAll) return activeSlide.topHex;
-    return activeCategoryTheme.topHex;
-  }, [activeTab, isDark, isCafe, storeClosed, useSlidingAll, activeSlide, activeCategoryTheme]);
+    return activeCatSlide.topHex || activeCategoryTheme.topHex;
+  }, [activeTab, isDark, showHomeClosedUi, useSlidingAll, activeSlide, activeCatSlide, activeCategoryTheme]);
 
   useEffect(() => {
     onHeaderColorChange?.(computedTopHex);
@@ -636,8 +1897,11 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
           <img
             src={product.image_url}
             alt={product.name}
-            loading="lazy"
-            className="w-[82%] h-[82%] object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.16)] transition-transform duration-200 hover:scale-105"
+            loading="eager"
+            decoding="async"
+            className={`w-[82%] h-[82%] object-contain ${
+              isDark ? 'rounded-xl' : 'mix-blend-multiply'
+            }`}
           />
 
           <span
@@ -654,7 +1918,12 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
             className="absolute bottom-1.5 right-1.5 flex items-center justify-end"
             onClick={(e) => e.stopPropagation()}
           >
-            {qty === 0 ? (
+            {isPortalLocked ? (
+              <span className="h-[27px] px-2 bg-slate-200 text-slate-600 font-black text-[9.5px] rounded-[9px] flex items-center gap-1">
+                <Lock className="w-2.5 h-2.5" />
+                Locked
+              </span>
+            ) : qty === 0 ? (
               <motion.button
                 whileTap={{ scale: 0.94, y: 1.5 }}
                 onClick={() => onAddToCart(product)}
@@ -730,42 +1999,49 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
 
   const renderSuggestProductCard = (subtitleText: string) => (
     <div
-      className={`rounded-[24px] border p-4 space-y-3 ${
+      className={`rounded-2xl border px-3 py-3 space-y-2 ${
         isDark
-          ? 'bg-[#141821] border-white/[0.08] shadow-sm'
-          : 'bg-white border-slate-200/90 shadow-xs'
+          ? 'bg-[#141821] border-white/[0.08] shadow-xs'
+          : 'bg-white border-slate-200/85 shadow-2xs'
       }`}
     >
-      <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-emerald-500/12 text-[#0C831F] border border-[#0C831F]/20 flex items-center justify-center shrink-0">
-          <ShoppingBag className="w-4 h-4" />
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-emerald-500/12 text-[#0C831F] flex items-center justify-center shrink-0">
+            <ShoppingBag className="w-3.5 h-3.5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[12.5px] font-black tracking-tight leading-tight truncate">
+              Need something else?
+            </p>
+            <p className="text-[10.5px] font-medium text-slate-400 truncate">
+              {subtitleText}
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <p className="text-[14.5px] font-black tracking-tight leading-tight">
-            Request a Product for ANVT
-          </p>
-          <p className="text-[11px] font-semibold text-slate-400 mt-0.5 leading-snug">
-            {subtitleText}
-          </p>
-        </div>
+        {footerSuggestSaved && (
+          <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#0C831F] text-[10px] font-black">
+            Request sent ✓
+          </span>
+        )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <input
           value={footerSuggestion}
           onChange={(e) => {
             setFooterSuggestion(e.target.value);
             setFooterSuggestSaved(false);
           }}
-          placeholder="Write item or brand you need onboard..."
-          className={`flex-1 h-11 rounded-xl border px-3.5 text-xs font-semibold focus:outline-none focus:border-[#0C831F] ${
+          placeholder="Item or brand..."
+          className={`flex-1 h-9 rounded-xl border px-3 text-xs font-semibold focus:outline-none focus:border-[#0C831F] ${
             isDark
               ? 'bg-[#0C0F14] border-white/15 text-white placeholder:text-slate-500'
-              : 'bg-slate-50/70 border-slate-200 text-slate-900 placeholder:text-slate-400'
+              : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
           }`}
         />
         <motion.button
-          whileTap={{ scale: 0.96, y: 1.5 }}
+          whileTap={{ scale: 0.96 }}
           type="button"
           disabled={!footerSuggestion.trim() || footerSuggestSending}
           onClick={async () => {
@@ -777,249 +2053,415 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
             setFooterSuggestSaved(true);
             setFooterSuggestion('');
           }}
-          className="h-11 px-4 rounded-xl bg-[#0C831F] border border-[#075813] border-b-[4px] border-b-[#05450E] active:border-b-[1.5px] text-white font-black text-xs cursor-pointer disabled:opacity-50 shrink-0"
+          className="h-9 px-3.5 rounded-xl bg-[#0C831F] hover:bg-[#0A6E1A] text-white font-black text-[11.5px] cursor-pointer disabled:opacity-50 shrink-0"
         >
           {footerSuggestSending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : footerSuggestSaved ? (
-            'Sent ✓'
           ) : (
-            'Request Item'
+            'Request'
           )}
         </motion.button>
       </div>
     </div>
   );
 
-  // Bistro-Tactile 3D Swiggy Folder Switcher Tabs (Chunky spring press feedback)
-  const renderSwiggyFolderSwitcher = () => (
-    <div className="px-3.5 pt-2 pb-0 flex items-end gap-2">
-      <motion.button
-        whileTap={{ scale: 0.96, y: 2 }}
-        transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-        type="button"
-        onClick={() => {
-          setVertical('essentials');
-          setSearchQuery('');
-          setSelectedCategory('all');
-        }}
-        className={`relative flex-1 h-[56px] flex items-center gap-2.5 pl-3.5 pr-5 cursor-pointer rounded-t-2xl transition-transform ${
-          !isCafe ? 'drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]' : 'opacity-90'
+  const renderAppBrandFooter = (compact = false) => (
+    <div
+      className={`${compact ? '-mx-4 pt-8 pb-24' : 'mt-7 -mx-3.5 pt-10 pb-32'} px-5 border-t select-none ${
+        isDark
+          ? 'border-white/[0.06] bg-gradient-to-b from-transparent to-[#090B0F]'
+          : 'border-slate-200/75 bg-gradient-to-b from-[#FFFFFF] via-[#F5F7FA] to-[#EDF1F5]'
+      }`}
+    >
+      <p
+        className={`text-[33px] font-black leading-[1.01] tracking-[-0.045em] ${
+          isDark ? 'text-slate-600/85' : 'text-[#BAC2CE]'
         }`}
       >
-        <svg
-          viewBox="0 0 200 56"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
-        >
-          <path
-            d="M 0,56 L 0,14 Q 0,2 14,2 L 166,2 Q 178,2 183,12 L 200,56 Z"
-            fill={!isCafe ? '#131722' : 'rgba(0,0,0,0.34)'}
-            stroke={!isCafe ? '#22C55E' : 'rgba(255,255,255,0.28)'}
-            strokeWidth={!isCafe ? '2.2' : '1.2'}
-          />
-          {!isCafe && (
-            <line x1="6" y1="53" x2="194" y2="53" stroke="#0C831F" strokeWidth="3" />
-          )}
-        </svg>
-        <div
-          className={`relative z-10 w-8 h-8 rounded-xl border border-b-[3px] flex items-center justify-center shrink-0 ${
-            !isCafe
-              ? 'bg-[#0C831F] border-[#075813] border-b-[#04340B] text-white shadow-sm'
-              : 'bg-white/15 border-white/20 border-b-black/40 text-white'
-          }`}
-        >
-          <ShoppingBag className="w-4 h-4 stroke-[2.3]" />
-        </div>
-        <div className="relative z-10 text-left min-w-0">
-          <span
-            className={`inline-block text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${
-              !isCafe ? 'bg-[#0C831F] text-white' : 'bg-[#2563EB] text-white'
-            }`}
-          >
-            {journey.serviceability?.anvtStatus === 'current' ? 'Seat Delivery' : 'At ANVT'}
-          </span>
-          <p className="text-[12.5px] font-black leading-tight truncate mt-0.5 text-white">
-            Essentials
-          </p>
-        </div>
-      </motion.button>
+        India&apos;s Train
+        <br />
+        Delivery App
+      </p>
 
-      <motion.button
-        whileTap={{ scale: 0.96, y: 2 }}
-        transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-        type="button"
-        onClick={() => {
-          setVertical('cafe');
-          setSearchQuery('');
-          setSelectedCategory('all');
-        }}
-        className={`relative flex-1 h-[56px] flex items-center gap-2.5 pl-6 pr-3.5 cursor-pointer rounded-t-2xl transition-transform ${
-          isCafe ? 'drop-shadow-[0_6px_14px_rgba(12,131,31,0.35)]' : 'opacity-90'
+      <div
+        className={`mt-4 pt-3 border-t flex items-center gap-1.5 text-[11.5px] font-bold ${
+          isDark
+            ? 'border-white/[0.06] text-slate-500'
+            : 'border-slate-200/80 text-slate-400'
         }`}
       >
-        <svg
-          viewBox="0 0 200 56"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
-        >
-          <path
-            d="M 0,56 L 17,12 Q 22,2 34,2 L 186,2 Q 200,2 200,14 L 200,56 Z"
-            fill={isCafe ? '#0C831F' : 'rgba(0,0,0,0.34)'}
-            stroke={isCafe ? '#C7F938' : 'rgba(255,255,255,0.28)'}
-            strokeWidth={isCafe ? '2.2' : '1.2'}
-          />
-          {isCafe && (
-            <line x1="6" y1="53" x2="194" y2="53" stroke="#05450E" strokeWidth="3" />
-          )}
-        </svg>
-        <div
-          className={`relative z-10 w-8 h-8 rounded-xl border border-b-[3px] flex items-center justify-center shrink-0 ${
-            isCafe
-              ? 'bg-white border-emerald-200 border-b-emerald-400 text-[#0C831F] shadow-sm'
-              : 'bg-white/15 border-white/20 border-b-black/40 text-white'
-          }`}
-        >
-          <UtensilsCrossed className="w-4 h-4 stroke-[2.3]" />
-        </div>
-        <div className="relative z-10 text-left min-w-0">
-          <span
-            className={`inline-flex items-center gap-1 text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${
-              storeClosed ? 'bg-amber-400 text-[#0F172A]' : 'bg-[#F8CB46] text-[#0F172A]'
-            }`}
-          >
-            {storeClosed && <Lock className="w-2.5 h-2.5" />}
-            <span>{storeClosed ? 'Closed' : 'Hot Bites'}</span>
-          </span>
-          <p className="text-[12.5px] font-black leading-tight truncate mt-0.5 text-white">
-            RailQuick Cafe
-          </p>
-        </div>
-      </motion.button>
+        <span>Crafted with</span>
+        <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
+        <span>for Train Passengers</span>
+      </div>
     </div>
   );
 
+  const pageBgStyle =
+    activeTab === 'home' && !showHomeClosedUi
+      ? isDark
+        ? activeCategoryTheme.pageDarkBg
+        : activeCategoryTheme.pageLightBg
+      : undefined;
+
   return (
     <div
-      className={`min-h-dvh w-full flex flex-col relative transition-colors duration-300 ${
+      style={pageBgStyle ? { backgroundColor: pageBgStyle } : undefined}
+      className={`min-h-dvh w-full max-w-[430px] mx-auto overflow-x-clip flex flex-col relative transition-colors duration-500 ${
         activeTab === 'home' ? 'pb-0' : 'pb-32'
       } ${
         isDark ? 'bg-[#0C0F14] text-white' : 'bg-[#FFFFFF] text-[#0F172A]'
       }`}
     >
-      {/* ---------------- HOME TAB HEADER (Zomato-Style Auto-Sliding Color-Shifting Backdrop / Closed Yellow / Category Themes) ---------------- */}
+      {/* ---------------- HOME TAB HEADER (Full-Bleed Scenic Video-Effect Backdrop Across Home & Categories) ---------------- */}
       {activeTab === 'home' && (() => {
-        const isClosedYellow = storeClosed && !isCafe;
-        const heroBadge = useSlidingAll ? activeSlide.badge : activeCategoryTheme.badge;
-        const heroLine1 = useSlidingAll ? activeSlide.titleLine1 : activeCategoryTheme.titleLine1;
-        const heroLine2 = useSlidingAll ? activeSlide.titleLine2 : activeCategoryTheme.titleLine2;
-        const heroBadgeColor = isClosedYellow
-          ? 'text-[#7C2D12]'
-          : useSlidingAll
-          ? activeSlide.badgeColor
-          : activeCategoryTheme.badgeColor;
-        const heroCutouts = useSlidingAll ? activeSlide.cutouts : activeCategoryTheme.cutouts;
-        const headerGradientClass = isCafe
-          ? 'bg-gradient-to-b from-[#17BA5E] via-[#0B9E4A] to-[#079948] text-white'
-          : isClosedYellow
-          ? 'bg-gradient-to-b from-[#FDE28A] via-[#F7CE5B] to-[#F2C341] text-[#1A1607]'
-          : useSlidingAll
-          ? `bg-gradient-to-b ${activeSlide.headerGradient} text-white`
-          : `bg-gradient-to-b ${activeCategoryTheme.bgGradient} ${isDark ? 'to-[#0C0F14]' : 'to-[#0F2418]'} text-white`;
+        const isClosedYellow = showHomeClosedUi;
+        const bannerSlides = useSlidingAll ? HOME_ALL_SLIDES : activeCatSlides;
+        const activeBannerIdx = useSlidingAll
+          ? heroSlideIdx % HOME_ALL_SLIDES.length
+          : catSlideIdx % Math.max(bannerSlides.length, 1);
+        const currentBanner = bannerSlides[activeBannerIdx] || activeSlide;
+
+        const renderCampaignTypography = (s: CampaignBannerSlide) => {
+          if (s.styleVariant === 'editorial') {
+            return (
+              <div className="flex flex-col items-center">
+                <span className="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/25 text-white text-[9.5px] font-black uppercase tracking-[0.16em] shadow-xs">
+                  {s.eyebrow}
+                </span>
+                <div className="mt-1.5 flex flex-col items-center leading-none">
+                  <span className="text-[24px] font-black uppercase tracking-[-0.02em] text-amber-300/95 drop-shadow-[0_3px_10px_rgba(0,0,0,0.6)]">
+                    {s.headlinePrimary}
+                  </span>
+                  {s.headlineAccent && (
+                    <span className="-mt-1.5 font-serif italic text-[24px] font-bold tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.65)]">
+                      {s.headlineAccent}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[11px] font-semibold text-white/95 drop-shadow-xs">
+                  {s.sub}
+                </p>
+              </div>
+            );
+          }
+
+          if (s.styleVariant === 'genuine') {
+            return (
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-100/95 drop-shadow-xs">
+                  {s.eyebrow}
+                </span>
+                <h2 className="mt-1 text-[23px] font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.5)]">
+                  <span className="border-b-[3px] border-[#FDE047] pb-0.5 text-[#FEF08A]">
+                    {s.headlinePrimary}
+                  </span>{' '}
+                  {s.headlineAccent}
+                </h2>
+                <p className="mt-1.5 text-[11px] font-semibold text-white/95 drop-shadow-xs">
+                  {s.sub}
+                </p>
+              </div>
+            );
+          }
+
+          return (
+            <div className="flex flex-col items-center">
+              <span
+                className={`px-3 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider shadow-md ${
+                  s.badgeClass || '-rotate-1 bg-white text-[#7A0A47]'
+                }`}
+              >
+                {s.eyebrow}
+              </span>
+              <h2 className="mt-1.5 text-[24px] font-black tracking-tight leading-[1.04] text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.45)]">
+                {s.headlinePrimary}
+                {s.headlineAccent && (
+                  <>
+                    <br />
+                    <span className={s.accentColorClass || 'text-[#FDE047]'}>
+                      {s.headlineAccent}
+                    </span>
+                  </>
+                )}
+              </h2>
+              <p className="mt-1 text-[11px] font-semibold text-white/95 drop-shadow-xs">
+                {s.sub}
+              </p>
+            </div>
+          );
+        };
 
         return (
         <div
-          className={`relative w-full overflow-hidden transition-[background-color] duration-500 ${headerGradientClass}`}
+          className={`relative w-full overflow-hidden transition-colors duration-700 ${
+            isClosedYellow
+              ? 'bg-gradient-to-b from-[#FDE28A] via-[#F7CE5B] to-[#F2C341] text-[#1A1607]'
+              : 'bg-[#121622] text-white'
+          }`}
         >
-          {/* Full-bleed Pre-Mounted GPU Opacity Crossfade Backdrop in Essentials All View (Zero DOM unmount bounce!) */}
-          {useSlidingAll && (
-            <>
-              {!isClosedYellow &&
-                HOME_ALL_SLIDES.map((s, idx) => (
+          {/* Full-Bleed Animated Studio Backdrop + Sunburst Beams Extending to y = 0 */}
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            {bannerSlides.map((s, idx) => (
+              <div
+                key={`scenic-layer-${s.id}`}
+                style={{ background: s.headerBg }}
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                  idx === activeBannerIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              >
+                {s.heroImage && (
                   <img
-                    key={s.id}
                     src={s.heroImage}
                     alt=""
+                    loading="eager"
                     decoding="async"
                     draggable={false}
-                    className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-opacity duration-700 ${
-                      idx === heroSlideIdx ? 'rq-hero-drift opacity-100' : 'opacity-0'
+                    className={`w-full h-full object-cover ${
+                      s.layoutType === 'hero-left' ? 'object-right-bottom' : 'object-bottom'
+                    } select-none ${
+                      idx === activeBannerIdx && activeTab === 'home' && !searchOpen && !featuredCollection
+                        ? 'rq-hero-drift opacity-95'
+                        : 'opacity-80'
                     }`}
                   />
-                ))}
+                )}
+                {s.layoutType === 'hero-left' && (
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, rgba(11,16,35,0.92) 0%, rgba(11,16,35,0.72) 45%, rgba(11,16,35,0.12) 100%)',
+                    }}
+                  />
+                )}
+                {s.layoutType === 'carnival-grand' && (
+                  <>
+                    <div
+                      className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[-30px] w-80 h-44 rounded-full opacity-55 blur-2xl"
+                      style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.65) 0%, transparent 72%)' }}
+                    />
+                    <svg
+                      viewBox="0 0 430 220"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 w-full h-full"
+                    >
+                      <path
+                        d="M0 198 Q 215 135 430 198 L 430 220 L 0 220 Z"
+                        fill="rgba(56,189,248,0.22)"
+                      />
+                      <path
+                        d="M-20 206 Q 215 152 450 206"
+                        fill="none"
+                        stroke="rgba(253,224,71,0.45)"
+                        strokeWidth="2.5"
+                      />
+                      {/* Confetti gems & sparkles */}
+                      <polygon points="56,56 64,62 56,68 48,62" fill="#FDE047" opacity="0.85" />
+                      <polygon points="366,46 375,54 366,62 357,54" fill="#38BDF8" opacity="0.9" />
+                      <polygon points="94,104 100,111 94,118 88,111" fill="#FB7185" opacity="0.85" />
+                      <polygon points="328,112 336,118 328,124 320,118" fill="#FDE047" opacity="0.85" />
+                      <circle cx="42" cy="116" r="3" fill="#FFFFFF" opacity="0.7" />
+                      <circle cx="386" cy="108" r="3.5" fill="#FDE047" opacity="0.75" />
+                      <circle cx="116" cy="34" r="2.5" fill="#7DD3FC" opacity="0.8" />
+                      <circle cx="312" cy="36" r="2.5" fill="#FFFFFF" opacity="0.75" />
+                    </svg>
+                  </>
+                )}
+                {s.layoutType === 'spotlight-care' && (
+                  <>
+                    <div
+                      className="pointer-events-none absolute -left-8 bottom-[-36px] w-64 h-64 rounded-full opacity-55 blur-xl"
+                      style={{ background: 'radial-gradient(circle, rgba(94,234,212,0.42) 0%, transparent 68%)' }}
+                    />
+                    <svg
+                      viewBox="0 0 430 220"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 w-full h-full opacity-25"
+                    >
+                      <path
+                        d="M 190 0 Q 250 110 175 220 L 430 220 L 430 0 Z"
+                        fill="rgba(255,255,255,0.16)"
+                      />
+                    </svg>
+                  </>
+                )}
+                {s.layoutType === 'wave-relief' && (
+                  <>
+                    <div
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-45"
+                      style={{
+                        background:
+                          'radial-gradient(ellipse at 50% 100%, rgba(45,212,191,0.34) 0%, transparent 72%)',
+                      }}
+                    />
+                    <svg
+                      viewBox="0 0 430 140"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-x-0 bottom-2 w-full h-[108px] opacity-25"
+                    >
+                      <path
+                        d="M0 78 L66 78 L80 42 L95 104 L110 56 L124 78 L296 78 L312 46 L326 102 L342 60 L356 78 L430 78"
+                        fill="none"
+                        stroke="#99F6E4"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </>
+                )}
+                {s.layoutType === 'wave-pharma' && (() => {
+                  const isEmerald = s.id === 'meds-genuine';
+                  return (
+                    <>
+                      <div
+                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-0 w-80 h-32 rounded-full opacity-40 blur-2xl"
+                        style={{
+                          background: isEmerald
+                            ? 'radial-gradient(circle, rgba(16,185,129,0.55) 0%, transparent 70%)'
+                            : 'radial-gradient(circle, rgba(56,189,248,0.55) 0%, transparent 70%)',
+                        }}
+                      />
+                      <svg
+                        viewBox="0 0 430 130"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-[96px] opacity-35"
+                      >
+                        <path
+                          d="M0 78 C 95 25, 190 108, 285 48 C 350 8, 395 45, 430 34 L 430 130 L 0 130 Z"
+                          fill={isEmerald ? 'rgba(16,185,129,0.34)' : 'rgba(56,189,248,0.34)'}
+                        />
+                        <path
+                          d="M0 96 C 120 62, 240 120, 430 70 L 430 130 L 0 130 Z"
+                          fill="rgba(255,255,255,0.18)"
+                        />
+                      </svg>
+                    </>
+                  );
+                })()}
+                {s.layoutType === 'cyber-tech' && (
+                  <>
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-20"
+                      style={{
+                        backgroundImage:
+                          'linear-gradient(to right, rgba(56,189,248,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.35) 1px, transparent 1px)',
+                        backgroundSize: '28px 28px',
+                      }}
+                    />
+                    <div
+                      className="pointer-events-none absolute right-2 top-6 w-52 h-52 rounded-full opacity-55 blur-2xl"
+                      style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.55) 0%, transparent 68%)' }}
+                    />
+                  </>
+                )}
+                {s.hasStarburst && (
+                  <div
+                    className="absolute left-1/2 top-[68%] w-[540px] h-[540px] opacity-55 rq-spin-slow"
+                    style={{
+                      background:
+                        'repeating-conic-gradient(from 0deg, rgba(255,255,255,0.08) 0deg 9deg, transparent 9deg 22.5deg)',
+                    }}
+                  />
+                )}
+                {s.hasChecks && (
+                  <div
+                    className="absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(rgba(255,255,255,0.5) 1.5px, transparent 1.5px)',
+                      backgroundSize: '20px 20px',
+                    }}
+                  />
+                )}
+              </div>
+            ))}
+
+            {!isClosedYellow && (
               <div
-                className="absolute inset-0 pointer-events-none transition-[background] duration-500"
+                className="absolute inset-0 transition-all duration-1000"
                 style={{
-                  background: isClosedYellow
-                    ? 'linear-gradient(180deg, rgba(253,226,138,0.96) 0%, rgba(247,206,91,0.88) 42%, rgba(28,32,20,0.45) 100%)'
-                    : `linear-gradient(180deg, ${activeSlide.topHex}F2 0%, ${activeSlide.topHex}A6 30%, ${activeSlide.topHex}33 62%, rgba(4,16,10,0.42) 100%)`,
+                  background: `linear-gradient(180deg, ${currentBanner.topHex}EB 0%, ${currentBanner.topHex}94 36%, rgba(8,12,20,0.18) 72%, rgba(8,12,20,0.22) 100%)`,
                 }}
               />
-            </>
-          )}
-          {!useSlidingAll && !isCafe && (
+            )}
+          </div>
+
+          {isClosedYellow && (
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="pointer-events-none absolute inset-0 z-0"
               style={{
-                background: isClosedYellow
-                  ? 'linear-gradient(180deg, rgba(253,226,138,0.96) 0%, rgba(247,206,91,0.86) 55%, rgba(242,195,65,0.92) 100%)'
-                  : 'linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 34%, rgba(0,0,0,0.28) 100%)',
+                background: searchQuery
+                  ? 'linear-gradient(180deg, rgba(253,226,138,0.98) 0%, rgba(247,206,91,0.94) 100%)'
+                  : 'linear-gradient(180deg, rgba(253,226,138,0.98) 0%, rgba(247,206,91,0.94) 38%, rgba(20,24,33,0.84) 70%, rgba(15,19,28,0.94) 100%)',
               }}
             />
           )}
 
-          {/* Top Bar: Zero flex-wrap so countdown text ticks never shift vertical height */}
-          <div className="relative z-20 px-4 pt-4 pb-1">
+          {/* Top Bar (Safe-Area Aware) */}
+          <div className="relative z-20 px-4 pt-safe-4 pb-1">
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-start gap-2.5 min-w-0">
-                {isCafe && (
-                  <div className="w-10 h-10 rounded-xl bg-[#16191D] border border-white/15 text-white flex flex-col items-center justify-center shrink-0 shadow-xs mt-0.5">
-                    <span className="text-[11px] font-black leading-none tracking-tight text-[#C7F938]">
-                      ANVT
-                    </span>
-                    <span className="text-[7.5px] font-extrabold uppercase tracking-wider mt-0.5 text-white/90">
-                      HALT
-                    </span>
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 whitespace-nowrap overflow-hidden h-[20px]">
-                    <p
-                      className={`text-[10.5px] font-black tracking-wide shrink-0 ${
-                        isClosedYellow ? 'text-[#46380B]' : 'text-emerald-200'
-                      }`}
-                    >
-                      {isCafe
-                        ? 'DELIVER AT ANVT'
-                        : isClosedYellow
-                        ? 'Due to excess demand'
-                        : 'RailQuick in'}
-                    </p>
-                    {!isClosedYellow &&
-                      anvtCutoff?.hasValidEta &&
-                      anvtCutoff.formattedCountdown &&
-                      journey.serviceability?.anvtStatus !== 'current' && (
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tabular-nums border shrink-0 ${
-                            anvtCutoff.isOrderingClosed
-                              ? 'bg-amber-400/20 border-amber-300/40 text-amber-200'
-                              : 'bg-black/30 border-white/15 text-emerald-100'
-                          }`}
-                        >
-                          <Clock className="w-2.5 h-2.5 shrink-0" />
-                          <span>
-                            {anvtCutoff.hasPassedAnvt
-                              ? 'Departed ANVT'
-                              : anvtCutoff.isOriginAnvt
-                              ? `Departs ${anvtCutoff.formattedCountdown}`
-                              : `ANVT in ${anvtCutoff.formattedCountdown}`}
-                          </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 whitespace-nowrap overflow-hidden h-[20px]">
+                  <p
+                    className={`text-[10.5px] font-black tracking-wide shrink-0 ${
+                      isClosedYellow ? 'text-[#46380B]' : 'text-emerald-200'
+                    }`}
+                  >
+                    {isClosedYellow
+                      ? (() => {
+                          const raw = String(storeSettings.closed_message || '').trim();
+                          if (
+                            !raw ||
+                            /temporarily paused|reopens shortly|store is currently closed/i.test(raw)
+                          ) {
+                            return 'Due to high demand';
+                          }
+                          return raw.length > 26 ? `${raw.slice(0, 24).trim()}…` : raw;
+                        })()
+                      : 'RailQuick in'}
+                  </p>
+                  {!isClosedYellow &&
+                    journey.sourceType === 'pnr' &&
+                    journey.isPnrVerified &&
+                    anvtCutoff?.hasValidEta &&
+                    anvtCutoff.formattedCountdown &&
+                    journey.serviceability?.anvtStatus !== 'current' && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tabular-nums border shrink-0 ${
+                          anvtCutoff.isOrderingClosed
+                            ? 'bg-rose-500/25 border-rose-300/50 text-rose-100'
+                            : 'bg-black/30 border-white/15 text-emerald-100'
+                        }`}
+                      >
+                        <Clock className="w-2.5 h-2.5 shrink-0" />
+                        <span>
+                          {anvtCutoff.hasPassedAnvt
+                            ? 'Departed ANVT'
+                            : anvtCutoff.isOriginAnvt
+                            ? `Departs ${anvtCutoff.formattedCountdown}`
+                            : `ANVT in ${anvtCutoff.formattedCountdown}`}
                         </span>
-                      )}
-                  </div>
+                      </span>
+                    )}
+                </div>
 
-                  {isClosedYellow ? (
-                    <div className="flex items-center gap-2 mt-0.5">
+                {isClosedYellow ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (journey.sourceType === 'pnr' && journey.isPnrVerified) {
+                        setSeatModalOpen(true);
+                      } else if (onOpenPnrModal) {
+                        onOpenPnrModal();
+                      } else {
+                        setSeatModalOpen(true);
+                      }
+                    }}
+                    className="w-full text-left cursor-pointer mt-0.5 block"
+                  >
+                    <div className="flex items-center gap-2">
                       <h1 className="text-[20px] font-black tracking-tight text-[#1A1607] leading-tight truncate">
                         Currently unavailable
                       </h1>
@@ -1044,217 +2486,795 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                         </svg>
                       </span>
                     </div>
-                  ) : (
-                    <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight truncate mt-0.5">
+                    <div className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold leading-tight text-[#46380B] max-w-full">
+                      <span className="truncate">
+                        {journey.sourceType === 'pnr' && journey.isPnrVerified
+                          ? `${journey.trainName} • Coach ${(journey.coach || 'Coach').replace(/^Coach\s*/i, '')}, Seat ${journey.seatNumber}`
+                          : 'Tap to add PNR & Coach'}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 opacity-80 shrink-0" />
+                    </div>
+                  </button>
+                ) : journey.sourceType === 'pnr' && journey.isPnrVerified ? (
+                  <button
+                    type="button"
+                    onClick={() => setSeatModalOpen(true)}
+                    className="w-full text-left cursor-pointer mt-0.5 group block"
+                  >
+                    <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight truncate max-w-full">
                       {journey.trainName}
                     </h1>
-                  )}
-
-                  <button
-                    onClick={() => setSeatModalOpen(true)}
-                    className={`mt-0.5 flex items-center gap-1 text-[12px] font-semibold cursor-pointer ${
-                      isClosedYellow
-                        ? 'text-[#46380B] hover:text-[#1A1607]'
-                        : 'text-white/90 hover:text-white'
-                    }`}
-                  >
-                    <span className="truncate">
-                      #{journey.trainNumber} • Coach {journey.coach.replace(/^Coach\s*/i, '')}, Seat{' '}
-                      {journey.seatNumber}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-80 shrink-0" />
+                    <div className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold leading-tight text-white/90 group-hover:text-white max-w-full">
+                      <span className="truncate">
+                        #{journey.trainNumber} • Coach {(journey.coach || 'Coach').replace(/^Coach\s*/i, '')}, Seat {journey.seatNumber}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 opacity-85 shrink-0" />
+                    </div>
                   </button>
-                </div>
+                ) : (
+                  (() => {
+                    const isUsableLocLabel = (lbl?: string | null) =>
+                      Boolean(
+                        lbl &&
+                          !/^(express seat delivery|location permission off|location unavailable|live location)$/i.test(
+                            lbl.trim()
+                          )
+                      );
+                    const detectedLabel = isUsableLocLabel(userLocation?.label)
+                      ? userLocation!.label
+                      : isUsableLocLabel(user.lastLocation?.label)
+                      ? user.lastLocation!.label
+                      : null;
+                  return (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onRefreshLocation?.();
+                          if (onOpenPnrModal) {
+                            onOpenPnrModal();
+                          } else {
+                            setSeatModalOpen(true);
+                          }
+                        }}
+                        className="w-full text-left cursor-pointer mt-0.5 group block"
+                      >
+                        {detectedLabel ? (
+                          <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
+                            <span className="truncate">{detectedLabel}</span>
+                          </h1>
+                        ) : userLocation === null ? (
+                          <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5] animate-pulse" />
+                            <span className="truncate">Fetching location...</span>
+                          </h1>
+                        ) : (
+                          <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
+                            <span className="truncate">Tap to add location</span>
+                          </h1>
+                        )}
+                        <div className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold leading-tight text-white/90 group-hover:text-white max-w-full">
+                          <span className="truncate">
+                            {journey.trainNumber && journey.trainNumber !== 'EXPRESS'
+                              ? `#${journey.trainNumber} • ${journey.trainName}`
+                              : 'Add PNR & Coach'}
+                          </span>
+                          <ChevronDown className="w-3.5 h-3.5 opacity-85 shrink-0" />
+                        </div>
+                      </button>
+                    );
+                  })()
+                )}
               </div>
 
-              <button
-                onClick={onOpenAccount}
-                className={`w-9 h-9 rounded-full bg-white/95 overflow-hidden flex items-center justify-center shrink-0 mt-0.5 cursor-pointer shadow-sm border ${
-                  isClosedYellow ? 'border-[#C7A132]/50' : 'border-white/40'
-                }`}
-                title="Your Account"
-              >
-                {user.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.fullName}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <UserIcon className="w-4 h-4 text-slate-800" />
-                )}
-              </button>
+              {/* Clean Profile Avatar on Top Right */}
+              <div className="flex items-center shrink-0 mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenAccount('main')}
+                  className={`w-9 h-9 rounded-full bg-white/95 overflow-hidden flex items-center justify-center cursor-pointer shadow-sm border active:scale-95 transition-transform ${
+                    isClosedYellow ? 'border-[#C7A132]/50' : 'border-white/60'
+                  }`}
+                  title="Your Account"
+                >
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.fullName}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="w-4 h-4 text-slate-800" />
+                  )}
+                </button>
+              </div>
             </div>
 
-            {/* Search Row: Ultra-transparent glass in Essentials; crisp white on Closed/Cafe */}
-            <div className="mt-3 flex items-center gap-2">
+            {/* Unified Blinkit Search Bar + Integrated Mic Divider */}
+            <div className="mt-3">
               <div
-                className={`flex-1 flex items-center gap-2.5 rounded-2xl px-3.5 h-[44px] transition-colors ${
-                  isCafe
-                    ? 'bg-white border-[1.5px] border-[#0F172A] text-[#0F172A] shadow-sm'
-                    : isClosedYellow
-                    ? 'bg-white/90 border border-[#D4AF37]/70 text-[#1A1607] shadow-2xs focus-within:border-[#B68F1E]'
-                    : 'bg-white/[0.06] backdrop-blur-[6px] border border-white/30 text-white focus-within:border-white/60'
+                className={`w-full flex items-center gap-2.5 rounded-[14px] pl-3.5 pr-1.5 h-[48px] transition-all shadow-[0_8px_24px_rgba(0,0,0,0.16)] ${
+                  isClosedYellow
+                    ? 'bg-white border-[1.5px] border-[#C9A01E] ring-1 ring-white/60 text-[#1A1607]'
+                    : isListening
+                    ? 'bg-white border-2 border-[#0C831F] ring-4 ring-[#22C55E]/25 text-slate-900'
+                    : 'bg-white border-[1.5px] border-slate-300/95 ring-1 ring-black/[0.04] focus-within:border-[#0C831F] focus-within:ring-2 focus-within:ring-[#0C831F]/20 text-slate-900'
                 }`}
               >
-                <Search
-                  className={`w-4 h-4 shrink-0 ${
-                    isCafe ? 'text-slate-600' : isClosedYellow ? 'text-[#5E4C14]' : 'text-white/90'
-                  }`}
-                />
+                <Search className="w-[18px] h-[18px] shrink-0 text-[#1E293B] stroke-[2.2]" />
                 <TypingSearchField
-                  isCafe={isCafe}
+                  inputRef={searchInputRef}
                   isClosedYellow={isClosedYellow}
                   searchQuery={searchQuery}
-                  onChange={setSearchQuery}
+                  isListening={isListening || voicePhase === 'transitioning'}
+                  voiceLiveText={voiceLiveTranscript}
+                  voiceStatusNote={voiceStatusNote}
+                  onFocus={() => {
+                    if (!isCutoffLocked) openDedicatedSearch();
+                  }}
+                  onChange={(val) => {
+                    cancelVoiceAutoType();
+                    setSearchQuery(val);
+                    if (val) {
+                      setVoiceStatusNote(null);
+                      if (!isCutoffLocked) setSearchOpen(true);
+                    }
+                  }}
                 />
                 {searchQuery && (
                   <button
-                    onClick={() => setSearchQuery('')}
-                    className="p-1 opacity-75 hover:opacity-100 cursor-pointer"
+                    type="button"
+                    onClick={() => {
+                      cancelVoiceAutoType();
+                      setSearchQuery('');
+                      setVoiceStatusNote(null);
+                    }}
+                    className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
-              </div>
-
-              {isCafe && (
+                <span className="h-5 w-[1px] bg-slate-200/90 shrink-0" />
                 <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setFreshArrivalsOpen(true)}
-                  className="h-[44px] px-2.5 rounded-2xl bg-gradient-to-r from-[#FEF9C3] via-[#ECFCCB] to-[#DCFCE7] border-[1.5px] border-[#15803D]/70 border-b-[3px] border-b-[#065F46] flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+                  whileTap={{ scale: 0.9 }}
+                  type="button"
+                  onClick={handleVoiceSearch}
+                  aria-label="Voice Search"
+                  className={`relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                    isListening
+                      ? 'bg-[#0C831F] text-white'
+                      : 'text-[#1E293B] hover:bg-slate-100'
+                  }`}
+                  title="Search by voice"
                 >
-                  <div className="text-left leading-none">
-                    <span className="block text-[8.5px] font-black uppercase tracking-wider text-[#15803D]">
-                      NEW
-                    </span>
-                    <span className="block text-[10.5px] font-black uppercase tracking-tight text-[#064E3B] mt-0.5">
-                      ARRIVALS
-                    </span>
-                  </div>
-                  <span className="w-4 h-4 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0">
-                    <ChevronRight className="w-3 h-3" />
-                  </span>
+                  {isListening && (
+                    <span className="absolute inset-0 rounded-xl border border-[#0C831F] animate-ping opacity-60" />
+                  )}
+                  <Mic className="w-[17px] h-[17px] stroke-[2.2] relative z-10" />
                 </motion.button>
-              )}
+              </div>
             </div>
           </div>
 
-          {/* Classic Restored Swiggy Folder Tabs cleanly integrated inside Header */}
-          <div className="relative z-20">{renderSwiggyFolderSwitcher()}</div>
-
-          {/* GPU Horizontal Slide Carousel — Fixed 152px Height, Zero Vertical Layout Bounce! */}
-          {!isCafe && !searchQuery && (
+          {/* Full-Bleed Animated E-Commerce Hero Carousel (Runs Across Both Home & Categories!) */}
+          {!searchQuery && !isCutoffLocked && (
             <div
               onTouchStart={(e) => {
                 heroTouchStartX.current = e.touches[0]?.clientX ?? null;
+                setHeroDragX(0);
+              }}
+              onTouchMove={(e) => {
+                if (bannerSlides.length <= 1 || heroTouchStartX.current === null) return;
+                const curX = e.touches[0]?.clientX ?? heroTouchStartX.current;
+                const dx = curX - heroTouchStartX.current;
+                setHeroDragX(Math.max(-140, Math.min(140, dx)));
               }}
               onTouchEnd={(e) => {
-                if (!useSlidingAll || heroTouchStartX.current === null) return;
+                if (bannerSlides.length <= 1 || heroTouchStartX.current === null) {
+                  setHeroDragX(0);
+                  return;
+                }
                 const endX = e.changedTouches[0]?.clientX ?? heroTouchStartX.current;
                 const deltaX = endX - heroTouchStartX.current;
                 heroTouchStartX.current = null;
-                if (deltaX < -32) {
-                  setHeroSlideIdx((i) => (i + 1) % HOME_ALL_SLIDES.length);
-                } else if (deltaX > 32) {
-                  setHeroSlideIdx((i) => (i - 1 + HOME_ALL_SLIDES.length) % HOME_ALL_SLIDES.length);
+                setHeroDragX(0);
+                if (deltaX < -30) {
+                  if (useSlidingAll) setHeroSlideIdx((i) => (i + 1) % HOME_ALL_SLIDES.length);
+                  else setCatSlideIdx((i) => (i + 1) % bannerSlides.length);
+                } else if (deltaX > 30) {
+                  if (useSlidingAll)
+                    setHeroSlideIdx((i) => (i - 1 + HOME_ALL_SLIDES.length) % HOME_ALL_SLIDES.length);
+                  else setCatSlideIdx((i) => (i - 1 + bannerSlides.length) % bannerSlides.length);
                 }
               }}
-              className="relative z-10 h-[152px] shrink-0 overflow-hidden select-none touch-pan-y"
+              className="relative z-10 shrink-0 overflow-hidden select-none touch-pan-y h-[214px]"
             >
-              {useSlidingAll ? (
-                <div
-                  className="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-                  style={{ transform: `translate3d(-${heroSlideIdx * 100}%, 0, 0)` }}
-                >
-                  {HOME_ALL_SLIDES.map((s) => (
+              <div
+                className={`flex w-full h-full will-change-transform ${
+                  heroDragX === 0
+                    ? 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                    : 'transition-none'
+                }`}
+                style={{
+                  transform: `translate3d(calc(-${activeBannerIdx * 100}% + ${heroDragX}px), 0, 0)`,
+                }}
+              >
+                {bannerSlides.map((s, slidePosition) => {
+                  const isCurrentSlide =
+                    slidePosition === activeBannerIdx &&
+                    activeTab === 'home' &&
+                    !isCheckoutOpen &&
+                    !searchOpen &&
+                    !featuredCollection;
+                  const layout = s.layoutType || 'centered';
+
+                  if (layout === 'carnival-grand') {
+                    const assets = s.showcaseAssets || [];
+                    return (
+                      <div
+                        key={s.id}
+                        onClick={() => {
+                          if (useSlidingAll) selectCategoryClean(s.ctaTargetCategory);
+                        }}
+                        className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-3 pb-9 px-14 text-center overflow-hidden cursor-pointer"
+                      >
+                        {/* Silky balanced parallax product framing around Train Journey Essentials hero typography */}
+                        {assets[0] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, -3.5, 0], rotate: -14 } : { y: 0, rotate: -14 }}
+                            transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
+                            src={assets[0]}
+                            alt=""
+                            className="pointer-events-none absolute -left-1.5 bottom-3 w-15 h-20 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)] z-20 will-change-transform"
+                          />
+                        )}
+                        {assets[1] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, 2.5, 0], rotate: 10 } : { y: 0, rotate: 10 }}
+                            transition={{ duration: 6.0, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                            src={assets[1]}
+                            alt=""
+                            className="pointer-events-none absolute left-9 bottom-1.5 w-10 h-17 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] opacity-95 z-10 will-change-transform"
+                          />
+                        )}
+                        {assets[2] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, -2.5, 0], rotate: 13 } : { y: 0, rotate: 13 }}
+                            transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
+                            src={assets[2]}
+                            alt=""
+                            className="pointer-events-none absolute left-2.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] opacity-95 will-change-transform"
+                          />
+                        )}
+                        {assets[3] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, -3.5, 0], rotate: 13 } : { y: 0, rotate: 13 }}
+                            transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                            src={assets[3]}
+                            alt=""
+                            className="pointer-events-none absolute -right-1 bottom-3 w-14 h-18 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)] z-20 will-change-transform"
+                          />
+                        )}
+                        {assets[4] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, 2.5, 0], rotate: -9 } : { y: 0, rotate: -9 }}
+                            transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut', delay: 0.55 }}
+                            src={assets[4]}
+                            alt=""
+                            className="pointer-events-none absolute right-9 bottom-1.5 w-12 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] opacity-95 z-10 will-change-transform"
+                          />
+                        )}
+                        {assets[5] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, -3, 0], rotate: -11 } : { y: 0, rotate: -11 }}
+                            transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+                            src={assets[5]}
+                            alt=""
+                            className="pointer-events-none absolute right-2.5 top-2.5 w-11 h-11 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] opacity-95 will-change-transform"
+                          />
+                        )}
+
+                        <div
+                          className={`relative z-20 flex flex-col items-center max-w-[238px] transition-all duration-700 ${
+                            isCurrentSlide ? 'opacity-100 scale-100' : 'opacity-70 scale-95'
+                          }`}
+                        >
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider shadow-md ${
+                              s.badgeClass || '-rotate-2 bg-[#FDE047] text-[#0A194E]'
+                            }`}
+                          >
+                            <Zap className="w-2.5 h-2.5" />
+                            <span>{s.eyebrow}</span>
+                          </span>
+
+                          <div className="mt-1.5 flex flex-col items-center leading-none">
+                            <span className="text-[11px] font-black uppercase tracking-[0.26em] text-sky-200 drop-shadow-xs">
+                              {s.headlinePrimary}
+                            </span>
+                            <span className="mt-0.5 text-[29px] font-black tracking-tight leading-none text-white drop-shadow-[0_4px_0_rgba(8,22,68,0.65)]">
+                              {s.headlineAccent}
+                            </span>
+                          </div>
+
+                          <p className="mt-1 font-serif italic text-[13.5px] font-bold text-[#FEF08A] drop-shadow-xs">
+                            {s.sub}
+                          </p>
+
+                          {useSlidingAll && (
+                            <motion.button
+                              whileTap={{ scale: 0.94 }}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                selectCategoryClean(s.ctaTargetCategory);
+                              }}
+                              className={`relative overflow-hidden mt-2 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[11px] font-black shadow-lg cursor-pointer ${s.ctaClass}`}
+                            >
+                              <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent rq-sheen" />
+                              <span className="relative z-10">{s.ctaText}</span>
+                              <ArrowRight className="w-3.5 h-3.5 relative z-10" />
+                            </motion.button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (layout === 'spotlight-care') {
+                    const assets = s.showcaseAssets || [];
+                  return (
+                      <div
+                        key={s.id}
+                        onClick={() => {
+                          if (useSlidingAll) selectCategoryClean(s.ctaTargetCategory);
+                        }}
+                        className="relative w-full h-full shrink-0 px-4 pt-3.5 pb-10 flex items-center justify-between gap-2 overflow-hidden cursor-pointer"
+                      >
+                        <div className="relative z-10 w-[42%] h-[152px] flex items-end justify-center pb-2">
+                          <div className="w-28 h-28 rounded-full bg-[#4ADE80]/20 border border-[#86EFAC]/25 absolute bottom-2" />
+                          {assets[0] && (
+                            <motion.img
+                              animate={isCurrentSlide ? { y: [0, -5, 0], rotate: -6 } : { y: 0, rotate: -6 }}
+                              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                              src={assets[0]}
+                              alt=""
+                              className="relative z-10 w-16 h-24 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] -translate-x-2"
+                            />
+                          )}
+                          {assets[1] && (
+                            <motion.img
+                              animate={isCurrentSlide ? { y: [0, 4, 0], rotate: 9 } : { y: 0, rotate: 9 }}
+                              transition={{ duration: 4.9, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+                              src={assets[1]}
+                              alt=""
+                              className="absolute right-1 bottom-2 z-20 w-16 h-16 object-contain drop-shadow-[0_12px_14px_rgba(0,0,0,0.45)]"
+                            />
+                          )}
+                          {assets[2] && (
+                            <motion.img
+                              animate={isCurrentSlide ? { y: [0, -3, 0], rotate: -12 } : { y: 0, rotate: -12 }}
+                              transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.45 }}
+                              src={assets[2]}
+                              alt=""
+                              className="absolute left-0 bottom-3 z-20 w-12 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)]"
+                            />
+                          )}
+                        </div>
+
+                        <div className="relative z-10 w-[58%] flex flex-col items-end text-right">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D9F94C] text-[#042F2E] text-[9px] font-black uppercase tracking-wider shadow-sm">
+                            <ShieldCheck className="w-3 h-3" />
+                            <span>{s.eyebrow}</span>
+                          </span>
+                          <h2 className="mt-2 text-[22px] font-black tracking-tight leading-[1.06] text-white drop-shadow-sm">
+                            <span className="text-[#D9F94C]">{s.headlinePrimary}</span>
+                            <br />
+                            {s.headlineAccent}
+                          </h2>
+                          <p className="mt-1.5 text-[10.5px] font-semibold text-emerald-100/90 leading-snug">
+                            {s.sub}
+                          </p>
+                          {useSlidingAll && (
+                            <motion.button
+                              whileTap={{ scale: 0.94 }}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                selectCategoryClean(s.ctaTargetCategory);
+                              }}
+                              className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[10.5px] font-black shadow-md cursor-pointer ${s.ctaClass}`}
+                            >
+                              <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-transparent rq-sheen" />
+                              <span className="relative z-10">{s.ctaText}</span>
+                              <ArrowRight className="w-3 h-3 relative z-10" />
+                            </motion.button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (layout === 'wave-relief') {
+                    const assets = s.showcaseAssets || [];
+                  return (
+                      <div
+                        key={s.id}
+                        onClick={() => {
+                          if (useSlidingAll) {
+                            onTrackBehavior?.('banner_click', s.id, { category: s.ctaTargetCategory });
+                            selectCategoryClean(s.ctaTargetCategory);
+                          }
+                        }}
+                        className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-4 pb-10 px-12 text-center overflow-hidden cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-teal-200/35 text-teal-100 text-[9px] font-black uppercase tracking-[0.16em] shadow-xs">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#D9F94C]" />
+                          <span>{s.eyebrow}</span>
+                        </span>
+
+                        <h2 className="mt-2 text-[24px] font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.4)]">
+                          <span className="relative inline-block text-[#FDE047]">
+                            {s.headlinePrimary}
+                            <svg
+                              viewBox="0 0 120 12"
+                              className="w-full h-2.5 -mt-0.5 text-[#FDE047]"
+                              preserveAspectRatio="none"
+                            >
+                              <path
+                                d="M2 8 Q 60 1 118 7"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="3.5"
+                                strokeLinecap="round"
+                              />
+                            </svg>
+                          </span>{' '}
+                          <span className="text-white">{s.headlineAccent}</span>
+                        </h2>
+
+                        <p className="mt-1 text-[10.5px] font-semibold text-teal-100/95 max-w-[230px]">
+                          {s.sub}
+                        </p>
+
+                        {useSlidingAll && (
+                          <motion.button
+                            whileTap={{ scale: 0.94 }}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onTrackBehavior?.('banner_click', s.id, { category: s.ctaTargetCategory });
+                              selectCategoryClean(s.ctaTargetCategory);
+                            }}
+                            className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[10.5px] font-black shadow-md cursor-pointer ${s.ctaClass}`}
+                          >
+                            <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent rq-sheen" />
+                            <span className="relative z-10">{s.ctaText}</span>
+                            <ArrowRight className="w-3 h-3 relative z-10" />
+                          </motion.button>
+                        )}
+
+                        {assets[0] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, -4, 0], rotate: -10 } : { y: 0, rotate: -10 }}
+                            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                            src={assets[0]}
+                            alt=""
+                            className="pointer-events-none absolute left-2 bottom-4 w-13 h-15 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)]"
+                          />
+                        )}
+                        {assets[1] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, 3, 0], rotate: 8 } : { y: 0, rotate: 8 }}
+                            transition={{ duration: 5.0, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                            src={assets[1]}
+                            alt=""
+                            className="pointer-events-none absolute left-2 top-3 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                          />
+                        )}
+                        {assets[2] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, -4, 0], rotate: 9 } : { y: 0, rotate: 9 }}
+                            transition={{ duration: 4.7, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
+                            src={assets[2]}
+                            alt=""
+                            className="pointer-events-none absolute right-2 bottom-4 w-13 h-16 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)]"
+                          />
+                        )}
+                        {assets[3] && (
+                          <motion.img
+                            animate={isCurrentSlide ? { y: [0, 3, 0], rotate: -9 } : { y: 0, rotate: -9 }}
+                            transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                            src={assets[3]}
+                            alt=""
+                            className="pointer-events-none absolute right-2 top-3 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                          />
+                        )}
+                      </div>
+                    );
+                  }
+
+                  if (layout === 'wave-pharma') {
+                    const assets = s.showcaseAssets || [];
+                  return (
+                      <div
+                        key={s.id}
+                        className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-4 pb-12 px-8 text-center overflow-hidden"
+                      >
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-cyan-200/35 text-cyan-100 text-[9.5px] font-black uppercase tracking-[0.16em] shadow-xs">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#D9F94C]" />
+                          <span>{s.eyebrow}</span>
+                        </span>
+                        <h2 className="mt-2.5 text-[25px] font-black tracking-tight leading-[1.04] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.4)]">
+                          <span className="relative inline-block text-[#FEF08A]">
+                            {s.headlinePrimary}
+                            <svg
+                              viewBox="0 0 120 12"
+                              className="w-full h-2.5 -mt-0.5 text-[#38BDF8]"
+                              preserveAspectRatio="none"
+                            >
+                              <path
+                                d="M2 8 Q 60 1 118 7"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="3.5"
+                                strokeLinecap="round"
+                              />
+                            </svg>
+                          </span>{' '}
+                          <span className="text-white">{s.headlineAccent}</span>
+                        </h2>
+                        <p className="mt-1 text-[11px] font-semibold text-sky-100/95 max-w-[230px]">
+                          {s.sub}
+                        </p>
+
+                        {/* Symmetrical docked coastal shelf cutouts safely clear of bottom-left Back Pill */}
+                        {assets[0] && (
+                          <motion.img
+                            animate={{ y: [0, -4, 0], rotate: -10 }}
+                            transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                            src={assets[0]}
+                            alt=""
+                            className="pointer-events-none absolute left-2.5 bottom-12 w-14 h-14 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)]"
+                          />
+                        )}
+                        {assets[1] && (
+                          <motion.img
+                            animate={{ y: [0, 3, 0], rotate: 8 }}
+                            transition={{ duration: 5.1, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+                            src={assets[1]}
+                            alt=""
+                            className="pointer-events-none absolute left-14 bottom-12 w-12 h-14 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.42)] opacity-95"
+                          />
+                        )}
+                        {assets[2] && (
+                          <motion.img
+                            animate={{ y: [0, -4, 0], rotate: 8 }}
+                            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
+                            src={assets[2]}
+                            alt=""
+                            className="pointer-events-none absolute right-2.5 bottom-9 w-15 h-20 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)]"
+                          />
+                        )}
+                        {assets[3] && (
+                          <motion.img
+                            animate={{ y: [0, 3, 0], rotate: -8 }}
+                            transition={{ duration: 5.3, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }}
+                            src={assets[3]}
+                            alt=""
+                            className="pointer-events-none absolute right-14 bottom-6 w-11 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)] opacity-95"
+                          />
+                        )}
+                      </div>
+                    );
+                  }
+
+                  if (layout === 'cyber-tech') {
+                    const assets = s.showcaseAssets || [];
+                  return (
+                      <div
+                        key={s.id}
+                        className="relative w-full h-full shrink-0 px-4 pt-3.5 pb-11 flex items-center justify-between gap-2 overflow-hidden"
+                      >
+                        <div className="relative z-10 w-[57%] flex flex-col items-start text-left">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-sky-400/15 border border-sky-300/35 text-sky-200 text-[9px] font-black uppercase tracking-[0.14em]">
+                            <Zap className="w-3 h-3 text-sky-300" />
+                            <span>{s.eyebrow}</span>
+                          </span>
+                          <h2 className="mt-2 leading-[0.98] tracking-tight">
+                            <span className="block text-[24px] font-black uppercase bg-gradient-to-r from-white via-sky-200 to-cyan-300 bg-clip-text text-transparent">
+                              {s.headlinePrimary}
+                            </span>
+                            <span className="block font-serif italic text-[19px] font-bold text-sky-200/95 mt-0.5">
+                              {s.headlineAccent}
+                            </span>
+                          </h2>
+                          <p className="mt-1.5 text-[10.5px] font-semibold text-slate-300 leading-snug max-w-[200px]">
+                            {s.sub}
+                          </p>
+                        </div>
+
+                        <div className="relative z-10 w-[43%] h-[150px] flex items-center justify-center pb-2">
+                          <div className="w-32 h-32 rounded-full border border-cyan-400/30 bg-sky-500/10 flex items-center justify-center relative">
+                            <div className="w-22 h-22 rounded-full border border-sky-300/25" />
+                          </div>
+                          {assets[0] && (
+                            <motion.img
+                              animate={{ y: [0, -5, 0], rotate: 6 }}
+                              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                              src={assets[0]}
+                              alt=""
+                              className="absolute right-3 bottom-3 w-20 h-28 object-contain drop-shadow-[0_0_22px_rgba(56,189,248,0.48)]"
+                            />
+                          )}
+                          {assets[1] && (
+                            <motion.img
+                              animate={{ y: [0, 4, 0], rotate: -14 }}
+                              transition={{ duration: 5.0, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                              src={assets[1]}
+                              alt=""
+                              className="absolute left-0 bottom-5 w-16 h-16 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (layout === 'hero-left') {
+                    return (
+                      <div
+                        key={s.id}
+                        onClick={() => {
+                          if (useSlidingAll) selectCategoryClean(s.ctaTargetCategory);
+                        }}
+                        className="relative w-full h-full shrink-0 flex flex-col items-start justify-center pb-8 pl-4 pr-36 text-left overflow-hidden cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-400/20 border border-indigo-200/35 text-indigo-100 text-[9px] font-black uppercase tracking-wider shadow-2xs">
+                          <Moon className="w-3 h-3 text-[#D9F94C]" />
+                          <span>{s.eyebrow}</span>
+                        </span>
+                        <h2 className="mt-2 text-[23px] font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)]">
+                          <span className="text-[#D9F94C]">{s.headlinePrimary}</span>
+                          <br />
+                          <span>{s.headlineAccent}</span>
+                        </h2>
+                        <p className="mt-1.5 text-[10.5px] font-semibold text-indigo-100/90 leading-snug drop-shadow-2xs">
+                          {s.sub}
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
                     <div
                       key={s.id}
-                      className="w-full h-full shrink-0 flex items-center justify-between px-5 pb-6"
+                      onClick={() => {
+                        if (useSlidingAll) selectCategoryClean(s.ctaTargetCategory);
+                      }}
+                      className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-5 pb-10 text-center px-10 overflow-hidden cursor-pointer"
                     >
-                      <div className="max-w-[58%]">
-                        <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${s.badgeColor}`}
-                        >
-                          {s.badge}
-                        </span>
-                        <h2 className="mt-1 text-[19px] font-black tracking-tight leading-[1.08] line-clamp-2 text-white drop-shadow-sm">
-                          {s.titleLine1}
-                          <br />
-                          {s.titleLine2}
-                        </h2>
-                      </div>
+                      {/* Free-floating animated campaign cutouts along outer edges (zero white boxes!) */}
+                      {s.floatingPair && (
+                        <>
+                          <motion.img
+                            animate={
+                              isCurrentSlide
+                                ? { y: [0, -4, 0], rotate: -6 }
+                                : { y: 0, rotate: -6 }
+                            }
+                            transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                            loading="eager"
+                            decoding="async"
+                            src={s.floatingPair.leftMain}
+                            alt=""
+                            className="pointer-events-none absolute left-2 bottom-2.5 w-12 h-22 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] opacity-95"
+                          />
+                          {s.floatingPair.leftSub && (
+                            <motion.img
+                              animate={
+                                isCurrentSlide
+                                  ? { y: [0, 4, 0], rotate: 8 }
+                                  : { y: 0, rotate: 8 }
+                              }
+                              transition={{
+                                duration: 5.2,
+                                repeat: Infinity,
+                                ease: 'easeInOut',
+                                delay: 0.3,
+                              }}
+                              loading="eager"
+                              decoding="async"
+                              src={s.floatingPair.leftSub}
+                              alt=""
+                              className="pointer-events-none absolute left-3.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                            />
+                          )}
+                          <motion.img
+                            animate={
+                              isCurrentSlide
+                                ? { y: [0, -4, 0], rotate: 6 }
+                                : { y: 0, rotate: 6 }
+                            }
+                            transition={{
+                              duration: 4.9,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                              delay: 0.2,
+                            }}
+                            loading="eager"
+                            decoding="async"
+                            src={s.floatingPair.rightMain}
+                            alt=""
+                            className="pointer-events-none absolute right-2 bottom-2.5 w-13 h-20 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] opacity-95"
+                          />
+                          {s.floatingPair.rightSub && (
+                            <motion.img
+                              animate={
+                                isCurrentSlide
+                                  ? { y: [0, 4, 0], rotate: -6 }
+                                  : { y: 0, rotate: -6 }
+                              }
+                              transition={{
+                                duration: 5.4,
+                                repeat: Infinity,
+                                ease: 'easeInOut',
+                                delay: 0.5,
+                              }}
+                              loading="eager"
+                              decoding="async"
+                              src={s.floatingPair.rightSub}
+                              alt=""
+                              className="pointer-events-none absolute right-3.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                            />
+                          )}
+                        </>
+                      )}
 
-                      <div className="w-[42%] pr-1 flex items-center justify-end -space-x-2 pointer-events-none">
-                        <img loading="lazy" decoding="async"
-                          src={s.cutouts[0]}
-                          alt=""
-                          className="h-[78px] max-w-[66px] object-contain -rotate-6 drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]"
-                        />
-                        <img loading="lazy" decoding="async"
-                          src={s.cutouts[1]}
-                          alt=""
-                          className="h-[72px] max-w-[62px] object-contain rotate-6 drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]"
-                        />
-                        <img loading="lazy" decoding="async"
-                          src={s.cutouts[2]}
-                          alt=""
-                          className="h-[66px] max-w-[58px] object-contain rotate-12 drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]"
-                        />
+                      <div
+                        className={`relative z-10 flex flex-col items-center max-w-[270px] transition-all duration-700 ${
+                          isCurrentSlide ? 'opacity-100 scale-100' : 'opacity-70 scale-95'
+                        }`}
+                      >
+                        {renderCampaignTypography(s)}
+
+                        {useSlidingAll && (
+                          <motion.button
+                            whileTap={{ scale: 0.94 }}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              selectCategoryClean(s.ctaTargetCategory);
+                            }}
+                            className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[11px] font-black shadow-md cursor-pointer ${s.ctaClass}`}
+                          >
+                            <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent rq-sheen" />
+                            <span className="relative z-10">{s.ctaText}</span>
+                            <ArrowRight className="w-3.5 h-3.5 relative z-10" />
+                          </motion.button>
+                        )}
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="w-full h-full flex items-center justify-between px-5 pb-6">
-                  <div className="max-w-[58%]">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${heroBadgeColor}`}
-                    >
-                      {heroBadge}
-                    </span>
-                    <h2
-                      className={`mt-1 text-[19px] font-black tracking-tight leading-[1.08] line-clamp-2 ${
-                        isClosedYellow ? 'text-[#1A1607]' : 'text-white drop-shadow-sm'
-                      }`}
-                    >
-                      {heroLine1}
-                      <br />
-                      {heroLine2}
-                    </h2>
-                  </div>
+                  );
+                })}
+              </div>
 
-                  <div className="w-[42%] pr-1 flex items-center justify-end -space-x-2 pointer-events-none">
-                    <img
-                      src={heroCutouts[0]}
-                      alt=""
-                      className="h-[78px] max-w-[66px] object-contain -rotate-6 drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]"
-                    />
-                    <img
-                      src={heroCutouts[1]}
-                      alt=""
-                      className="h-[72px] max-w-[62px] object-contain rotate-6 drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]"
-                    />
-                    <img
-                      src={heroCutouts[2]}
-                      alt=""
-                      className="h-[66px] max-w-[58px] object-contain rotate-12 drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Centered Bottom Pagination Dots inside All Hero */}
-              {useSlidingAll && (
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-xs">
-                  {HOME_ALL_SLIDES.map((s, idx) => (
+              {/* Category Slide Indicator Dots (clean header without extra All Categories badge) */}
+              {bannerSlides.length > 1 && (
+                <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-xs">
+                  {bannerSlides.map((s, idx) => (
                     <button
-                      key={s.id}
+                      key={`dot-${s.id}`}
                       type="button"
-                      onClick={() => setHeroSlideIdx(idx)}
+                      onClick={() => {
+                        if (useSlidingAll) setHeroSlideIdx(idx);
+                        else setCatSlideIdx(idx);
+                      }}
+                      aria-label={`Slide ${idx + 1}`}
                       className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                        idx === heroSlideIdx ? 'w-5 bg-[#F8CB46]' : 'w-1.5 bg-white/55'
+                        idx === activeBannerIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/45'
                       }`}
                     />
                   ))}
@@ -1266,37 +3286,10 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         );
       })()}
 
-      {/* Refined 15-Min Cutoff Strip (Unavailable notice now lives inside Top Header matching Blinkit!) */}
-      {!storeClosed && anvtCutoff?.isOrderingClosed ? (
-        <div
-          className={`mx-3.5 mt-3 rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2.5 ${
-            isDark
-              ? 'bg-[#1D1912] border-amber-400/25 text-amber-100'
-              : 'bg-amber-50 border-amber-200 text-amber-950'
-          }`}
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-              <Clock className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[12px] font-black leading-tight">
-                {anvtCutoff.hasPassedAnvt ? 'Train has departed ANVT' : 'ANVT Halt Approach'}
-              </p>
-              <p className="text-[10.5px] font-semibold opacity-80 truncate mt-0.5">
-                {anvtCutoff.hasPassedAnvt
-                  ? 'Ordering paused after station departure'
-                  : 'Orders close 15 mins prior to ANVT halt for coach prep'}
-              </p>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* ---------------- ORDERS TAB CLEAN HEADER (NO RailQuick in / NO Switcher!) ---------------- */}
+      {/* ---------------- ORDERS TAB CLEAN HEADER ---------------- */}
       {activeTab === 'orders' && (
         <div
-          className={`sticky top-0 z-30 px-4 py-4 border-b ${
+          className={`sticky top-0 z-30 px-4 pt-safe-4 pb-4 border-b ${
             isDark
               ? 'bg-[#0C0F14]/95 border-white/[0.06]'
               : 'bg-white/95 border-slate-200/80'
@@ -1304,7 +3297,8 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         >
           <h1 className="text-[20px] font-black tracking-tight">Your Train Orders</h1>
           <button
-            onClick={onOpenAccount}
+            type="button"
+            onClick={() => onOpenAccount('main')}
             className={`w-9 h-9 rounded-full border overflow-hidden flex items-center justify-center cursor-pointer ${
               isDark ? 'bg-[#171B24] border-white/15' : 'bg-slate-100 border-slate-200'
             }`}
@@ -1323,25 +3317,24 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         </div>
       )}
 
-      {/* ---------------- CATEGORIES TAB CLEAN HEADER (NO Search Bar!) ---------------- */}
+      {/* ---------------- CATEGORIES TAB CLEAN HEADER ---------------- */}
       {activeTab === 'categories' && (
         <div
-          className={`sticky top-0 z-30 px-4 py-4 border-b ${
+          className={`sticky top-0 z-30 px-4 pt-safe-4 pb-4 border-b ${
             isDark
               ? 'bg-[#0C0F14]/95 border-white/[0.06]'
               : 'bg-white/95 border-slate-200/80'
           } backdrop-blur-md flex items-center justify-between`}
         >
           <div>
-            <h1 className="text-[20px] font-black tracking-tight">
-              {isCafe ? 'Cafe Categories' : 'All Categories'}
-            </h1>
+            <h1 className="text-[20px] font-black tracking-tight">All Categories</h1>
             <p className="text-xs text-slate-400 font-medium">
-              {isCafe ? 'Fresh kitchen bites & brews' : 'Drinks, snacks, meds & travel kits'}
+              Drinks, snacks, meds & travel kits
             </p>
           </div>
           <button
-            onClick={onOpenAccount}
+            type="button"
+            onClick={() => onOpenAccount('main')}
             className={`w-9 h-9 rounded-full border overflow-hidden flex items-center justify-center cursor-pointer ${
               isDark ? 'bg-[#171B24] border-white/15' : 'bg-slate-100 border-slate-200'
             }`}
@@ -1360,69 +3353,93 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         </div>
       )}
 
-      {/* ---------------- MAIN TAB CONTENT (No mode="wait" exit collapse!) ---------------- */}
+      {/* ---------------- MAIN TAB CONTENT ---------------- */}
       <div>
-        {activeTab === 'home' && isCafe && storeClosed && (
-          <div className="px-4 py-8">
-            <CafeClosedCard
-              actionLabel="Browse Essentials"
-              onAction={() => setVertical('essentials')}
-            />
-          </div>
-        )}
+        {activeTab !== 'orders' && isCutoffLocked ? (
+          <div className="px-4 py-8 pb-32">
+            <div
+              className={`rounded-3xl border p-6 text-center space-y-4 ${
+                isDark
+                  ? 'bg-[#18141A] border-rose-500/30 text-white'
+                  : 'bg-rose-50/70 border-rose-200 text-slate-900'
+              }`}
+            >
+              <div className="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center mx-auto">
+                <Lock className="w-8 h-8" />
+              </div>
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500 text-white">
+                  20-Min ANVT Cutoff Active
+                </span>
+                <h2 className="text-xl font-black tracking-tight mt-2">
+                  {anvtCutoff?.hasPassedAnvt
+                    ? 'Train Departed ANVT — Portal Locked'
+                    : 'ANVT Ordering Portal Locked'}
+                </h2>
+                <p className={`text-xs font-medium leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  {anvtCutoff?.cutoffReason ||
+                    'Ordering closes 20 minutes prior to Anand Vihar Terminal (ANVT) arrival so platform runners can pack and dispatch active orders in time.'}
+                </p>
+                {anvtCutoff?.formattedCountdown && !anvtCutoff.hasPassedAnvt && (
+                  <p className="text-sm font-black text-rose-500 tabular-nums pt-1">
+                    ANVT arrival in {anvtCutoff.formattedCountdown}
+                    {anvtCutoff.targetTimeLabel ? ` (${anvtCutoff.targetTimeLabel})` : ''}
+                  </p>
+                )}
+              </div>
 
-        {activeTab === 'home' && isCafe && !storeClosed && (
-          <CafeView
-            key="cafe-home"
-            theme="light"
-            categories={categories}
-            products={products}
-            cart={cart}
-            searchQuery={searchQuery}
-            vegOnly={vegOnly}
-            hasCartItems={cartStats.count > 0}
-            hasLiveOrderBanner={Boolean(activeLiveOrder)}
-            navVisible={navVisible}
-            onAddToCart={onAddToCart}
-            onRemoveFromCart={onRemoveFromCart}
-            onSelectProduct={onSelectProduct}
-            onSuggestProduct={submitProductSuggestion}
-          />
-        )}
-
-        {activeTab === 'home' && !isCafe && (
-          <div className="w-full">
-            {!searchQuery && (
-              <>
-                {/* Persistent Travel Essentials Strip — header scrolls, category strip pins cleanly at top */}
-                <div className="px-4 pt-3 pb-1 flex items-center justify-between">
-                  <h2
-                    className={`text-[17px] font-black tracking-tight ${
-                      isDark ? 'text-white' : 'text-[#0F172A]'
-                    }`}
-                  >
-                    Shop Categories
-                  </h2>
-                  <button
-                    onClick={() => onTabChange('categories')}
-                    className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
-                  >
-                    See all →
-                  </button>
-                </div>
-
-                <div
-                  className={`sticky top-0 z-30 px-4 pt-2 pb-1.5 backdrop-blur-md border-b ${
-                    isDark
-                      ? 'bg-[#0C0F14]/95 border-white/[0.06]'
-                      : 'bg-white/95 border-slate-100'
+              <div className="flex items-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onTabChange('orders')}
+                  className="flex-1 py-3 rounded-xl bg-[#0C831F] text-white text-xs font-black cursor-pointer"
+                >
+                  Track Active Orders
+                </button>
+                <button
+                  type="button"
+                  onClick={onSwitchTrain}
+                  className={`flex-1 py-3 rounded-xl border text-xs font-black cursor-pointer ${
+                    isDark ? 'border-white/15 bg-white/5 text-white' : 'border-slate-300 bg-white text-slate-800'
                   }`}
                 >
-                  <div className="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+                  Switch Train
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'home' && (
+          <div
+            style={pageBgStyle ? { backgroundColor: pageBgStyle } : undefined}
+            className="w-full relative z-20 transition-colors duration-500"
+          >
+            {!searchQuery && (
+              <>
+                {/* Persistent Travel Essentials Strip */}
+                <div className="px-4 pt-3 pb-1">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2
+                      className={`text-[17px] font-black tracking-tight ${
+                        isDark ? 'text-white' : 'text-[#0F172A]'
+                      }`}
+                    >
+                      Shop Categories
+                    </h2>
+                    <button
+                      onClick={() => onTabChange('categories')}
+                      className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
+                    >
+                      See all →
+                    </button>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {/* Contained "All" 2×2 Product Collage (Clean Tactile Card) */}
                     <button
                       type="button"
-                      onClick={() => setSelectedCategory('all')}
+                      onClick={() => selectCategoryClean('all')}
                       className="shrink-0 w-[70px] flex flex-col items-center text-center cursor-pointer active:scale-95 transition-transform"
                     >
                       <div
@@ -1437,28 +3454,28 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                         }`}
                       >
                         <div className={`w-full h-full flex items-center justify-center overflow-hidden ${isDark ? 'rounded-md bg-white/95 p-0.5' : ''}`}>
-                          <img loading="lazy" decoding="async"
+                          <img loading="eager" decoding="async"
                             src="/products/lays-magic-masala.png"
                             alt=""
                             className="max-w-full max-h-full object-contain"
                           />
                         </div>
                         <div className={`w-full h-full flex items-center justify-center overflow-hidden ${isDark ? 'rounded-md bg-white/95 p-0.5' : ''}`}>
-                          <img loading="lazy" decoding="async"
+                          <img loading="eager" decoding="async"
                             src="/products/dairy-milk.png"
                             alt=""
                             className="max-w-full max-h-full object-contain"
                           />
                         </div>
                         <div className={`w-full h-full flex items-center justify-center overflow-hidden ${isDark ? 'rounded-md bg-white/95 p-0.5' : ''}`}>
-                          <img loading="lazy" decoding="async"
+                          <img loading="eager" decoding="async"
                             src="/products/maggi-cuppa.png"
                             alt=""
                             className="max-w-full max-h-full object-contain"
                           />
                         </div>
                         <div className={`w-full h-full flex items-center justify-center overflow-hidden ${isDark ? 'rounded-md bg-white/95 p-0.5' : ''}`}>
-                          <img loading="lazy" decoding="async"
+                          <img loading="eager" decoding="async"
                             src="/products/dolo-650.png"
                             alt=""
                             className="max-w-full max-h-full object-contain"
@@ -1485,23 +3502,27 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       const catTintLight: Record<string, string> = {
                         'water-drinks': 'bg-[#EBF6FD]',
                         snacks: 'bg-[#FEF3E6]',
-                        medicines: 'bg-[#E7F8F5]',
+                        medicines: 'bg-[#ECFDF5]',
                         electronics: 'bg-[#EEF2F6]',
                         'hygiene-baby': 'bg-[#FCEEF4]',
+                        'sweets-treats': 'bg-[#FDF1F5]',
+                        'sleep-comfort': 'bg-[#EEF2FF]',
                       };
                       const catTintDark: Record<string, string> = {
                         'water-drinks': 'bg-gradient-to-b from-[#16364D] to-[#111C28]',
                         snacks: 'bg-gradient-to-b from-[#3E2412] to-[#1C1616]',
-                        medicines: 'bg-gradient-to-b from-[#133834] to-[#111B20]',
+                        medicines: 'bg-gradient-to-b from-[#0A2E23] to-[#081A14]',
                         electronics: 'bg-gradient-to-b from-[#273042] to-[#171C26]',
                         'hygiene-baby': 'bg-gradient-to-b from-[#3E1C2D] to-[#1A1620]',
+                        'sweets-treats': 'bg-gradient-to-b from-[#3B1726] to-[#191117]',
+                        'sleep-comfort': 'bg-gradient-to-b from-[#232A4B] to-[#131726]',
                       };
-                      return (
+                  return (
                         <button
                           type="button"
                           key={cat.id}
-                          onClick={() => setSelectedCategory(cat.id)}
-                          className="shrink-0 w-[70px] flex flex-col items-center text-center cursor-pointer active:scale-95 transition-transform"
+                          onClick={() => selectCategoryClean(cat.id)}
+                          className="shrink-0 w-[70px] flex flex-col items-center text-center cursor-pointer active:scale-95 transition-transform relative"
                         >
                           <div
                             className={`w-[66px] h-[66px] rounded-[20px] flex items-center justify-center p-2 overflow-hidden transition-all border relative ${
@@ -1514,17 +3535,22 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                                 : `${catTintLight[cat.id] || 'bg-[#F4F7FA]'} border-slate-200/90 border-b-[3px] border-b-slate-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)]`
                             }`}
                           >
+                            {cat.id === 'medicines' && (
+                              <span className="absolute top-1 right-1 z-20 px-1.5 py-[1px] rounded-full bg-[#EF4444] text-white text-[7.5px] font-black shadow-xs">
+                                24/7
+                              </span>
+                            )}
                             {isDark && (
                               <span className="pointer-events-none absolute inset-2 rounded-full bg-white/12 blur-[4px]" />
                             )}
-                            <img loading="lazy" decoding="async"
+                            <img loading="eager" decoding="async"
                               src={cat.image}
                               alt={cat.name}
                               className="relative z-10 max-w-[84%] max-h-[84%] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.22)]"
                             />
                           </div>
                           <span
-                            className={`mt-1.5 h-[28px] flex items-start justify-center text-[10.5px] leading-[1.2] line-clamp-2 ${
+                            className={`mt-1.5 w-full text-center text-[10px] leading-[1.2] line-clamp-2 ${
                               active
                                 ? isDark
                                   ? 'font-black text-[#4ADE80]'
@@ -1544,139 +3570,403 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
               </>
             )}
 
-            {/* Products Flow: Empty Search -> Suggest Us | 'all' -> Products FIRST -> Well-Designed City Specials -> Abundant Products (ZERO category pill clutter / NO "See all water" buttons everywhere!) */}
+            {/* Products Flow: Never show error state on empty search/reload; subtle inline helper when search has 0 hits */}
             {essentialsProducts.length === 0 ? (
-              <div className="px-3.5 pt-5">
-                <div className="space-y-6">
-                  <div
-                    className={`py-6 px-4 rounded-3xl border text-center space-y-3 ${
-                      isDark
-                        ? 'bg-[#161A22] border-white/[0.08]'
-                        : 'bg-[#F8FAFC] border-slate-200'
-                    }`}
-                  >
-                    <p className="text-sm font-extrabold">
-                      Didn&apos;t find &ldquo;{searchQuery}&rdquo;? Tell us!
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Let us know what you need on the train and we&apos;ll stock it at ANVT.
-                    </p>
-                    {searchQuery.trim() && (
-                      <div>
-                        {suggestedQuery === searchQuery.trim() ? (
-                          <div className="inline-flex items-center gap-1.5 bg-emerald-500/15 text-[#0C831F] px-4 py-2 rounded-xl text-xs font-extrabold">
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>Suggested &ldquo;{suggestedQuery}&rdquo; — saved!</span>
-                          </div>
-                        ) : (
-                          <motion.button
-                            whileTap={{ scale: 0.96 }}
-                            onClick={handleEssentialSuggest}
-                            disabled={suggesting}
-                            className="inline-flex items-center gap-2 bg-[#0C831F] border-b-[4px] border-[#064E11] text-white px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer disabled:opacity-60"
-                          >
-                            {suggesting ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Send className="w-3.5 h-3.5" />
-                            )}
-                            <span>Add Item / Suggest Us</span>
-                          </motion.button>
-                        )}
-                      </div>
-                    )}
-                  </div>
+              <div className="px-3.5 pt-4">
+                <div className="space-y-5">
+                  {searchQuery.trim().length > 0 && (
+                    <div
+                      className={`px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 ${
+                        isDark
+                          ? 'bg-[#161A22] border-white/[0.08]'
+                          : 'bg-[#F8FAFC] border-slate-200'
+                      }`}
+                    >
+                      <p className="text-xs font-bold text-slate-500 truncate">
+                        Showing popular items for &ldquo;{searchQuery.trim()}&rdquo;
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className="shrink-0 text-xs font-black text-[#0C831F] cursor-pointer px-2 py-1"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  )}
 
                   <div>
-                    <h3 className="text-[15px] font-black mb-3">Shop other items</h3>
+                    <h3 className="text-[15.5px] font-black mb-3">Popular Items</h3>
                     <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
-                      {allEssentials.slice(0, 9).map(renderEssentialCard)}
+                      {allEssentials.slice(0, 12).map(renderEssentialCard)}
                     </div>
                   </div>
                 </div>
               </div>
             ) : selectedCategory === 'all' && !searchQuery ? (
-              <div className="pt-4 space-y-6">
-                {/* 1. Top Travel Picks Showcase */}
+              <div className="pt-2 space-y-4.5">
+                {/* Ultra-Compact Sleek 2-Pill Strip directly under Shop Categories */}
+                {onOpenCheckTrain && (
+                  <div className="px-3.5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenCheckTrain('live')}
+                      className={`h-[36px] rounded-full border px-3 flex items-center justify-between gap-2 text-left cursor-pointer active:scale-[0.97] transition-all ${
+                        isDark
+                          ? 'bg-[#141A24] border-white/[0.1] hover:border-emerald-400/40 text-white'
+                          : 'bg-white border-slate-200/90 hover:border-emerald-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)] text-[#0F172A]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-5 h-5 rounded-full bg-emerald-500/12 text-[#0C831F] flex items-center justify-center shrink-0">
+                          <TrainFront className="w-3 h-3 stroke-[2.5]" />
+                        </span>
+                        <span className="text-[11.5px] font-black tracking-tight truncate">
+                          {journey.sourceType === 'pnr' && journey.isPnrVerified
+                            ? `Train #${journey.trainNumber}`
+                            : 'Check Train'}
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-[#0C831F] dark:text-emerald-300 text-[8.5px] font-black uppercase shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
+                        Live
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenCheckTrain('coach')}
+                      className={`h-[36px] rounded-full border px-3 flex items-center justify-between gap-2 text-left cursor-pointer active:scale-[0.97] transition-all ${
+                        isDark
+                          ? 'bg-[#141A24] border-white/[0.1] hover:border-amber-400/40 text-white'
+                          : 'bg-white border-slate-200/90 hover:border-amber-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)] text-[#0F172A]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-5 h-5 rounded-full bg-amber-500/12 text-amber-600 flex items-center justify-center shrink-0">
+                          <Navigation className="w-3 h-3 stroke-[2.4]" />
+                        </span>
+                        <span className="text-[11.5px] font-black tracking-tight truncate">
+                          Coach Order
+                        </span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Interactive E-Commerce Quick Filter Bar right under Shop Categories */}
+                <div className="px-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                  {[
+                    { id: 'all' as const, label: 'All Items', icon: 'spark' },
+                    { id: 'under-30' as const, label: 'Under ₹30', icon: 'zap' },
+                    { id: 'bestsellers' as const, label: 'Most Ordered', icon: 'flame' },
+                    { id: 'cold-drinks' as const, label: 'Cold Drinks', icon: 'none' },
+                    { id: 'snacks' as const, label: 'Train Snacks', icon: 'none' },
+                    { id: 'care' as const, label: '24/7 Care', icon: 'none' },
+                  ].map((pill) => {
+                    const active = homeFilter === pill.id;
+                  return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => {
+                          setHomeFilter(pill.id);
+                          onTrackBehavior?.('filter_click', pill.label, { filter_id: pill.id });
+                        }}
+                        className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition-all cursor-pointer active:scale-95 ${
+                          active
+                            ? isDark
+                              ? 'bg-[#0C831F] border-[#22C55E] text-white shadow-xs'
+                              : 'bg-[#0F172A] border-[#0F172A] text-white shadow-xs'
+                            : isDark
+                            ? 'bg-[#171B24] border-white/10 text-slate-300'
+                            : 'bg-white border-slate-200/90 text-slate-700 shadow-2xs'
+                        }`}
+                      >
+                        {pill.icon === 'zap' && (
+                          <Zap className={`w-3 h-3 ${active ? 'text-[#FDE047]' : 'text-[#0C831F]'}`} />
+                        )}
+                        {pill.icon === 'flame' && (
+                          <Flame className={`w-3 h-3 ${active ? 'text-[#FCA5A5]' : 'text-[#EA580C]'}`} />
+                        )}
+                        <span>{pill.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Quick Filtered Grid when Passenger selects a filter pill */}
+                {homeFilter !== 'all' ? (
+                  <div className="px-3.5">
+                    <div className="flex items-center justify-between mb-3 px-0.5">
+                      <h2 className="text-[16px] font-black tracking-tight">
+                        {homeFilter === 'under-30'
+                          ? 'Budget Picks Under ₹30'
+                          : homeFilter === 'bestsellers'
+                          ? journey.trainNumber
+                            ? `Most Ordered on #${journey.trainNumber}`
+                            : 'Most Ordered Express Picks'
+                          : homeFilter === 'cold-drinks'
+                          ? 'Chilled Hydration & Drinks'
+                          : homeFilter === 'snacks'
+                          ? 'Crispy Train Snacks'
+                          : '24/7 Care & Relief'}
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setHomeFilter('all')}
+                        className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
+                      >
+                        Show all →
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-x-2.5 gap-y-4">
+                      {homeFilteredProducts.map(renderEssentialCard)}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                {/* 1. Bestsellers Showcase (Clean Blinkit Header) */}
                 <div className="px-3.5">
                   <div className="flex items-center justify-between mb-3 px-0.5">
-                    <h2 className="text-[16.5px] font-black tracking-tight">Top Travel Picks</h2>
-                    <span className="text-[11px] font-bold text-[#0C831F] bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                      Fast berth drop
+                    <h2 className="text-[16.5px] font-black tracking-tight">Bestsellers</h2>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                      {journey.isPnrVerified && journey.coach
+                        ? `Delivered to Coach ${journey.coach.replace(/^Coach\s*/i, '')}`
+                        : 'Seat-side essentials'}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-x-2.5 gap-y-4">
-                    {allEssentials.slice(0, 3).map(renderEssentialCard)}
+                    {homeShowcaseData.bestsellers.length > 0
+                      ? homeShowcaseData.bestsellers.map(renderEssentialCard)
+                      : [0, 1, 2].map((sk) => (
+                          <div
+                            key={`sk-best-${sk}`}
+                            className={`rounded-2xl p-2 border min-h-[172px] animate-pulse ${
+                              isDark ? 'bg-[#171B24] border-white/10' : 'bg-white border-slate-100'
+                            }`}
+                          >
+                            <div className="h-[88px] rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                            <div className="mt-2.5 h-3 w-4/5 rounded bg-slate-200/70 dark:bg-white/10" />
+                            <div className="mt-1.5 h-2.5 w-1/2 rounded bg-slate-200/60 dark:bg-white/10" />
+                            <div className="mt-3 flex justify-between items-center">
+                              <div className="h-3.5 w-8 rounded bg-slate-200/70 dark:bg-white/10" />
+                              <div className="h-6 w-12 rounded-lg bg-slate-200/70 dark:bg-white/10" />
+                            </div>
+                          </div>
+                        ))}
                   </div>
                 </div>
 
-                {/* Elevated Why Choose RailQuick Assurance Block */}
+                {/* Integrated Featured Brand Spotlight Shelf (Cleanly Merged Right Below Bestsellers — Supabase Controlled) */}
+                {(() => {
+                  const themePalette: Record<string, { stageGrad: string; brandText: string }> = {
+                    amber: {
+                      stageGrad: isDark ? 'from-[#3B210B] to-[#1A1614]' : 'from-[#FFF4E0] via-[#FFF9EE] to-[#FFFFFF]',
+                      brandText: isDark ? 'text-amber-300' : 'text-[#B45309]',
+                    },
+                    emerald: {
+                      stageGrad: isDark ? 'from-[#0D382B] to-[#11191D]' : 'from-[#E9FBF2] via-[#F2FDF7] to-[#FFFFFF]',
+                      brandText: isDark ? 'text-emerald-300' : 'text-[#047857]',
+                    },
+                    sky: {
+                      stageGrad: isDark ? 'from-[#0D2C45] to-[#111824]' : 'from-[#EAF6FF] via-[#F3FAFF] to-[#FFFFFF]',
+                      brandText: isDark ? 'text-sky-300' : 'text-[#0369A1]',
+                    },
+                    rose: {
+                      stageGrad: isDark ? 'from-[#381629] to-[#17131D]' : 'from-[#FDF2F8] via-[#FEF8FB] to-[#FFFFFF]',
+                      brandText: isDark ? 'text-rose-300' : 'text-[#BE185D]',
+                    },
+                    violet: {
+                      stageGrad: isDark ? 'from-[#281A45] to-[#14131D]' : 'from-[#F3EEFF] via-[#F9F6FF] to-[#FFFFFF]',
+                      brandText: isDark ? 'text-violet-300' : 'text-[#6D28D9]',
+                    },
+                  };
+
+                  const activeSpotlights = homeShowcaseData.spotlightCards.map((cfg) => ({
+                    ...cfg,
+                    ...(themePalette[cfg.themeColor] || themePalette.amber),
+                  }));
+
+                  if (activeSpotlights.length === 0) return null;
+
+                  return (
+                    <div className="px-3.5">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between px-0.5">
+                          <div>
+                            <h2 className="text-[16px] font-black tracking-tight">
+                              Featured Brand Spotlight
+                            </h2>
+                            <p className="text-[10.5px] font-semibold text-slate-400">
+                              Trusted travel favorites on board
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onTabChange('categories')}
+                            className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
+                          >
+                            See all →
+                          </button>
+                        </div>
+
+                        <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+                          {activeSpotlights.map(({ brandName, badge, stageGrad, brandText, headline, product }) => {
+                            const qty = cart[product.id]?.quantity || 0;
+                            const hasMrp = product.mrp > product.price;
+                  return (
+                              <div
+                                key={product.id}
+                                onClick={() => onSelectProduct(product)}
+                                className={`shrink-0 w-[144px] rounded-[18px] border overflow-hidden cursor-pointer flex flex-col justify-between transition-all ${
+                                  isDark
+                                    ? 'bg-[#191F2C] border-white/[0.09] hover:border-white/25'
+                                    : 'bg-white border-slate-200/90 shadow-2xs hover:border-emerald-300'
+                                }`}
+                              >
+                                <div className={`bg-gradient-to-b ${stageGrad} p-2.5 pb-2 flex flex-col items-center`}>
+                                  <div className="w-full flex items-center justify-between gap-1">
+                                    <span className={`text-[9px] font-black uppercase tracking-wider truncate ${brandText}`}>
+                                      {brandName}
+                                    </span>
+                                    <span
+                                      className={`relative overflow-hidden shrink-0 inline-flex items-center gap-0.5 px-1.5 py-[1.5px] rounded-full text-[8px] font-black ${
+                                        badge === 'Top Rated'
+                                          ? 'bg-gradient-to-r from-[#F59E0B] via-[#FDE047] to-[#F59E0B] text-[#451A03]'
+                                          : 'bg-white/90 text-[#0F172A]'
+                                      }`}
+                                    >
+                                      {badge === 'Top Rated' && (
+                                        <>
+                                          <Star className="w-2.5 h-2.5 fill-amber-700 text-amber-800 animate-pulse" />
+                                          <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/75 to-transparent rq-sheen" />
+                                        </>
+                                      )}
+                                      <span className="relative z-10">{badge}</span>
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-[66px] w-[78px] flex items-center justify-center">
+                                    <img
+                                      loading="eager"
+                                      decoding="async"
+                                      src={product.image_url}
+                                      alt={product.name}
+                                      className={`w-full h-full object-contain ${
+                                        isDark ? 'rounded-lg drop-shadow-md' : 'mix-blend-multiply'
+                                      }`}
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="p-2.5 pt-1.5 flex-1 flex flex-col justify-between">
+                                  <p className="text-[11.5px] font-extrabold leading-tight line-clamp-2 min-h-[28px]">
+                                    {headline}
+                                  </p>
+                                  <div
+                                    className="mt-2 flex items-center justify-between gap-1"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <div className="flex items-baseline gap-1 min-w-0">
+                                      <span className="text-[12.5px] font-black">₹{product.price}</span>
+                                      {hasMrp && (
+                                        <span className="text-[9.5px] text-slate-400 line-through">
+                                          ₹{product.mrp}
+                                        </span>
+                                      )}
+                                    </div>
+                                    {isPortalLocked ? (
+                                      <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-black">
+                                        Locked
+                                      </span>
+                                    ) : qty === 0 ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => onAddToCart(product)}
+                                        className="px-2 py-0.5 rounded-lg bg-white border border-[#074B27] border-b-[2.5px] text-[#0F172A] text-[9.5px] font-black cursor-pointer active:scale-95 transition-transform"
+                                      >
+                                        ADD
+                                      </button>
+                                    ) : (
+                                      <div className="flex items-center bg-[#0C831F] text-white rounded-lg overflow-hidden h-[22px]">
+                                        <button
+                                          type="button"
+                                          onClick={() => onRemoveFromCart(product.id)}
+                                          className="px-1 h-full cursor-pointer"
+                                        >
+                                          <Minus className="w-2.5 h-2.5" />
+                                        </button>
+                                        <span className="px-1 text-[9.5px] font-black">{qty}</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => onAddToCart(product)}
+                                          className="px-1 h-full cursor-pointer"
+                                        >
+                                          <Plus className="w-2.5 h-2.5" />
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Reference-Matched Warm Promo Strip ("Cravings meet their match" + Product Shelf) */}
                 <div className="px-3.5">
                   <div
-                    className={`rounded-[22px] border p-3.5 space-y-3 ${
+                    onClick={() => {
+                      onTrackBehavior?.('banner_click', 'cravings_promo', { category: 'snacks' });
+                      selectCategoryClean('snacks');
+                    }}
+                    className={`rounded-[22px] p-4 flex items-center justify-between gap-2 overflow-hidden relative border cursor-pointer active:scale-[0.99] transition-transform ${
                       isDark
-                        ? 'bg-[#121721] border-white/[0.08]'
-                        : 'bg-white border-slate-200/90 shadow-2xs'
+                        ? 'bg-gradient-to-r from-[#2A1D19] to-[#3B261E] border-amber-500/20 text-white'
+                        : 'bg-gradient-to-r from-[#FDF1E6] via-[#FCE8D5] to-[#FAE1CB] border-amber-200/70 text-[#2A160B]'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-[13.5px] font-black tracking-tight leading-none">
-                          Why Choose RailQuick
-                        </p>
-                        <p className="text-[10.5px] font-semibold text-slate-400 mt-1">
-                          Dedicated ANVT station inventory • Verified coach delivery
-                        </p>
-                      </div>
-                      <span className="w-7 h-7 rounded-xl bg-[#0C831F]/12 text-[#0C831F] flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-4 h-4" />
+                    <div className="min-w-0 flex-1 z-10">
+                      <h3 className="text-[15.5px] font-black tracking-tight leading-tight">
+                        Cravings meet their match
+                      </h3>
+                      <p
+                        className={`text-[11px] font-medium mt-0.5 ${
+                          isDark ? 'text-amber-100/75' : 'text-[#6B4A35]'
+                        }`}
+                      >
+                        Get ready for crispy goodness
+                      </p>
+                      <span className="mt-2.5 inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#4A2511] text-white text-[10px] font-black tracking-wider uppercase shadow-xs">
+                        Explore Now
                       </span>
                     </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        {
-                          Icon: ShieldCheck,
-                          title: 'MRP & Sealed',
-                          sub: 'Fresh authentic stock',
-                          accent: 'text-[#0C831F] bg-emerald-500/12',
-                        },
-                        {
-                          Icon: TrainFront,
-                          title: 'Berth Handoff',
-                          sub: 'Direct inside coach',
-                          accent: 'text-sky-600 bg-sky-500/12',
-                        },
-                        {
-                          Icon: Clock,
-                          title: 'Instant Cancel',
-                          sub: '10-min full refund',
-                          accent: 'text-amber-600 bg-amber-500/12',
-                        },
-                      ].map(({ Icon, title, sub, accent }) => (
-                        <div
-                          key={title}
-                          className={`rounded-2xl border p-2.5 flex flex-col items-start gap-1.5 ${
-                            isDark
-                              ? 'bg-[#0C0F14] border-white/[0.06]'
-                              : 'bg-[#F8FAFC] border-slate-200/80'
-                          }`}
-                        >
-                          <div className={`w-7 h-7 rounded-xl flex items-center justify-center ${accent}`}>
-                            <Icon className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="leading-tight">
-                            <p className="text-[11px] font-black">{title}</p>
-                            <p className="text-[9.5px] font-semibold text-slate-400">{sub}</p>
-                          </div>
-                        </div>
-                      ))}
+                    <div className="flex items-end -space-x-3 shrink-0 pr-1 pt-1">
+                      <img
+                        loading="eager"
+                        decoding="async"
+                        src="/products/lays-magic-masala.png"
+                        alt="Chips"
+                        className="w-14 h-16 object-contain drop-shadow-md -rotate-6"
+                      />
+                      <img
+                        loading="eager"
+                        decoding="async"
+                        src="/products/kurkure-masala-munch.png"
+                        alt="Kurkure"
+                        className="w-16 h-18 object-contain drop-shadow-lg z-10"
+                      />
                     </div>
                   </div>
                 </div>
 
                 {/* 2. Passenger Favorites */}
-                {allEssentials.length > 3 && (
+                {homeShowcaseData.passengerFavorites.length > 0 && (
                   <div className="px-3.5">
                     <div className="flex items-center justify-between mb-3 px-0.5 gap-2">
                       <div className="min-w-0">
@@ -1684,18 +3974,20 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                           Passenger Favorites
                         </h2>
                         <p className="text-[11px] font-semibold text-slate-400 truncate">
-                          Popular picks on #{journey.trainNumber}
+                          {journey.sourceType === 'pnr' && journey.trainNumber
+                            ? `Popular picks on #${journey.trainNumber}`
+                            : 'Popular picks on express trains'}
                         </p>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
-                      {allEssentials.slice(3, 9).map(renderEssentialCard)}
+                      {homeShowcaseData.passengerFavorites.map(renderEssentialCard)}
                     </div>
                   </div>
                 )}
 
                 {/* 3. Clean Editorial City Special Items (No glowing gradient; Next: station beside heading!) */}
-                {citySpecialProducts.length > 0 && (
+                {homeShowcaseData.citySpecial.length > 0 && (
                   <div className="px-3.5">
                     <div
                       className={`rounded-[22px] p-4 border ${
@@ -1725,18 +4017,28 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                           }`}
                         >
                           <MapPin className="w-3 h-3 shrink-0" />
-                          <span>Next: {upcomingCityInfo.stationCode}</span>
+                          <span>
+                            {journey.sourceType === 'pnr'
+                              ? `Next: ${upcomingCityInfo.stationCode}`
+                              : 'Local Classics'}
+                          </span>
                         </span>
                       </div>
 
                       <div className="relative z-10 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-                        {citySpecialProducts.map((item) => {
+                        {homeShowcaseData.citySpecial.map((item) => {
                           const qty = cart[item.id]?.quantity || 0;
                           const hasDiscount = item.mrp > item.price;
-                          return (
+                  return (
                             <div
                               key={item.id}
-                              onClick={() => onSelectProduct(item)}
+                              onClick={() => {
+                              onTrackBehavior?.('search_suggestion_click', item.name, {
+                                product_id: item.id,
+                                query: searchQuery,
+                              });
+                              onSelectProduct(item);
+                            }}
                               className={`shrink-0 w-[136px] rounded-2xl p-2 cursor-pointer flex flex-col justify-between shadow-md border ${
                                 isDark
                                   ? 'bg-[#211009]/95 border-amber-500/30 text-white'
@@ -1748,10 +4050,14 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                                   isDark ? 'bg-white/95' : 'bg-[#FEF7ED]'
                                 }`}
                               >
-                                <img loading="lazy" decoding="async"
+                                <img loading="eager" decoding="async"
                                   src={item.image_url}
                                   alt={item.name}
-                                  className="h-full w-full object-contain drop-shadow-[0_4px_8px_rgba(15,23,42,0.16)]"
+                                  className={`h-full w-full object-contain ${
+                                    isDark
+                                      ? 'drop-shadow-[0_4px_8px_rgba(15,23,42,0.16)]'
+                                      : 'mix-blend-multiply'
+                                  }`}
                                 />
                                 <span
                                   className={`absolute top-1 left-1 max-w-[85%] truncate text-[9px] font-extrabold px-1.5 py-0.2 rounded border ${
@@ -1783,7 +4089,12 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                                     )}
                                   </div>
 
-                                  {qty === 0 ? (
+                                  {isPortalLocked ? (
+              <span className="h-[27px] px-2 bg-slate-200 text-slate-600 font-black text-[9.5px] rounded-[9px] flex items-center gap-1">
+                <Lock className="w-2.5 h-2.5" />
+                Locked
+              </span>
+            ) : qty === 0 ? (
                                     <button
                                       onClick={() => onAddToCart(item)}
                                       className="h-[26px] min-w-[46px] bg-white border-[1.5px] border-[#074B27] border-b-[3.5px] border-b-[#074B27] active:border-b-[1.5px] text-[#0F172A] text-[10px] font-black px-2 rounded-lg flex items-center justify-center cursor-pointer shrink-0"
@@ -1819,227 +4130,279 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                   </div>
                 )}
 
-                {/* 4. Blinkit-Style Indigo Bento Featured Collections Showcase */}
-                <div className="px-3.5">
-                  <div className="rounded-[26px] bg-gradient-to-b from-[#2E629C] via-[#3A75B4] to-[#27558A] text-white p-3.5 shadow-[0_14px_30px_rgba(39,85,138,0.28)] overflow-hidden">
-                    <div className="flex items-center justify-between mb-2.5 px-1">
-                      <div>
-                        <p className="text-[9.5px] font-black uppercase tracking-[0.18em] text-[#BAE6FD]">
-                          JOURNEY COLLECTIONS
-                        </p>
-                        <h2 className="text-[16px] font-black tracking-tight leading-tight">
-                          Curated Travel Deals
-                        </h2>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onTabChange('categories')}
-                        className="text-[11px] font-extrabold text-[#F8CB46] cursor-pointer"
+                {/* NEW Section Directly Under City Special Items: Beat the Heat / Chilled Drinks Shelf */}
+                {(() => {
+                  const coldPicks = homeShowcaseData.chilledDrinks;
+                  if (coldPicks.length === 0) return null;
+                  return (
+                    <div className="px-3.5">
+                      <div
+                        className={`rounded-[22px] p-4 border ${
+                          isDark
+                            ? 'bg-[#0C1D2E] border-sky-500/20 text-white'
+                            : 'bg-[#F0F9FF] border-sky-200/80 text-[#0F172A]'
+                        }`}
                       >
-                        Explore →
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {/* Left Tall Feature Card (Row-Span-2) */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const pb = allEssentials.find((p) => p.id === 'powerbank');
-                          if (pb) onSelectProduct(pb);
-                          else setSelectedCategory('electronics');
-                        }}
-                        className="row-span-2 rounded-2xl bg-[#4B89CC]/85 hover:bg-[#5293D8] border border-white/15 p-2.5 flex flex-col justify-between items-center text-center cursor-pointer active:scale-[0.97] transition-all"
-                      >
-                        <div>
-                          <p className="text-[12.5px] font-black leading-tight text-white">
-                            Power Deal
-                          </p>
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-[#1E3A5F] text-[10px] font-bold text-slate-300 line-through">
-                            ₹1299
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <div className="min-w-0">
+                            <h3 className="text-[16.5px] font-black tracking-tight leading-tight">
+                              Chilled Drinks &amp; Hydration
+                            </h3>
+                            <p className={`text-[11px] font-semibold mt-0.5 ${isDark ? 'text-sky-200/75' : 'text-slate-600'}`}>
+                              Cold water, sodas &amp; ORS packs ready for seat drop
+                            </p>
                           </div>
-                          <div className="mt-1 px-2.5 py-0.5 rounded-md bg-[#F8CB46] text-[#0F172A] text-[13px] font-black shadow-2xs">
-                            ₹699
-                          </div>
-                          <p className="mt-1 text-[10.5px] font-bold text-white/95">Powerbank</p>
-                        </div>
-                        <img loading="lazy" decoding="async"
-                          src="/products/powerbank.png"
-                          alt="Powerbank"
-                          className="w-16 h-16 object-contain drop-shadow-md mt-2"
-                        />
-                      </button>
-
-                      {/* 2x2 Category Deal Mini-Tiles */}
-                      {[
-                        {
-                          catId: 'medicines',
-                          pill: 'Quick Relief',
-                          title: 'Health & Wellness',
-                          imgs: ['/products/dolo-650.png', '/products/vicks-vaporub.png'],
-                        },
-                        {
-                          catId: 'snacks',
-                          pill: 'Best Value',
-                          title: 'Food & Crunch',
-                          imgs: ['/products/lays-magic-masala.png', '/products/maggi-cuppa.png'],
-                        },
-                        {
-                          catId: 'water-drinks',
-                          pill: 'Chilled',
-                          title: 'Water & Drinks',
-                          imgs: ['/products/bisleri-1l.png', '/products/amul-kool.png'],
-                        },
-                        {
-                          catId: 'electronics',
-                          pill: 'Must Carry',
-                          title: 'Cables & Audio',
-                          imgs: ['/products/boat-usbc.png', '/products/earphones.png'],
-                        },
-                      ].map((tile) => (
-                        <button
-                          key={tile.catId}
-                          type="button"
-                          onClick={() =>
-                            setSelectedCollection((prev) =>
-                              prev === tile.catId ? null : tile.catId
-                            )
-                          }
-                          className={`rounded-2xl border p-2 flex flex-col items-center justify-between text-center cursor-pointer active:scale-[0.97] transition-all ${
-                            selectedCollection === tile.catId
-                              ? 'bg-white text-[#1E3A5F] border-white ring-2 ring-[#F8CB46] shadow-md'
-                              : 'bg-[#4B89CC]/85 hover:bg-[#5293D8] border-white/15 text-white'
-                          }`}
-                        >
-                          <span className="px-1.5 py-0.5 rounded bg-[#F8CB46] text-[#0F172A] text-[8.5px] font-black uppercase tracking-tight">
-                            {tile.pill}
-                          </span>
-                          <p
-                            className={`mt-1 text-[10.5px] font-black leading-tight line-clamp-2 ${
-                              selectedCollection === tile.catId ? 'text-[#1E3A5F]' : 'text-white'
-                            }`}
+                          <button
+                            type="button"
+                            onClick={() => selectCategoryClean('water-drinks')}
+                            className="shrink-0 text-[11px] font-extrabold text-[#0284C7] cursor-pointer"
                           >
-                            {tile.title}
-                          </p>
-                          <div className="mt-1.5 flex items-center justify-center -space-x-1.5 h-10">
-                            {tile.imgs.map((img) => (
-                              <img loading="lazy" decoding="async"
-                                key={img}
-                                src={img}
-                                alt=""
-                                className="h-9 w-9 object-contain drop-shadow-sm"
-                              />
-                            ))}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Inline Collection Shelf right inside Journey Collections when tapped */}
-                    {selectedCollection && (
-                      <div className="mt-3 rounded-2xl bg-white text-[#0F172A] p-3 shadow-lg space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <p className="text-[12.5px] font-black tracking-tight">
-                            {essentialsCategories.find((c) => c.id === selectedCollection)?.name ||
-                              'Collection Picks'}
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const targetCat = selectedCollection;
-                                setSelectedCollection(null);
-                                setSelectedCategory(targetCat);
-                              }}
-                              className="text-[11px] font-black text-[#0C831F] cursor-pointer"
-                            >
-                              Full category →
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedCollection(null)}
-                              className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                            Cool picks →
+                          </button>
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
-                          {allEssentials
-                            .filter((p) => p.category_id === selectedCollection)
-                            .slice(0, 3)
-                            .map((item) => {
-                              const qty = cart[item.id]?.quantity || 0;
-                              return (
-                                <div
-                                  key={item.id}
-                                  onClick={() => onSelectProduct(item)}
-                                  className="rounded-xl bg-[#F8FAFC] border border-slate-200/80 p-2 flex flex-col justify-between cursor-pointer"
-                                >
-                                  <div className="h-14 flex items-center justify-center">
-                                    <img loading="lazy" decoding="async"
-                                      src={item.image_url}
-                                      alt={item.name}
-                                      className="max-h-full max-w-full object-contain"
-                                    />
-                                  </div>
-                                  <p className="mt-1 text-[10.5px] font-bold leading-tight line-clamp-2 text-slate-800">
+
+                        <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+                          {coldPicks.map((item) => {
+                            const qty = cart[item.id]?.quantity || 0;
+                            const hasDiscount = item.mrp > item.price;
+                  return (
+                              <div
+                                key={`cool-${item.id}`}
+                                onClick={() => {
+                              onTrackBehavior?.('search_suggestion_click', item.name, {
+                                product_id: item.id,
+                                query: searchQuery,
+                              });
+                              onSelectProduct(item);
+                            }}
+                                className={`shrink-0 w-[132px] rounded-2xl p-2 cursor-pointer flex flex-col justify-between shadow-sm border ${
+                                  isDark
+                                    ? 'bg-[#12263A] border-sky-400/25 text-white'
+                                    : 'bg-white border-sky-200/80 text-[#0F172A]'
+                                }`}
+                              >
+                                <div className={`relative h-[82px] rounded-xl flex items-center justify-center p-1.5 ${isDark ? 'bg-white/95' : 'bg-[#F4FAFF]'}`}>
+                                  <img
+                                    loading="eager"
+                                    decoding="async"
+                                    src={item.image_url}
+                                    alt={item.name}
+                                    className="h-full w-full object-contain mix-blend-multiply"
+                                  />
+                                  <span className="absolute top-1 left-1 text-[8.5px] font-extrabold px-1.5 py-0.2 rounded bg-white text-[#0369A1] border border-sky-200">
+                                    {item.unit}
+                                  </span>
+                                </div>
+                                <div className="mt-1.5 px-0.5">
+                                  <p className="text-[11.5px] font-extrabold line-clamp-2 leading-tight min-h-[28px]">
                                     {item.name}
                                   </p>
                                   <div
-                                    className="mt-1.5 flex items-center justify-between gap-1"
+                                    className="mt-1.5 flex items-center justify-between gap-1 h-[26px]"
                                     onClick={(e) => e.stopPropagation()}
                                   >
-                                    <span className="text-[11.5px] font-black text-slate-900">
-                                      ₹{item.price}
-                                    </span>
-                                    {qty === 0 ? (
+                                    <div className="flex items-baseline gap-1">
+                                      <span className="text-[12.5px] font-black text-[#0284C7]">₹{item.price}</span>
+                                      {hasDiscount && (
+                                        <span className="text-[9.5px] text-slate-400 line-through">₹{item.mrp}</span>
+                                      )}
+                                    </div>
+                                    {isPortalLocked ? (
+                                      <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-black">
+                                        Locked
+                                      </span>
+                                    ) : qty === 0 ? (
                                       <button
                                         type="button"
                                         onClick={() => onAddToCart(item)}
-                                        className="px-2 py-0.5 rounded-md bg-white border border-[#0C831F] text-[#0C831F] text-[10px] font-black cursor-pointer"
+                                        className="h-[25px] min-w-[44px] bg-white border-[1.5px] border-[#074B27] border-b-[3px] text-[#0F172A] text-[10px] font-black px-2 rounded-lg cursor-pointer"
                                       >
                                         ADD
                                       </button>
                                     ) : (
-                                      <span className="px-2 py-0.5 rounded-md bg-[#0C831F] text-white text-[10px] font-black">
-                                        {qty}
-                                      </span>
+                                      <div className="h-[25px] min-w-[54px] flex items-center justify-between bg-[#0C831F] text-white rounded-lg overflow-hidden">
+                                        <button type="button" onClick={() => onRemoveFromCart(item.id)} className="px-1.5 h-full cursor-pointer">
+                                          <Minus className="w-2.5 h-2.5" />
+                                        </button>
+                                        <span className="text-[10px] font-black">{qty}</span>
+                                        <button type="button" onClick={() => onAddToCart(item)} className="px-1.5 h-full cursor-pointer">
+                                          <Plus className="w-2.5 h-2.5" />
+                                        </button>
+                                      </div>
                                     )}
                                   </div>
                                 </div>
-                              );
-                            })}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
-                    )}
+                    </div>
+                  );
+                })()}
 
-                    {/* Single-Line Tamper-Safe Berth Delivery Guarantee Strip */}
+                {/* 4. Golden Reference-Style Crispy Snack Spotlight Card */}
+                {(() => {
+                  const spotlightList = homeShowcaseData.crispyBites;
+                  if (spotlightList.length === 0) return null;
+                  return (
+                    <div className="px-3.5">
+                      <div className="rounded-[24px] bg-gradient-to-b from-[#FCE16E] via-[#FDE68A] to-[#FBD95B] text-[#1A1607] p-3.5 shadow-sm overflow-hidden">
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <div className="min-w-0">
+                            <p className="text-[15.5px] font-black uppercase tracking-tight leading-none text-[#B91C1C]">
+                              Train-Ready
+                            </p>
+                            <p className="text-[16.5px] font-black uppercase tracking-tight leading-tight text-[#B91C1C] mt-0.5">
+                              Crispy Bites!
+                            </p>
+                          </div>
+                          <div className="flex items-center -space-x-2 shrink-0">
+                            {spotlightList.slice(0, 2).map((sp) => (
+                              <img
+                                key={`top-${sp.id}`}
+                                loading="eager"
+                                decoding="async"
+                                src={sp.image_url}
+                                alt=""
+                                className="w-10 h-11 object-contain drop-shadow-sm"
+                              />
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          {spotlightList.map((item) => {
+                            const qty = cart[item.id]?.quantity || 0;
+                            const hasMrp = item.mrp > item.price;
+                  return (
+                              <div
+                                key={`spot-${item.id}`}
+                                onClick={() => {
+                              onTrackBehavior?.('search_suggestion_click', item.name, {
+                                product_id: item.id,
+                                query: searchQuery,
+                              });
+                              onSelectProduct(item);
+                            }}
+                                className="flex flex-col cursor-pointer"
+                              >
+                                <div className="relative aspect-square rounded-2xl bg-white p-2 flex items-center justify-center shadow-xs">
+                                  <img
+                                    loading="eager"
+                                    decoding="async"
+                                    src={item.image_url}
+                                    alt={item.name}
+                                    className="w-[82%] h-[82%] object-contain mix-blend-multiply"
+                                  />
+                                  <div
+                                    className="absolute bottom-1 right-1"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {isPortalLocked ? (
+                                      <span className="px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-600 text-[9px] font-black">
+                                        Locked
+                                      </span>
+                                    ) : qty === 0 ? (
+                                      <motion.button
+                                        whileTap={{ scale: 0.9 }}
+                                        type="button"
+                                        onClick={() => onAddToCart(item)}
+                                        aria-label={`Add ${item.name}`}
+                                        className="w-8 h-8 rounded-xl bg-[#D91656] hover:bg-[#BE123C] text-white font-black text-lg leading-none flex items-center justify-center shadow-sm cursor-pointer"
+                                      >
+                                        +
+                                      </motion.button>
+                                    ) : (
+                                      <div className="h-7 px-1.5 rounded-xl bg-[#0C831F] text-white flex items-center gap-1.5 shadow-sm">
+                                        <button
+                                          type="button"
+                                          onClick={() => onRemoveFromCart(item.id)}
+                                          className="text-xs font-black cursor-pointer"
+                                        >
+                                          -
+                                        </button>
+                                        <span className="text-[10.5px] font-black tabular-nums">
+                                          {qty}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => onAddToCart(item)}
+                                          className="text-xs font-black cursor-pointer"
+                                        >
+                                          +
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <span className="mt-1.5 self-start px-1.5 py-0.5 rounded bg-[#E0E7FF] text-[#1E3A8A] text-[9.5px] font-bold">
+                                  {item.unit}
+                                </span>
+                                <div className="mt-1 flex items-baseline gap-1">
+                                  <span className="text-[13px] font-black text-[#0F172A]">
+                                    ₹{item.price}
+                                  </span>
+                                  {hasMrp && (
+                                    <span className="text-[10px] text-[#785A12] line-through font-semibold">
+                                      ₹{item.mrp}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-0.5 text-[11px] font-bold text-[#1E1B18] leading-tight line-clamp-2">
+                                  {item.name}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="mt-2.5 pt-1.5 border-t border-black/10 flex items-center justify-center gap-1.5 text-[10.5px] font-extrabold text-[#42320B]">
+                          <span>Powered by</span>
+                          <span className="px-2 py-0.5 rounded-md bg-white/80 text-[#0C831F] font-black">
+                            RailQuick Picks
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 5. Travel Essentials Grid */}
+                {homeShowcaseData.travelEssentialsKit.length > 0 && (
+                <div className="px-3.5">
+                  <div className="flex items-center justify-between mb-3 px-0.5">
+                    <div>
+                      <h2 className="text-[16px] font-black tracking-tight">
+                        Travel Essentials Kit
+                      </h2>
+                      <p className="text-[11px] font-semibold text-slate-400">
+                        Drinks, relief tablets &amp; daily care for the trip
+                      </p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => onTabChange('categories')}
-                      className="mt-2.5 w-full rounded-xl bg-white/95 text-[#1E3A5F] px-3 py-2 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform"
+                      className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-[#0C831F]/12 text-[#0C831F] flex items-center justify-center shrink-0">
-                          <ShieldCheck className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="text-[11px] font-extrabold truncate">
-                          Tamper-sealed travel packs delivered directly to your berth
-                        </span>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-[#2E629C] shrink-0" />
+                      All aisles →
                     </button>
                   </div>
-                </div>
 
-                {/* Overnight & Journey Comfort Picks Showcase */}
-                {allEssentials.filter((p) => ['medicines', 'hygiene-baby'].includes(p.category_id)).length > 0 && (
+                  <div className="grid grid-cols-3 gap-x-2.5 gap-y-4">
+                    {homeShowcaseData.travelEssentialsKit.map(renderEssentialCard)}
+                  </div>
+                </div>
+                )}
+
+                {/* Overnight & Care Picks Showcase */}
+                {homeShowcaseData.overnightCarePicks.length > 0 && (
                   <div className="px-3.5">
                     <div className="flex items-center justify-between mb-3 px-0.5">
                       <div>
                         <h2 className="text-[16px] font-black tracking-tight">
-                          Sleep &amp; Berth Comfort
+                          Overnight &amp; Care Picks
                         </h2>
                         <p className="text-[11px] font-semibold text-slate-400">
                           Essentials for smooth overnight travel
@@ -2047,97 +4410,349 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       </div>
                       <button
                         type="button"
-                        onClick={() => setSelectedCategory('medicines')}
+                        onClick={() => setSelectedCategory('sleep-comfort')}
                         className="text-xs font-extrabold text-[#0C831F] cursor-pointer"
                       >
                         Explore →
                       </button>
                     </div>
                     <div className="grid grid-cols-3 gap-x-2.5 gap-y-4">
-                      {allEssentials
-                        .filter((p) => ['medicines', 'hygiene-baby'].includes(p.category_id))
-                        .slice(0, 3)
-                        .map(renderEssentialCard)}
+                      {homeShowcaseData.overnightCarePicks.map(renderEssentialCard)}
                     </div>
                   </div>
                 )}
 
-                {/* 5. Remaining Travel Essentials */}
-                <div className="px-3.5">
-                  <div className="flex items-center justify-between mb-3 px-0.5">
-                    <h2 className="text-[16.5px] font-black tracking-tight">More on Board</h2>
-                  </div>
-                  <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
-                    {allEssentials.slice(9).map(renderEssentialCard)}
-                  </div>
-
-                  {/* Single Occasional Blinkit "See all products" Footer Pill */}
-                  <button
-                    onClick={() => onTabChange('categories')}
-                    className={`mt-5 w-full py-2.5 px-4 rounded-xl border flex items-center justify-center gap-2 text-xs font-extrabold cursor-pointer transition-colors ${
-                      isDark
-                        ? 'bg-[#171B24] border-white/[0.08] text-slate-200 hover:border-emerald-500/40'
-                        : 'bg-[#F4F6F8] border-slate-200/80 text-slate-800 hover:bg-emerald-50'
-                    }`}
-                  >
-                    <div className="flex items-center -space-x-1.5">
-                      {allEssentials.slice(0, 3).map((t) => (
-                        <img loading="lazy" decoding="async"
-                          key={t.id}
-                          src={t.image_url}
-                          alt=""
-                          className="w-5 h-5 rounded-full bg-white border border-slate-200 object-contain p-0.5"
-                        />
-                      ))}
+                {/* Chocolates & Bakery Treats (Lower Showcase Section) */}
+                {homeShowcaseData.chocoBakeryTreats.length > 0 && (
+                  <div className="px-3.5">
+                    <div
+                      className={`rounded-[22px] border p-3.5 ${
+                        isDark
+                          ? 'bg-gradient-to-b from-[#2A1510] to-[#170C09] border-amber-400/20'
+                          : 'bg-gradient-to-b from-[#FFF6F0] via-[#FFECE0] to-[#FDE2D4] border-[#E8B8A2]/75'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-3 px-0.5">
+                        <div>
+                          <h2
+                            className={`text-[15.5px] font-black tracking-tight ${
+                              isDark ? 'text-amber-100' : 'text-[#4A1D12]'
+                            }`}
+                          >
+                            Chocolates &amp; Bakery Treats
+                          </h2>
+                          <p
+                            className={`text-[11px] font-semibold ${
+                              isDark ? 'text-amber-200/70' : 'text-[#8E3722]'
+                            }`}
+                          >
+                            Dairy Milk, Perk, Bourbon cookies &amp; sweets
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCategory('sweets-treats')}
+                          className={`text-xs font-extrabold cursor-pointer ${
+                            isDark ? 'text-amber-300' : 'text-[#7C2D12]'
+                          }`}
+                        >
+                          See all →
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-3 gap-x-2.5 gap-y-4">
+                        {homeShowcaseData.chocoBakeryTreats.map(renderEssentialCard)}
+                      </div>
                     </div>
-                    <span>See all products</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#0C831F]" />
-                  </button>
+                  </div>
+                )}
+
+                {/* 6. All Remaining Distinct Travel Essentials */}
+                <div className="px-3.5">
+                  {homeShowcaseData.moreOnBoard.length > 0 && (
+                    <>
+                      <div className="flex items-center justify-between mb-3 px-0.5">
+                        <h2 className="text-[16.5px] font-black tracking-tight">More on Board</h2>
+                        <span className="text-[11px] font-semibold text-slate-400">
+                          {homeShowcaseData.moreOnBoard.length} more items
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
+                        {homeShowcaseData.moreOnBoard.map(renderEssentialCard)}
+                      </div>
+                    </>
+                  )}
 
                   {/* Larger, Interactive Item Request Box */}
                   <div className="mt-5">
-                    {renderSuggestProductCard('Tell us what else you need packed before ANVT arrival')}
-                  </div>
-
-                  {/* Clean Bold Watermark Footer */}
-                  <div
-                    className={`mt-7 -mx-3.5 pt-10 pb-32 px-5 border-t select-none ${
-                      isDark
-                        ? 'border-white/[0.06] bg-gradient-to-b from-transparent to-[#090B0F]'
-                        : 'border-slate-200/75 bg-gradient-to-b from-[#FFFFFF] via-[#F5F7FA] to-[#EDF1F5]'
-                    }`}
-                  >
-                    <p
-                      className={`text-[32px] font-black leading-[1.03] tracking-[-0.04em] ${
-                        isDark ? 'text-slate-600/80' : 'text-[#BCC4D0]'
-                      }`}
-                    >
-                      India&apos;s Train
-                      <br />
-                      Delivery
-                    </p>
-                    <div
-                      className={`mt-3 pt-2.5 border-t flex items-center gap-1.5 text-[12px] font-bold ${
-                        isDark
-                          ? 'border-white/[0.06] text-slate-500'
-                          : 'border-slate-200/70 text-slate-400'
-                      }`}
-                    >
-                      <span>Crafted with</span>
-                      <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
-                      <span>for Passengers</span>
-                    </div>
+                    {renderSuggestProductCard('Need something specific packed for your trip?')}
                   </div>
                 </div>
+                  </>
+                )}
+
+                {/* Bold Shared Editorial Footer ("India's Train Delivery App") */}
+                {renderAppBrandFooter()}
               </div>
             ) : (
-              /* Category-Selected or Search-Active Focused Grid (Full items + Suggested More + Suggest Box + Footer!) */
-              <div className="px-3.5 pt-5 space-y-6">
+              /* Category-Selected (Theme-Matched Blinkit Featured Cards + Sub-Categories + Products) */
+              <div className="px-3.5 pt-4 space-y-6">
+                {!searchQuery && activeCategoryTheme.subTiles && (
+                  <div className="space-y-4">
+                    {/* Theme-Matched Blinkit Featured Cards Inside Each Category */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2.5 px-0.5">
+                        <span className="text-[12.5px] font-black tracking-tight">
+                          {selectedCategory === 'snacks'
+                            ? 'Featured Snack Packs'
+                            : selectedCategory === 'water-drinks'
+                            ? 'Featured Chilled Combos'
+                            : selectedCategory === 'medicines'
+                            ? 'Featured Health & Care'
+                            : selectedCategory === 'hygiene-baby'
+                            ? 'Featured Hygiene Kits'
+                            : selectedCategory === 'sweets-treats'
+                            ? 'Featured Sweet Cravings'
+                            : selectedCategory === 'electronics'
+                            ? 'Featured Travel Tech'
+                            : selectedCategory === 'sleep-comfort'
+                            ? 'Featured Berth Comfort'
+                            : 'Featured Picks'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {activeCategoryTheme.subTiles.slice(0, 3).map((feat) => {
+                          const active = selectedSubTileId === feat.id;
+                          const themeCardStyles: Record<
+                            string,
+                            { surface: string; border: string; tabBg: string; titleColor: string }
+                          > = {
+                            snacks: {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#331B0E] to-[#1D110A]'
+                                : 'bg-gradient-to-b from-[#FFFBF5] via-[#FFF4E4] to-[#FFE8C8]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#F59E0B]/85',
+                              tabBg: 'bg-[#9A3412] text-white',
+                              titleColor: isDark ? 'text-amber-50' : 'text-[#451A03]',
+                            },
+                            'water-drinks': {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#0D2B47] to-[#081A2C]'
+                                : 'bg-gradient-to-b from-[#FFFFFF] via-[#F0F9FF] to-[#DFF2FE]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#0284C7]/85',
+                              tabBg: 'bg-[#075985] text-white',
+                              titleColor: isDark ? 'text-sky-50' : 'text-[#0C4A6E]',
+                            },
+                            medicines: {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#082E23] to-[#051B14]'
+                                : 'bg-gradient-to-b from-[#FFFFFF] via-[#ECFDF5] to-[#D1FAE5]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#059669]/85',
+                              tabBg: 'bg-[#065F46] text-white',
+                              titleColor: isDark ? 'text-emerald-50' : 'text-[#064E3B]',
+                            },
+                            'hygiene-baby': {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#11352F] to-[#091F1C]'
+                                : 'bg-gradient-to-b from-[#FFFFFF] via-[#F2FBF9] to-[#DFF4EE]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#0D9488]/85',
+                              tabBg: 'bg-[#0F766E] text-white',
+                              titleColor: isDark ? 'text-teal-50' : 'text-[#134E4A]',
+                            },
+                            electronics: {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#122245] to-[#0A1328]'
+                                : 'bg-gradient-to-b from-[#FFFFFF] via-[#F5F8FF] to-[#E6EEFF]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#3B82F6]/85',
+                              tabBg: 'bg-[#1E3A8A] text-white',
+                              titleColor: isDark ? 'text-blue-50' : 'text-[#0F172A]',
+                            },
+                            'sweets-treats': {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#33140D] to-[#1D0B07]'
+                                : 'bg-gradient-to-b from-[#FFFFFF] via-[#FFF6F0] to-[#FDE2D4]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#B45309]/75',
+                              tabBg: 'bg-[#7C2D12] text-white',
+                              titleColor: isDark ? 'text-amber-50' : 'text-[#4A1D12]',
+                            },
+                            'sleep-comfort': {
+                              surface: isDark
+                                ? 'bg-gradient-to-b from-[#1D2442] to-[#111528]'
+                                : 'bg-gradient-to-b from-[#FFFFFF] via-[#F4F6FF] to-[#E5E9FF]',
+                              border: active ? 'border-[#0C831F] ring-2 ring-[#0C831F]/35' : 'border-[#4F46E5]/80',
+                              tabBg: 'bg-[#312E81] text-white',
+                              titleColor: isDark ? 'text-indigo-50' : 'text-[#1E1B4B]',
+                            },
+                          };
+                          const st = themeCardStyles[selectedCategory] || themeCardStyles.medicines;
+
+                  return (
+                            <button
+                              key={`feat-${feat.id}`}
+                              type="button"
+                              onClick={() => {
+                                setFeaturedCollection({
+                                  categoryId: selectedCategory,
+                                  title: feat.label,
+                                  tile: feat,
+                                });
+                                onTrackBehavior?.('subtile_click', feat.label, {
+                                  category_id: selectedCategory,
+                                  subtile_id: feat.id,
+                                });
+                              }}
+                              className={`relative rounded-[18px] px-1.5 pb-1 pt-0 flex flex-col items-center justify-between h-[146px] overflow-hidden border-[1.8px] transition-all cursor-pointer active:scale-95 shadow-2xs ${st.surface} ${st.border}`}
+                            >
+                              <span
+                                className={`px-2.5 py-[2px] rounded-b-[10px] text-[8.5px] font-black tracking-wide shadow-2xs shrink-0 ${st.tabBg}`}
+                              >
+                                Featured
+                              </span>
+                              <p
+                                className={`mt-1 text-[11px] font-black leading-[1.15] text-center line-clamp-2 px-0.5 ${st.titleColor}`}
+                              >
+                                {feat.label}
+                              </p>
+                              <div className="relative w-full h-[74px] flex items-end justify-center overflow-hidden">
+                                {feat.subImage && (
+                                  <img
+                                    loading="eager"
+                                    decoding="async"
+                                    src={feat.subImage}
+                                    alt=""
+                                    className="pointer-events-none relative z-10 h-[56px] w-[50px] object-contain -mr-3"
+                                  />
+                                )}
+                                <img
+                                  loading="eager"
+                                  decoding="async"
+                                  src={feat.image}
+                                  alt={feat.label}
+                                  className="relative z-20 h-[68px] w-[62px] object-contain"
+                                />
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between px-0.5">
+                      <h2 className="text-[16px] font-black tracking-tight">
+                        Shop by category
+                      </h2>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2">
+                      {activeCategoryTheme.subTiles.map((tile) => {
+                  return (
+                          <button
+                            key={tile.id}
+                            type="button"
+                            onClick={() => {
+                              setFeaturedCollection({
+                                categoryId: selectedCategory,
+                                title: tile.label,
+                                tile,
+                              });
+                              onTrackBehavior?.('subtile_click', tile.label, {
+                                category_id: selectedCategory,
+                                subtile_id: tile.id,
+                              });
+                            }}
+                            className="flex flex-col items-center text-center cursor-pointer active:scale-95 transition-transform"
+                          >
+                            <div
+                              style={{
+                                backgroundColor: isDark
+                                  ? activeCategoryTheme.tileDarkBg
+                                  : activeCategoryTheme.tileLightBg,
+                              }}
+                              className={`w-full aspect-square rounded-2xl p-2 flex items-center justify-center overflow-hidden transition-all border ${
+                                isDark
+                                  ? 'border-white/10'
+                                  : 'border-black/5 shadow-2xs'
+                              }`}
+                            >
+                              <img
+                                loading="eager"
+                                decoding="async"
+                                src={tile.image}
+                                alt={tile.label}
+                                className="w-[84%] h-[84%] object-contain drop-shadow-sm"
+                              />
+                            </div>
+                            <span
+                              className={`mt-1.5 text-[10px] leading-tight line-clamp-2 ${
+                                isDark
+                                  ? 'font-bold text-slate-200'
+                                  : 'font-bold text-slate-800'
+                              }`}
+                            >
+                              {tile.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  </div>
+                )}
+
+                {searchQuery.trim().length > 0 && essentialsProducts.length > 0 && (
+                  <div
+                    className={`rounded-2xl border overflow-hidden ${
+                      isDark
+                        ? 'bg-[#151922] border-white/[0.08] text-white'
+                        : 'bg-white border-slate-200/90 text-[#0F172A] shadow-2xs'
+                    }`}
+                  >
+                    <div className="px-3.5 py-2 border-b border-slate-200/60 dark:border-white/[0.06] flex items-center justify-between">
+                      <span className="text-[10.5px] font-black uppercase tracking-wider text-[#0C831F]">
+                        Suggestions in Search
+                      </span>
+                      <span className="text-[10px] font-semibold text-slate-400">
+                        Tap to view
+                      </span>
+                    </div>
+                    <div className="divide-y divide-slate-200/50 dark:divide-white/[0.06]">
+                      {essentialsProducts.slice(0, 4).map((item) => (
+                        <button
+                          key={`live-sug-${item.id}`}
+                          type="button"
+                          onClick={() => onSelectProduct(item)}
+                          className={`w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left cursor-pointer transition-colors ${
+                            isDark ? 'hover:bg-white/[0.04]' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-xl bg-[#F4F6F8] p-1 flex items-center justify-center shrink-0">
+                            <img
+                              src={item.image_url}
+                              alt={item.name}
+                              className="w-full h-full object-contain mix-blend-multiply"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[12.5px] font-bold truncate">{item.name}</p>
+                            <p className="text-[10.5px] font-semibold text-slate-400">
+                              {item.unit} • ₹{item.price}
+                            </p>
+                          </div>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <div className="flex items-center justify-between mb-3 px-0.5">
                     <h2 className="text-[16px] font-black">
                       {searchQuery
                         ? `Results for "${searchQuery}"`
+                        : selectedSubTileId
+                        ? activeCategoryTheme.subTiles?.find((t) => t.id === selectedSubTileId)?.label ||
+                          'Filtered Picks'
                         : essentialsCategories.find((c) => c.id === selectedCategory)?.name ||
                           'Essentials'}
                     </h2>
@@ -2150,60 +4765,10 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                   </div>
                 </div>
 
-                {/* Also Suggested Items Below Focused Category (Ensures Full Scrollable Shelf!) */}
-                {!searchQuery && allEssentials.filter((p) => p.category_id !== selectedCategory).length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-3 px-0.5">
-                      <h3 className="text-[15px] font-black">More Essentials for Your Trip</h3>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCategory('all')}
-                        className="text-xs font-bold text-[#0C831F] cursor-pointer"
-                      >
-                        View all →
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
-                      {allEssentials
-                        .filter((p) => p.category_id !== selectedCategory)
-                        .slice(0, 9)
-                        .map(renderEssentialCard)}
-                    </div>
-                  </div>
-                )}
-
                 {/* Always Available Upgraded Suggest Card Inside Every Category */}
                 {renderSuggestProductCard("Missing an item in this category? Request it and we'll stock it")}
 
-                {/* Bold Signature Footer */}
-                <div
-                  className={`-mx-3.5 pt-8 pb-28 px-5 border-t select-none ${
-                    isDark
-                      ? 'border-white/[0.06] bg-gradient-to-b from-transparent to-[#090B0F]'
-                      : 'border-slate-200/75 bg-gradient-to-b from-[#FFFFFF] via-[#F5F7FA] to-[#EDF1F5]'
-                  }`}
-                >
-                  <p
-                    className={`text-[32px] font-black leading-[1.03] tracking-[-0.04em] ${
-                      isDark ? 'text-slate-600/80' : 'text-[#BCC4D0]'
-                    }`}
-                  >
-                    India&apos;s Train
-                    <br />
-                    Delivery
-                  </p>
-                  <div
-                    className={`mt-3 pt-2.5 border-t flex items-center gap-1.5 text-[12px] font-bold ${
-                      isDark
-                        ? 'border-white/[0.06] text-slate-500'
-                        : 'border-slate-200/70 text-slate-400'
-                    }`}
-                  >
-                    <span>Crafted with</span>
-                    <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
-                    <span>for Passengers</span>
-                  </div>
-                </div>
+                {renderAppBrandFooter()}
               </div>
             )}
           </div>
@@ -2211,29 +4776,6 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
 
         {activeTab === 'categories' && (
           <div className="px-4 pt-5 space-y-6">
-            {isCafe && storeClosed ? (
-              <CafeClosedCard
-                actionLabel="Browse Essentials"
-                onAction={() => {
-                  setVertical('essentials');
-                  onTabChange('home');
-                }}
-              />
-            ) : isCafe ? (
-              <CafeView
-                theme="light"
-                categories={categories}
-                products={products}
-                cart={cart}
-                searchQuery=""
-                vegOnly={vegOnly}
-                hasCartItems={cartStats.count > 0}
-                onAddToCart={onAddToCart}
-                onRemoveFromCart={onRemoveFromCart}
-                onSelectProduct={onSelectProduct}
-                onSuggestProduct={submitProductSuggestion}
-              />
-            ) : (
               <div className="space-y-5">
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {categoryPreviewItems.map((cat) => (
@@ -2251,7 +4793,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       }`}
                     >
                       <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center p-1 overflow-hidden">
-                        <img loading="lazy" decoding="async" src={cat.image} alt="" className="w-full h-full object-contain" />
+                        <img loading="eager" decoding="async" src={cat.image} alt="" className="w-full h-full object-contain" />
                       </span>
                       <span>{cat.name}</span>
                     </button>
@@ -2286,7 +4828,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                               {cat.name}
                             </h2>
                             <p className="text-[10.5px] font-semibold text-slate-400">
-                              {catProducts.length} items ready at ANVT
+                              {catProducts.length} curated travel items
                             </p>
                           </div>
                         </div>
@@ -2307,39 +4849,13 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                   );
                 })}
 
-                {renderSuggestProductCard("Didn't find what you want? Suggest a category or item for ANVT")}
+                {renderSuggestProductCard('Need another item in this section? Request it now')}
 
-                <div
-                  className={`-mx-4 pt-8 pb-24 px-5 border-t select-none ${
-                    isDark
-                      ? 'border-white/[0.06] bg-gradient-to-b from-transparent to-[#090B0F]'
-                      : 'border-slate-200/75 bg-gradient-to-b from-[#FFFFFF] via-[#F5F7FA] to-[#EDF1F5]'
-                  }`}
-                >
-                  <p
-                    className={`text-[30px] font-black leading-[1.03] tracking-[-0.04em] ${
-                      isDark ? 'text-slate-600/80' : 'text-[#BCC4D0]'
-                    }`}
-                  >
-                    India&apos;s Train
-                    <br />
-                    Delivery
-                  </p>
-                  <div
-                    className={`mt-3 pt-2.5 border-t flex items-center gap-1.5 text-[12px] font-bold ${
-                      isDark
-                        ? 'border-white/[0.06] text-slate-500'
-                        : 'border-slate-200/70 text-slate-400'
-                    }`}
-                  >
-                    <span>Crafted with</span>
-                    <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
-                    <span>for Passengers</span>
-                  </div>
-                </div>
+                {renderAppBrandFooter(true)}
               </div>
-            )}
           </div>
+        )}
+          </>
         )}
 
         {activeTab === 'orders' && (
@@ -2357,17 +4873,19 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                 </div>
                 <h3 className="mt-4 text-base font-extrabold">No orders placed yet</h3>
                 <p className="mt-1 text-xs text-slate-500 max-w-[240px] mx-auto">
-                  {storeClosed
-                    ? 'You can still add items to your cart and order as soon as ANVT store reopens.'
-                    : 'Add essentials or fresh cafe food and get them delivered right to your seat at ANVT.'}
+                  {isPortalLocked
+                    ? 'Ordering is currently paused for this journey.'
+                    : 'Add snacks, water, OTC meds & travel hygiene and get them delivered right to your seat.'}
                 </p>
-                <motion.button
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => onTabChange('home')}
-                  className="mt-5 px-5 py-2.5 rounded-xl bg-[#0C831F] border-b-[3px] border-[#064E11] text-white text-xs font-extrabold cursor-pointer"
-                >
-                  Browse Catalog
-                </motion.button>
+                {!isPortalLocked && (
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => onTabChange('home')}
+                    className="mt-5 px-5 py-2.5 rounded-xl bg-[#0C831F] border-b-[3px] border-[#064E11] text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    Browse Catalog
+                  </motion.button>
+                )}
               </div>
             ) : (
               (() => {
@@ -2418,7 +4936,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                           }`}
                         >
                           {bundledOrders.flatMap((bo) =>
-                            bo.items.map((it, idx) => (
+                            (Array.isArray(bo?.items) ? bo.items : []).map((it, idx) => (
                               <div key={`${bo.id}-${idx}`} className="flex items-center justify-between text-xs">
                                 <span className={isDark ? 'text-slate-300' : 'text-slate-600'}>
                                   {it.quantity}× {it.name} ({it.unit})
@@ -2436,7 +4954,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                         >
                           <div>
                             <span className="text-slate-400 block text-[10.5px]">
-                              Combined Total • {activeLiveOrder.payment_method}
+                              Combined Total (incl. GST & fees) • {activeLiveOrder.payment_method}
                             </span>
                             <span className="text-sm font-black">
                               ₹{bundledOrders.reduce((sum, bo) => sum + bo.grand_total, 0)}
@@ -2458,16 +4976,31 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       const stLower = String(ord.status).toLowerCase();
                       const isCancelled = stLower === 'cancelled';
                       const isDelivered = stLower === 'delivered' || stLower === 'completed';
-                      return (
+                      const isOrderReceived = stLower === 'pending_vendor';
+                      const cardKey = ord.id || ord.order_code;
+                      const isItemsOpen = Boolean(expandedOrderIds[cardKey]);
+                      const totalOrderQty = (ord.items || []).reduce((s, it) => s + (it.quantity || 1), 0);
+                      const statusLabel = isCancelled
+                        ? 'Cancelled • Refunded'
+                        : isDelivered
+                        ? 'Order Delivered ✓'
+                        : isOrderReceived
+                        ? 'Order Received'
+                        : stLower === 'confirmed' || stLower === 'preparing'
+                        ? 'Packing Order'
+                        : stLower === 'out_for_delivery'
+                        ? 'On The Way'
+                        : ord.status.replace(/_/g, ' ');
+                  return (
                         <div
-                          key={ord.id}
+                          key={cardKey}
                           className={`rounded-2xl border p-4 space-y-3 ${
                             isDark
                               ? 'bg-[#161A22] border-white/[0.08]'
                               : 'bg-white border-slate-200/80 shadow-xs'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <span className="text-xs font-extrabold text-[#0C831F]">
                                 {ord.order_code}
@@ -2476,7 +5009,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                                 #{ord.train_number} • {ord.train_name}
                               </p>
                               <p className="text-xs text-slate-400">
-                                Coach {ord.coach}, Seat {ord.seat_number} • {ord.station_code} Halt
+                                {ord.user_name} • Coach {ord.coach}, Seat {ord.seat_number} • {ord.station_code} Halt
                               </p>
                             </div>
                             <span
@@ -2485,31 +5018,71 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                                   ? 'bg-rose-500/15 border-rose-400/35 text-rose-500'
                                   : isDelivered
                                   ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs'
-                                  : 'bg-emerald-500/15 border-emerald-500/30 text-[#0C831F] capitalize'
+                                  : 'bg-emerald-500/15 border-emerald-500/30 text-[#0C831F]'
                               }`}
                             >
-                              <CheckCircle2 className="w-3 h-3" />
-                              {isCancelled
-                                ? 'Cancelled • Refunded'
-                                : isDelivered
-                                ? 'Order Delivered ✓'
-                                : ord.status}
+                              {isCancelled ? (
+                                <RotateCcw className="w-3 h-3" />
+                              ) : (
+                                <CheckCircle2 className="w-3 h-3" />
+                              )}
+                              {statusLabel}
                             </span>
                           </div>
 
+                          {/* One-Click Expandable Items Drawer inside Orders Tab */}
                           <div
-                            className={`border-t pt-2.5 space-y-1.5 ${
+                            className={`border-t pt-2.5 ${
                               isDark ? 'border-white/[0.06]' : 'border-slate-100'
                             }`}
                           >
-                            {ord.items.map((it, idx) => (
-                              <div key={idx} className="flex items-center justify-between text-xs">
-                                <span className={isDark ? 'text-slate-300' : 'text-slate-600'}>
-                                  {it.quantity}× {it.name} ({it.unit})
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedOrderIds((prev) => ({
+                                  ...prev,
+                                  [cardKey]: !prev[cardKey],
+                                }))
+                              }
+                              className="w-full flex items-center justify-between text-xs cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="flex items-center -space-x-1.5 shrink-0">
+                                  {(ord.items || []).slice(0, 3).map((it, i) => (
+                                    <img
+                                      key={i}
+                                      src={it.image_url}
+                                      alt=""
+                                      className="w-6 h-6 rounded-md bg-white border border-slate-200 object-contain p-0.5"
+                                    />
+                                  ))}
+                                </div>
+                                <span className={`font-bold truncate ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+                                  {totalOrderQty} {totalOrderQty === 1 ? 'item' : 'items'} ordered
                                 </span>
-                                <span className="font-bold">₹{it.price * it.quantity}</span>
                               </div>
-                            ))}
+                              <span className="inline-flex items-center gap-1 text-[11px] font-black text-[#0C831F] shrink-0">
+                                <span>{isItemsOpen ? 'Hide items' : 'View items'}</span>
+                                {isItemsOpen ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </span>
+                            </button>
+
+                            {isItemsOpen && (
+                              <div className="mt-2.5 space-y-1.5 pl-1">
+                                {(ord.items || []).map((it, idx) => (
+                                  <div key={idx} className="flex items-center justify-between text-xs">
+                                    <span className={isDark ? 'text-slate-300' : 'text-slate-600'}>
+                                      {it.quantity}× {it.name} ({it.unit})
+                                    </span>
+                                    <span className="font-bold">₹{it.price * it.quantity}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
 
                           <div
@@ -2519,9 +5092,11 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                           >
                             <div>
                               <span className="text-slate-400 block text-[10.5px]">
-                                {ord.payment_method}
+                                Items ₹{ord.item_total} + GST ₹{ord.gst_amount ?? Math.round(ord.item_total * 0.05)} + Handling ₹{ord.handling_fee ?? 5} + Delivery ₹{ord.delivery_fee}
                               </span>
-                              <span className="text-sm font-black">₹{ord.grand_total}</span>
+                              <span className="text-sm font-black">
+                                ₹{ord.grand_total} • {ord.payment_method}
+                              </span>
                             </div>
                             <motion.button
                               whileTap={{ scale: 0.95 }}
@@ -2553,7 +5128,6 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
       <AnimatePresence>
         {activeLiveOrder &&
           activeTab !== 'orders' &&
-          !freshArrivalsOpen &&
           !isCheckoutOpen &&
           !trackingOrder && (
             <motion.div
@@ -2561,13 +5135,13 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 24, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              style={{ bottom: `${navVisible ? 74 : 16}px` }}
+              style={{ bottom: `calc(var(--rq-safe-b) + ${navVisible ? 74 : 16}px)` }}
               className="fixed left-1/2 -translate-x-1/2 z-[35] w-[calc(100%-28px)] max-w-[388px] transition-[bottom] duration-200"
             >
               <button
                 type="button"
                 onClick={() => setTrackingOrder(activeLiveOrder)}
-                className="w-full rounded-[20px] bg-[#092914]/95 backdrop-blur-md border border-[#22C55E]/40 border-b-[4px] border-b-[#041509] text-white px-4 py-2.5 shadow-[0_12px_28px_rgba(6,78,27,0.42)] flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.985] transition-transform"
+                className="w-full rounded-[20px] bg-[#092914] border border-[#22C55E]/40 border-b-[4px] border-b-[#041509] text-white px-4 py-2.5 shadow-[0_12px_28px_rgba(6,78,27,0.42)] flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.985] transition-transform"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="relative flex h-3 w-3 shrink-0">
@@ -2578,9 +5152,11 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                     <p className="text-[13px] font-black truncate text-white">
                       {consolidatedSameHaltCount > 1
                         ? `${consolidatedSameHaltCount} Orders Combined • Delivered Together`
+                        : activeLiveOrder.status === 'pending_vendor'
+                        ? 'Order Received • ANVT Hub'
                         : activeLiveOrder.status === 'out_for_delivery'
                         ? 'Runner Out for Delivery'
-                        : 'Order is Preparing • Live'}
+                        : 'Packing Your Order • Live'}
                     </p>
                     <p className="text-[11px] font-semibold text-emerald-200 truncate mt-0.5">
                       #{activeLiveOrder.train_number} • Coach {activeLiveOrder.coach}, Seat{' '}
@@ -2612,24 +5188,12 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
               exit={{ y: 24, opacity: 0, scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 360, damping: 26 }}
               style={{
-                bottom: `${
-                  freshArrivalsOpen
-                    ? 20
-                    : (navVisible ? 74 : 16) + (activeLiveOrder ? 64 : 0)
-                }px`,
+                bottom: `calc(var(--rq-safe-b) + ${(navVisible ? 74 : 16) + (activeLiveOrder ? 64 : 0)}px)`,
               }}
-              className={`fixed left-1/2 -translate-x-1/2 transition-[bottom] duration-200 ${
-                freshArrivalsOpen ? 'z-[48]' : 'z-[38]'
-              }`}
+              className="fixed left-1/2 -translate-x-1/2 z-[38] transition-[bottom] duration-200"
             >
               <button
-                onClick={() => {
-                  if (freshArrivalsOpen) {
-                    setFreshArrivalsOpen(false);
-                    setFreshSearchOpen(false);
-                  }
-                  onOpenCart();
-                }}
+                onClick={onOpenCart}
                 className="w-[214px] h-[46px] bg-[#0C831F] hover:bg-[#0A6F1A] text-white rounded-full pl-1.5 pr-2 border border-[#075813] border-b-[3px] border-b-[#04390B] shadow-[0_10px_24px_rgba(12,131,31,0.38)] flex items-center justify-between gap-2 cursor-pointer active:scale-95 transition-transform"
               >
                 {/* Crisp Fixed-Slot Product Thumbnails (Max 2 so pill stays constant compact size!) */}
@@ -2640,14 +5204,10 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       style={{ zIndex: idx + 1 }}
                       className="w-7 h-7 rounded-full bg-white ring-2 ring-[#0C831F] overflow-hidden flex items-center justify-center p-0.5 shadow-2xs"
                     >
-                      <img loading="lazy" decoding="async"
+                      <img loading="eager" decoding="async"
                         src={ci.product.image_url}
                         alt={ci.product.name}
-                        className={
-                          ci.product.mode === 'cafe'
-                            ? 'w-full h-full object-cover rounded-full'
-                            : 'w-full h-full object-contain rounded-full'
-                        }
+                        className="w-full h-full object-contain rounded-full"
                       />
                     </div>
                   ))}
@@ -2666,18 +5226,18 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
           )}
       </AnimatePresence>
 
-      {/* Adaptive Frosted Capsule Bottom Navigation (White Glass in Light/Cafe, Obsidian Glass in Dark) */}
-      {!isCheckoutOpen && !freshArrivalsOpen && !trackingOrder && (
+      {/* Adaptive Frosted Capsule Bottom Navigation */}
+      {!isCheckoutOpen && !trackingOrder && (
         <motion.div
           animate={{ y: navVisible ? 0 : 96, opacity: navVisible ? 1 : 0 }}
           transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-          className="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-56px)] max-w-[306px]"
+          className="fixed bottom-safe-2.5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-56px)] max-w-[306px]"
         >
           <div
-            className={`w-full rounded-full backdrop-blur-xl p-[4px] grid grid-cols-3 gap-0.5 relative border transition-colors ${
+            className={`w-full rounded-full p-[4px] grid grid-cols-3 gap-0.5 relative border transition-colors ${
               isDark
-                ? 'bg-[#171A21]/92 border-white/[0.11] shadow-[0_14px_34px_rgba(0,0,0,0.52)]'
-                : 'bg-white/92 border-slate-200/95 shadow-[0_12px_30px_rgba(15,23,42,0.14)]'
+                ? 'bg-[#171A21]/95 border-white/[0.11] shadow-[0_14px_34px_rgba(0,0,0,0.52)]'
+                : 'bg-white/95 border-slate-200/95 shadow-[0_12px_30px_rgba(15,23,42,0.14)]'
             }`}
           >
             {(
@@ -2818,434 +5378,13 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         </motion.div>
       )}
 
-      {/* Swish Exact "✦ FRESH ARRIVALS ✦" Draped Purple Curtain Reveal Screen + Inline Search */}
-      <AnimatePresence>
-        {freshArrivalsOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/65 flex justify-center"
-          >
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={`w-full max-w-[430px] min-h-dvh overflow-y-auto pb-20 ${
-                isDark ? 'bg-[#0C0F14] text-white' : 'bg-[#FFFFFF] text-[#0F172A]'
-              }`}
-            >
-              {/* Draped Purple Curtain Header (Collapses seamlessly to slim search bar when searching, returns on Back!) */}
-              <div
-                className={`relative overflow-hidden text-white px-4 transition-all duration-200 ${
-                  freshSearchOpen ? 'pt-3.5 pb-4' : 'pt-4 pb-10'
-                }`}
-                style={{
-                  backgroundImage: `
-                    repeating-linear-gradient(90deg, rgba(192,132,252,0.14) 0px, rgba(88,28,135,0.28) 22px, rgba(168,85,247,0.12) 44px),
-                    radial-gradient(ellipse at 55% 20%, #A855F7 0%, #7E22CE 48%, #4C1D95 100%)
-                  `,
-                }}
-              >
-                {/* Top Circular Controls: ← Back (exits search first, then overlay) & Single Inline Search Pill */}
-                <div className="relative z-20 flex items-center justify-between gap-2.5">
-                  <button
-                    onClick={() => {
-                      if (freshSearchOpen) {
-                        setFreshSearchOpen(false);
-                        setFreshSearchQuery('');
-                        setFreshSuggestedQuery(null);
-                      } else {
-                        setFreshArrivalsOpen(false);
-                        setFreshSearchQuery('');
-                      }
-                    }}
-                    className="w-9 h-9 rounded-full bg-black/30 hover:bg-black/45 backdrop-blur flex items-center justify-center cursor-pointer shrink-0"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </button>
 
-                  {freshSearchOpen ? (
-                    <div className="flex-1 flex items-center gap-2 bg-white text-slate-900 rounded-full px-3.5 h-9 shadow-lg">
-                      <Search className="w-3.5 h-3.5 text-purple-700 shrink-0" />
-                      <input
-                        autoFocus
-                        value={freshSearchQuery}
-                        onChange={(e) => {
-                          setFreshSearchQuery(e.target.value);
-                          setFreshSuggestedQuery(null);
-                        }}
-                        placeholder="Search fresh arrivals..."
-                        className="w-full bg-transparent text-xs font-semibold focus:outline-none placeholder:text-slate-400"
-                      />
-                      {freshSearchQuery && (
-                        <button
-                          onClick={() => {
-                            setFreshSearchQuery('');
-                            setFreshSuggestedQuery(null);
-                          }}
-                          className="text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
-                          title="Clear search"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setFreshSearchOpen(true)}
-                      className="w-9 h-9 rounded-full bg-black/30 hover:bg-black/45 backdrop-blur flex items-center justify-center cursor-pointer shrink-0"
-                      title="Search Fresh Arrivals"
-                    >
-                      <Search className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
 
-                {/* Exact Swish Platter + Raised Silver Cloche Composition (Shown when NOT actively searching) */}
-                {!freshSearchOpen && (
-                  <div className="relative mt-5 mb-2 flex flex-col items-center text-center">
-                    {/* Lifted Metallic Chrome Cloche Dome at Top Right */}
-                    <div className="pointer-events-none absolute -top-9 right-2 w-[124px] h-[58px] rotate-[16deg] z-20">
-                      <svg viewBox="0 0 180 74" className="w-full h-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)]">
-                        <defs>
-                          <linearGradient id="clocheChromeTop" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stopColor="#FFFFFF" />
-                            <stop offset="28%" stopColor="#E5E7EB" />
-                            <stop offset="56%" stopColor="#6B7280" />
-                            <stop offset="82%" stopColor="#F3F4F6" />
-                            <stop offset="100%" stopColor="#374151" />
-                          </linearGradient>
-                        </defs>
-                        <circle cx="90" cy="11" r="6.5" fill="url(#clocheChromeTop)" stroke="#FFFFFF" strokeWidth="1" />
-                        <path
-                          d="M26 60 C26 24, 52 14, 90 14 C128 14, 154 24, 154 60 Z"
-                          fill="url(#clocheChromeTop)"
-                        />
-                        <path
-                          d="M44 48 C48 28, 66 20, 82 19"
-                          fill="none"
-                          stroke="rgba(255,255,255,0.65)"
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                        />
-                        <rect x="18" y="59" width="144" height="7" rx="3.5" fill="#F3F4F6" />
-                      </svg>
-                    </div>
 
-                    {/* Centered Stacked Swish "✦ FRESH ✦ / ARRIVALS" Typography */}
-                    <div className="relative z-10 flex items-center justify-center gap-2">
-                      <Sparkles className="w-5 h-5 text-[#FEF08A] fill-[#FEF08A] shrink-0" />
-                      <h2 className="text-[40px] font-black uppercase leading-[0.84] tracking-[-0.04em] text-[#FEF9C3] drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
-                        FRESH
-                      </h2>
-                      <Sparkles className="w-5 h-5 text-[#FEF08A] fill-[#FEF08A] shrink-0" />
-                    </div>
-                    <h3 className="relative z-10 text-[42px] font-black uppercase leading-[0.88] tracking-[-0.04em] text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
-                      ARRIVALS
-                    </h3>
 
-                    {/* Wide Chrome Platter Plate Directly Below Title + White Rim Sparkle */}
-                    <div className="relative w-[210px] h-[18px] mt-2 pointer-events-none">
-                      <svg viewBox="0 0 220 18" className="w-full h-full drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]">
-                        <defs>
-                          <linearGradient id="platterShineBottom" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#9CA3AF" />
-                            <stop offset="35%" stopColor="#FFFFFF" />
-                            <stop offset="68%" stopColor="#6B7280" />
-                            <stop offset="100%" stopColor="#D1D5DB" />
-                          </linearGradient>
-                        </defs>
-                        <ellipse cx="110" cy="7" rx="104" ry="5.5" fill="url(#platterShineBottom)" />
-                        <path d="M40 10 L180 10 L166 15 L54 15 Z" fill="#4B5563" opacity="0.65" />
-                      </svg>
-                      <Sparkles className="absolute -right-1 -top-1.5 w-4 h-4 text-white fill-white drop-shadow" />
-                    </div>
-                  </div>
-                )}
 
-                {/* Concave Smooth Bottom Curtain Arch Matching Swish Reference Screenshot */}
-                {!freshSearchOpen && (
-                  <svg
-                    viewBox="0 0 430 18"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute bottom-0 inset-x-0 w-full h-[16px]"
-                  >
-                    <path
-                      d="M0,18 Q215,0 430,18 L430,18 L0,18 Z"
-                      fill={isDark ? '#0C0F14' : '#FFFFFF'}
-                    />
-                  </svg>
-                )}
-              </div>
 
-              {storeClosed ? (
-                <div className="px-4 pt-8 pb-6">
-                  <CafeClosedCard
-                    variant="arrivals"
-                    actionLabel="Browse Essentials"
-                    onAction={() => {
-                      setFreshArrivalsOpen(false);
-                      setFreshSearchOpen(false);
-                      setFreshSearchQuery('');
-                      setVertical('essentials');
-                      onTabChange('home');
-                    }}
-                  />
-                </div>
-              ) : (
-              <>
-              {/* Swish Framed Veg & Bestseller Outline Chips */}
-              <div className="px-3.5 pt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <button
-                  onClick={() => setFreshDietFilter((f) => (f === 'veg' ? 'all' : 'veg'))}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
-                    freshDietFilter === 'veg'
-                      ? 'bg-[#E9FAEE] border-[#0C831F] text-[#0C831F]'
-                      : isDark
-                      ? 'bg-[#171B24] border-white/10 text-slate-300'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  <span className="w-3.5 h-3.5 rounded-[3px] border border-[#0C831F] flex items-center justify-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0C831F]" />
-                  </span>
-                  <span>Veg</span>
-                </button>
 
-                <button
-                  onClick={() =>
-                    setFreshDietFilter((f) => (f === 'bestseller' ? 'all' : 'bestseller'))
-                  }
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
-                    freshDietFilter === 'bestseller'
-                      ? 'bg-purple-500/15 border-purple-500 text-purple-700 dark:text-purple-300'
-                      : isDark
-                      ? 'bg-[#171B24] border-white/10 text-slate-300'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                  <span>Chef Special</span>
-                </button>
-
-                <button
-                  onClick={() =>
-                    setFreshDietFilter((f) => (f === 'under-79' ? 'all' : 'under-79'))
-                  }
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition-colors shrink-0 ${
-                    freshDietFilter === 'under-79'
-                      ? 'bg-[#E9FAEE] border-[#0C831F] text-[#0C831F]'
-                      : isDark
-                      ? 'bg-[#171B24] border-white/10 text-slate-300'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  Under ₹79
-                </button>
-
-                <span className="ml-auto text-[11px] font-bold text-slate-400 shrink-0 pl-2">
-                  {freshArrivalProducts.length} items
-                </span>
-              </div>
-
-              {/* Empty Search in Fresh Arrivals -> Suggest Item to Supabase + More Cafe Specials */}
-              {freshArrivalProducts.length === 0 ? (
-                <div className="px-3.5 pt-5 space-y-5">
-                  <div
-                    className={`py-6 px-4 rounded-3xl border text-center space-y-3 ${
-                      isDark
-                        ? 'bg-[#161A22] border-white/[0.08]'
-                        : 'bg-[#F8FAFC] border-slate-200'
-                    }`}
-                  >
-                    <p className="text-sm font-extrabold">
-                      Didn&apos;t find &ldquo;{freshSearchQuery}&rdquo;? Tell us!
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Suggest this dish for our ANVT cloud kitchen and we&apos;ll add it soon.
-                    </p>
-                    {freshSearchQuery.trim() && (
-                      <div>
-                        {freshSuggestedQuery === freshSearchQuery.trim() ? (
-                          <div className="inline-flex items-center gap-1.5 bg-emerald-500/15 text-[#0C831F] px-4 py-2 rounded-xl text-xs font-extrabold">
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>Suggested &ldquo;{freshSuggestedQuery}&rdquo; — saved!</span>
-                          </div>
-                        ) : (
-                          <motion.button
-                            whileTap={{ scale: 0.96 }}
-                            onClick={handleFreshSuggest}
-                            disabled={freshSuggesting}
-                            className="inline-flex items-center gap-2 bg-[#0C831F] border-b-[4px] border-[#064E11] text-white px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer disabled:opacity-60"
-                          >
-                            {freshSuggesting ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Send className="w-3.5 h-3.5" />
-                            )}
-                            <span>Add Item / Suggest Us</span>
-                          </motion.button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <h4 className="text-[15px] font-black mb-3">
-                      Explore Other Fresh Kitchen Items
-                    </h4>
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-5">
-                      {products
-                        .filter((p) => p.mode === 'cafe')
-                        .slice(0, 6)
-                        .map((item) => {
-                          const qty = cart[item.id]?.quantity || 0;
-                          return (
-                            <div
-                              key={item.id}
-                              onClick={() => {
-                                setFreshArrivalsOpen(false);
-                                setFreshSearchOpen(false);
-                                setFreshSearchQuery('');
-                                onSelectProduct(item);
-                              }}
-                              className="flex flex-col cursor-pointer"
-                            >
-                              <div
-                                className={`relative h-[142px] rounded-[20px] overflow-hidden border ${
-                                  isDark
-                                    ? 'border-white/10 bg-[#171B24]'
-                                    : 'border-slate-200/75 bg-slate-100'
-                                }`}
-                              >
-                                <img loading="lazy" decoding="async"
-                                  src={item.image_url}
-                                  alt={item.name}
-                                  className="w-full h-full object-cover"
-                                />
-                                <div
-                                  className="absolute bottom-2 right-2"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  {qty === 0 ? (
-                                    <button
-                                      onClick={() => onAddToCart(item)}
-                                      className="bg-white border-[1.5px] border-[#074B27] border-b-[4px] border-b-[#074B27] text-[#0F172A] font-black uppercase rounded-[11px] px-3 py-1 text-[11px] cursor-pointer"
-                                    >
-                                      Add
-                                    </button>
-                                  ) : (
-                                    <span className="bg-[#0C831F] text-white font-black rounded-[11px] px-2.5 py-1 text-[11px]">
-                                      {qty} added
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                              <p className="mt-1.5 text-[13px] font-extrabold line-clamp-1">
-                                {item.name}
-                              </p>
-                              <p className="text-[13px] font-black">₹{item.price}</p>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* 2-Col Swish Fresh Arrivals Cards with Tactile Bistro Buttons */
-                <div className="px-3.5 pt-4 grid grid-cols-2 gap-x-3 gap-y-5">
-                  {freshArrivalProducts.map((item) => {
-                    const qty = cart[item.id]?.quantity || 0;
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => {
-                          setFreshArrivalsOpen(false);
-                          setFreshSearchOpen(false);
-                          setFreshSearchQuery('');
-                          onSelectProduct(item);
-                        }}
-                        className="flex flex-col cursor-pointer"
-                      >
-                        <div
-                          className={`relative h-[152px] rounded-[20px] overflow-hidden border ${
-                            isDark ? 'border-white/10 bg-[#171B24]' : 'border-slate-200/75 bg-slate-100'
-                          }`}
-                        >
-                          <img loading="lazy" decoding="async"
-                            src={item.image_url}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                          />
-                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#F3E8FF]/95 text-[#7E22CE] text-[10px] font-extrabold shadow-2xs">
-                            + New
-                          </span>
-                          <div className="absolute bottom-2.5 left-2.5 w-4 h-4 rounded-[4px] border border-[#15803D] bg-white/95 flex items-center justify-center">
-                            <span className="w-2 h-2 rounded-full bg-[#15803D]" />
-                          </div>
-                          <div
-                            className="absolute bottom-2 right-2"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {qty === 0 ? (
-                              <motion.button
-                                whileTap={{ scale: 0.94, y: 2 }}
-                                onClick={() => onAddToCart(item)}
-                                className="bg-white border-[1.5px] border-[#074B27] border-b-[4.5px] border-b-[#074B27] active:border-b-[2px] text-[#0F172A] font-black uppercase rounded-[11px] px-3.5 py-1 text-[11.5px] cursor-pointer shadow-xs"
-                              >
-                                Add
-                              </motion.button>
-                            ) : (
-                              <div className="flex items-center bg-[#0C831F] border border-[#075813] border-b-[4.5px] border-b-[#05450E] text-white rounded-[11px] overflow-hidden">
-                                <button
-                                  onClick={() => onRemoveFromCart(item.id)}
-                                  className="px-2 py-1 cursor-pointer"
-                                >
-                                  <Minus className="w-3 h-3" />
-                                </button>
-                                <span className="px-1.5 text-xs font-black">{qty}</span>
-                                <button
-                                  onClick={() => onAddToCart(item)}
-                                  className="px-2 py-1 cursor-pointer"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="mt-2 px-0.5">
-                          <span
-                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md border ${
-                              isDark
-                                ? 'bg-white/5 border-white/15 text-slate-300'
-                                : 'bg-slate-50 border-slate-200 text-slate-600'
-                            }`}
-                          >
-                            {item.unit}
-                          </span>
-                          <h4 className="mt-1.5 text-[13.5px] font-extrabold leading-tight line-clamp-1">
-                            {item.name}
-                          </h4>
-                          <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-2 leading-snug">
-                            {item.description}
-                          </p>
-                          <p className="mt-1.5 text-[14.5px] font-black">₹{item.price}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              </>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Blinkit Real-Time Order Tracker Sheet from Orders Tab / Persistent Live Bar */}
       <AnimatePresence>
@@ -3274,6 +5413,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                 )}
                 journey={journey}
                 products={products}
+                onQuickAddProduct={onAddToCart}
                 onClose={() => setTrackingOrder(null)}
                 onSelectOrder={(ord) => setTrackingOrder(ord)}
                 onOpenContact={
@@ -3299,6 +5439,327 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         )}
       </AnimatePresence>
 
+      {/* Dedicated Full-Screen Blinkit Search & Voice Search View */}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 flex justify-center bg-black/40"
+          >
+            <div
+              className={`w-full max-w-[440px] sm:max-w-[430px] h-dvh flex flex-col overflow-hidden ${
+                isDark ? 'bg-[#0C0F14] text-white' : 'bg-[#F6F8FA] text-[#0F172A]'
+              }`}
+            >
+              <div
+                className={`px-3.5 pt-safe-3 pb-3 border-b flex items-center gap-2 shrink-0 ${
+                  isDark ? 'bg-[#121620] border-white/10' : 'bg-white border-slate-200'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={closeDedicatedSearch}
+                  aria-label="Close Search"
+                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
+                    isDark ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-800'
+                  }`}
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+
+                <div
+                  className={`flex-1 min-w-0 flex items-center gap-2.5 rounded-[14px] pl-3.5 pr-1.5 h-[46px] border-[1.5px] transition-all ${
+                    isListening
+                      ? 'bg-white border-2 border-[#0C831F] ring-2 ring-[#0C831F]/20 text-slate-900'
+                      : isDark
+                      ? 'bg-[#1B202C] border-white/15 focus-within:border-[#22C55E] text-white'
+                      : 'bg-[#F3F5F8] border-slate-300 focus-within:bg-white focus-within:border-[#0C831F] focus-within:ring-2 focus-within:ring-[#0C831F]/15 text-slate-900'
+                  }`}
+                >
+                  {isListening ? (
+                    <div className="flex items-center gap-[2px] h-4 shrink-0" aria-hidden="true">
+                      <span className="w-[2.5px] h-3 rounded-full bg-[#0C831F] rq-voice-bar" style={{ animationDelay: '0ms' }} />
+                      <span className="w-[2.5px] h-4 rounded-full bg-[#0C831F] rq-voice-bar" style={{ animationDelay: '120ms' }} />
+                      <span className="w-[2.5px] h-2.5 rounded-full bg-[#0C831F] rq-voice-bar" style={{ animationDelay: '240ms' }} />
+                    </div>
+                  ) : (
+                    <Search className="w-[17px] h-[17px] shrink-0 text-[#0C831F] stroke-[2.2]" />
+                  )}
+                  <input
+                    ref={overlaySearchInputRef}
+                    value={searchQuery}
+                    onChange={(e) => {
+                      cancelVoiceAutoType();
+                      setSearchQuery(e.target.value);
+                      if (e.target.value) setVoiceStatusNote(null);
+                    }}
+                    placeholder={voiceStatusNote || 'Search Bisleri, Dolo 650, chips...'}
+                    className={`w-full min-w-0 bg-transparent text-[13.5px] font-semibold focus:outline-none ${
+                      isDark && !isListening
+                        ? 'text-white placeholder:text-slate-400'
+                        : 'text-slate-900 placeholder:text-slate-500'
+                    }`}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        cancelVoiceAutoType();
+                        setSearchQuery('');
+                      }}
+                      className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                  <span className={`h-5 w-[1px] shrink-0 ${isDark ? 'bg-white/10' : 'bg-slate-200'}`} />
+                  <button
+                    type="button"
+                    onClick={handleVoiceSearch}
+                    aria-label="Toggle Voice Input"
+                    className={`relative w-8 h-8 rounded-xl flex items-center justify-center shrink-0 cursor-pointer transition-all ${
+                      isListening
+                        ? 'bg-[#0C831F] text-white'
+                        : isDark
+                        ? 'text-[#4ADE80] hover:bg-white/10'
+                        : 'text-[#0C831F] hover:bg-white'
+                    }`}
+                  >
+                    <Mic className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-3.5 pt-3.5 pb-28 space-y-5">
+                {!searchQuery.trim() ? (
+                  <>
+                    {voiceStatusNote && (
+                      <div
+                        className={`rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2 text-[12px] font-bold ${
+                          isDark
+                            ? 'bg-[#171B24] border-white/12 text-slate-200'
+                            : 'bg-emerald-50/75 border-emerald-200 text-emerald-950'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Mic className="w-3.5 h-3.5 text-[#0C831F] shrink-0" />
+                          <span className="truncate">{voiceStatusNote}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setVoiceStatusNote(null)}
+                          aria-label="Dismiss voice note"
+                          className="p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                      {['Bisleri', 'Kurkure', 'Dolo 650', 'Electral ORS', 'Napkins', 'Earbuds', 'iPhone Charger'].map((tag) => (
+                        <button
+                          key={`qtag-${tag}`}
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery(tag);
+                            onTrackBehavior?.('search_suggestion_click', tag, { query_tag: tag });
+                          }}
+                          className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${
+                            isDark
+                              ? 'bg-[#171B24] border-white/10 text-slate-200'
+                              : 'bg-white border-slate-200 text-slate-700 shadow-2xs'
+                          }`}
+                        >
+                          <Search className="w-3 h-3 text-[#0C831F]" />
+                          <span>{tag}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-3 px-0.5">
+                        <h2 className="text-[15.5px] font-black tracking-tight">Available Essentials</h2>
+                        <span className="text-xs font-semibold text-slate-400">
+                          {allEssentials.length} items
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
+                        {allEssentials.map(renderEssentialCard)}
+                      </div>
+                    </div>
+                  </>
+                ) : overlaySearchProducts.length > 0 ? (
+                  <>
+                    <div
+                      className={`rounded-2xl border overflow-hidden ${
+                        isDark
+                          ? 'bg-[#151922] border-white/[0.08]'
+                          : 'bg-white border-slate-200/90 shadow-2xs'
+                      }`}
+                    >
+                      <div className="px-3.5 py-2 border-b border-slate-200/60 dark:border-white/[0.06] flex items-center justify-between">
+                        <span className="text-[10.5px] font-black uppercase tracking-wider text-[#0C831F]">
+                          Suggestions in Search
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          Tap to view
+                        </span>
+                      </div>
+                      <div className="divide-y divide-slate-200/50 dark:divide-white/[0.06]">
+                        {overlaySearchProducts.slice(0, 4).map((item) => (
+                          <button
+                            key={`overlay-sug-${item.id}`}
+                            type="button"
+                            onClick={() => {
+                              onTrackBehavior?.('search_suggestion_click', item.name, {
+                                product_id: item.id,
+                                query: searchQuery,
+                              });
+                              onSelectProduct(item);
+                            }}
+                            className={`w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left cursor-pointer ${
+                              isDark ? 'hover:bg-white/[0.04]' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <div className="w-8 h-8 rounded-xl bg-[#F4F6F8] p-1 flex items-center justify-center shrink-0">
+                              <img src={item.image_url} alt={item.name} className="w-full h-full object-contain mix-blend-multiply" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[12.5px] font-bold truncate">{item.name}</p>
+                              <p className="text-[10.5px] font-semibold text-slate-400">
+                                {item.unit} • ₹{item.price}
+                              </p>
+                            </div>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-3 px-0.5">
+                        <h2 className="text-[15.5px] font-black">Results for &ldquo;{searchQuery}&rdquo;</h2>
+                        <span className="text-xs font-semibold text-slate-400">{overlaySearchProducts.length} items</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
+                        {overlaySearchProducts.map(renderEssentialCard)}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <div
+                      className={`p-3.5 rounded-2xl border space-y-2.5 ${
+                        isDark ? 'bg-[#161A22] border-white/[0.08]' : 'bg-white border-slate-200 shadow-2xs'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-extrabold text-slate-700 dark:text-slate-200 truncate">
+                          Showing results near &ldquo;{searchQuery.trim()}&rdquo;
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          className="shrink-0 text-xs font-black text-[#0C831F] cursor-pointer"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-white/[0.06]">
+                        <p className="text-[11px] font-semibold text-slate-400">
+                          Looking specifically for &ldquo;{searchQuery.trim()}&rdquo;?
+                        </p>
+                        <button
+                          type="button"
+                          disabled={suggesting || suggestedQuery === searchQuery.trim()}
+                          onClick={handleEssentialSuggest}
+                          className="shrink-0 px-3 py-1 rounded-xl bg-[#0C831F] text-white text-[11px] font-black cursor-pointer disabled:opacity-75"
+                        >
+                          {suggestedQuery === searchQuery.trim()
+                            ? 'Requested ✓'
+                            : suggesting
+                            ? 'Saving...'
+                            : 'Request Item'}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
+                      {allEssentials.slice(0, 12).map(renderEssentialCard)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Dedicated Featured Sub-Collection View (Opens when tapping any Featured card or Shop-by-category tile) */}
+      <AnimatePresence>
+        {featuredCollection && (() => {
+          const catTheme = ESSENTIALS_CATEGORY_THEMES[featuredCollection.categoryId] || ESSENTIALS_CATEGORY_THEMES.all;
+          const tileRegex = new RegExp(featuredCollection.tile.regex, 'i');
+          const matchedItems = allEssentials.filter((p) => {
+            if (p.category_id !== featuredCollection.categoryId) return false;
+            const hay = `${p.name} ${p.brand} ${p.unit} ${p.description}`.toLowerCase();
+            return tileRegex.test(hay);
+          });
+          const displayItems =
+            matchedItems.length > 0
+              ? matchedItems
+              : allEssentials.filter((p) => p.category_id === featuredCollection.categoryId);
+          return (
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-40 flex justify-center"
+              style={{
+                backgroundColor: isDark ? catTheme.pageDarkBg : catTheme.pageLightBg,
+              }}
+            >
+              <div className="w-full max-w-[430px] h-dvh flex flex-col overflow-hidden">
+                <div
+                  className={`shrink-0 bg-gradient-to-br ${catTheme.bgGradient} text-white px-3.5 pt-safe-4 pb-3.5 flex items-center gap-3 shadow-md`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedCollection(null)}
+                    aria-label="Back to category"
+                    className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
+                  >
+                    <ArrowLeft className="w-5 h-5 text-white" />
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-[9.5px] font-black uppercase tracking-wider ${catTheme.badgeColor}`}>
+                      {catTheme.badge}
+                    </p>
+                    <h2 className="text-[17px] font-black tracking-tight leading-tight truncate">
+                      {featuredCollection.title}
+                    </h2>
+                  </div>
+                  <span className="shrink-0 px-2.5 py-1 rounded-full bg-black/25 text-white/95 text-[11px] font-bold">
+                    {displayItems.length} items
+                  </span>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-3.5 pt-4 pb-28 space-y-5">
+                  <div className="grid grid-cols-3 gap-x-2.5 gap-y-5">
+                    {displayItems.map(renderEssentialCard)}
+                  </div>
+                  {renderSuggestProductCard(`Need another item in ${featuredCollection.title}?`)}
+                  {renderAppBrandFooter(true)}
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
+
       {/* Seat Edit Modal */}
       <AnimatePresence>
         {seatModalOpen && (
@@ -3306,7 +5767,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end justify-center"
+            className="fixed inset-0 z-50 bg-black/70 flex items-end justify-center"
             onClick={() => setSeatModalOpen(false)}
           >
             <motion.div
@@ -3337,8 +5798,41 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
               </div>
 
               <p className="text-xs text-slate-400 mb-3">
-                Delivering to <strong>{journey.trainName}</strong> at ANVT halt.
+                Delivering to <strong>{journey.trainName}</strong>
+                {journey.originCode && journey.destinationCode
+                  ? ` (${journey.originCode} → ${journey.destinationCode})`
+                  : ''}{' '}
+                at ANVT halt.
               </p>
+
+              {journey.sourceType === 'pnr' && journey.isPnrVerified && (
+                <div
+                  className={`mb-3 rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2 ${
+                    isDark ? 'bg-emerald-500/10 border-emerald-500/25' : 'bg-emerald-50 border-emerald-200'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-[#0C831F]">
+                      PNR #{journey.pnr} • #{journey.trainNumber}
+                    </p>
+                    <p className="text-[11.5px] font-bold truncate mt-0.5">
+                      {journey.chartStatus ? `${journey.chartStatus} • ` : ''}Coach {journey.coach}, Seat {journey.seatNumber}
+                    </p>
+                  </div>
+                  {onOpenCheckTrain && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSeatModalOpen(false);
+                        onOpenCheckTrain();
+                      }}
+                      className="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#0C831F] text-white text-[10.5px] font-black cursor-pointer"
+                    >
+                      Live Status
+                    </button>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -3356,7 +5850,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Seat / Berth
+                    Seat Number
                   </label>
                   <input
                     value={editSeat}

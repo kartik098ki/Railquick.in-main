@@ -7,7 +7,7 @@ export interface AnvtCutoffState {
   minutesRemaining: number | null;
   secondsRemaining: number | null;
   formattedCountdown: string | null;
-  isWithin15MinCutoff: boolean;
+  isWithin20MinCutoff: boolean;
   hasPassedAnvt: boolean;
   isOrderingClosed: boolean;
   cutoffReason: string | null;
@@ -156,7 +156,7 @@ export function computeAnvtCutoffState(
       minutesRemaining: null,
       secondsRemaining: null,
       formattedCountdown: null,
-      isWithin15MinCutoff: false,
+      isWithin20MinCutoff: false,
       hasPassedAnvt: false,
       isOrderingClosed: false,
       cutoffReason: null,
@@ -204,7 +204,7 @@ export function computeAnvtCutoffState(
       minutesRemaining: 0,
       secondsRemaining: 0,
       formattedCountdown: 'Departed ANVT',
-      isWithin15MinCutoff: false,
+      isWithin20MinCutoff: false,
       hasPassedAnvt: true,
       isOrderingClosed: true,
       cutoffReason: 'Train has already crossed Anand Vihar Terminal (ANVT).',
@@ -219,7 +219,7 @@ export function computeAnvtCutoffState(
       minutesRemaining: null,
       secondsRemaining: null,
       formattedCountdown: null,
-      isWithin15MinCutoff: false,
+      isWithin20MinCutoff: false,
       hasPassedAnvt: false,
       isOrderingClosed: false,
       cutoffReason: null,
@@ -240,15 +240,15 @@ export function computeAnvtCutoffState(
       minutesRemaining: 0,
       secondsRemaining: 0,
       formattedCountdown: withinHaltWindow ? 'At ANVT Platform' : 'Arrived ANVT',
-      isWithin15MinCutoff: true,
+      isWithin20MinCutoff: true,
       hasPassedAnvt: !withinHaltWindow,
       isOrderingClosed: true,
       cutoffReason:
-        'Ordering closed — We need 15 mins before ANVT arrival to prepare & pack your order.',
+        'Ordering portal locked — Orders close 20 mins before ANVT arrival to pack & dispatch to your berth.',
     };
   }
 
-  const isWithin15MinCutoff = diffMs <= 15 * 60 * 1000;
+  const isWithin20MinCutoff = diffMs <= 20 * 60 * 1000;
   return {
     hasValidEta: true,
     isOriginAnvt,
@@ -256,11 +256,11 @@ export function computeAnvtCutoffState(
     minutesRemaining,
     secondsRemaining,
     formattedCountdown: formatCountdownLabel(secondsRemaining),
-    isWithin15MinCutoff,
+    isWithin20MinCutoff,
     hasPassedAnvt: false,
-    isOrderingClosed: isWithin15MinCutoff,
-    cutoffReason: isWithin15MinCutoff
-      ? 'Ordering closed — We need 15 mins before ANVT arrival to prepare & pack your order.'
+    isOrderingClosed: isWithin20MinCutoff,
+    cutoffReason: isWithin20MinCutoff
+      ? 'Ordering portal locked — Orders close 20 mins before ANVT arrival to pack & dispatch to your berth.'
       : null,
   };
 }

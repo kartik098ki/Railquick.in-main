@@ -151,7 +151,7 @@ export const LiveStatusScreen: React.FC<LiveStatusScreenProps> = ({
             initial={{ opacity: 0, y: -18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -18 }}
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 text-xs font-extrabold"
+            className="fixed top-safe-4 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 text-xs font-extrabold"
           >
             <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
             <span>Status copied &amp; share sheet opened</span>
@@ -160,7 +160,7 @@ export const LiveStatusScreen: React.FC<LiveStatusScreenProps> = ({
       </AnimatePresence>
 
       {/* Top Sticky Header */}
-      <div className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-3.5 py-3.5 flex items-center justify-between gap-2 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+      <div className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-3.5 pt-safe-3.5 pb-3.5 flex items-center justify-between gap-2 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={onBack}
@@ -545,7 +545,7 @@ export const LiveStatusScreen: React.FC<LiveStatusScreenProps> = ({
       </div>
 
       {/* Bottom Sticky Bistro-style Tactile CTA */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 z-40 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] sm:max-w-[430px] bg-white/95 backdrop-blur border-t border-slate-200 px-4 pt-3 pb-safe-3 z-40 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
         <motion.button
           whileTap={{ scale: 0.98, y: 2 }}
           transition={{ type: 'spring', stiffness: 450, damping: 24 }}

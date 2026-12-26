@@ -56,7 +56,7 @@
         "next-intl": "^4.3.4",
         "next-themes": "^0.4.6",
         "prisma": "^6.11.1",
-        "railkit": "^6.0.0",
+        "railkit": "^6.1.0",
         "react": "^19.0.0",
         "react-day-picker": "^9.8.0",
         "react-dom": "^19.0.0",
@@ -1597,7 +1597,7 @@
 
     "queue-microtask": ["queue-microtask@1.2.3", "", {}, "sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A=="],
 
-    "railkit": ["railkit@6.0.2", "", {}, "sha512-3vYCoQm8MLAtUYi+TScxumUG4hnPZpPf7kgOnQIIygkhY0rNOOqoicRUrkwh0fvvKZ7RvlBgqiX3SRai+g7NvA=="],
+    "railkit": ["railkit@6.1.0", "", {}, "sha512-FvcS6bV5OyX/Lz1huue8LkDGCS76sM/ScrYka53239rlXHqnlrI8jjw+qcFVUonjN4Vaqyyi95hbQ5Le0Zcnow=="],
 
     "rc9": ["rc9@2.1.2", "", { "dependencies": { "defu": "^6.1.4", "destr": "^2.0.3" } }, "sha512-btXCnMmRIBINM2LDZoEmOogIZU7Qe7zn4BpomSKZ/ykbLObuBdvG+mFq11DL6fjH1DRwHhrlgtYWG96bJiC7Cg=="],
 

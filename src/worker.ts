@@ -26,6 +26,14 @@ import {
   handleAppSuggestProduct,
   handleAppTrainRequest,
   handleAppContact,
+  handleAppLocationReverse,
+  handleAppLocationIp,
+  handleAppGetProfile,
+  handleAppSaveProfile,
+  handleAppAnalyticsEvent,
+  handleAppCartSync,
+  handleAppVoiceCapabilities,
+  handleAppVoiceTranscribe,
 } from "./lib/appServer";
 
 interface Env {
@@ -46,6 +54,8 @@ interface Env {
   APP_SUPABASE_SERVICE_ROLE_KEY?: string;
   SUPABASE_SECRET_KEY?: string;
   GEMINI_API_KEY?: string;
+  GROQ_API_KEY?: string;
+  OPENAI_API_KEY?: string;
   RESEND_API_KEY?: string;
   SECONDARY_RESEND_API_KEY?: string;
   SECONDARY_RESEND_FROM?: string;
@@ -63,7 +73,7 @@ const EDGE_SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  "Permissions-Policy": "camera=(), microphone=(self), geolocation=(self), interest-cohort=()",
   "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-DNS-Prefetch-Control": "on",
@@ -72,7 +82,7 @@ const EDGE_SECURITY_HEADERS: Record<string, string> = {
   "X-Permitted-Cross-Domain-Policies": "none",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co https://api.railkit.in; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me https://www.railquickapp.com https://railquickapp.com; object-src 'none';",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.railkit.in https://nominatim.openstreetmap.org https://ipwho.is; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me https://www.railquickapp.com https://railquickapp.com; object-src 'none';",
 };
 
 const IMMUTABLE_ASSET_PREFIXES = ["/_next/static/", "/images/", "/videos/", "/reels/"];
@@ -120,10 +130,17 @@ export default {
 
     // ─── DYNAMIC API ROUTES (Protected by Strict Same-Origin & Rate-Limit Shield) ───
     if (pathname === "/api" || pathname.startsWith("/api/")) {
+      const maxContentLengthBytes =
+        pathname === "/api/app/voice/transcribe"
+          ? 3_500_000
+          : pathname === "/api/app/orders" || pathname === "/api/app/cart/sync"
+          ? 131_072
+          : undefined;
       const apiDenied = guardApiRequest(request, {
         scope: `edge:${pathname}`,
-        limitPerMinute: 60,
+        limitPerMinute: 90,
         requireJsonPost: method === "POST",
+        maxContentLengthBytes,
       });
       if (apiDenied) return apiDenied;
     }
@@ -133,10 +150,32 @@ export default {
         return await handleAppHealth();
       }
       if (pathname === "/api/app/store-status" && method === "GET") {
-        return await handleAppStoreStatus();
+        return await handleAppStoreStatus(request);
       }
       if (pathname === "/api/app/catalog" && method === "GET") {
-        return await handleAppCatalog();
+        return await handleAppCatalog(request);
+      }
+      if (pathname === "/api/app/location/reverse" && method === "GET") {
+        return await handleAppLocationReverse(request);
+      }
+      if (pathname === "/api/app/location/ip" && method === "GET") {
+        return await handleAppLocationIp(request);
+      }
+      if (pathname === "/api/app/profile") {
+        if (method === "GET") return await handleAppGetProfile(request);
+        if (method === "POST") return await handleAppSaveProfile(request);
+      }
+      if (pathname === "/api/app/analytics/event" && method === "POST") {
+        return await handleAppAnalyticsEvent(request);
+      }
+      if (pathname === "/api/app/cart/sync" && method === "POST") {
+        return await handleAppCartSync(request);
+      }
+      if (pathname === "/api/app/voice/capabilities" && method === "GET") {
+        return await handleAppVoiceCapabilities();
+      }
+      if (pathname === "/api/app/voice/transcribe" && method === "POST") {
+        return await handleAppVoiceTranscribe(request);
       }
       if (pathname === "/api/app/train/search" && method === "GET") {
         return await handleAppTrainSearch(request);

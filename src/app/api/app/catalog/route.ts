@@ -5,5 +5,5 @@ import { handleAppCatalog } from '@/lib/appServer';
 export async function GET(request: NextRequest) {
   const denied = guardApiRequest(request, { scope: 'app:catalog', limitPerMinute: 120 });
   if (denied) return denied;
-  return handleAppCatalog();
+  return handleAppCatalog(request);
 }

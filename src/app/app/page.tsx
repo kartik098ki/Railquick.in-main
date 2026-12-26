@@ -7,8 +7,15 @@ const RailQuickApp = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-dvh w-full bg-[#080A0E] flex items-center justify-center">
-        <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 animate-pulse" />
+      <div className="min-h-dvh w-full bg-white flex flex-col items-center justify-center gap-3">
+        <img
+          src="/assets/railquick-logo.png"
+          alt="RailQuick"
+          className="h-10 w-auto object-contain animate-pulse"
+        />
+        <p className="text-xs font-extrabold text-slate-500 tracking-tight">
+          Loading RailQuick App...
+        </p>
       </div>
     ),
   }

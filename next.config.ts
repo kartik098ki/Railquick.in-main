@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(self), geolocation=(self), interest-cohort=()",
           },
           {
             key: "Cross-Origin-Opener-Policy",
@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co https://api.railkit.in; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me https://www.railquickapp.com https://railquickapp.com; object-src 'none';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.railkit.in https://nominatim.openstreetmap.org https://ipwho.is; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me https://www.railquickapp.com https://railquickapp.com; object-src 'none';",
           },
         ],
       },

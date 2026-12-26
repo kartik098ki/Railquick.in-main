@@ -5,5 +5,5 @@ import { handleAppStoreStatus } from '@/lib/appServer';
 export async function GET(request: NextRequest) {
   const denied = guardApiRequest(request, { scope: 'app:store-status', limitPerMinute: 120 });
   if (denied) return denied;
-  return handleAppStoreStatus();
+  return handleAppStoreStatus(request);
 }

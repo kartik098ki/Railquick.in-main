@@ -24,6 +24,7 @@ import {
 import type { CoachPositionItem, JourneyContext, PublicConfig, UserProfile } from '../types';
 import { useBackHandler } from '../lib/backHandler';
 import { openExternalDirect, openInstagramDirect } from '../lib/supabase';
+import { fetchLiveTrainClient, lookupPnrClient, searchTrainsClient } from '../lib/railwayClient';
 import { TrainCoachDiagram } from './TrainCoachDiagram';
 
 interface PnrEntryScreenProps {
@@ -88,8 +89,8 @@ const REVIEWS_LIST = [
     name: 'Rohit Verma',
     route: '12419 Gomti Exp • C4',
     quote:
-      'Hot masala chai and samosa reached my seat without stepping down at the crowded platform. Super quick!',
-    tag: 'Cafe & Snacks',
+      'Ordered Lay\'s Magic Masala, Bisleri water, and Good Day cookies right to my berth during the ANVT halt!',
+    tag: 'Snacks & Drinks',
   },
   {
     name: 'Priya Nair',
@@ -261,22 +262,14 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
       setShowDropdown(false);
       return;
     }
-    if (searchAbortRef.current) searchAbortRef.current.abort();
-    const ctrl = new AbortController();
-    searchAbortRef.current = ctrl;
     setNtesSearching(true);
     try {
-      const res = await fetch(`/api/app/train/search?q=${encodeURIComponent(raw)}`, {
-        signal: ctrl.signal,
-      });
-      const json = await res.json();
+      const json = await searchTrainsClient(raw);
       const list: TrainSuggestion[] = json.trains || [];
       setNtesSuggestions(list.slice(0, 6));
       setShowDropdown(true);
-    } catch (err: any) {
-      if (err?.name !== 'AbortError') {
-        setNtesSuggestions([]);
-      }
+    } catch {
+      setNtesSuggestions([]);
     } finally {
       setNtesSearching(false);
     }
@@ -313,11 +306,8 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`/api/app/pnr/${cleaned}`, {
-        headers: { 'x-user-id': user.id },
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
+      const json = await lookupPnrClient(cleaned, user);
+      if (!json.success || !json.data) {
         setErrorMsg(json.error || 'Could not verify this PNR number.');
         setLoading(false);
         return;
@@ -371,8 +361,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
         setLoading(true);
         setErrorMsg(null);
         try {
-          const searchRes = await fetch(`/api/app/train/search?q=${encodeURIComponent(q)}`);
-          const searchJson = await searchRes.json();
+          const searchJson = await searchTrainsClient(q);
           const list: TrainSuggestion[] = searchJson.trains || [];
           if (list.length === 1) {
             const only = list[0];
@@ -404,14 +393,9 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
           : effectiveMode === -1
             ? yesterdayOpt.value
             : isoToDDMMYYYY(customDateIso) || todayOpt.value;
-      const queryParams =
-        effectiveMode === 'auto' ? `date=${targetDate}` : `date=${targetDate}&exact=1`;
 
-      const res = await fetch(`/api/app/train/${rawCandidate}/live?${queryParams}`, {
-        headers: { 'x-user-id': user.id },
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
+      const json = await fetchLiveTrainClient(rawCandidate, targetDate, effectiveMode !== 'auto', user);
+      if (!json.success || !json.data) {
         setErrorMsg(json.error || 'Train not currently running or live status unavailable.');
         setLoading(false);
         return;
@@ -463,8 +447,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
     }
     setFindLoading(true);
     try {
-      const res = await fetch(`/api/app/train/search?q=${encodeURIComponent(q.trim())}`);
-      const json = await res.json();
+      const json = await searchTrainsClient(q.trim());
       setFindResults(json.trains || []);
     } catch {
       setFindResults([]);
@@ -484,11 +467,8 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
     setCoachError(null);
     setCoachResult(null);
     try {
-      const res = await fetch(`/api/app/train/${num}/live?date=${todayOpt.value}`, {
-        headers: { 'x-user-id': user.id },
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success || !json.data) {
+      const json = await fetchLiveTrainClient(num, todayOpt.value, false, user);
+      if (!json.success || !json.data) {
         setCoachError(json.error || 'Could not load train details right now.');
         setCoachLoading(false);
         return;
@@ -542,8 +522,8 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
       className="min-h-dvh w-full bg-[#F7F9FB] text-slate-900 flex flex-col justify-between pb-6"
     >
       <div>
-        {/* Clean Full-Width Compact Hero Banner (Train Clearly Visible on Right) */}
-        <div className="relative w-full h-[182px] bg-white overflow-hidden">
+        {/* Clean Full-Width Adaptive Hero Banner */}
+        <div className="relative w-full h-[clamp(172px,23dvh,206px)] bg-white overflow-hidden">
           <img
             src="/assets/pnr-hero.jpg"
             alt="Train arriving at platform"
@@ -553,7 +533,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
           <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F7F9FB] to-transparent pointer-events-none" />
 
           {/* Top-right Account Avatar cleanly below Android status bar */}
-          <div className="relative z-10 flex items-center justify-end px-3.5 pt-3.5">
+          <div className="relative z-10 flex items-center justify-end px-3.5 pt-safe-3.5">
             <motion.button
               whileTap={{ scale: 0.94 }}
               onClick={onOpenAccount}
@@ -594,7 +574,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
           </p>
           <div className="inline-flex items-center gap-1.5 bg-emerald-50/95 border border-emerald-200/80 text-[#0C831F] px-2.5 py-0.5 rounded-full text-[9.5px] font-black tracking-wide shadow-2xs">
             <Users className="w-2.5 h-2.5 shrink-0" />
-            <span>1,20,000+ people checked here</span>
+            <span>1,30,000+ customers waitlisted</span>
           </div>
         </div>
 
@@ -1021,7 +1001,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
                 Passenger Reviews
               </p>
               <p className="text-[12.5px] font-black text-slate-900 mt-0.5">
-                Loved by 1,20,000+ Travellers
+                1,30,000+ Waitlisted Customers
               </p>
             </div>
             <div className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-[#0C831F] px-2.5 py-1 rounded-full text-[11px] font-black">

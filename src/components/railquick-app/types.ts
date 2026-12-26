@@ -1,23 +1,43 @@
 export type AppScreen =
   | 'splash'
   | 'login'
+  | 'onboarding'
   | 'pnr_entry'
   | 'live_status'
   | 'store_home'
   | 'store_closed'
   | 'coming_soon'
-  | 'contact';
+  | 'contact'
+  | 'vendor_portal';
 
 export type StoreTab = 'home' | 'orders' | 'categories';
-export type StoreVertical = 'essentials' | 'cafe';
 export type AppTheme = 'light' | 'dark';
+
+export interface UserLocationInfo {
+  lat?: number;
+  lng?: number;
+  label: string;
+  city?: string;
+  fetchedAt: string;
+  permission: 'granted' | 'denied' | 'fallback';
+}
 
 export interface UserProfile {
   id: string;
   email: string;
   fullName: string;
+  preferredName?: string | null;
   avatarUrl: string | null;
   phone?: string | null;
+  onboardingCompleted?: boolean;
+  lastLocation?: UserLocationInfo | null;
+  allowOrdering?: boolean;
+  vipPriority?: boolean;
+  customDeliveryFee?: number | null;
+  customMinOrder?: number | null;
+  callStatus?: string | null;
+  adminNotes?: string | null;
+  isPreview?: boolean;
 }
 
 export interface StoreSettings {
@@ -26,8 +46,10 @@ export interface StoreSettings {
   is_open: boolean;
   closed_message: string;
   open_hours: string;
-  min_free_delivery: number;
-  delivery_fee: number;
+  min_free_delivery: number; // MOV threshold: ₹149
+  delivery_fee: number; // Below MOV: ₹20
+  discounted_delivery_fee?: number; // Above/at MOV: ₹5
+  handling_fee?: number; // Flat ₹5
 }
 
 export interface PublicConfig {
@@ -36,18 +58,41 @@ export interface PublicConfig {
   support_phone: string;
 }
 
+export interface AppPopupNotice {
+  id: string;
+  title: string;
+  message: string;
+  cta_label?: string | null;
+  cta_target?: string | null;
+  target_user_id?: string | null;
+  target_phone?: string | null;
+  send_inside?: boolean;
+  send_outside?: boolean;
+  is_active?: boolean;
+  expires_at?: string | null;
+  created_at?: string;
+}
+
 export interface CategoryItem {
   id: string;
   name: string;
   icon_name: string;
   sort_order: number;
-  mode?: StoreVertical;
+}
+
+export interface FeaturedSpotlightItem {
+  id: string;
+  product_id: string;
+  brand_name: string;
+  badge: string;
+  headline: string;
+  theme_color?: 'amber' | 'emerald' | 'sky' | 'rose' | 'violet';
+  sort_order?: number;
 }
 
 export interface ProductItem {
   id: string;
   category_id: string;
-  mode?: StoreVertical;
   is_veg?: boolean;
   name: string;
   brand: string;
@@ -68,7 +113,6 @@ export interface ProductItem {
 export interface CartItem {
   product: ProductItem;
   quantity: number;
-  preferences?: string[];
   note?: string;
 }
 
@@ -120,7 +164,8 @@ export interface CoachPositionItem {
 }
 
 export interface JourneyContext {
-  sourceType: 'pnr' | 'live_status';
+  sourceType: 'browse' | 'pnr' | 'live_status';
+  isPnrVerified?: boolean;
   pnr?: string;
   trainNumber: string;
   trainName: string;
@@ -146,31 +191,64 @@ export interface JourneyContext {
   serviceability: ServiceabilityInfo;
 }
 
+export interface OrderItemLine {
+  id: string;
+  name: string;
+  unit: string;
+  price: number;
+  quantity: number;
+  image_url: string;
+  category_id?: string;
+  inferred_category?: string;
+  vendor_id?: string;
+  vendor_name?: string;
+  note?: string;
+}
+
+export interface CategorizedItemGroup {
+  category: string;
+  items: OrderItemLine[];
+  subtotal: number;
+  item_count: number;
+}
+
+export interface VendorOrderSplit {
+  vendor_id: string;
+  vendor_name: string;
+  vendor_zone: string;
+  inferred_categories: string[];
+  items: OrderItemLine[];
+  subtotal: number;
+  status: 'pending_vendor' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  confirmed_at?: string | null;
+}
+
 export interface OrderRecord {
   id: string;
   order_code: string;
+  user_id?: string | null;
+  user_email?: string | null;
+  user_name?: string | null;
+  user_phone?: string | null;
   pnr_number: string | null;
+  journey_date?: string | null;
   train_number: string;
   train_name: string;
   coach: string;
   seat_number: string;
   station_code: string;
   station_name: string;
-  items: Array<{
-    id: string;
-    name: string;
-    unit: string;
-    price: number;
-    quantity: number;
-    image_url: string;
-    mode?: StoreVertical;
-    preferences?: string[];
-    note?: string;
-  }>;
+  items: OrderItemLine[];
+  categorized_items?: CategorizedItemGroup[];
+  vendor_assignments?: VendorOrderSplit[];
   item_total: number;
+  gst_amount?: number;
+  handling_fee?: number;
   delivery_fee: number;
   grand_total: number;
+  runner_tip?: number;
   payment_method: string;
   status: string;
+  vendor_confirmed_at?: string | null;
   created_at: string;
 }
