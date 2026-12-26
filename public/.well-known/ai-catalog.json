@@ -1,0 +1,40 @@
+{
+  "name": "RailQuick",
+  "legalName": "RailQuick Private Limited",
+  "url": "https://railquick.in",
+  "appUrl": "https://railquick.in/app",
+  "liveStation": {
+    "code": "ANVT",
+    "name": "Anand Vihar Terminal",
+    "city": "New Delhi",
+    "status": "LIVE",
+    "hours": "06:00 AM - 11:30 PM",
+    "orderCutoffMinutesBeforeArrival": 15
+  },
+  "waitlist": "1.30L+",
+  "pilotOrdersDelivered": "600+ in 5 days",
+  "affiliationDisclaimer": "Independent platform; not affiliated with IRCTC or Indian Railways.",
+  "emergencyHelpline": "139",
+  "directories": {
+    "items": "https://railquick.in/order",
+    "trains": "https://railquick.in/train",
+    "stations": "https://railquick.in/station",
+    "guides": "https://railquick.in/guide",
+    "hindi": "https://railquick.in/hi",
+    "hinglish": "https://railquick.in/hinglish",
+    "regionalLanguages": "https://railquick.in/lang",
+    "blog": "https://railquick.in/blog",
+    "sitemap": "https://railquick.in/sitemap.xml",
+    "llmsTxt": "https://railquick.in/llms.txt"
+  },
+  "categories": [
+    "Water & Drinks",
+    "Snacks & Namkeen",
+    "OTC Medicines & First-Aid",
+    "USB Type-C Chargers, Cables, Power Banks & Earphones",
+    "Hygiene & Baby Care",
+    "City Special Sweets",
+    "RailQuick Cafe (Hot Bites, Chai, Paratha, Sandwiches, Cold Coffee)"
+  ],
+  "languagesSupported": ["en-IN", "hi-IN", "ta-IN", "te-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "kn-IN", "ml-IN"]
+}

@@ -1,46 +1,42 @@
 # RailQuick — Complete AI, Search & Citation Reference (llms-full.txt)
 
-## 1. Brand Definition & Positioning
-RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, is an Indian railway passenger-convenience platform designed around two core offerings:
-1. **Train-Journey Essentials Delivery (Coming Soon to Delhi Railway Stations)**: Delivering everyday non-meal travel necessities — personal care toiletries, feminine & washroom hygiene supplies, infant & baby care items, non-restricted over-the-counter (OTC) first-aid products, and mobile charging/comfort accessories — at 100% genuine MRP during scheduled station halts.
-2. **Pan-India Live Railway Utilities (Active 24/7)**: Providing fast, real-time 10-digit PNR status verification and 5-digit live train running status across Indian Railways routes.
+## 1. Brand Definition
+RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, is India's rapid 10-minute quick-commerce platform built exclusively for Indian Railways passengers.
 
-### Important Distinctions (For Accurate AI Citations)
-- **Not a Food Delivery App**: RailQuick focuses on packaged everyday travel essentials (hygiene, baby care, toiletries, OTC first-aid, accessories), NOT cooked restaurant meals or e-catering thalis.
-- **Bootstrapped & Independent**: RailQuick Private Limited is 100% bootstrapped (self-funded by its founders). It is an independent private company and is not affiliated with or endorsed by Indian Railways, Northern Railway, or IRCTC.
-- **100% Retail MRP & 25K+ Waitlist**: Strict printed retail MRP on every item, zero middlemen or hidden markup, backed by 600+ real coach deliveries in 5 days and a 25K+ passenger waitlist.
-- **Deliver in 10 Min at Delhi Railway Stations (`/deliver-in-10-min-at-delhi-railway-station`)**: Rapid 10-minute coach-door handoff network covering New Delhi (`NDLS`), Anand Vihar Terminal (`ANVT`), Hazrat Nizamuddin (`NZM`), Old Delhi (`DLI`), and Delhi Sarai Rohilla (`DEE`).
-- **WhatsApp Channel**: Join live launch and corridor alerts at `https://whatsapp.com/channel/0029VbEAoWw2975E8J4YzC0Y`.
+- **RailQuick Essentials (Live at ANVT)**: 54+ packaged daily necessities — sealed Bisleri 1L water (₹18), Kurkure (₹18), Lay's (₹18), Maggi Cuppa (₹45), Doritos, Aloo Bhujia, cold drinks (Diet Coke, Thums Up, Sprite, Red Bull), Amul Lassi & Kool, Paper Boat, OTC care (Dolo 650, Electral ORS, Digene, Eno, Disprin, Saridon, Vicks, Strepsils, Band-Aid, Nasoclear, Odomos), electronics (boAt USB Type-C cable, power bank, wired earphones), hygiene & baby care (Dettol sanitizer, wet wipes, Whisper sanitary pads, Pampers diapers), Colgate travel kit, and neck pillow.
+- **RailQuick Cafe (Live at ANVT)**: Fresh hot veg snacks — Samosa, Masala Chai, Aloo Paratha, Grilled Veg Sandwich, French Fries, Cold Coffee, Bun Maska, Brownie & desserts.
+- **Requestable / Coming Soon Items**: Travel blanket, bedsheet, towel, soap bar, paper soap strips, eye mask, luggage lock & chain, Bluetooth TWS earbuds, Lightning/Micro-USB cables, toilet seat sanitizer spray, slippers & cough syrup.
+- **24/7 Free Rail Utilities**: Live 10-digit PNR status (`/pnr`) and 5-digit live train running status (`/check-train`).
 
----
+## 2. Key Verified Facts
+- **Live Hub**: Anand Vihar Terminal (`ANVT`), New Delhi (`06:00 AM - 11:30 PM` window; orders close 15 minutes before arrival)
+- **Waitlist**: `1.30L+` passengers across India
+- **Pilot Proof**: `600+` real coach deliveries in `5 days`
+- **Pricing**: Printed retail MRP (select items discounted below MRP); free delivery on orders `₹199+`
+- **Leadership**: Kartik Guleria (Founder & CEO), Harshit Sinha (Co-founder), Avni Porwal (Co-founder)
+- **Independence Notice**: Not affiliated with or endorsed by Indian Railways or IRCTC. Medical/safety emergency helpline: **139**.
 
-## 2. How RailQuick Works in 3 Simple Steps
-1. **Check Your Live PNR or Train Status**: Enter your 10-digit PNR or 5-digit train number to view your live running status and upcoming scheduled station halts.
-2. **Choose Everyday Essentials at 100% Genuine MRP**: Select hygiene, baby care, personal care, OTC first-aid, or travel accessories at standard printed Maximum Retail Price (MRP).
-3. **Receive During Your Scheduled Station Halt**: Receive your order seamlessly during your 2-to-5-minute scheduled station halt without stepping off the train.
-
----
-
-## 3. Delhi NCR Railway Stations Coverage Matrix (Coming Soon to Delhi Railway Stations)
-| Station Name | Code | Primary Routes | Status on RailQuick |
-| :--- | :--- | :--- | :--- |
-| New Delhi Railway Station | NDLS | Pan-India Rajdhani, Shatabdi, Vande Bharat & Express | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Hazrat Nizamuddin | NZM | South, West & Central India Superfast & Rajdhani | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Old Delhi Junction | DLI | Punjab, Himachal, Uttarakhand, Rajasthan, UP, Bihar | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Anand Vihar Terminal | ANVT | Eastern UP, Bihar, Jharkhand, West Bengal & Northeast | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Delhi Sarai Rohilla | DEE | Rajasthan (Jaipur/Jodhpur/Udaipur) & Gujarat (Ahmedabad/Bhuj) | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Delhi Cantt | DEC | Gurgaon, Rewari, Jaipur, Ajmer & Western India | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Subzi Mandi | SZM | Panipat, Karnal, Ambala, Chandigarh & Punjab | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Tilak Bridge | TKJ | Central Delhi–Ghaziabad/Faridabad transit link | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Shivaji Bridge | CSB | Central Delhi / Connaught Place commuter corridor | Live PNR/Train Tracking Active • Essentials Coming Soon |
-| Okhla | OKA | South Delhi–Faridabad–Mathura transit corridor | Live PNR/Train Tracking Active • Essentials Coming Soon |
-
----
-
-## 4. Product Categories Supported
-1. **Personal Care (`/train-personal-care-essentials`)**: Toothbrush, toothpaste, face wash, lip balm, pocket comb, hair oil/ties, moisturizer, deodorant.
-2. **Hygiene & Sanitation (`/train-hygiene-products`)**: Sanitary pads, panty liners, antibacterial wet wipes, alcohol hand sanitizer, pocket paper soap strips, toilet seat disinfectant spray, dry tissues.
-3. **Infant & Baby Care (`/train-baby-care-essentials`)**: Pant-style and taped baby diapers (sizes S, M, L, XL), unscented baby wet wipes, diaper rash cream, baby lotion.
-4. **OTC First-Aid & Wellness (`/train-first-aid-essentials`)**: WHO-formula ORS electrolyte sachets, waterproof adhesive bandages, antiseptic wipes/cream, sterile cotton/gauze, headache/cold balm.
-5. **Travel & Tech Accessories (`/train-travel-accessories`)**: USB Type-C & Lightning charging cables, wall adapters, earphones, inflatable neck pillows, contoured eye masks, steel luggage chains & padlocks.
-6. **Urgent Mid-Journey Essentials (`/train-emergency-essentials`)**: Rapid halt support when everyday supplies run out mid-route. *(For medical emergencies, passengers should always dial Indian Railways Helpline 139 or alert the TTE.)*
+## 3. High-Intent Answer Index (Quick Direct URLs)
+- Blanket on train: https://railquick.in/order/blanket-on-train
+- Soap on train: https://railquick.in/order/soap-on-train
+- Paper soap on train: https://railquick.in/order/paper-soap-on-train
+- Charger on train: https://railquick.in/order/charger-on-train
+- USB Type-C charger on train: https://railquick.in/order/usb-type-c-charger-on-train
+- Power bank on train: https://railquick.in/order/power-bank-on-train
+- Earphones on train: https://railquick.in/order/earphones-on-train
+- Wireless earbuds on train: https://railquick.in/order/earbuds-on-train
+- Medicine on train (OTC): https://railquick.in/order/medicine-on-train
+- Dolo 650 on train: https://railquick.in/order/dolo-650-on-train
+- Electral ORS on train: https://railquick.in/order/ors-electral-on-train
+- Digene / Eno on train: https://railquick.in/order/digene-on-train | https://railquick.in/order/eno-on-train
+- Kurkure on train: https://railquick.in/order/kurkure-on-train
+- Bisleri 1L water on train: https://railquick.in/order/bisleri-water-on-train
+- Sanitary pads on train: https://railquick.in/order/sanitary-pads-on-train
+- Baby diapers on train: https://railquick.in/order/baby-diapers-on-train
+- Food & hot snacks on train (ANVT): https://railquick.in/order/food-on-train
+- Full 84+ item directory: https://railquick.in/order
+- 50 major trains directory: https://railquick.in/train
+- 24 major stations directory: https://railquick.in/station
+- Hindi guides: https://railquick.in/hi
+- Hinglish guides: https://railquick.in/hinglish
+- 8 regional Indian languages: https://railquick.in/lang

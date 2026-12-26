@@ -72,43 +72,18 @@ export default function SeoLandingTemplate({ data }: SeoLandingTemplateProps) {
   };
 
   // Includes English, Hindi Unicode, and Hinglish Q&A + summaries for Search & AI indexers
+  // Emit only FAQs visibly rendered on this page (100% compliant with Google structured data policy)
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      ...data.faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
-      ...(data.hindiSummary
-        ? [
-            {
-              "@type": "Question",
-              name: data.hindiSummary.heading,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: data.hindiSummary.paragraphs.join(" "),
-              },
-            },
-          ]
-        : []),
-      ...(data.hinglishSummary
-        ? [
-            {
-              "@type": "Question",
-              name: data.hinglishSummary.heading,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: data.hinglishSummary.paragraphs.join(" "),
-              },
-            },
-          ]
-        : []),
-    ],
+    mainEntity: visibleEnglishFaqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
   };
 
   return (
