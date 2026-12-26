@@ -1251,7 +1251,9 @@ export function RailQuickApp() {
   );
 
   useBackHandler(
-    screen !== 'splash' && screen !== 'login' && screen !== 'pnr_entry',
+    screen === 'contact' ||
+      screen === 'live_status' ||
+      (screen === 'store_home' && storeTab !== 'home'),
     () => {
       if (screen === 'contact') {
         setScreen(previousScreen);

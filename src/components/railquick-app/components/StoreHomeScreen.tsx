@@ -1458,14 +1458,25 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   );
 
   useBackHandler(
-    Boolean(searchQuery) || selectedCategory !== 'all',
+    Boolean(searchQuery) ||
+      Boolean(selectedSubTileId) ||
+      selectedCategory !== 'all' ||
+      homeFilter !== 'all',
     () => {
       if (searchQuery) {
         setSearchQuery('');
         return true;
       }
+      if (selectedSubTileId) {
+        setSelectedSubTileId(null);
+        return true;
+      }
       if (selectedCategory !== 'all') {
         setSelectedCategory('all');
+        return true;
+      }
+      if (homeFilter !== 'all') {
+        setHomeFilter('all');
         return true;
       }
       return false;

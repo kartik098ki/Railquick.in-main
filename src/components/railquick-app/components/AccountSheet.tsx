@@ -30,6 +30,7 @@ import type { AppTheme, JourneyContext, OrderRecord, PublicConfig, UserProfile }
 import { openInstagramDirect, shareContentNative } from '../lib/supabase';
 import { extractIndianMobileDigits, validateIndianMobile } from '../lib/validation';
 import { LegalPolicySheet } from './LegalPolicySheet';
+import { useBackHandler } from '../lib/backHandler';
 
 interface AccountSheetProps {
   open: boolean;
@@ -96,6 +97,27 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
   const [profileErr, setProfileErr] = useState<string | null>(null);
   const [profileSavedToast, setProfileSavedToast] = useState(false);
   const [shareAppCopied, setShareAppCopied] = useState(false);
+
+  useBackHandler(
+    open && (subView !== 'main' || confirmLogout || editingProfile),
+    () => {
+      if (confirmLogout) {
+        setConfirmLogout(false);
+        return true;
+      }
+      if (editingProfile) {
+        setEditingProfile(false);
+        setProfileErr(null);
+        return true;
+      }
+      if (subView !== 'main') {
+        setSubView('main');
+        return true;
+      }
+      return false;
+    },
+    42
+  );
 
   useEffect(() => {
     if (!editingProfile) {
