@@ -1511,7 +1511,7 @@ export async function handleAppCreateOrder(request: Request): Promise<Response> 
     handling_fee: handlingFee,
     delivery_fee: deliveryFee,
     grand_total: grandTotal,
-    payment_method: String(payload.payment_method || 'UPI Payment (Razorpay)').slice(0, 40),
+    payment_method: String(payload.payment_method || 'UPI Payment').slice(0, 40),
     status: 'confirmed',
     created_at: nowIso,
   };

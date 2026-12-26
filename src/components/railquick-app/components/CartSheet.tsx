@@ -105,7 +105,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   const [editingMobile, setEditingMobile] = useState(false);
   const [savingMobile, setSavingMobile] = useState(false);
   const [chargesExpanded, setChargesExpanded] = useState(false);
-  const [paymentMethod] = useState<'UPI Payment (Razorpay)'>('UPI Payment (Razorpay)');
+  const [paymentMethod] = useState<'UPI Payment'>('UPI Payment');
   const [placing, setPlacing] = useState(false);
   const [placedOrder, setPlacedOrder] = useState<OrderRecord | null>(null);
   const [showLiveTracker, setShowLiveTracker] = useState(false);
@@ -674,83 +674,62 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       </div>
                     )}
 
-                    {/* Polished Unserviceable Route Card (Shown when entered PNR runs outside active station coverage) */}
+                    {/* Compact Unserviceable Route Card */}
                     {isPnrVerified && !isAnvtServiceable && (
                       <div
-                        className={`rounded-[24px] border p-4 space-y-3.5 shadow-2xs ${
+                        className={`rounded-2xl border p-3 space-y-2.5 shadow-2xs ${
                           isDark
-                            ? 'bg-gradient-to-b from-[#1A202C] to-[#131720] border-amber-400/25'
-                            : 'bg-gradient-to-b from-[#FFFDF7] to-white border-amber-200/90'
+                            ? 'bg-[#161B24] border-amber-400/25'
+                            : 'bg-[#FFFDF7] border-amber-200/90'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="flex items-start gap-3">
-                            <div
-                              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                                isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-700'
+                        <div className="flex items-start gap-2.5">
+                          <div
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                              isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-700'
+                            }`}
+                          >
+                            <TrainFront className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                                isDark
+                                  ? 'bg-amber-500/20 text-amber-300'
+                                  : 'bg-amber-100/90 text-amber-800'
                               }`}
                             >
-                              <TrainFront className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0">
-                              <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider ${
-                                  isDark
-                                    ? 'bg-amber-500/20 text-amber-300'
-                                    : 'bg-amber-100/90 text-amber-800'
-                                }`}
-                              >
-                                Route Expansion in Progress
-                              </span>
-                              <h3 className="text-[15px] font-black leading-snug mt-1">
-                                We&apos;re not live on #{journey.trainNumber} yet
-                              </h3>
-                              <p className="text-[11.5px] font-medium text-slate-400 mt-0.5 leading-relaxed">
-                                {journey.trainName} is outside our active berth-delivery corridor right now.
-                              </p>
-                            </div>
+                              Expanding Soon
+                            </span>
+                            <h3 className="text-[13px] font-black leading-snug mt-0.5">
+                              Hum yahan deliver nahi kar sakte
+                            </h3>
+                            <p className="text-[11px] font-medium text-slate-400 mt-0.5 leading-snug">
+                              We are expanding soon — #{journey.trainNumber} ({journey.trainName}) route launching shortly.
+                            </p>
                           </div>
                         </div>
 
                         <div
-                          className={`rounded-2xl border p-3 space-y-2 ${
+                          className={`rounded-xl border px-2.5 py-2 space-y-1.5 ${
                             isDark ? 'bg-black/25 border-white/10' : 'bg-emerald-50/70 border-emerald-200/80'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-[#0C831F] flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-[#0C831F] animate-pulse" />
-                              Currently Serving Live
+                          <div className="flex items-center justify-between gap-2 text-[10px] font-black text-[#0C831F]">
+                            <span className="inline-flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#0C831F]" />
+                              Live Now: ANVT (Delhi)
                             </span>
-                            <span className="text-[10.5px] font-black text-[#0C831F]">
-                              Coach Drop • 20 Mins Halt Ready
-                            </span>
+                            <span>20m Halt Delivery</span>
                           </div>
-                          <p className="text-[12px] font-extrabold leading-snug">
-                            Active Hub: Delhi • Anand Vihar Terminal Corridor
-                          </p>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <p className="text-[10.5px] font-black uppercase tracking-wider text-slate-400">
-                            Coming Soon to Major Railway Hubs
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {[
-                              'New Delhi (NDLS)',
-                              'Kanpur (CNB)',
-                              'Lucknow (LKO)',
-                              'Prayagraj (PRYJ)',
-                              'Varanasi (BSB)',
-                              'Patna (PNBE)',
-                              '+25 Stations Soon',
-                            ].map((hub) => (
+                          <div className="flex flex-wrap gap-1">
+                            {['NDLS', 'CNB', 'LKO', 'PRYJ', 'BSB', 'PNBE', '+25 Soon'].map((hub) => (
                               <span
                                 key={hub}
-                                className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${
+                                className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold border ${
                                   isDark
                                     ? 'bg-white/[0.06] border-white/10 text-slate-200'
-                                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                                    : 'bg-white border-slate-200 text-slate-700'
                                 }`}
                               >
                                 {hub}
@@ -762,7 +741,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                         <button
                           type="button"
                           onClick={() => onRequestPnrVerify?.()}
-                          className={`w-full h-10 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform ${
+                          className={`w-full h-9 rounded-xl border text-[11.5px] font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform ${
                             isDark
                               ? 'bg-white/10 border-white/15 text-white hover:bg-white/15'
                               : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
@@ -1284,14 +1263,14 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-400 block">
-                          PAY VIA UPI
+                          PAY VIA
                         </span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="px-1.5 py-0.5 rounded bg-[#0C831F]/12 text-[#0C831F] text-[10px] font-black">
+                          <span className="px-2 py-0.5 rounded bg-[#0C831F]/12 text-[#0C831F] text-[11px] font-black tracking-tight">
                             UPI
                           </span>
-                          <span className="text-[12.5px] font-extrabold truncate">
-                            Razorpay Ready • ₹{pricing.grandTotal}
+                          <span className="text-[13px] font-black truncate tabular-nums">
+                            ₹{pricing.grandTotal}
                           </span>
                         </div>
                       </div>

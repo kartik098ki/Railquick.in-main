@@ -286,6 +286,13 @@ export function RailQuickApp() {
     ) {
       return false;
     }
+    if (
+      IS_DEV &&
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('open') === '1'
+    ) {
+      return true;
+    }
     let resolvedOpen: boolean | null = null;
     if (!shouldUseDirectSupabase()) {
       try {
@@ -861,7 +868,7 @@ export function RailQuickApp() {
           window.setTimeout(() => {
             if (!mounted) return;
             if (isOnboarded && nextJourney) {
-              refreshAndSyncLocation(hydratedUser, nextJourney, true);
+              refreshAndSyncLocation(hydratedUser, nextJourney, false);
             }
             syncUserProfileToSupabase(hydratedUser);
             fetchOrders(hydratedUser);
@@ -955,7 +962,7 @@ export function RailQuickApp() {
             setScreen('onboarding');
           } else if (nextJourney) {
             setScreen('store_home');
-            refreshAndSyncLocation(hydratedUser, nextJourney, true);
+            refreshAndSyncLocation(hydratedUser, nextJourney, false);
           } else {
             setScreen('pnr_entry');
           }

@@ -163,6 +163,18 @@ async function detectIpApproxLocation(permission: 'denied' | 'fallback'): Promis
  * Races fast Wi-Fi/cell triangulation against high-accuracy GPS, resolves street/area via Nominatim zoom=18,
  * and falls back cleanly to Cloudflare Edge / IP city when GPS is unavailable or denied.
  */
+async function getGeoPermissionState(): Promise<'granted' | 'denied' | 'prompt' | 'unknown'> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+      const st = await navigator.permissions.query({ name: 'geolocation' as PermissionName });
+      if (st?.state === 'granted' || st?.state === 'denied' || st?.state === 'prompt') {
+        return st.state;
+      }
+    }
+  } catch {}
+  return 'unknown';
+}
+
 export async function detectUserLocation(forceRefresh = false): Promise<UserLocationInfo> {
   clearLegacyLocationCache();
   if (!forceRefresh) {
@@ -172,6 +184,11 @@ export async function detectUserLocation(forceRefresh = false): Promise<UserLoca
 
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     return detectIpApproxLocation('fallback');
+  }
+
+  const permState = await getGeoPermissionState();
+  if (permState === 'denied' && !forceRefresh) {
+    return detectIpApproxLocation('denied');
   }
 
   const queryPosition = (highAccuracy: boolean, timeoutMs: number, maxAgeMs: number) =>
@@ -228,12 +245,15 @@ export function watchUserLocation(onUpdate: (loc: UserLocationInfo) => void): ()
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     return () => {};
   }
+  let stopped = false;
+  let watchId: number | null = null;
   let lastLat: number | null = null;
   let lastLng: number | null = null;
   let bestAccuracy = Infinity;
   let busy = false;
 
   const handlePos = async (pos: GeolocationPosition) => {
+    if (stopped) return;
     const accuracy = Number(pos.coords.accuracy || 9999);
     if (bestAccuracy < 500 && accuracy > 3500) {
       return;
@@ -255,6 +275,7 @@ export function watchUserLocation(onUpdate: (loc: UserLocationInfo) => void): ()
     lastLng = lng;
     try {
       const geo = await reverseGeocodeArea(lat, lng);
+      if (stopped) return;
       const loc: UserLocationInfo = {
         lat,
         lng,
@@ -270,15 +291,21 @@ export function watchUserLocation(onUpdate: (loc: UserLocationInfo) => void): ()
     }
   };
 
-  const watchId = navigator.geolocation.watchPosition(
-    handlePos,
-    () => {},
-    { enableHighAccuracy: true, maximumAge: 15000, timeout: 12000 }
-  );
+  void getGeoPermissionState().then((perm) => {
+    if (stopped || perm !== 'granted') return;
+    try {
+      watchId = navigator.geolocation.watchPosition(
+        handlePos,
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 15000, timeout: 12000 }
+      );
+    } catch {}
+  });
 
   return () => {
+    stopped = true;
     try {
-      navigator.geolocation.clearWatch(watchId);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     } catch {}
   };
 }

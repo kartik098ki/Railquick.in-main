@@ -2524,36 +2524,23 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                     const detectedLabel = isUsableLocLabel(userLocation?.label)
                       ? userLocation!.label
                       : null;
-                    const isFallbackApprox = userLocation?.permission !== 'granted';
                     return (
                       <div className="w-full mt-0.5 space-y-0.5">
                         <button
                           type="button"
                           onClick={() => onRefreshLocation?.()}
                           className="w-full text-left cursor-pointer group flex items-center gap-1.5 max-w-full"
-                          title="Tap to refresh live GPS location"
+                          title="Live delivery location"
                         >
-                          {locatingLocation ? (
-                            <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1.5 max-w-full">
-                              <Loader2 className="w-3.5 h-3.5 text-emerald-300 shrink-0 animate-spin" />
-                              <span className="truncate">Fetching live location...</span>
-                            </h1>
-                          ) : detectedLabel ? (
+                          {detectedLabel ? (
                             <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
                               <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
                               <span className="truncate">{detectedLabel}</span>
-                              <RotateCcw
-                                className={`w-3 h-3 shrink-0 ml-0.5 ${
-                                  isFallbackApprox
-                                    ? 'text-amber-300 opacity-90'
-                                    : 'text-white/60 group-hover:text-white opacity-80'
-                                }`}
-                              />
                             </h1>
-                          ) : userLocation === null ? (
+                          ) : locatingLocation || userLocation === null ? (
                             <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1.5 max-w-full">
                               <Loader2 className="w-3.5 h-3.5 text-emerald-300 shrink-0 animate-spin" />
-                              <span className="truncate">Fetching live location...</span>
+                              <span className="truncate">Fetching live...</span>
                             </h1>
                           ) : (
                             <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">

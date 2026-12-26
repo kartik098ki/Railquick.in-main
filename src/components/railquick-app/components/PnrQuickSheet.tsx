@@ -367,41 +367,41 @@ export const PnrQuickSheet: React.FC<PnrQuickSheetProps> = ({
                 </button>
               </form>
             ) : (
-              <div className="mt-5 space-y-4">
+              <div className="mt-4 space-y-3">
                 <div
-                  className={`rounded-[22px] border p-4 space-y-3 ${
+                  className={`rounded-2xl border p-3.5 space-y-2.5 ${
                     isDark
-                      ? 'bg-gradient-to-b from-[#1B212E] to-[#131720] border-amber-400/30'
-                      : 'bg-gradient-to-b from-[#FFFDF7] to-amber-50/45 border-amber-200'
+                      ? 'bg-[#161B24] border-amber-400/25'
+                      : 'bg-[#FFFDF7] border-amber-200'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
                     <div
-                      className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                         isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-700'
                       }`}
                     >
-                      <Sparkles className="w-4.5 h-4.5" />
+                      <Sparkles className="w-4 h-4" />
                     </div>
                     <div>
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
                           isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-800'
                         }`}
                       >
                         Expanding Soon
                       </span>
-                      <p className="text-[14.5px] font-black leading-snug mt-1">
-                        We&apos;re coming to this route soon
+                      <p className="text-[13.5px] font-black leading-snug mt-0.5">
+                        Hum yahan deliver nahi kar sakte
                       </p>
-                      <p className={`text-[11.5px] font-medium mt-1 leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                        Currently serving trains via our <strong>Delhi Terminal Hub (ANVT)</strong>. #{nonAnvtResult.trainNumber} ({nonAnvtResult.trainName}) is outside live berth delivery today.
+                      <p className={`text-[11px] font-medium mt-0.5 leading-snug ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                        We are expanding soon — #{nonAnvtResult.trainNumber} ({nonAnvtResult.trainName}) &amp; more routes launching shortly.
                       </p>
                     </div>
                   </div>
 
                   <div
-                    className={`rounded-xl px-3 py-2 text-[11px] font-bold flex items-center justify-between border ${
+                    className={`rounded-xl px-2.5 py-1.5 text-[10.5px] font-bold flex items-center justify-between border ${
                       isDark ? 'bg-black/25 border-white/10 text-slate-200' : 'bg-white border-slate-200/80 text-slate-700'
                     }`}
                   >
@@ -416,27 +416,27 @@ export const PnrQuickSheet: React.FC<PnrQuickSheetProps> = ({
                   </div>
 
                   <div
-                    className={`rounded-xl border px-3 py-2.5 space-y-1.5 ${
+                    className={`rounded-xl border px-2.5 py-2 space-y-1 ${
                       isDark ? 'bg-emerald-500/10 border-emerald-500/25' : 'bg-emerald-50/70 border-emerald-200/80'
                     }`}
                   >
-                    <p className="text-[10px] font-black uppercase tracking-wider text-[#0C831F]">
+                    <p className="text-[9.5px] font-black uppercase tracking-wider text-[#0C831F]">
                       Live Now • Delhi Terminal (ANVT)
                     </p>
-                    <p className="text-[10.5px] font-semibold text-slate-400 leading-snug">
-                      Coming soon to: New Delhi (NDLS) • Kanpur • Lucknow • Prayagraj • Varanasi • Patna • Mumbai • Howrah
+                    <p className="text-[10px] font-semibold text-slate-400 leading-snug">
+                      Soon: NDLS • Kanpur • Lucknow • Prayagraj • Varanasi • Patna • +25 Stations
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setNonAnvtResult(null);
                       setPnrInput('');
                     }}
-                    className={`flex-1 h-11 rounded-xl border text-xs font-black cursor-pointer ${
+                    className={`flex-1 h-10 rounded-xl border text-[11.5px] font-black cursor-pointer ${
                       isDark ? 'bg-white/10 border-white/15 text-white' : 'bg-slate-100 border-slate-200 text-slate-800'
                     }`}
                   >
@@ -446,17 +446,17 @@ export const PnrQuickSheet: React.FC<PnrQuickSheetProps> = ({
                     type="button"
                     onClick={handleRequestStation}
                     disabled={routeRequested}
-                    className="flex-1 h-11 rounded-xl bg-[#0C831F] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-75"
+                    className="flex-1 h-10 rounded-xl bg-[#0C831F] text-white text-[11.5px] font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-75"
                   >
                     {routeRequested ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Route Requested</span>
                       </>
                     ) : (
                       <>
                         <BellRing className="w-3.5 h-3.5" />
-                        <span>Request This Route</span>
+                        <span>Request Route</span>
                       </>
                     )}
                   </button>

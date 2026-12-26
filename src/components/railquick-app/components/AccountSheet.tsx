@@ -885,7 +885,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
                         <div>
                           <p className="text-[13.5px] font-extrabold">Payment preferences</p>
                           <p className="text-[11px] text-slate-400">
-                            UPI Only • Instant Razorpay Ready
+                            UPI Only • Instant Checkout Ready
                           </p>
                         </div>
                       </div>
