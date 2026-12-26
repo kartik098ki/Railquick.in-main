@@ -162,9 +162,27 @@ export function RailQuickApp() {
   const [checkTrainOpen, setCheckTrainOpen] = useState(false);
   const [checkTrainMode, setCheckTrainMode] = useState<'live' | 'coach'>('live');
   const [liveStatusJourney, setLiveStatusJourney] = useState<JourneyContext | null>(null);
-  const [userLocation, setUserLocation] = useState<UserLocationInfo | null>(() =>
-    readCachedGrantedLocation()
-  );
+  const [userLocation, setUserLocation] = useState<UserLocationInfo | null>(() => {
+    try {
+      const verKey = 'rq_web_build_v';
+      if (window.localStorage.getItem(verKey) !== '2026-12-27-v3') {
+        window.localStorage.setItem(verKey, '2026-12-27-v3');
+        window.localStorage.removeItem('rq_user_location_live_v3');
+        window.localStorage.removeItem('rq_user_location_live_v4');
+        window.sessionStorage.removeItem('rq_user_location_live_v3');
+        window.sessionStorage.removeItem('rq_user_location_live_v4');
+        window.localStorage.removeItem('rq_active_journey_last');
+        for (let i = window.localStorage.length - 1; i >= 0; i--) {
+          const k = window.localStorage.key(i);
+          if (k && k.startsWith('rq_active_journey_')) {
+            window.localStorage.removeItem(k);
+          }
+        }
+      }
+    } catch {}
+    return readCachedGrantedLocation();
+  });
+  const [locatingLocation, setLocatingLocation] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const loadSavedJourney = useCallback((uid: string): JourneyContext | null => {
@@ -219,6 +237,8 @@ export function RailQuickApp() {
   journeyRef.current = journey;
   const userRef = useRef(user);
   userRef.current = user;
+  const userLocationRef = useRef(userLocation);
+  userLocationRef.current = userLocation;
 
   const syncSigRef = useRef<Record<string, string>>({});
   const isNewPayload = (key: string, payload: unknown) => {
@@ -516,27 +536,32 @@ export function RailQuickApp() {
       if (!activeUser?.id) return;
       if (!forceRefresh && locationRequestedRef.current === activeUser.id) return;
       locationRequestedRef.current = activeUser.id;
-      const loc = await detectUserLocation(forceRefresh);
-      setUserLocation(loc);
-      if (loc.permission === 'granted') {
-        setUser((prev) => (prev ? { ...prev, lastLocation: loc } : prev));
-        void updateUserProfileFields(activeUser.id, activeUser.email, { last_location: loc });
-        if (!shouldUseDirectSupabase()) {
-          apiFetch('/api/app/profile', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ last_location: loc }),
-          }).catch(() => {});
+      setLocatingLocation(true);
+      try {
+        const loc = await detectUserLocation(forceRefresh);
+        setUserLocation(loc);
+        if (loc.permission === 'granted') {
+          setUser((prev) => (prev ? { ...prev, lastLocation: loc } : prev));
+          void updateUserProfileFields(activeUser.id, activeUser.email, { last_location: loc });
+          if (!shouldUseDirectSupabase()) {
+            apiFetch('/api/app/profile', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ last_location: loc }),
+            }).catch(() => {});
+          }
         }
+        trackUserEvent({
+          user: { ...activeUser, lastLocation: loc.permission === 'granted' ? loc : activeUser.lastLocation },
+          eventType: 'location_fetched',
+          eventLabel: loc.label,
+          metadata: { permission: loc.permission, lat: loc.lat, lng: loc.lng, forced: forceRefresh },
+          journey: activeJourney,
+          location: loc,
+        });
+      } finally {
+        setLocatingLocation(false);
       }
-      trackUserEvent({
-        user: { ...activeUser, lastLocation: loc.permission === 'granted' ? loc : activeUser.lastLocation },
-        eventType: 'location_fetched',
-        eventLabel: loc.label,
-        metadata: { permission: loc.permission, lat: loc.lat, lng: loc.lng, forced: forceRefresh },
-        journey: activeJourney,
-        location: loc,
-      });
     },
     []
   );
@@ -741,13 +766,7 @@ export function RailQuickApp() {
                 : null;
             setUser(fastUser);
             if (nextFastJourney) setJourney(nextFastJourney);
-            setScreen(
-              nextFastJourney
-                ? nextFastJourney.serviceability?.isArrivingAtAnvt || nextFastJourney.sourceType === 'browse'
-                  ? 'store_home'
-                  : 'coming_soon'
-                : 'pnr_entry'
-            );
+            setScreen(nextFastJourney ? 'store_home' : 'pnr_entry');
             window.clearTimeout(bootWatchdogId);
           }
 
@@ -790,9 +809,6 @@ export function RailQuickApp() {
             rawSavedLoc.label !== 'Express Seat Delivery'
               ? (rawSavedLoc as UserLocationInfo)
               : undefined;
-          if (validSavedLoc) {
-            setUserLocation((prev) => prev || validSavedLoc);
-          }
 
           const hydratedUser: UserProfile = {
             ...sessionUser,
@@ -832,11 +848,7 @@ export function RailQuickApp() {
             if (!isOnboarded) {
               setScreen('onboarding');
             } else if (nextJourney) {
-              setScreen(
-                nextJourney.serviceability?.isArrivingAtAnvt || nextJourney.sourceType === 'browse'
-                  ? 'store_home'
-                  : 'coming_soon'
-              );
+              setScreen('store_home');
               if (nextJourney.sourceType === 'pnr') {
                 setTimeout(() => revalidateJourney(), 1200);
               }
@@ -849,11 +861,11 @@ export function RailQuickApp() {
           window.setTimeout(() => {
             if (!mounted) return;
             if (isOnboarded && nextJourney) {
-              refreshAndSyncLocation(hydratedUser, nextJourney);
+              refreshAndSyncLocation(hydratedUser, nextJourney, true);
             }
             syncUserProfileToSupabase(hydratedUser);
             fetchOrders(hydratedUser);
-          }, 250);
+          }, 120);
         } else {
           window.clearTimeout(bootWatchdogId);
           setScreen('login');
@@ -907,9 +919,6 @@ export function RailQuickApp() {
           rawSavedLoc.label !== 'Express Seat Delivery'
             ? (rawSavedLoc as UserLocationInfo)
             : undefined;
-        if (validSavedLoc) {
-          setUserLocation((prev) => prev || validSavedLoc);
-        }
 
         const hydratedUser: UserProfile = {
           ...u,
@@ -945,12 +954,8 @@ export function RailQuickApp() {
           if (!isOnboarded) {
             setScreen('onboarding');
           } else if (nextJourney) {
-            setScreen(
-              nextJourney.serviceability?.isArrivingAtAnvt || nextJourney.sourceType === 'browse'
-                ? 'store_home'
-                : 'coming_soon'
-            );
-            refreshAndSyncLocation(hydratedUser, nextJourney);
+            setScreen('store_home');
+            refreshAndSyncLocation(hydratedUser, nextJourney, true);
           } else {
             setScreen('pnr_entry');
           }
@@ -1123,14 +1128,17 @@ export function RailQuickApp() {
   }, [fetchCatalog, fetchOrders, fetchStoreStatus, loadSavedJourney, processIncomingPopup, refreshAndSyncLocation, revalidateJourney]);
 
   const lastLiveLocationLabelRef = useRef<string>('');
+  const activeUserId = user?.id || '';
   useEffect(() => {
-    if (screen !== 'store_home' || !user?.id) return;
+    if (screen !== 'store_home' || !activeUserId) return;
     const stopWatch = watchUserLocation((loc) => {
+      const u = userRef.current;
+      if (!u?.id) return;
       setUserLocation(loc);
       setUser((prev) => (prev ? { ...prev, lastLocation: loc } : prev));
       if (loc.label && loc.label !== lastLiveLocationLabelRef.current) {
         lastLiveLocationLabelRef.current = loc.label;
-        void updateUserProfileFields(user.id, user.email, { last_location: loc });
+        void updateUserProfileFields(u.id, u.email, { last_location: loc });
         if (!shouldUseDirectSupabase()) {
           apiFetch('/api/app/profile', {
             method: 'POST',
@@ -1139,31 +1147,32 @@ export function RailQuickApp() {
           }).catch(() => {});
         }
         trackUserEvent({
-          user: { ...user, lastLocation: loc },
+          user: { ...u, lastLocation: loc },
           eventType: 'location_updated',
           eventLabel: loc.label,
           metadata: { permission: loc.permission, lat: loc.lat, lng: loc.lng },
-          journey,
+          journey: journeyRef.current,
           location: loc,
         });
       }
     });
     return stopWatch;
-  }, [screen, user, journey]);
+  }, [screen, activeUserId]);
 
   const lastTrackedScreenRef = useRef<string>('');
   useEffect(() => {
-    if (!user?.id || !screen || screen === 'splash') return;
+    const u = userRef.current;
+    if (!u?.id || !screen || screen === 'splash') return;
     if (lastTrackedScreenRef.current === screen) return;
     lastTrackedScreenRef.current = screen;
     trackUserEvent({
-      user,
+      user: u,
       eventType: 'screen_view',
       eventLabel: screen,
-      journey,
-      location: userLocation,
+      journey: journeyRef.current,
+      location: userLocationRef.current,
     });
-  }, [screen, user, journey, userLocation]);
+  }, [screen, activeUserId]);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -1268,13 +1277,9 @@ export function RailQuickApp() {
   };
 
   const routeJourneyToOrderingOrFallback = useCallback(
-    async (j: JourneyContext) => {
+    async (_j: JourneyContext) => {
       await fetchStoreStatus(true);
-      if (j.serviceability?.isArrivingAtAnvt) {
-        setScreen('store_home');
-      } else {
-        setScreen('coming_soon');
-      }
+      setScreen('store_home');
     },
     [fetchStoreStatus]
   );
@@ -1341,17 +1346,20 @@ export function RailQuickApp() {
   };
 
   useEffect(() => {
-    if (!user) return;
+    const u = userRef.current;
+    if (!u?.id) return;
     const timer = window.setTimeout(() => {
+      const latestUser = userRef.current;
+      if (!latestUser) return;
       syncCartToSupabase({
-        user,
+        user: latestUser,
         cart,
-        journey,
-        location: userLocation,
+        journey: journeyRef.current,
+        location: userLocationRef.current,
       });
-    }, 350);
+    }, 450);
     return () => window.clearTimeout(timer);
-  }, [cart, user, journey, userLocation]);
+  }, [cart, activeUserId]);
 
   const handleAddToCart = (product: ProductItem) => {
     setCart((prev) => {
@@ -1618,6 +1626,7 @@ export function RailQuickApp() {
                 theme={appTheme}
                 user={user}
                 userLocation={userLocation}
+                locatingLocation={locatingLocation}
                 journey={journey}
                 storeSettings={storeSettings}
                 anvtCutoff={anvtCutoff}

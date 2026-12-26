@@ -84,6 +84,7 @@ interface StoreHomeScreenProps {
   externalTrackingOrder?: OrderRecord | null;
   onClearExternalTracking?: () => void;
   userLocation?: UserLocationInfo | null;
+  locatingLocation?: boolean;
   onOpenPnrModal?: () => void;
   onOpenCheckTrain?: (mode?: 'live' | 'coach') => void;
   onRefreshLocation?: () => void;
@@ -690,6 +691,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   externalTrackingOrder,
   onClearExternalTracking,
   userLocation,
+  locatingLocation = false,
   onOpenPnrModal,
   onOpenCheckTrain,
   onRefreshLocation,
@@ -756,7 +758,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
   }, []);
   const [expandedOrderIds, setExpandedOrderIds] = useState<Record<string, boolean>>({});
   const heroTouchStartX = useRef<number | null>(null);
-  const [heroDragX, setHeroDragX] = useState(0);
+  const heroTrackRef = useRef<HTMLDivElement | null>(null);
 
   const selectCategoryClean = (catId: string) => {
     setSelectedCategory(catId);
@@ -1897,7 +1899,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
           <img
             src={product.image_url}
             alt={product.name}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className={`w-[82%] h-[82%] object-contain ${
               isDark ? 'rounded-xl' : 'mix-blend-multiply'
@@ -2221,7 +2223,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       s.layoutType === 'hero-left' ? 'object-right-bottom' : 'object-bottom'
                     } select-none ${
                       idx === activeBannerIdx && activeTab === 'home' && !searchOpen && !featuredCollection
-                        ? 'rq-hero-drift opacity-95'
+                        ? 'opacity-95'
                         : 'opacity-80'
                     }`}
                   />
@@ -2358,10 +2360,9 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                 )}
                 {s.hasStarburst && (
                   <div
-                    className="absolute left-1/2 top-[68%] w-[540px] h-[540px] opacity-55 rq-spin-slow"
+                    className="pointer-events-none absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full opacity-40"
                     style={{
-                      background:
-                        'repeating-conic-gradient(from 0deg, rgba(255,255,255,0.08) 0deg 9deg, transparent 9deg 22.5deg)',
+                      background: 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 68%)',
                     }}
                   />
                 )}
@@ -2516,53 +2517,71 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                     const isUsableLocLabel = (lbl?: string | null) =>
                       Boolean(
                         lbl &&
-                          !/^(express seat delivery|location permission off|location unavailable|live location)$/i.test(
+                          !/^(express seat delivery|location permission off|location unavailable|live location|tap to detect location|current location)$/i.test(
                             lbl.trim()
                           )
                       );
                     const detectedLabel = isUsableLocLabel(userLocation?.label)
                       ? userLocation!.label
-                      : isUsableLocLabel(user.lastLocation?.label)
-                      ? user.lastLocation!.label
                       : null;
-                  return (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onRefreshLocation?.();
-                          if (onOpenPnrModal) {
-                            onOpenPnrModal();
-                          } else {
-                            setSeatModalOpen(true);
-                          }
-                        }}
-                        className="w-full text-left cursor-pointer mt-0.5 group block"
-                      >
-                        {detectedLabel ? (
-                          <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
-                            <span className="truncate">{detectedLabel}</span>
-                          </h1>
-                        ) : userLocation === null ? (
-                          <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5] animate-pulse" />
-                            <span className="truncate">Fetching location...</span>
-                          </h1>
-                        ) : (
-                          <h1 className="text-[19.5px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
-                            <span className="truncate">Tap to add location</span>
-                          </h1>
-                        )}
-                        <div className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold leading-tight text-white/90 group-hover:text-white max-w-full">
+                    const isFallbackApprox = userLocation?.permission !== 'granted';
+                    return (
+                      <div className="w-full mt-0.5 space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() => onRefreshLocation?.()}
+                          className="w-full text-left cursor-pointer group flex items-center gap-1.5 max-w-full"
+                          title="Tap to refresh live GPS location"
+                        >
+                          {locatingLocation ? (
+                            <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1.5 max-w-full">
+                              <Loader2 className="w-3.5 h-3.5 text-emerald-300 shrink-0 animate-spin" />
+                              <span className="truncate">Fetching live location...</span>
+                            </h1>
+                          ) : detectedLabel ? (
+                            <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
+                              <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
+                              <span className="truncate">{detectedLabel}</span>
+                              <RotateCcw
+                                className={`w-3 h-3 shrink-0 ml-0.5 ${
+                                  isFallbackApprox
+                                    ? 'text-amber-300 opacity-90'
+                                    : 'text-white/60 group-hover:text-white opacity-80'
+                                }`}
+                              />
+                            </h1>
+                          ) : userLocation === null ? (
+                            <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1.5 max-w-full">
+                              <Loader2 className="w-3.5 h-3.5 text-emerald-300 shrink-0 animate-spin" />
+                              <span className="truncate">Fetching live location...</span>
+                            </h1>
+                          ) : (
+                            <h1 className="text-[19px] font-extrabold tracking-tight text-white leading-tight flex items-center gap-1 max-w-full">
+                              <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.5]" />
+                              <span className="truncate">Tap to add location</span>
+                            </h1>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (onOpenPnrModal) {
+                              onOpenPnrModal();
+                            } else {
+                              setSeatModalOpen(true);
+                            }
+                          }}
+                          className="flex items-center gap-1 text-[12px] font-semibold leading-tight text-white/90 hover:text-white max-w-full cursor-pointer text-left"
+                        >
                           <span className="truncate">
                             {journey.trainNumber && journey.trainNumber !== 'EXPRESS'
                               ? `#${journey.trainNumber} • ${journey.trainName}`
                               : 'Add PNR & Coach'}
                           </span>
                           <ChevronDown className="w-3.5 h-3.5 opacity-85 shrink-0" />
-                        </div>
-                      </button>
+                        </button>
+                      </div>
                     );
                   })()
                 )}
@@ -2663,23 +2682,27 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
             <div
               onTouchStart={(e) => {
                 heroTouchStartX.current = e.touches[0]?.clientX ?? null;
-                setHeroDragX(0);
+                if (heroTrackRef.current) {
+                  heroTrackRef.current.style.transition = 'none';
+                }
               }}
               onTouchMove={(e) => {
-                if (bannerSlides.length <= 1 || heroTouchStartX.current === null) return;
+                if (bannerSlides.length <= 1 || heroTouchStartX.current === null || !heroTrackRef.current) return;
                 const curX = e.touches[0]?.clientX ?? heroTouchStartX.current;
-                const dx = curX - heroTouchStartX.current;
-                setHeroDragX(Math.max(-140, Math.min(140, dx)));
+                const dx = Math.max(-140, Math.min(140, curX - heroTouchStartX.current));
+                heroTrackRef.current.style.transform = `translate3d(calc(-${activeBannerIdx * 100}% + ${dx}px), 0, 0)`;
               }}
               onTouchEnd={(e) => {
+                if (heroTrackRef.current) {
+                  heroTrackRef.current.style.transition = '';
+                  heroTrackRef.current.style.transform = `translate3d(-${activeBannerIdx * 100}%, 0, 0)`;
+                }
                 if (bannerSlides.length <= 1 || heroTouchStartX.current === null) {
-                  setHeroDragX(0);
                   return;
                 }
                 const endX = e.changedTouches[0]?.clientX ?? heroTouchStartX.current;
                 const deltaX = endX - heroTouchStartX.current;
                 heroTouchStartX.current = null;
-                setHeroDragX(0);
                 if (deltaX < -30) {
                   if (useSlidingAll) setHeroSlideIdx((i) => (i + 1) % HOME_ALL_SLIDES.length);
                   else setCatSlideIdx((i) => (i + 1) % bannerSlides.length);
@@ -2692,13 +2715,10 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
               className="relative z-10 shrink-0 overflow-hidden select-none touch-pan-y h-[214px]"
             >
               <div
-                className={`flex w-full h-full will-change-transform ${
-                  heroDragX === 0
-                    ? 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
-                    : 'transition-none'
-                }`}
+                ref={heroTrackRef}
+                className="flex w-full h-full will-change-transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                  transform: `translate3d(calc(-${activeBannerIdx * 100}% + ${heroDragX}px), 0, 0)`,
+                  transform: `translate3d(-${activeBannerIdx * 100}%, 0, 0)`,
                 }}
               >
                 {bannerSlides.map((s, slidePosition) => {
@@ -2720,65 +2740,58 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                         }}
                         className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-3 pb-9 px-14 text-center overflow-hidden cursor-pointer"
                       >
-                        {/* Silky balanced parallax product framing around Train Journey Essentials hero typography */}
                         {assets[0] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, -3.5, 0], rotate: -14 } : { y: 0, rotate: -14 }}
-                            transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
+                          <img
                             src={assets[0]}
                             alt=""
-                            className="pointer-events-none absolute -left-1.5 bottom-3 w-15 h-20 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)] z-20 will-change-transform"
+                            decoding="async"
+                            className="pointer-events-none absolute -left-1.5 bottom-3 w-15 h-20 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)] z-20 -rotate-12"
                           />
                         )}
                         {assets[1] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, 2.5, 0], rotate: 10 } : { y: 0, rotate: 10 }}
-                            transition={{ duration: 6.0, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                          <img
                             src={assets[1]}
                             alt=""
-                            className="pointer-events-none absolute left-9 bottom-1.5 w-10 h-17 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] opacity-95 z-10 will-change-transform"
+                            decoding="async"
+                            className="pointer-events-none absolute left-9 bottom-1.5 w-10 h-17 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] opacity-95 z-10 rotate-10"
                           />
                         )}
                         {assets[2] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, -2.5, 0], rotate: 13 } : { y: 0, rotate: 13 }}
-                            transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
+                          <img
                             src={assets[2]}
                             alt=""
-                            className="pointer-events-none absolute left-2.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] opacity-95 will-change-transform"
+                            decoding="async"
+                            className="pointer-events-none absolute left-2.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] opacity-95 rotate-12"
                           />
                         )}
                         {assets[3] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, -3.5, 0], rotate: 13 } : { y: 0, rotate: 13 }}
-                            transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                          <img
                             src={assets[3]}
                             alt=""
-                            className="pointer-events-none absolute -right-1 bottom-3 w-14 h-18 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)] z-20 will-change-transform"
+                            decoding="async"
+                            className="pointer-events-none absolute -right-1 bottom-3 w-14 h-18 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)] z-20 rotate-12"
                           />
                         )}
                         {assets[4] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, 2.5, 0], rotate: -9 } : { y: 0, rotate: -9 }}
-                            transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut', delay: 0.55 }}
+                          <img
                             src={assets[4]}
                             alt=""
-                            className="pointer-events-none absolute right-9 bottom-1.5 w-12 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] opacity-95 z-10 will-change-transform"
+                            decoding="async"
+                            className="pointer-events-none absolute right-9 bottom-1.5 w-12 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)] opacity-95 z-10 -rotate-9"
                           />
                         )}
                         {assets[5] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, -3, 0], rotate: -11 } : { y: 0, rotate: -11 }}
-                            transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+                          <img
                             src={assets[5]}
                             alt=""
-                            className="pointer-events-none absolute right-2.5 top-2.5 w-11 h-11 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] opacity-95 will-change-transform"
+                            decoding="async"
+                            className="pointer-events-none absolute right-2.5 top-2.5 w-11 h-11 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] opacity-95 -rotate-11"
                           />
                         )}
 
                         <div
-                          className={`relative z-20 flex flex-col items-center max-w-[238px] transition-all duration-700 ${
-                            isCurrentSlide ? 'opacity-100 scale-100' : 'opacity-70 scale-95'
+                          className={`relative z-20 flex flex-col items-center max-w-[238px] transition-opacity duration-300 ${
+                            isCurrentSlide ? 'opacity-100' : 'opacity-80'
                           }`}
                         >
                           <span
@@ -2804,19 +2817,17 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                           </p>
 
                           {useSlidingAll && (
-                            <motion.button
-                              whileTap={{ scale: 0.94 }}
+                            <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 selectCategoryClean(s.ctaTargetCategory);
                               }}
-                              className={`relative overflow-hidden mt-2 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[11px] font-black shadow-lg cursor-pointer ${s.ctaClass}`}
+                              className={`relative overflow-hidden mt-2 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[11px] font-black shadow-lg cursor-pointer active:scale-95 transition-transform ${s.ctaClass}`}
                             >
-                              <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent rq-sheen" />
                               <span className="relative z-10">{s.ctaText}</span>
                               <ArrowRight className="w-3.5 h-3.5 relative z-10" />
-                            </motion.button>
+                            </button>
                           )}
                         </div>
                       </div>
@@ -2825,7 +2836,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
 
                   if (layout === 'spotlight-care') {
                     const assets = s.showcaseAssets || [];
-                  return (
+                    return (
                       <div
                         key={s.id}
                         onClick={() => {
@@ -2836,30 +2847,27 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                         <div className="relative z-10 w-[42%] h-[152px] flex items-end justify-center pb-2">
                           <div className="w-28 h-28 rounded-full bg-[#4ADE80]/20 border border-[#86EFAC]/25 absolute bottom-2" />
                           {assets[0] && (
-                            <motion.img
-                              animate={isCurrentSlide ? { y: [0, -5, 0], rotate: -6 } : { y: 0, rotate: -6 }}
-                              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                            <img
                               src={assets[0]}
                               alt=""
-                              className="relative z-10 w-16 h-24 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] -translate-x-2"
+                              decoding="async"
+                              className="relative z-10 w-16 h-24 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] -translate-x-2 -rotate-6"
                             />
                           )}
                           {assets[1] && (
-                            <motion.img
-                              animate={isCurrentSlide ? { y: [0, 4, 0], rotate: 9 } : { y: 0, rotate: 9 }}
-                              transition={{ duration: 4.9, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+                            <img
                               src={assets[1]}
                               alt=""
-                              className="absolute right-1 bottom-2 z-20 w-16 h-16 object-contain drop-shadow-[0_12px_14px_rgba(0,0,0,0.45)]"
+                              decoding="async"
+                              className="absolute right-1 bottom-2 z-20 w-16 h-16 object-contain drop-shadow-[0_12px_14px_rgba(0,0,0,0.45)] rotate-9"
                             />
                           )}
                           {assets[2] && (
-                            <motion.img
-                              animate={isCurrentSlide ? { y: [0, -3, 0], rotate: -12 } : { y: 0, rotate: -12 }}
-                              transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.45 }}
+                            <img
                               src={assets[2]}
                               alt=""
-                              className="absolute left-0 bottom-3 z-20 w-12 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)]"
+                              decoding="async"
+                              className="absolute left-0 bottom-3 z-20 w-12 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)] -rotate-12"
                             />
                           )}
                         </div>
@@ -2878,19 +2886,17 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                             {s.sub}
                           </p>
                           {useSlidingAll && (
-                            <motion.button
-                              whileTap={{ scale: 0.94 }}
+                            <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 selectCategoryClean(s.ctaTargetCategory);
                               }}
-                              className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[10.5px] font-black shadow-md cursor-pointer ${s.ctaClass}`}
+                              className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[10.5px] font-black shadow-md cursor-pointer active:scale-95 transition-transform ${s.ctaClass}`}
                             >
-                              <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-transparent rq-sheen" />
                               <span className="relative z-10">{s.ctaText}</span>
                               <ArrowRight className="w-3 h-3 relative z-10" />
-                            </motion.button>
+                            </button>
                           )}
                         </div>
                       </div>
@@ -2899,7 +2905,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
 
                   if (layout === 'wave-relief') {
                     const assets = s.showcaseAssets || [];
-                  return (
+                    return (
                       <div
                         key={s.id}
                         onClick={() => {
@@ -2940,56 +2946,50 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                         </p>
 
                         {useSlidingAll && (
-                          <motion.button
-                            whileTap={{ scale: 0.94 }}
+                          <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onTrackBehavior?.('banner_click', s.id, { category: s.ctaTargetCategory });
                               selectCategoryClean(s.ctaTargetCategory);
                             }}
-                            className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[10.5px] font-black shadow-md cursor-pointer ${s.ctaClass}`}
+                            className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[10.5px] font-black shadow-md cursor-pointer active:scale-95 transition-transform ${s.ctaClass}`}
                           >
-                            <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent rq-sheen" />
                             <span className="relative z-10">{s.ctaText}</span>
                             <ArrowRight className="w-3 h-3 relative z-10" />
-                          </motion.button>
+                          </button>
                         )}
 
                         {assets[0] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, -4, 0], rotate: -10 } : { y: 0, rotate: -10 }}
-                            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                          <img
                             src={assets[0]}
                             alt=""
-                            className="pointer-events-none absolute left-2 bottom-4 w-13 h-15 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)]"
+                            decoding="async"
+                            className="pointer-events-none absolute left-2 bottom-4 w-13 h-15 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] -rotate-10"
                           />
                         )}
                         {assets[1] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, 3, 0], rotate: 8 } : { y: 0, rotate: 8 }}
-                            transition={{ duration: 5.0, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                          <img
                             src={assets[1]}
                             alt=""
-                            className="pointer-events-none absolute left-2 top-3 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                            decoding="async"
+                            className="pointer-events-none absolute left-2 top-3 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95 rotate-8"
                           />
                         )}
                         {assets[2] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, -4, 0], rotate: 9 } : { y: 0, rotate: 9 }}
-                            transition={{ duration: 4.7, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
+                          <img
                             src={assets[2]}
                             alt=""
-                            className="pointer-events-none absolute right-2 bottom-4 w-13 h-16 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)]"
+                            decoding="async"
+                            className="pointer-events-none absolute right-2 bottom-4 w-13 h-16 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] rotate-9"
                           />
                         )}
                         {assets[3] && (
-                          <motion.img
-                            animate={isCurrentSlide ? { y: [0, 3, 0], rotate: -9 } : { y: 0, rotate: -9 }}
-                            transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                          <img
                             src={assets[3]}
                             alt=""
-                            className="pointer-events-none absolute right-2 top-3 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                            decoding="async"
+                            className="pointer-events-none absolute right-2 top-3 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95 -rotate-9"
                           />
                         )}
                       </div>
@@ -2998,12 +2998,12 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
 
                   if (layout === 'wave-pharma') {
                     const assets = s.showcaseAssets || [];
-                  return (
+                    return (
                       <div
                         key={s.id}
                         className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-4 pb-12 px-8 text-center overflow-hidden"
                       >
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-cyan-200/35 text-cyan-100 text-[9.5px] font-black uppercase tracking-[0.16em] shadow-xs">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-cyan-200/35 text-cyan-100 text-[9.5px] font-black uppercase tracking-[0.16em] shadow-xs">
                           <ShieldCheck className="w-3.5 h-3.5 text-[#D9F94C]" />
                           <span>{s.eyebrow}</span>
                         </span>
@@ -3030,41 +3030,36 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                           {s.sub}
                         </p>
 
-                        {/* Symmetrical docked coastal shelf cutouts safely clear of bottom-left Back Pill */}
                         {assets[0] && (
-                          <motion.img
-                            animate={{ y: [0, -4, 0], rotate: -10 }}
-                            transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                          <img
                             src={assets[0]}
                             alt=""
-                            className="pointer-events-none absolute left-2.5 bottom-12 w-14 h-14 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)]"
+                            decoding="async"
+                            className="pointer-events-none absolute left-2.5 bottom-12 w-14 h-14 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] -rotate-10"
                           />
                         )}
                         {assets[1] && (
-                          <motion.img
-                            animate={{ y: [0, 3, 0], rotate: 8 }}
-                            transition={{ duration: 5.1, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+                          <img
                             src={assets[1]}
                             alt=""
-                            className="pointer-events-none absolute left-14 bottom-12 w-12 h-14 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.42)] opacity-95"
+                            decoding="async"
+                            className="pointer-events-none absolute left-14 bottom-12 w-12 h-14 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.42)] opacity-95 rotate-8"
                           />
                         )}
                         {assets[2] && (
-                          <motion.img
-                            animate={{ y: [0, -4, 0], rotate: 8 }}
-                            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
+                          <img
                             src={assets[2]}
                             alt=""
-                            className="pointer-events-none absolute right-2.5 bottom-9 w-15 h-20 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)]"
+                            decoding="async"
+                            className="pointer-events-none absolute right-2.5 bottom-9 w-15 h-20 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] rotate-8"
                           />
                         )}
                         {assets[3] && (
-                          <motion.img
-                            animate={{ y: [0, 3, 0], rotate: -8 }}
-                            transition={{ duration: 5.3, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }}
+                          <img
                             src={assets[3]}
                             alt=""
-                            className="pointer-events-none absolute right-14 bottom-6 w-11 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)] opacity-95"
+                            decoding="async"
+                            className="pointer-events-none absolute right-14 bottom-6 w-11 h-12 object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)] opacity-95 -rotate-8"
                           />
                         )}
                       </div>
@@ -3073,7 +3068,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
 
                   if (layout === 'cyber-tech') {
                     const assets = s.showcaseAssets || [];
-                  return (
+                    return (
                       <div
                         key={s.id}
                         className="relative w-full h-full shrink-0 px-4 pt-3.5 pb-11 flex items-center justify-between gap-2 overflow-hidden"
@@ -3101,21 +3096,19 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                             <div className="w-22 h-22 rounded-full border border-sky-300/25" />
                           </div>
                           {assets[0] && (
-                            <motion.img
-                              animate={{ y: [0, -5, 0], rotate: 6 }}
-                              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                            <img
                               src={assets[0]}
                               alt=""
-                              className="absolute right-3 bottom-3 w-20 h-28 object-contain drop-shadow-[0_0_22px_rgba(56,189,248,0.48)]"
+                              decoding="async"
+                              className="absolute right-3 bottom-3 w-20 h-28 object-contain drop-shadow-[0_0_22px_rgba(56,189,248,0.48)] rotate-6"
                             />
                           )}
                           {assets[1] && (
-                            <motion.img
-                              animate={{ y: [0, 4, 0], rotate: -14 }}
-                              transition={{ duration: 5.0, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                            <img
                               src={assets[1]}
                               alt=""
-                              className="absolute left-0 bottom-5 w-16 h-16 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
+                              decoding="async"
+                              className="absolute left-0 bottom-5 w-16 h-16 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)] -rotate-12"
                             />
                           )}
                         </div>
@@ -3156,104 +3149,62 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                       }}
                       className="relative w-full h-full shrink-0 flex flex-col items-center justify-start pt-5 pb-10 text-center px-10 overflow-hidden cursor-pointer"
                     >
-                      {/* Free-floating animated campaign cutouts along outer edges (zero white boxes!) */}
                       {s.floatingPair && (
                         <>
-                          <motion.img
-                            animate={
-                              isCurrentSlide
-                                ? { y: [0, -4, 0], rotate: -6 }
-                                : { y: 0, rotate: -6 }
-                            }
-                            transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                          <img
                             loading="eager"
                             decoding="async"
                             src={s.floatingPair.leftMain}
                             alt=""
-                            className="pointer-events-none absolute left-2 bottom-2.5 w-12 h-22 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] opacity-95"
+                            className="pointer-events-none absolute left-2 bottom-2.5 w-12 h-22 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] opacity-95 -rotate-6"
                           />
                           {s.floatingPair.leftSub && (
-                            <motion.img
-                              animate={
-                                isCurrentSlide
-                                  ? { y: [0, 4, 0], rotate: 8 }
-                                  : { y: 0, rotate: 8 }
-                              }
-                              transition={{
-                                duration: 5.2,
-                                repeat: Infinity,
-                                ease: 'easeInOut',
-                                delay: 0.3,
-                              }}
+                            <img
                               loading="eager"
                               decoding="async"
                               src={s.floatingPair.leftSub}
                               alt=""
-                              className="pointer-events-none absolute left-3.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                              className="pointer-events-none absolute left-3.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95 rotate-8"
                             />
                           )}
-                          <motion.img
-                            animate={
-                              isCurrentSlide
-                                ? { y: [0, -4, 0], rotate: 6 }
-                                : { y: 0, rotate: 6 }
-                            }
-                            transition={{
-                              duration: 4.9,
-                              repeat: Infinity,
-                              ease: 'easeInOut',
-                              delay: 0.2,
-                            }}
+                          <img
                             loading="eager"
                             decoding="async"
                             src={s.floatingPair.rightMain}
                             alt=""
-                            className="pointer-events-none absolute right-2 bottom-2.5 w-13 h-20 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] opacity-95"
+                            className="pointer-events-none absolute right-2 bottom-2.5 w-13 h-20 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.45)] opacity-95 rotate-6"
                           />
                           {s.floatingPair.rightSub && (
-                            <motion.img
-                              animate={
-                                isCurrentSlide
-                                  ? { y: [0, 4, 0], rotate: -6 }
-                                  : { y: 0, rotate: -6 }
-                              }
-                              transition={{
-                                duration: 5.4,
-                                repeat: Infinity,
-                                ease: 'easeInOut',
-                                delay: 0.5,
-                              }}
+                            <img
                               loading="eager"
                               decoding="async"
                               src={s.floatingPair.rightSub}
                               alt=""
-                              className="pointer-events-none absolute right-3.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95"
+                              className="pointer-events-none absolute right-3.5 top-2.5 w-11 h-12 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)] opacity-95 -rotate-6"
                             />
                           )}
                         </>
                       )}
 
                       <div
-                        className={`relative z-10 flex flex-col items-center max-w-[270px] transition-all duration-700 ${
-                          isCurrentSlide ? 'opacity-100 scale-100' : 'opacity-70 scale-95'
+                        className={`relative z-10 flex flex-col items-center max-w-[270px] transition-opacity duration-300 ${
+                          isCurrentSlide ? 'opacity-100' : 'opacity-80'
                         }`}
                       >
                         {renderCampaignTypography(s)}
 
                         {useSlidingAll && (
-                          <motion.button
-                            whileTap={{ scale: 0.94 }}
+                          <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               selectCategoryClean(s.ctaTargetCategory);
                             }}
-                            className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[11px] font-black shadow-md cursor-pointer ${s.ctaClass}`}
+                            className={`relative overflow-hidden mt-2.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[11px] font-black shadow-md cursor-pointer active:scale-95 transition-transform ${s.ctaClass}`}
                           >
-                            <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent rq-sheen" />
                             <span className="relative z-10">{s.ctaText}</span>
                             <ArrowRight className="w-3.5 h-3.5 relative z-10" />
-                          </motion.button>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -3291,9 +3242,9 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         <div
           className={`sticky top-0 z-30 px-4 pt-safe-4 pb-4 border-b ${
             isDark
-              ? 'bg-[#0C0F14]/95 border-white/[0.06]'
-              : 'bg-white/95 border-slate-200/80'
-          } backdrop-blur-md flex items-center justify-between`}
+              ? 'bg-[#0C0F14]/98 border-white/[0.06]'
+              : 'bg-white/98 border-slate-200/80'
+          } flex items-center justify-between`}
         >
           <h1 className="text-[20px] font-black tracking-tight">Your Train Orders</h1>
           <button
@@ -3322,9 +3273,9 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
         <div
           className={`sticky top-0 z-30 px-4 pt-safe-4 pb-4 border-b ${
             isDark
-              ? 'bg-[#0C0F14]/95 border-white/[0.06]'
-              : 'bg-white/95 border-slate-200/80'
-          } backdrop-blur-md flex items-center justify-between`}
+              ? 'bg-[#0C0F14]/98 border-white/[0.06]'
+              : 'bg-white/98 border-slate-200/80'
+          } flex items-center justify-between`}
         >
           <div>
             <h1 className="text-[20px] font-black tracking-tight">All Categories</h1>
@@ -3839,10 +3790,7 @@ export const StoreHomeScreen: React.FC<StoreHomeScreenProps> = ({
                                       }`}
                                     >
                                       {badge === 'Top Rated' && (
-                                        <>
-                                          <Star className="w-2.5 h-2.5 fill-amber-700 text-amber-800 animate-pulse" />
-                                          <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/75 to-transparent rq-sheen" />
-                                        </>
+                                        <Star className="w-2.5 h-2.5 fill-amber-700 text-amber-800" />
                                       )}
                                       <span className="relative z-10">{badge}</span>
                                     </span>

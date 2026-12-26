@@ -97,6 +97,8 @@ function withEdgeBoostHeaders(response: Response, pathname: string): Response {
   if (IMMUTABLE_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
   } else if (headers.get("content-type")?.includes("text/html")) {
+    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    headers.set("CDN-Cache-Control", "no-store");
     headers.append("Link", "</images/logo-full.png>; rel=preload; as=image");
   }
 

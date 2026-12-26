@@ -796,6 +796,70 @@ export async function handleAppLocationReverse(request: Request): Promise<Respon
 }
 
 export async function handleAppLocationIp(request: Request): Promise<Response> {
+  // 1. Cloudflare Workers automatically attaches edge geo coordinates & city on `request.cf`
+  const cfGeo = (request as any).cf as
+    | { city?: string; region?: string; latitude?: string | number; longitude?: string | number }
+    | undefined;
+  const cfLat = Number(cfGeo?.latitude);
+  const cfLng = Number(cfGeo?.longitude);
+  const cfCity = String(cfGeo?.city || request.headers.get('cf-ipcity') || '').trim();
+  const cfRegion = String(cfGeo?.region || request.headers.get('cf-region') || '').trim();
+
+  if (Number.isFinite(cfLat) && Number.isFinite(cfLng) && Math.abs(cfLat) <= 90 && Math.abs(cfLng) <= 180) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 1800);
+      const nomRes = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(cfLat)}&lon=${encodeURIComponent(cfLng)}&zoom=16&addressdetails=1`,
+        {
+          signal: controller.signal,
+          headers: {
+            'User-Agent': 'RailQuickWeb/1.0 (https://railquick.in)',
+            'Accept-Language': 'en-IN,en;q=0.9',
+          },
+        }
+      );
+      clearTimeout(timer);
+      if (nomRes.ok) {
+        const j: any = await nomRes.json();
+        const addr = j?.address || {};
+        const area =
+          addr.neighbourhood ||
+          addr.suburb ||
+          addr.city_district ||
+          addr.town ||
+          addr.village ||
+          cfCity;
+        const city = addr.city || addr.town || addr.state_district || cfCity || cfRegion;
+        if (area && city && String(area).toLowerCase() !== String(city).toLowerCase()) {
+          return jsonNoStore({
+            success: true,
+            label: `${area}, ${city}`,
+            city: String(city),
+            lat: cfLat,
+            lng: cfLng,
+            provider: 'cloudflare-nominatim',
+          });
+        }
+      }
+    } catch {}
+  }
+
+  if (cfCity || cfRegion) {
+    const label =
+      cfCity && cfRegion && cfCity.toLowerCase() !== cfRegion.toLowerCase()
+        ? `${cfCity}, ${cfRegion}`
+        : cfCity || cfRegion;
+    return jsonNoStore({
+      success: true,
+      label,
+      city: cfCity || cfRegion,
+      lat: Number.isFinite(cfLat) ? cfLat : undefined,
+      lng: Number.isFinite(cfLng) ? cfLng : undefined,
+      provider: 'cloudflare-cf',
+    });
+  }
+
   const cfIp = request.headers.get('cf-connecting-ip') || '';
   const fwd = String(request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
   const rawIp = cfIp || fwd || '';
@@ -1041,12 +1105,15 @@ export async function handleAppPnr(request: Request, rawPnr: string): Promise<Re
       },
     });
   } catch (err: any) {
+    const isTimeout = /timeout|abort/i.test(String(err?.message || ''));
     return jsonNoStore(
       {
         success: false,
-        error: err?.message || 'Unable to verify PNR right now. Please try again.',
+        error: isTimeout
+          ? 'PNR verification timed out. Please check your 10-digit PNR and try again.'
+          : err?.message || 'Unable to verify PNR right now. Please try again.',
       },
-      500
+      isTimeout ? 504 : 500
     );
   }
 }

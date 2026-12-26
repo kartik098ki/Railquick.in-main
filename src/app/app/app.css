@@ -29,6 +29,12 @@
   scrollbar-width: none;
 }
 
+/* Mobile 60fps containment for off-screen shelves */
+.rq-shelf-contain {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 210px;
+}
+
 @keyframes marqueeLtr {
   0% {
     transform: translate3d(-50%, 0, 0);
@@ -79,31 +85,19 @@
   animation-play-state: paused;
 }
 
-@keyframes rqHeroDrift {
-  0% {
-    transform: scale(1.14) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.14) translate3d(-5%, -4%, 0);
-  }
-}
-
-.rq-hero-drift {
-  animation: rqHeroDrift 26s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rq-hero-drift {
-    animation: none;
-    transform: scale(1.04);
-  }
+.rq-hero-drift,
+.rq-spin-slow,
+.rq-color-wash,
+.rq-sheen,
+.rq-floaty,
+.rq-twinkle {
+  /* Intentionally lightweight / static for 60fps mobile web performance */
 }
 
 @keyframes rqFadeUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
@@ -111,22 +105,22 @@
   }
 }
 .rq-fade-up {
-  animation: rqFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rqFadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes rqPop {
   0% {
-    transform: scale(0.88);
+    transform: scale(0.92);
   }
-  55% {
-    transform: scale(1.06);
+  60% {
+    transform: scale(1.04);
   }
   100% {
     transform: scale(1);
   }
 }
 .rq-pop {
-  animation: rqPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rqPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes rqProgress {
@@ -139,19 +133,6 @@
 }
 .rq-progress-fill {
   animation: rqProgress 4.5s linear forwards;
-}
-
-@keyframes rqFloaty {
-  0%,
-  100% {
-    transform: translateY(0) rotate(var(--rq-rot, 0deg));
-  }
-  50% {
-    transform: translateY(-5px) rotate(var(--rq-rot, 0deg));
-  }
-}
-.rq-floaty {
-  animation: rqFloaty 3.6s ease-in-out infinite;
 }
 
 .rq-hero-track {
@@ -174,54 +155,10 @@
   scroll-snap-stop: always;
 }
 
-@keyframes rqTwinkle {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-.rq-twinkle {
-  animation: rqTwinkle 2.8s ease-in-out infinite;
-}
-
-@keyframes rqSlideIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-.rq-slide-in > * {
-  animation: rqSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.rq-slide-in > *:nth-child(2) {
-  animation-delay: 0.08s;
-}
-.rq-slide-in > *:nth-child(3) {
-  animation-delay: 0.16s;
-}
-.rq-slide-in > *:nth-child(4) {
-  animation-delay: 0.24s;
-}
-
+/* Instant visibility on scroll (zero staggered intersection stalls) */
 .rq-reveal-on [data-rq-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition:
-    opacity 0.55s ease,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rq-reveal-on [data-rq-reveal].rq-in {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .shelf-x {
@@ -247,65 +184,14 @@
 .rq-voice-bar {
   animation: rqVoiceWave 0.65s ease-in-out infinite;
   transform-origin: center;
-  will-change: transform;
-}
-
-@keyframes rqSheenSweep {
-  0% {
-    transform: translate3d(-130%, 0, 0) skewX(-18deg);
-  }
-  55%,
-  100% {
-    transform: translate3d(260%, 0, 0) skewX(-18deg);
-  }
-}
-.rq-sheen {
-  animation: rqSheenSweep 4.8s ease-in-out infinite;
-  will-change: transform;
-}
-
-@keyframes rqSpinSlow {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-.rq-spin-slow {
-  animation: rqSpinSlow 26s linear infinite;
-  will-change: transform;
-}
-
-@keyframes rqColorWash {
-  0%,
-  100% {
-    background-position: 0% 20%;
-  }
-  50% {
-    background-position: 100% 80%;
-  }
-}
-.rq-color-wash {
-  background-size: 180% 180%;
-  animation: rqColorWash 7s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rq-fade-up,
   .rq-pop,
   .rq-progress-fill,
-  .rq-slide-in > *,
-  .rq-voice-bar,
-  .rq-sheen,
-  .rq-spin-slow,
-  .rq-color-wash {
+  .rq-voice-bar {
     animation: none;
-  }
-  .rq-reveal-on [data-rq-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 }
 

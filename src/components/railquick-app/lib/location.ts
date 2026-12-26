@@ -1,8 +1,20 @@
 import type { UserLocationInfo } from '../types';
 
-const LOC_GRANTED_CACHE_KEY = 'rq_user_location_live_v3';
+const LOC_STALE_KEYS = ['rq_user_location_live_v3'];
+const LOC_GRANTED_CACHE_KEY = 'rq_user_location_live_v4';
+const LOC_CACHE_TTL_MS = 2 * 60 * 1000; // Fresh 2-minute window so old locations never linger
+
+function clearLegacyLocationCache() {
+  try {
+    for (const k of LOC_STALE_KEYS) {
+      window.localStorage.removeItem(k);
+      window.sessionStorage.removeItem(k);
+    }
+  } catch {}
+}
 
 export function readCachedGrantedLocation(): UserLocationInfo | null {
+  clearLegacyLocationCache();
   try {
     const raw =
       window.localStorage.getItem(LOC_GRANTED_CACHE_KEY) ||
@@ -13,13 +25,15 @@ export function readCachedGrantedLocation(): UserLocationInfo | null {
       parsed?.permission !== 'granted' ||
       !parsed?.label ||
       !parsed?.fetchedAt ||
-      parsed.label === 'Express Seat Delivery' ||
+      /^(express seat delivery|current location|live location|location permission off|location unavailable)$/i.test(
+        parsed.label.trim()
+      ) ||
       parsed.label.toLowerCase().includes('dadri')
     ) {
       return null;
     }
     const age = Date.now() - new Date(parsed.fetchedAt).getTime();
-    if (age < 12 * 60 * 60 * 1000) return parsed;
+    if (age < LOC_CACHE_TTL_MS) return parsed;
   } catch {}
   return null;
 }
@@ -34,10 +48,9 @@ function writeGrantedCache(loc: UserLocationInfo) {
 }
 
 async function reverseGeocodeArea(lat: number, lng: number): Promise<{ label: string; city?: string }> {
-  // 1. Prefer backend Nominatim zoom=18 lookup with proper User-Agent for accurate Indian street/sector names
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 4500);
+    const timer = window.setTimeout(() => controller.abort(), 4000);
     const res = await fetch(
       `/api/app/location/reverse?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`,
       { signal: controller.signal }
@@ -51,7 +64,6 @@ async function reverseGeocodeArea(lat: number, lng: number): Promise<{ label: st
     }
   } catch {}
 
-  // 2. Direct OpenStreetMap Nominatim zoom=18 backup
   try {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 3500);
@@ -89,19 +101,23 @@ async function reverseGeocodeArea(lat: number, lng: number): Promise<{ label: st
 
 async function detectIpApproxLocation(permission: 'denied' | 'fallback'): Promise<UserLocationInfo> {
   const defaultLoc: UserLocationInfo = {
-    label: permission === 'denied' ? 'Location permission off' : 'Live Location',
+    label: permission === 'denied' ? 'Location permission off' : 'Tap to detect location',
     city: '',
     fetchedAt: new Date().toISOString(),
     permission,
   };
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3800);
+    const timer = window.setTimeout(() => controller.abort(), 3200);
     const res = await fetch('/api/app/location/ip', { signal: controller.signal });
     window.clearTimeout(timer);
     if (res.ok) {
       const data = await res.json();
-      if (data?.success && data?.label && data.label !== 'Express Seat Delivery') {
+      if (
+        data?.success &&
+        data?.label &&
+        !/^(express seat delivery|current location|live location)$/i.test(String(data.label).trim())
+      ) {
         return {
           label: String(data.label),
           city: data.city ? String(data.city) : undefined,
@@ -113,9 +129,10 @@ async function detectIpApproxLocation(permission: 'denied' | 'fallback'): Promis
       }
     }
   } catch {}
+
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3000);
+    const timer = window.setTimeout(() => controller.abort(), 2800);
     const res = await fetch('https://ipwho.is/', { signal: controller.signal });
     window.clearTimeout(timer);
     if (res.ok) {
@@ -123,7 +140,10 @@ async function detectIpApproxLocation(permission: 'denied' | 'fallback'): Promis
       if (d?.success !== false && (d?.city || d?.region)) {
         const city = String(d.city || d.region || '').trim();
         const region = String(d.region || '').trim();
-        const label = city && region && city.toLowerCase() !== region.toLowerCase() ? `${city}, ${region}` : city || region;
+        const label =
+          city && region && city.toLowerCase() !== region.toLowerCase()
+            ? `${city}, ${region}`
+            : city || region;
         return {
           label,
           city: city || region,
@@ -135,26 +155,23 @@ async function detectIpApproxLocation(permission: 'denied' | 'fallback'): Promis
       }
     }
   } catch {}
+
   return defaultLoc;
 }
 
 /**
- * Fetches accurate device coordinates at Blinkit/Amazon speed by racing fast OS Wi-Fi/network triangulation
- * against high-accuracy GPS, resolving area via Nominatim zoom=18. Never presents wrong ISP telecom PoP towns.
+ * Races fast Wi-Fi/cell triangulation against high-accuracy GPS, resolves street/area via Nominatim zoom=18,
+ * and falls back cleanly to Cloudflare Edge / IP city when GPS is unavailable or denied.
  */
 export async function detectUserLocation(forceRefresh = false): Promise<UserLocationInfo> {
+  clearLegacyLocationCache();
   if (!forceRefresh) {
     const cached = readCachedGrantedLocation();
     if (cached) return cached;
   }
 
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
-    return {
-      label: 'Location unavailable',
-      city: '',
-      fetchedAt: new Date().toISOString(),
-      permission: 'fallback',
-    };
+    return detectIpApproxLocation('fallback');
   }
 
   const queryPosition = (highAccuracy: boolean, timeoutMs: number, maxAgeMs: number) =>
@@ -183,10 +200,9 @@ export async function detectUserLocation(forceRefresh = false): Promise<UserLoca
     });
 
   try {
-    // Race fast Wi-Fi/network lock (~150ms) and high-accuracy GPS lock simultaneously so UI resolves immediately
     const pos = await Promise.any([
-      queryPosition(false, 3000, forceRefresh ? 0 : 120000),
-      queryPosition(true, 4500, forceRefresh ? 0 : 60000),
+      queryPosition(false, 2800, forceRefresh ? 0 : 30000),
+      queryPosition(true, 4500, forceRefresh ? 0 : 15000),
     ]);
     const lat = Number(pos.coords.latitude.toFixed(5));
     const lng = Number(pos.coords.longitude.toFixed(5));
@@ -204,18 +220,10 @@ export async function detectUserLocation(forceRefresh = false): Promise<UserLoca
   } catch (aggErr: any) {
     const errors = Array.isArray(aggErr?.errors) ? aggErr.errors : [];
     const isDenied = errors.some((e: any) => e?.code === 1);
-    return {
-      label: isDenied ? 'Location permission off' : 'Location unavailable',
-      city: '',
-      fetchedAt: new Date().toISOString(),
-      permission: isDenied ? 'denied' : 'fallback',
-    };
+    return detectIpApproxLocation(isDenied ? 'denied' : 'fallback');
   }
 }
 
-/**
- * Starts real-time OS/GPS tracking (`watchPosition`), updating locality smoothly as passenger moves.
- */
 export function watchUserLocation(onUpdate: (loc: UserLocationInfo) => void): () => void {
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     return () => {};
@@ -264,15 +272,7 @@ export function watchUserLocation(onUpdate: (loc: UserLocationInfo) => void): ()
 
   const watchId = navigator.geolocation.watchPosition(
     handlePos,
-    (err) => {
-      if (err?.code !== 1) {
-        navigator.geolocation.getCurrentPosition(handlePos, () => {}, {
-          enableHighAccuracy: false,
-          maximumAge: 60000,
-          timeout: 8000,
-        });
-      }
-    },
+    () => {},
     { enableHighAccuracy: true, maximumAge: 15000, timeout: 12000 }
   );
 
