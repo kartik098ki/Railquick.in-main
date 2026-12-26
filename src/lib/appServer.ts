@@ -9,7 +9,8 @@ import {
   trainByNumber,
   liveAtStation,
 } from 'railkit';
-import { getRuntimeEnv } from '@/lib/runtimeEnv';
+import { getRuntimeEnv, setWorkerRuntimeEnv } from '@/lib/runtimeEnv';
+import { railkitRestGetWithStatus } from '@/lib/railkitClient';
 import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/lib/appCatalogFallback';
 import {
   fetchUserProfileRow,
@@ -212,6 +213,7 @@ export async function ensureAppRailkitKey(force = false): Promise<string> {
     cachedRailkitKey = envKey.trim();
   }
   if (cachedRailkitKey) {
+    setWorkerRuntimeEnv({ RAILKIT_API_KEY: cachedRailkitKey });
     configure(cachedRailkitKey);
   }
   return cachedRailkitKey;
@@ -999,36 +1001,68 @@ export async function handleAppPnr(request: Request, rawPnr: string): Promise<Re
 
   try {
     await ensureAppRailkitKey();
-    let pnrRes = await withTimeout(checkPNRStatus(pnr), 9000);
-    if ((!pnrRes || !pnrRes.success) && isTransientNetworkError(pnrRes?.error)) {
-      await new Promise((r) => setTimeout(r, 350));
-      pnrRes = await withTimeout(checkPNRStatus(pnr), 9000);
+    const restRes = await railkitRestGetWithStatus(`/api/v1/pnr/${pnr}`, 18000, false);
+    let pnrData: any = restRes.ok ? restRes.json?.data || restRes.json : null;
+    let pnrErr = String(restRes.json?.error || restRes.json?.message || '').trim();
+
+    if (!pnrData && (restRes.status === 0 || restRes.status >= 500)) {
+      const sdkRes = await withTimeout(checkPNRStatus(pnr), 14000).catch(() => null);
+      if (sdkRes?.success && sdkRes?.data) {
+        pnrData = sdkRes.data;
+      } else if (sdkRes?.error) {
+        pnrErr = String(sdkRes.error).trim();
+      }
     }
 
-    if (!pnrRes || !pnrRes.success || !pnrRes.data) {
+    const trainNumber = String(
+      pnrData?.train?.number || pnrData?.trainNumber || pnrData?.train_number || ''
+    ).trim();
+
+    if (!pnrData || !trainNumber) {
+      const isNotFound =
+        restRes.status === 400 ||
+        restRes.status === 404 ||
+        /flushed|not yet generated|not found|invalid/i.test(pnrErr);
+      const isTimeout = /timeout|abort/i.test(pnrErr);
       return jsonNoStore(
         {
           success: false,
-          error: pnrRes?.error || 'Could not find valid PNR details. Please verify your 10-digit PNR.',
+          error:
+            pnrErr ||
+            'Could not find valid PNR details. Please verify your 10-digit PNR.',
         },
-        404
+        isTimeout ? 504 : isNotFound ? 404 : restRes.status || 404
       );
     }
 
-    const pnrData = pnrRes.data;
-    const trainNumber = String(pnrData?.train?.number || '').trim();
-    const trainName = String(pnrData?.train?.name || 'Express Train').trim();
-    const dateOfJourney = pnrData?.journey?.dateOfJourney || '';
+    const trainName = String(
+      pnrData?.train?.name || pnrData?.trainName || pnrData?.train_name || 'Express Train'
+    ).trim();
+    const dateOfJourney =
+      pnrData?.journey?.dateOfJourney ||
+      pnrData?.journeyDate ||
+      pnrData?.date_of_journey ||
+      pnrData?.doj ||
+      '';
     const formattedDate = toDDMMYYYY(dateOfJourney);
 
     const firstPassenger = Array.isArray(pnrData.passengers) ? pnrData.passengers[0] : null;
     const coach =
       firstPassenger?.current?.coach ||
       firstPassenger?.booking?.coach ||
+      firstPassenger?.coach ||
       pnrData?.journey?.class ||
       'Coach';
-    const berthNo = firstPassenger?.current?.berthNo || firstPassenger?.booking?.berthNo || '';
-    const berthCode = firstPassenger?.current?.berthCode || firstPassenger?.booking?.berthCode || '';
+    const berthNo =
+      firstPassenger?.current?.berthNo ||
+      firstPassenger?.booking?.berthNo ||
+      firstPassenger?.berth_number ||
+      '';
+    const berthCode =
+      firstPassenger?.current?.berthCode ||
+      firstPassenger?.booking?.berthCode ||
+      firstPassenger?.berth_type ||
+      '';
     const seatDisplay = berthNo ? `${berthNo}${berthCode ? ` (${berthCode})` : ''}` : 'Confirmed';
 
     let routeStations: ReturnType<typeof extractRouteStations> = [];
@@ -1371,7 +1405,7 @@ export async function handleAppCreateOrder(request: Request): Promise<Response> 
             : Promise.resolve({ data: null }),
           supabaseAdmin.from('products').select('*').eq('in_stock', true),
         ]),
-        2800
+        6000
       );
 
       const storeRow = (storeRes as any)?.data;
