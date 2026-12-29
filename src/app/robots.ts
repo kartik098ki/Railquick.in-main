@@ -34,6 +34,7 @@ export default function robots(): MetadataRoute.Robots {
           "/order",
           "/train",
           "/station",
+          "/delhi",
           "/guide",
           "/hi",
           "/hinglish",

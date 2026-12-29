@@ -19,6 +19,7 @@
     "items": "https://railquick.in/order",
     "trains": "https://railquick.in/train",
     "stations": "https://railquick.in/station",
+    "delhiStations": "https://railquick.in/delhi",
     "guides": "https://railquick.in/guide",
     "hindi": "https://railquick.in/hi",
     "hinglish": "https://railquick.in/hinglish",

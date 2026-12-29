@@ -9,6 +9,7 @@ import {
 } from "@/data/seoMultilingualPages";
 import { ALL_STATION_SEO_SLUGS, ALL_GUIDE_SEO_SLUGS } from "@/data/seoHubPages";
 import { ALL_TRAIN_SEO_SLUGS } from "@/data/seoTrainPages";
+import { ALL_DELHI_COMBOS } from "@/data/seoDelhiHub";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://railquick.in";
@@ -35,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   add("/order", "daily", 0.95);
   add("/train", "weekly", 0.92);
   add("/station", "weekly", 0.92);
+  add("/delhi", "daily", 0.96);
   add("/guide", "weekly", 0.92);
   add("/hi", "weekly", 0.9);
   add("/hinglish", "weekly", 0.9);
@@ -70,9 +72,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     add(`/train/${slug}`, "weekly", 0.85);
   }
 
-  // 24 Station SEO pages (/station/[slug])
+  // 24 Station SEO pages (/station/[slug]) -> now 32 major cities & stations
   for (const slug of ALL_STATION_SEO_SLUGS) {
     add(`/station/${slug}`, slug === "anvt" ? "daily" : "weekly", slug === "anvt" ? 0.95 : 0.84);
+  }
+
+  // 42 Delhi NCR Station x Category pages (/delhi/[station]/[category])
+  for (const combo of ALL_DELHI_COMBOS) {
+    add(
+      `/delhi/${combo.station}/${combo.category}`,
+      combo.station === "anvt" ? "daily" : "weekly",
+      combo.station === "anvt" ? 0.94 : 0.88
+    );
   }
 
   // 12 IRCTC / Food / Quick-Commerce Guides (/guide/[slug])

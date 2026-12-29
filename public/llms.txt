@@ -16,6 +16,7 @@
 - [Complete Train Items Directory (84+ items)](https://railquick.in/order): Blanket, soap, charger, USB Type-C cable, power bank, earbuds, earphones, medicines, Kurkure, Bisleri water, hygiene, baby care & food
 - [Train-Wise Directory (50 major Indian Railways trains)](https://railquick.in/train): Rajdhani, Vande Bharat, Shatabdi & Superfast essentials and live status pages
 - [Cities & Stations Directory (32 major cities & hubs)](https://railquick.in/station): ANVT (Live) + NDLS, NZM, DLI, DEE, CSMT, MMCT, SBC, PNBE, HWH, SC, ST, NGP, CDG, ASR, GHY, ERS, INDB & more
+- [Delhi Railway Stations Hub (ANVT, NDLS, NZM, DLI, DEE, DEC)](https://railquick.in/delhi): Category-wise food, water, snacks, medicines, chargers, hygiene & comfort guides for all 6 Delhi terminals
 - [Travel & Quick-Delivery Guides](https://railquick.in/guide): 10-minute train delivery, on-train vs street delivery guide, food on train, PNR guide, overnight kit & OTC medicine safety
 - [Hindi Guides (हिन्दी)](https://railquick.in/hi): Train me kambal, sabun, charger, dawa, Dolo 650, kurkure, pani, khana & PNR check
 - [Hinglish Guides](https://railquick.in/hinglish): Everyday voice & search queries in Hinglish

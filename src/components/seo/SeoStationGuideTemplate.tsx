@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import SeoShareBar from "@/components/seo/SeoShareBar";
 import { SEO_ITEM_MAP } from "@/data/seoItemPages";
 import { STATION_SEO_MAP, type StationSeoPage, type GuideSeoPage } from "@/data/seoHubPages";
+import { DELHI_CATEGORIES, DELHI_STATION_MAP, type DelhiStationCode } from "@/data/seoDelhiHub";
 import { TRAIN_SEO_MAP, type TrainSeoPage } from "@/data/seoTrainPages";
 import { ArrowRight, CheckCircle2, HelpCircle, Info, MapPin, Train } from "lucide-react";
 
@@ -113,6 +114,24 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
                   <p className="text-xs font-black text-emerald-700">#{tr.number} • {tr.type}</p>
                   <p className="text-sm font-extrabold text-slate-900">{tr.name}</p>
                   <p className="text-xs text-slate-500">{tr.route}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {station.slug in DELHI_STATION_MAP && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-black">Browse Essentials by Category at {station.code}</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {DELHI_CATEGORIES.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  href={`/delhi/${station.slug as DelhiStationCode}/${cat.slug}`}
+                  className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-emerald-300"
+                >
+                  <p className="text-sm font-extrabold text-slate-900">{cat.shortTitle}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{cat.hindiTitle}</p>
                 </Link>
               ))}
             </div>
