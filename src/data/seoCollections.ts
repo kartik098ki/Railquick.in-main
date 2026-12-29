@@ -28,10 +28,10 @@ export const COLLECTION_SEO_PAGES: TrainCollectionPage[] = [
   {
     slug: "pure-veg-snacks-food-on-train",
     badge: "100% Vegetarian",
-    title: "Pure Veg Snacks & Food on Train — Sealed & Fresh Cafe",
-    h1: "Pure Veg Snacks & Fresh Bites on Train",
-    description: "100% vegetarian food and packaged snacks for train journeys: samosa, masala chai, aloo paratha, grilled veg sandwich, Kurkure, bhujia & Bisleri water.",
-    intro: "Traveling vegetarian on long trains is simple when every packaged item carries a clear green veg dot and fresh cafe orders stay strictly vegetarian.",
+    title: "Pure Veg Snacks & Quick Bites on Train (Not Full Meals)",
+    h1: "Pure Veg Snacks & Quick Bites on Train",
+    description: "100% vegetarian packaged snacks, cold drinks, essentials & quick bites (not full meals): Kurkure, bhujia, Maggi Cuppa, biscuits, Bisleri water & light cafe bites.",
+    intro: "We don't deliver full cooked meals or thalis — we focus on sealed vegetarian snacks, drinks, travel essentials, and quick bites delivered to your coach door.",
     practicalNote: "Hot RailQuick Cafe veg items (samosa, chai, paratha, sandwiches, fries) are live at ANVT; order 15 minutes before arrival.",
     itemSlugs: ["food-on-train", "samosa-on-train", "masala-chai-on-train", "aloo-paratha-on-train", "grilled-sandwich-on-train", "french-fries-on-train", "cold-coffee-on-train", "kurkure-on-train", "aloo-bhujia-on-train", "biscuits-on-train", "soan-papdi-on-train", "bisleri-water-on-train"],
     faqs: [

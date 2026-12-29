@@ -112,13 +112,13 @@ export const DELHI_STATIONS: DelhiStationDef[] = [
 export const DELHI_CATEGORIES: DelhiCategoryDef[] = [
   {
     slug: "food",
-    title: "Food, Hot Snacks & Chai",
-    shortTitle: "Food & Cafe",
-    hindiTitle: "खाना, चाय और गर्म स्नैक्स",
-    hinglishPhrase: "khana, samosa, chai aur paratha",
-    summary: "Order freshly prepared veg samosa, masala chai, aloo paratha, grilled sandwiches, french fries, and cold coffee directly to your coach seat.",
-    deliveryTip: "Place hot food orders at least 15 minutes before scheduled station arrival so preparation and coach staging complete smoothly.",
-    keywords: ["food delivery", "hot snacks", "samosa chai", "breakfast on train", "veg food on train"],
+    title: "Snacks, Quick Bites & Essentials (Not Full Meals)",
+    shortTitle: "Snacks & Quick Bites",
+    hindiTitle: "स्नैक्स, चाय और क्विक बाइट्स",
+    hinglishPhrase: "snacks, kurkure, chips, chai aur essentials",
+    summary: "We don't deliver full cooked meals or thalis — we deliver packaged snacks (Kurkure, Lay's, Doritos, bhujia, Maggi Cuppa, biscuits), sealed drinks, water, OTC care, chargers, and quick bites right to your train coach door.",
+    deliveryTip: "Open the RailQuick app 15 minutes before arrival to check live stock and order.",
+    keywords: ["order food in train", "snacks near railway station", "kurkure chips train", "quick bites on train", "essentials near station"],
   },
   {
     slug: "water-drinks",

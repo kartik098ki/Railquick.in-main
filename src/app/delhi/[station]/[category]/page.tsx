@@ -165,7 +165,7 @@ export default async function DelhiStationCategoryPage({
               href={isLive ? "/app" : "/#download"}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C831F] hover:bg-[#096b19] text-white text-sm font-black shadow-sm"
             >
-              <span>{isLive ? `Order at ${st.code} on App` : `Join ${st.code} Waitlist`}</span>
+              <span>{isLive ? "Open App to Order" : `Open App · Join ${st.code}`}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link

@@ -108,22 +108,25 @@ export default function SeoItemTemplate({ item }: { item: SeoItemPage }) {
               {item.hindiLabel} · <em>{item.hinglishLabel}</em>
             </p>
 
-            <div className="pt-2 flex flex-wrap gap-3">
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 href="/app"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C831F] hover:bg-[#096b19] text-white text-sm font-black shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0C831F] hover:bg-[#096b19] text-white text-sm font-black shadow-md transition-colors"
               >
-                <span>{isLive ? `Order ${item.shortTitle} on App` : `Request ${item.shortTitle} on App`}</span>
+                <span>{isLive ? "Open App to Order" : "Open App & Request"}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/check-train"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors"
               >
                 <Train className="w-4 h-4 text-emerald-700" />
-                <span>Check Live Train</span>
+                <span>Live Train Status</span>
               </Link>
             </div>
+            <p className="text-[11.5px] font-medium text-slate-500">
+              Delivered straight to your train coach door. {isLive ? "Live now at Anand Vihar (ANVT)." : "Live status 24/7; open app to check availability."}
+            </p>
           </div>
 
           {item.image && (
@@ -137,14 +140,23 @@ export default function SeoItemTemplate({ item }: { item: SeoItemPage }) {
           )}
         </header>
 
-        <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 sm:p-6">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800 mb-2">
-            <Info className="w-3.5 h-3.5" />
-            At a Glance
-          </p>
-          <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
-            {item.answerFirst}
-          </p>
+        <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800">
+              <Info className="w-3.5 h-3.5" />
+              At a Glance
+            </p>
+            <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+              {item.answerFirst}
+            </p>
+          </div>
+          <Link
+            href="/app"
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0C831F] hover:bg-[#096b19] text-white text-xs font-black shrink-0 shadow-sm"
+          >
+            <span>Open App</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </section>
 
         {item.cautionNote && (

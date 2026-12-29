@@ -7,15 +7,14 @@ import { buildSeoMetadata } from "@/lib/seoMeta";
 import { ArrowRight, MapPin, Train } from "lucide-react";
 
 export const metadata: Metadata = buildSeoMetadata({
-  title: "Delhi Railway Stations Delivery — ANVT, NDLS, NZM, DLI, DEE & DEC",
+  title: "Delhi Railway Stations — Train Coach Delivery (ANVT, NDLS, NZM, DLI, DEE & DEC)",
   description:
-    "Order food, sealed water, snacks, Kurkure, OTC medicines, phone chargers, hygiene, baby diapers & comfort essentials across Delhi railway stations. Live daily at ANVT.",
+    "Need snacks, water, OTC medicines, chargers, or earbuds near Anand Vihar (ANVT), New Delhi (NDLS), Nizamuddin (NZM), Old Delhi (DLI), DEE or DEC? Delivered straight to your train coach door. Live daily at ANVT.",
   canonicalPath: "/delhi",
   keywords: [
     "delhi railway station delivery",
-    "order essentials at delhi railway station",
-    "anand vihar anvt train delivery",
-    "new delhi railway station ndls delivery",
+    "near anand vihar terminal snacks medicine charger",
+    "near new delhi railway station essentials",
     "hazrat nizamuddin nzm train essentials",
     "old delhi dli train delivery",
     "10 minute train delivery delhi",
@@ -48,14 +47,14 @@ export default function DelhiHubPage() {
             Order Essentials Across Delhi Railway Stations
           </h1>
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-            Live now at <strong>Anand Vihar Terminal (ANVT)</strong> for 10-minute on-seat delivery of water, snacks, OTC medicines, chargers, hygiene, baby care &amp; RailQuick Cafe. Explore category guides and waitlist updates for NDLS, NZM, DLI, DEE, and DEC.
+            We deliver snacks, sealed water, OTC medicines, chargers, and travel essentials straight to your train coach door across Delhi stations. <strong>Currently live at Anand Vihar (ANVT).</strong>
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href="/app"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C831F] hover:bg-[#096b19] text-white text-sm font-black shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0C831F] hover:bg-[#096b19] text-white text-sm font-black shadow-md"
             >
-              <span>Order at ANVT Now</span>
+              <span>Open App</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link

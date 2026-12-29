@@ -134,10 +134,10 @@ export const MAJOR_CITIES: CityDef[] = [
 export const CITY_CATEGORIES: CityCategoryDef[] = [
   {
     slug: "food",
-    title: "Food, Hot Snacks & Chai",
-    shortTitle: "Food & Chai",
-    hindiTitle: "खाना, चाय व स्नैक्स",
-    summary: "Fresh vegetarian snacks, samosa, masala chai, aloo paratha, grilled sandwiches, and cold coffee for train journeys.",
+    title: "Snacks, Quick Bites & Essentials (Not Full Meals)",
+    shortTitle: "Snacks & Quick Bites",
+    hindiTitle: "स्नैक्स, चाय व क्विक बाइट्स",
+    summary: "We don't deliver full cooked meals or thalis — we focus on packaged snacks (Kurkure, chips, bhujia, Maggi Cuppa, biscuits), sealed drinks, water, OTC care, chargers, and quick bites delivered to your train coach door.",
     tip: "Pre-plan food orders at least 15 minutes before scheduled arrival to avoid rushed platform stops.",
   },
   {
