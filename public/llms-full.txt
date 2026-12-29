@@ -37,6 +37,11 @@ RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, i
 - Full 84+ item directory: https://railquick.in/order
 - 50 major trains directory: https://railquick.in/train
 - 32 major Indian cities & stations: https://railquick.in/station
+- Delhi 6-station x 7-category hub: https://railquick.in/delhi
+- 25 popular Indian Railways corridors: https://railquick.in/route
+- 10 curated travel & budget kits: https://railquick.in/collections
+- 10 major non-Delhi city hubs: https://railquick.in/city
+- 24 passenger, safety & quick-delivery guides (with clear non-affiliation notice): https://railquick.in/guide
 - Hindi guides: https://railquick.in/hi
 - Hinglish guides: https://railquick.in/hinglish
 - 8 regional Indian languages: https://railquick.in/lang

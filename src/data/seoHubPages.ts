@@ -852,6 +852,163 @@ export const GUIDE_SEO_PAGES: GuideSeoPage[] = [
     keywords: ["whatsapp train order updates", "railquick whatsapp channel", "train delivery support india", "station launch alerts"],
     relatedOrderSlugs: ["bisleri-water-on-train", "charger-on-train", "medicine-on-train", "sanitary-pads-on-train"],
   },
+  {
+    slug: "indian-railways-ticket-booking-timing-guide",
+    h1: "Indian Railways Ticket Booking & Tatkal Timing Guide",
+    metaTitle: "Indian Railways Booking & Tatkal Timings (Informational Guide) | RailQuick",
+    metaDescription: "Independent reference for Indian Railways Tatkal opening times (10 AM AC, 11 AM Non-AC), chart preparation, and official booking reminders. Not affiliated with IRCTC.",
+    badge: "Passenger Info",
+    answerFirst: "For official train ticket bookings, always use irctc.co.in or authorised railway counters. Tatkal booking typically opens one day before journey departure (excluding the journey day) — 10:00 AM for AC classes and 11:00 AM for Non-AC classes. RailQuick is an independent platform and does not sell train tickets.",
+    sections: [
+      {
+        heading: "Official Channels Only",
+        body: "Never share OTPs or ticket passwords with unofficial third-party sites. Always verify live rules directly on official Indian Railways / IRCTC portals.",
+        bullets: [
+          "Official online ticket booking: irctc.co.in",
+          "Final reservation chart is usually prepared ~4 hours before departure",
+          "Keep your valid photo ID handy while boarding reserved coaches",
+          "Once booked, check free PNR status anytime at railquick.in/pnr",
+        ],
+      },
+      {
+        heading: "Disclaimer",
+        body: "RailQuick Private Limited is an independent essentials and passenger-convenience platform. We are not affiliated with, endorsed by, or an authorised booking agent of IRCTC or Indian Railways.",
+        bullets: ["RailQuick does not sell or cancel train tickets", "Always confirm current advance booking periods directly on irctc.co.in"],
+      },
+    ],
+    faqs: [
+      { q: "Can I book a train ticket on RailQuick?", a: "No. RailQuick does not sell train tickets. Book tickets only on official IRCTC channels (irctc.co.in) or authorised railway counters." },
+      { q: "What time does Tatkal open?", a: "Tatkal generally opens at 10:00 AM for AC classes and 11:00 AM for Non-AC classes, one day before departure. Confirm current rules on irctc.co.in." },
+    ],
+    keywords: ["tatkal ticket timing india", "irctc booking time guide", "train chart preparation time", "indian railways ticket info"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "power-bank-on-train", "usb-type-c-charger-on-train", "kurkure-on-train"],
+  },
+  {
+    slug: "indian-railways-helpline-139-and-safety",
+    h1: "Indian Railways Helpline 139 — Official Safety & Assistance Guide",
+    metaTitle: "Indian Railways Helpline 139 & Passenger Safety Guide | RailQuick",
+    metaDescription: "Independent passenger safety guide covering official Indian Railways Helpline 139 for medical, security, cleanliness, and PNR help. RailQuick is not affiliated with IRCTC.",
+    badge: "Safety Info",
+    answerFirst: "Dial 139 anywhere in India for official Indian Railways assistance — medical emergencies, security help, coach cleanliness, complaints, and PNR enquiries. It works 24/7 across Indian Railways.",
+    sections: [
+      {
+        heading: "When to Call 139 Immediately",
+        body: "Private apps cannot replace official railway emergency response. Always contact 139 first during urgent situations.",
+        bullets: [
+          "Medical emergencies on a running train or platform",
+          "Security threats, harassment, theft, or unattended luggage",
+          "Urgent coach electricity, water, or cleanliness complaints",
+          "Lost-and-found reporting at major junctions",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Is RailQuick Helpline 139?", a: "No. 139 is the official Indian Railways helpline. RailQuick is an independent private platform for travel essentials and rail info." },
+    ],
+    keywords: ["indian railways helpline 139", "rail madad safety info", "train emergency number india", "medical help in train"],
+    relatedOrderSlugs: ["dolo-650-on-train", "band-aid-on-train", "ors-electral-on-train", "sanitary-pads-on-train"],
+  },
+  {
+    slug: "irctc-pnr-rac-wl-confirmation-rules",
+    h1: "PNR Status Codes Explained: CNF, RAC, GNWL, RLWL, PQWL & TQWL",
+    metaTitle: "CNF, RAC, GNWL, RLWL, PQWL, TQWL Meaning Explained | RailQuick",
+    metaDescription: "Clear independent guide to Indian Railways PNR status codes, waitlist types, and chart updates. Check PNR free at railquick.in/pnr. Not affiliated with IRCTC.",
+    badge: "PNR Basics",
+    answerFirst: "CNF means confirmed berth, RAC gives shared seating with guaranteed boarding, and WL codes indicate a waitlisted ticket: GNWL (General), RLWL (Remote Location), PQWL (Pooled Quota), and TQWL (Tatkal Waitlist). Always check official status on indianrail.gov.in / irctc.co.in or look up PNR free at railquick.in/pnr.",
+    sections: [
+      {
+        heading: "Quick Comparison of Waitlist Codes",
+        body: "Different quotas clear at different speeds before chart preparation.",
+        bullets: [
+          "CNF: Confirmed coach and berth assigned",
+          "RAC: Reserved seat shared by two passengers (you can board)",
+          "GNWL: General Waitlist from originating station (largest quota)",
+          "RLWL / PQWL: Intermediate station or pooled smaller quotas",
+          "TQWL: Tatkal Waitlist (moves separately from GNWL)",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Can waitlisted e-tickets board reserved coaches?", a: "Generally, waitlisted online e-tickets that remain unconfirmed after charting are cancelled automatically per official rules on irctc.co.in — do not board without valid confirmation." },
+      { q: "Is RailQuick affiliated with IRCTC?", a: "No. RailQuick is an independent private platform providing convenience tools and travel essentials." },
+    ],
+    keywords: ["pnr code meaning cnf rac wl", "gnwl vs rlwl vs pqwl", "tqwl meaning indian railways", "check pnr status guide"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "neck-pillow-on-train", "wet-wipes-on-train", "kurkure-on-train"],
+  },
+  {
+    slug: "indian-railways-cancellation-refund-rules",
+    h1: "Indian Railways Ticket Cancellation & Refund Basics",
+    metaTitle: "Train Ticket Cancellation & Refund Basics (Info Guide) | RailQuick",
+    metaDescription: "Independent overview of general ticket cancellation windows (48h, 12h, 4h before departure). Always verify live refund rules on official irctc.co.in.",
+    badge: "Refund Info",
+    answerFirst: "Cancellation charges on Indian Railways depend on class, timing before scheduled departure (such as more than 48 hours, 48–12 hours, and 12–4 hours), and confirmation status. Always process cancellations and check exact official refund slabs directly on irctc.co.in.",
+    sections: [
+      {
+        heading: "Good Practices Before Cancelling",
+        body: "RailQuick does not process railway ticket refunds — use only official booking sources.",
+        bullets: [
+          "Cancel only through irctc.co.in or the official booking channel you used",
+          "Keep your PNR and bank transaction reference saved until refund settles",
+          "Read current TDR (Ticket Deposit Receipt) deadlines on irctc.co.in if your train is severely delayed",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Does RailQuick refund train tickets?", a: "No. RailQuick only handles its own essentials/cafe orders. Railway ticket refunds are processed exclusively via official IRCTC / Indian Railways channels." },
+    ],
+    keywords: ["train ticket cancellation rules india", "irctc refund timing info", "tdr filing basics indian railways"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "dolo-650-on-train", "power-bank-on-train", "masala-chai-on-train"],
+  },
+  {
+    slug: "indian-railways-luggage-rules-travel-tips",
+    h1: "Indian Railways Luggage Guidelines & Berth Safety Tips",
+    metaTitle: "Indian Railways Luggage Tips & Coach Safety Guide | RailQuick",
+    metaDescription: "Independent packing and luggage safety tips for train journeys in India — keep valuables close, avoid prohibited flammable items, and pack essentials on top.",
+    badge: "Packing Tips",
+    answerFirst: "Keep heavy suitcases secured under lower berths, avoid carrying flammable or hazardous items prohibited by Indian Railways, and store your phone, ID, medicines, water, and charger in one small day pouch right beside your pillow.",
+    sections: [
+      {
+        heading: "Simple Coach Safety Habits",
+        body: "Prevent lost items and rushed unpacking at crowded station halts.",
+        bullets: [
+          "Use a sturdy chain and luggage lock for overnight sleepers",
+          "Pack prescription medicines, chargers, wet wipes, and tissues in a separate hand pouch",
+          "Never carry gas cylinders, crackers, stoves, or flammable liquids",
+          "Confirm official excess-luggage limits directly on indianrail.gov.in before heavy travel",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Can I order a luggage lock or toothbrush kit on RailQuick?", a: "Yes, check availability on railquick.in/order — select items are live at ANVT while others can be requested for upcoming hubs." },
+    ],
+    keywords: ["indian railways luggage rules", "train bag safety tips india", "prohibited items in train", "overnight coach packing"],
+    relatedOrderSlugs: ["luggage-lock-on-train", "toothbrush-on-train", "wet-wipes-on-train", "dettol-sanitizer-on-train"],
+  },
+  {
+    slug: "indian-railways-station-code-directory-india",
+    h1: "Major Indian Railways Station Codes Directory (32 Cities)",
+    metaTitle: "Indian Railways Station Codes List — ANVT, NDLS, NZM, CSMT, HWH & More | RailQuick",
+    metaDescription: "Quick reference of 32 major Indian Railways station codes including Delhi (ANVT, NDLS, NZM, DLI, DEE, DEC), Mumbai, Kolkata, Bengaluru, Chennai, Hyderabad & Patna.",
+    badge: "Station Codes",
+    answerFirst: "Verify the exact 3–4 letter station code on your ticket before leaving home — big cities often have multiple terminals miles apart (for example, ANVT vs NDLS vs NZM in Delhi, or CSMT vs MMCT in Mumbai).",
+    sections: [
+      {
+        heading: "High-Traffic Codes to Double-Check",
+        body: "Always match the station code on your ticket with your cab drop-off.",
+        bullets: [
+          "Delhi NCR: ANVT (Anand Vihar — Live), NDLS (New Delhi), NZM (Hazrat Nizamuddin), DLI (Old Delhi), DEE (Sarai Rohilla), DEC (Delhi Cantt)",
+          "West: CSMT & MMCT (Mumbai), PUNE (Pune), ST (Surat), ADI (Ahmedabad), JP (Jaipur)",
+          "North & Central: GZB (Ghaziabad), CNB (Kanpur), LKO (Lucknow), PRYJ (Prayagraj), BSB (Varanasi), AGC (Agra), GWL (Gwalior), BPL (Bhopal), INDB (Indore), NGP (Nagpur), CDG (Chandigarh), ASR (Amritsar)",
+          "East & South: DDU (Mughalsarai), PNBE (Patna), HWH (Howrah/Kolkata), GHY (Guwahati), SC (Secunderabad/Hyderabad), SBC (Bengaluru), MAS (Chennai), ERS (Kochi)",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Why are there 5+ station codes in Delhi?", a: "Delhi spreads departing trains across regional terminals (ANVT east, NZM south, DLI north/old, DEE/DEC west, NDLS central) that are 8–18 km apart." },
+    ],
+    keywords: ["indian railways station codes list", "anvt ndls nzm station code", "csmt mmct hwh sbc mas sc codes"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "charger-on-train", "dolo-650-on-train", "kurkure-on-train"],
+  },
 ];
 
 export const GUIDE_SEO_MAP = Object.fromEntries(GUIDE_SEO_PAGES.map((g) => [g.slug, g]));

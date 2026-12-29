@@ -20,7 +20,7 @@
 - [Popular Train Corridors (25 routes)](https://railquick.in/route): Delhi–Patna, Delhi–Mumbai, Delhi–Howrah, Delhi–Jaipur, Delhi–Bengaluru, Mumbai–Howrah & more
 - [Curated Journey Kits (10 collections)](https://railquick.in/collections): Under ₹99 picks, pure veg, overnight, summer hydration, monsoon, winter fog delays, women's hygiene & student kits
 - [City Essentials Hubs (10 major cities)](https://railquick.in/city): Mumbai, Kolkata, Bengaluru, Chennai, Hyderabad, Jaipur, Lucknow, Kanpur, Patna & Ahmedabad
-- [Travel & Quick-Delivery Guides](https://railquick.in/guide): 10-minute train delivery, on-train vs street delivery guide, food on train, PNR guide, overnight kit & OTC medicine safety
+- [Travel & Quick-Delivery Guides (24 guides)](https://railquick.in/guide): 10-minute train delivery, coach position, order by PNR, late train timing, 11 PM charging rules, Tatkal/PNR/Helpline 139 basics & hygiene guides
 - [Hindi Guides (हिन्दी)](https://railquick.in/hi): Train me kambal, sabun, charger, dawa, Dolo 650, kurkure, pani, khana & PNR check
 - [Hinglish Guides](https://railquick.in/hinglish): Everyday voice & search queries in Hinglish
 - [Regional Indian Languages (8 languages)](https://railquick.in/lang): Tamil, Telugu, Marathi, Bengali, Gujarati, Punjabi, Kannada & Malayalam
