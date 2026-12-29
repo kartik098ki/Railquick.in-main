@@ -12,7 +12,16 @@ export const metadata: Metadata = {
     description:
       "Inside RailQuick's real-world pilot validation for train passenger essential delivery.",
     url: "https://railquick.in/test-phase",
+    siteName: "RailQuick",
     type: "website",
+    images: [{ url: "https://railquick.in/images/hero-v12-desktop.jpg", alt: "RailQuick Pilot Test Phase" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pilot Test Phase & Validation Journey | RailQuick",
+    description:
+      "Inside RailQuick's real-world pilot validation for train passenger essential delivery.",
+    images: ["https://railquick.in/images/hero-v12-desktop.jpg"],
   },
 };
 

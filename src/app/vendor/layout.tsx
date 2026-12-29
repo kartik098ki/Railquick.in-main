@@ -12,7 +12,16 @@ export const metadata: Metadata = {
     description:
       "Partner your local pharmacy or convenience store near railway stations with RailQuick.",
     url: "https://railquick.in/vendor",
+    siteName: "RailQuick",
     type: "website",
+    images: [{ url: "https://railquick.in/images/hero-v12-desktop.jpg", alt: "RailQuick Station Vendor Partner" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Become a Station Vendor Partner | RailQuick",
+    description:
+      "Partner your local pharmacy or convenience store near railway stations with RailQuick.",
+    images: ["https://railquick.in/images/hero-v12-desktop.jpg"],
   },
 };
 

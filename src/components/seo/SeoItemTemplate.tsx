@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   Clock,
   ShieldCheck,
-  Sparkles,
+  Info,
   Train,
   AlertTriangle,
   HelpCircle,
@@ -137,11 +137,10 @@ export default function SeoItemTemplate({ item }: { item: SeoItemPage }) {
           )}
         </header>
 
-        {/* AI Answer-First Summary Box */}
         <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 sm:p-6">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800 mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Quick Answer
+            <Info className="w-3.5 h-3.5" />
+            At a Glance
           </p>
           <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
             {item.answerFirst}

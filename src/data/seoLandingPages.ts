@@ -1709,7 +1709,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageData> = {
       "order delivered in 10 minutes in train",
       "instant delivery in train",
       "quick commerce on trains",
-      "blinkit style delivery in train",
+      "fast 10 minute essentials delivery in train",
       "fast train seat delivery",
       "train me 10 minute me saman delivery",
       "train essentials delivery India",

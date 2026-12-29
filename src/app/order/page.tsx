@@ -7,7 +7,7 @@ import { SEO_ITEM_PAGES, ITEM_CATEGORY_META, type ItemSeoCategory } from "@/data
 import { buildSeoMetadata } from "@/lib/seoMeta";
 
 export const metadata: Metadata = buildSeoMetadata({
-  title: "Order Essentials on Train — 84+ Items Directory",
+  title: "Order Essentials on Train — 84+ Travel Items",
   description:
     "Browse 84+ train travel items: blanket, soap, USB Type-C charger, power bank, earbuds, Dolo 650, ORS, Kurkure, Bisleri water, sanitary pads, baby diapers & cafe snacks.",
   canonicalPath: "/order",
@@ -21,7 +21,7 @@ export default function OrderDirectoryPage() {
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 pt-24 pb-16 space-y-10">
         <header className="space-y-3">
-          <p className="text-xs font-black uppercase tracking-widest text-emerald-700">RailQuick Complete Directory</p>
+          <p className="text-xs font-black uppercase tracking-widest text-emerald-700">RailQuick Essentials</p>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight">Order Anything on a Train</h1>
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl">
             Live at Anand Vihar Terminal (ANVT) with 54+ essentials &amp; RailQuick Cafe. Explore comfort, chargers, medicines, snacks, hygiene, baby care &amp; hot food guides.

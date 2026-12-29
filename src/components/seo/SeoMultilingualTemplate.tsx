@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import SeoShareBar from "@/components/seo/SeoShareBar";
 import { SEO_ITEM_MAP } from "@/data/seoItemPages";
 import type { MultiSeoPage } from "@/data/seoMultilingualPages";
-import { ArrowRight, CheckCircle2, HelpCircle, Sparkles, Train } from "lucide-react";
+import { ArrowRight, CheckCircle2, HelpCircle, Info, Train } from "lucide-react";
 
 export default function SeoMultilingualTemplate({
   page,
@@ -92,8 +92,8 @@ export default function SeoMultilingualTemplate({
 
         <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 sm:p-6">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800 mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Direct Answer
+            <Info className="w-3.5 h-3.5" />
+            Overview
           </p>
           <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
             {page.answerFirst}

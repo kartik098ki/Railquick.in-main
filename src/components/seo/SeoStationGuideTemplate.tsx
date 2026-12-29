@@ -3,14 +3,16 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SeoShareBar from "@/components/seo/SeoShareBar";
 import { SEO_ITEM_MAP } from "@/data/seoItemPages";
-import type { StationSeoPage, GuideSeoPage } from "@/data/seoHubPages";
-import type { TrainSeoPage } from "@/data/seoTrainPages";
-import { ArrowRight, CheckCircle2, HelpCircle, MapPin, Sparkles, Train } from "lucide-react";
+import { STATION_SEO_MAP, type StationSeoPage, type GuideSeoPage } from "@/data/seoHubPages";
+import { TRAIN_SEO_MAP, type TrainSeoPage } from "@/data/seoTrainPages";
+import { ArrowRight, CheckCircle2, HelpCircle, Info, MapPin, Train } from "lucide-react";
 
 export function StationSeoView({ station }: { station: StationSeoPage }) {
   const isLive = station.status === "live";
   const canonicalUrl = `https://railquick.in/station/${station.slug}`;
   const items = station.popularItems.map((s) => SEO_ITEM_MAP[s]).filter(Boolean);
+  const popularTrains = station.popularTrainSlugs.map((s) => TRAIN_SEO_MAP[s]).filter(Boolean);
+  const nearbyStations = station.nearbySlugs.map((s) => STATION_SEO_MAP[s]).filter(Boolean);
 
   const schema = [
     {
@@ -18,7 +20,7 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: "https://railquick.in" },
-        { "@type": "ListItem", position: 2, name: "Stations", item: "https://railquick.in/station" },
+        { "@type": "ListItem", position: 2, name: "Cities & Stations", item: "https://railquick.in/station" },
         { "@type": "ListItem", position: 3, name: `${station.name} (${station.code})`, item: canonicalUrl },
       ],
     },
@@ -45,19 +47,27 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 pt-24 pb-16 space-y-7">
+        <nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+          <Link href="/" className="hover:text-emerald-700">Home</Link>
+          <span>/</span>
+          <Link href="/station" className="hover:text-emerald-700">Cities &amp; Stations</Link>
+          <span>/</span>
+          <span className="text-slate-800">{station.city} ({station.code})</span>
+        </nav>
+
         <header className="bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${isLive ? "bg-emerald-100 text-emerald-800" : "bg-amber-50 text-amber-800 border border-amber-200"}`}>
               <MapPin className="w-3.5 h-3.5" />
               {isLive ? `LIVE NOW • ${station.code}` : `Coming Soon • ${station.code}`}
             </span>
-            <span className="text-xs font-bold text-slate-500">{station.city}, {station.state}</span>
+            <span className="text-xs font-bold text-slate-500">{station.city}, {station.state} · {station.zone}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">{station.h1}</h1>
           <p className="text-sm text-slate-600">Major routes: <strong>{station.routes}</strong></p>
           <div className="flex flex-wrap gap-3">
             <Link href={isLive ? "/app" : "/#download"} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C831F] text-white text-sm font-black shadow-sm">
-              <span>{isLive ? "Order on RailQuick App" : "Join Station Waitlist"}</span>
+              <span>{isLive ? "Order on RailQuick App" : `Join ${station.city} Waitlist`}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link href="/check-train" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-100 text-slate-800 text-sm font-bold">
@@ -67,11 +77,19 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
           </div>
         </header>
 
-        <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800 mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Quick Answer
+        <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 space-y-2">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800">
+            <Info className="w-3.5 h-3.5" /> Station Overview
           </p>
           <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">{station.answerFirst}</p>
+        </section>
+
+        <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-3">
+          <h2 className="text-lg font-black text-slate-900">Traveling Through {station.city} ({station.code})</h2>
+          <p className="text-sm text-slate-700 leading-relaxed">{station.cityGuide}</p>
+          <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <strong className="text-slate-900">Traveler tip: </strong>{station.regionalTip}
+          </p>
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-3">
@@ -86,6 +104,21 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
           </ul>
         </section>
 
+        {popularTrains.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-black">Popular Trains via {station.city} ({station.code})</h2>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {popularTrains.map((tr) => (
+                <Link key={tr.slug} href={`/train/${tr.slug}`} className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-emerald-300 space-y-1">
+                  <p className="text-xs font-black text-emerald-700">#{tr.number} • {tr.type}</p>
+                  <p className="text-sm font-extrabold text-slate-900">{tr.name}</p>
+                  <p className="text-xs text-slate-500">{tr.route}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="space-y-3">
           <h2 className="text-lg font-black">Top Essentials at {station.code}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -97,6 +130,20 @@ export function StationSeoView({ station }: { station: StationSeoPage }) {
             ))}
           </div>
         </section>
+
+        {nearbyStations.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-black">Connected Cities &amp; Stations</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {nearbyStations.map((ns) => (
+                <Link key={ns.slug} href={`/station/${ns.slug}`} className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-emerald-300">
+                  <p className="text-sm font-black text-slate-900">{ns.code} · {ns.city}</p>
+                  <p className="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">{ns.name}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-black flex items-center gap-2">
@@ -162,6 +209,14 @@ export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 pt-24 pb-16 space-y-7">
+        <nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+          <Link href="/" className="hover:text-emerald-700">Home</Link>
+          <span>/</span>
+          <Link href="/guide" className="hover:text-emerald-700">Guides</Link>
+          <span>/</span>
+          <span className="text-slate-800 truncate max-w-[240px]">{guide.badge}</span>
+        </nav>
+
         <header className="bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 sm:p-8 space-y-4">
           <span className="inline-flex px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black uppercase tracking-wider">
             {guide.badge}
@@ -178,7 +233,7 @@ export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
 
         <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800 mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Quick Answer
+            <Info className="w-3.5 h-3.5" /> Key Summary
           </p>
           <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">{guide.answerFirst}</p>
         </section>
@@ -203,7 +258,7 @@ export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
             {items.map((it) => (
               <Link key={it.slug} href={`/order/${it.slug}`} className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-emerald-300">
                 <p className="text-sm font-extrabold text-slate-900">{it.shortTitle}</p>
-                <p className="text-[11px] font-bold text-emerald-700 mt-1">View Guide →</p>
+                <p className="text-[11px] font-bold text-emerald-700 mt-1">View Item →</p>
               </Link>
             ))}
           </section>
@@ -231,6 +286,9 @@ export function GuideSeoView({ guide }: { guide: GuideSeoPage }) {
 export function TrainSeoView({ train }: { train: TrainSeoPage }) {
   const canonicalUrl = `https://railquick.in/train/${train.slug}`;
   const items = train.recommendedSlugs.map((s) => SEO_ITEM_MAP[s]).filter(Boolean);
+  const hubCode = train.primaryHub.split("/")[0].trim().toLowerCase();
+  const hubStation = STATION_SEO_MAP[hubCode];
+
   const schema = [
     {
       "@context": "https://schema.org",
@@ -257,12 +315,26 @@ export function TrainSeoView({ train }: { train: TrainSeoPage }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 pt-24 pb-16 space-y-7">
+        <nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
+          <Link href="/" className="hover:text-emerald-700">Home</Link>
+          <span>/</span>
+          <Link href="/train" className="hover:text-emerald-700">Trains</Link>
+          <span>/</span>
+          <span className="text-slate-800">#{train.number}</span>
+        </nav>
+
         <header className="bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
               <Train className="w-3.5 h-3.5" /> Train #{train.number} • {train.type}
             </span>
-            <span className="text-xs font-bold text-slate-500">Hub: {train.primaryHub}</span>
+            {hubStation ? (
+              <Link href={`/station/${hubStation.slug}`} className="text-xs font-bold text-emerald-700 hover:underline">
+                Hub: {hubStation.code} ({hubStation.city})
+              </Link>
+            ) : (
+              <span className="text-xs font-bold text-slate-500">Hub: {train.primaryHub}</span>
+            )}
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">{train.h1}</h1>
           <p className="text-sm font-medium text-slate-600">Route: <strong>{train.route}</strong></p>
@@ -279,7 +351,7 @@ export function TrainSeoView({ train }: { train: TrainSeoPage }) {
 
         <section className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-800 mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Quick Answer
+            <Info className="w-3.5 h-3.5" /> Train Overview
           </p>
           <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">{train.answerFirst}</p>
         </section>

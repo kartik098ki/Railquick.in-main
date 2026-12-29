@@ -11,7 +11,7 @@ interface SeoShareBarProps {
 
 function withUtm(baseUrl: string, source: string): string {
   const sep = baseUrl.includes("?") ? "&" : "?";
-  return `${baseUrl}${sep}utm_source=${encodeURIComponent(source)}&utm_medium=social_share&utm_campaign=railquick_seo`;
+  return `${baseUrl}${sep}utm_source=${encodeURIComponent(source)}&utm_medium=social_share&utm_campaign=railquick_share`;
 }
 
 export default function SeoShareBar({ url, title, summary }: SeoShareBarProps) {

@@ -1,4 +1,4 @@
-# RailQuick — Complete AI, Search & Citation Reference (llms-full.txt)
+# RailQuick — Complete Public Reference
 
 ## 1. Brand Definition
 RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, is India's rapid 10-minute quick-commerce platform built exclusively for Indian Railways passengers.
@@ -36,7 +36,7 @@ RailQuick (`https://railquick.in`), operated by **RailQuick Private Limited**, i
 - Food & hot snacks on train (ANVT): https://railquick.in/order/food-on-train
 - Full 84+ item directory: https://railquick.in/order
 - 50 major trains directory: https://railquick.in/train
-- 24 major stations directory: https://railquick.in/station
+- 32 major Indian cities & stations: https://railquick.in/station
 - Hindi guides: https://railquick.in/hi
 - Hinglish guides: https://railquick.in/hinglish
 - 8 regional Indian languages: https://railquick.in/lang

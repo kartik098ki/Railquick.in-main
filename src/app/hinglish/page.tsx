@@ -21,7 +21,7 @@ export default function HinglishHubPage() {
         <header className="space-y-2">
           <p className="text-xs font-black uppercase tracking-widest text-emerald-700">Hinglish Guides</p>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Train Me Saman Kaise Mangaye?</h1>
-          <p className="text-sm sm:text-base text-slate-600">Direct answers for everyday Indian Railways searches in simple Hinglish.</p>
+          <p className="text-sm sm:text-base text-slate-600">Simple Hinglish guides for train journeys, essentials, PNR &amp; live status.</p>
         </header>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {HINGLISH_SEO_PAGES.map((p) => (

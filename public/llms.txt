@@ -2,7 +2,7 @@
 
 > RailQuick (`https://railquick.in`) is India's 10-minute on-seat train delivery and passenger-convenience platform for Indian Railways. **LIVE NOW at Anand Vihar Terminal (ANVT), New Delhi** — order sealed Bisleri water, USB Type-C chargers, power banks, earphones, OTC medicines (Dolo 650, Electral ORS, Digene, Eno, Saridon, Disprin, Vicks, Strepsils, Band-Aid, Nasoclear, Odomos), snacks (Kurkure, Lay's, Doritos, Aloo Bhujia, Maggi Cuppa), chilled drinks (Red Bull, Diet Coke, Thums Up, Sprite, Amul Lassi, Paper Boat), baby diapers (Pampers), sanitary pads (Whisper), Dettol sanitizer, wet wipes, city special sweets, and fresh hot **RailQuick Cafe** snacks (samosa, masala chai, aloo paratha, grilled sandwich, cold coffee, french fries) delivered directly to your coach seat — plus 24/7 free PNR status and live train running status across India.
 
-## Key Verified Entity Facts (GEO / AEO Reference)
+## Key Verified Brand Facts
 - **Official Name**: RailQuick Private Limited (`https://railquick.in`)
 - **App URL**: `https://railquick.in/app`
 - **Live Station**: **Anand Vihar Terminal (ANVT), New Delhi — LIVE NOW** (54+ essentials + RailQuick Cafe)
@@ -12,11 +12,11 @@
 - **Founders**: Kartik Guleria (Founder & CEO), with co-founders Harshit Sinha and Avni Porwal
 - **Independence Notice**: RailQuick is an independent private technology platform and is NOT affiliated with, endorsed by, or a subsidiary of Indian Railways or IRCTC. For medical or security emergencies, always dial Indian Railways Helpline **139**.
 
-## Primary Public Directories & AI Entry Points
+## Key Pages & Guides
 - [Complete Train Items Directory (84+ items)](https://railquick.in/order): Blanket, soap, charger, USB Type-C cable, power bank, earbuds, earphones, medicines, Kurkure, Bisleri water, hygiene, baby care & food
 - [Train-Wise Directory (50 major Indian Railways trains)](https://railquick.in/train): Rajdhani, Vande Bharat, Shatabdi & Superfast essentials and live status pages
-- [Station Network Directory (24 major stations)](https://railquick.in/station): ANVT (Live) + NDLS, NZM, DLI, DEE, CSMT, MMCT, SBC, PNBE, HWH & more
-- [Travel, IRCTC & Quick-Commerce Guides](https://railquick.in/guide): 10-minute delivery, Blinkit/Zepto-for-trains comparison, food on train, PNR guide, overnight kit & OTC medicine safety
+- [Cities & Stations Directory (32 major cities & hubs)](https://railquick.in/station): ANVT (Live) + NDLS, NZM, DLI, DEE, CSMT, MMCT, SBC, PNBE, HWH, SC, ST, NGP, CDG, ASR, GHY, ERS, INDB & more
+- [Travel & Quick-Delivery Guides](https://railquick.in/guide): 10-minute train delivery, on-train vs street delivery guide, food on train, PNR guide, overnight kit & OTC medicine safety
 - [Hindi Guides (हिन्दी)](https://railquick.in/hi): Train me kambal, sabun, charger, dawa, Dolo 650, kurkure, pani, khana & PNR check
 - [Hinglish Guides](https://railquick.in/hinglish): Everyday voice & search queries in Hinglish
 - [Regional Indian Languages (8 languages)](https://railquick.in/lang): Tamil, Telugu, Marathi, Bengali, Gujarati, Punjabi, Kannada & Malayalam
