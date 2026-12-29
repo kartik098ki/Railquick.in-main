@@ -10,6 +10,9 @@ import {
 import { ALL_STATION_SEO_SLUGS, ALL_GUIDE_SEO_SLUGS } from "@/data/seoHubPages";
 import { ALL_TRAIN_SEO_SLUGS } from "@/data/seoTrainPages";
 import { ALL_DELHI_COMBOS } from "@/data/seoDelhiHub";
+import { ALL_ROUTE_SEO_SLUGS } from "@/data/seoRoutes";
+import { ALL_COLLECTION_SEO_SLUGS } from "@/data/seoCollections";
+import { ALL_CITY_COMBOS } from "@/data/seoCityMatrix";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://railquick.in";
@@ -37,6 +40,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   add("/train", "weekly", 0.92);
   add("/station", "weekly", 0.92);
   add("/delhi", "daily", 0.96);
+  add("/route", "weekly", 0.9);
+  add("/collections", "weekly", 0.9);
+  add("/city", "weekly", 0.9);
   add("/guide", "weekly", 0.92);
   add("/hi", "weekly", 0.9);
   add("/hinglish", "weekly", 0.9);
@@ -84,6 +90,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       combo.station === "anvt" ? "daily" : "weekly",
       combo.station === "anvt" ? 0.94 : 0.88
     );
+  }
+
+  // 25 Major Indian Railways Route-Pair pages (/route/[slug])
+  for (const slug of ALL_ROUTE_SEO_SLUGS) {
+    add(`/route/${slug}`, "weekly", 0.88);
+  }
+
+  // 10 Practical Collections (/collections/[slug])
+  for (const slug of ALL_COLLECTION_SEO_SLUGS) {
+    add(`/collections/${slug}`, "weekly", 0.88);
+  }
+
+  // 50 Top Non-Delhi City x Category pages (/city/[city]/[category])
+  for (const combo of ALL_CITY_COMBOS) {
+    add(`/city/${combo.city}/${combo.category}`, "weekly", 0.83);
   }
 
   // 12 IRCTC / Food / Quick-Commerce Guides (/guide/[slug])

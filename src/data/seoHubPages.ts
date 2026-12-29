@@ -718,6 +718,140 @@ export const GUIDE_SEO_PAGES: GuideSeoPage[] = [
     keywords: ["train hygiene guide india", "washroom sanitation train", "clean travel essentials railway"],
     relatedOrderSlugs: ["dettol-sanitizer-on-train", "wet-wipes-on-train", "sanitary-pads-on-train", "toilet-seat-spray-on-train"],
   },
+  {
+    slug: "train-coach-position-layout-guide",
+    h1: "Train Coach Position & Berth Layout Guide for Indian Railways",
+    metaTitle: "Train Coach Position & Berth Layout Guide India | RailQuick",
+    metaDescription: "Learn how coach codes (A1, B2, S5, GN, PC) and berth numbers work on Indian Railways so you stand in the right spot before boarding.",
+    badge: "Platform Guide",
+    answerFirst: "Indian Railways uses standard coach codes: A for AC 2-Tier, B for AC 3-Tier, H for First AC, M for AC 3-Economy, S for Sleeper, C for Chair Car, and E for Executive Chair. Check your exact coach on live train tracking before arrival.",
+    sections: [
+      {
+        heading: "Common Coach Codes Explained",
+        body: "Reading the code printed on your SMS or ticket avoids running along crowded platforms.",
+        bullets: [
+          "1A / H1: First AC private cabins & coupes",
+          "2A / A1–A3: AC 2-Tier (lower, upper, side lower, side upper)",
+          "3A / B1–B10 & 3E / M1–M6: AC 3-Tier and Economy (lower, middle, upper + side berths)",
+          "SL / S1–S10: Non-AC Sleeper class",
+          "CC / C1 & EC / E1: Vande Bharat / Shatabdi Chair Car",
+        ],
+      },
+      {
+        heading: "Why Coach Position Matters for Seat Delivery",
+        body: "Providing the right coach and seat number lets runners wait near the right door rather than searching mid-halt.",
+        bullets: ["Double-check coach code after chart preparation", "Updates can move RAC/WL passengers to a new coach", "Verify live platform on railquick.in/check-train"],
+      },
+    ],
+    faqs: [
+      { q: "Where can I check my train coach after chart preparation?", a: "Enter your 10-digit PNR at railquick.in/pnr to see your updated coach and berth assignment." },
+      { q: "Do coach positions flip on return journeys?", a: "Yes, terminal reversals can put AC coaches near the front or rear — check platform indicators before arrival." },
+    ],
+    keywords: ["train coach position guide", "indian railways coach layout b1 b2 s5", "ac 3 tier berth numbers", "where is coach b4"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "usb-type-c-charger-on-train", "neck-pillow-on-train", "wet-wipes-on-train"],
+  },
+  {
+    slug: "order-by-pnr-number-on-train",
+    h1: "How to Order Essentials by PNR Number on a Train",
+    metaTitle: "Order Train Essentials & Food by PNR Number | RailQuick",
+    metaDescription: "Use your 10-digit PNR number to check live train halts and order sealed water, snacks, OTC medicines, chargers & cafe items straight to your berth.",
+    badge: "Quick Ordering",
+    answerFirst: "Open railquick.in/app, enter your 10-digit PNR number, confirm your station halt (live now at ANVT), add essentials or cafe items to your cart, and receive your sealed bag right at your coach seat.",
+    sections: [
+      {
+        heading: "Why PNR Beats Guessing Stations",
+        body: "Your PNR already carries train number, journey date, coach, and berth — cutting typos and wrong-station mistakes.",
+        bullets: ["Auto-fills train and coach details", "Syncs timing with live train delay updates", "No need to leave your luggage unattended on platforms"],
+      },
+    ],
+    faqs: [
+      { q: "What if I don't have my PNR handy?", a: "You can also enter any 5-digit train number plus your coach and seat manually." },
+      { q: "Is my PNR visible publicly on the internet?", a: "No. PNR lookup results are kept private and blocked from search indexing." },
+    ],
+    keywords: ["order food by pnr number", "order essentials by pnr", "train delivery using pnr", "10 digit pnr delivery"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "kurkure-on-train", "dolo-650-on-train", "food-on-train"],
+  },
+  {
+    slug: "late-train-delivery-delay-policy",
+    h1: "What Happens If My Train Is Late? Delay & Handoff Timing",
+    metaTitle: "Late Train Delivery Policy — Delay Sync & Handoffs | RailQuick",
+    metaDescription: "Trains run late due to fog or traffic. See how RailQuick tracks live arrival ETA so food, water & essentials match your actual halt instead of printed timetables.",
+    badge: "Order Confidence",
+    answerFirst: "RailQuick monitors live running status for your train rather than relying only on the printed schedule. Preparation aligns to your actual estimated arrival window so delayed trains don't mean cold snacks or missed handoffs.",
+    sections: [
+      {
+        heading: "How Delayed Halts Are Handled",
+        body: "Short 20-minute shifts happen daily; winter fog delays stretch longer.",
+        bullets: ["Live delay monitoring adjusts prep timing automatically", "Orders close 15 minutes before actual arrival at ANVT", "Check live ETA anytime on railquick.in/check-train"],
+      },
+    ],
+    faqs: [
+      { q: "Should I re-order if my train slips by 1 hour?", a: "Check your active order tracker and live ETA first — no need to duplicate orders while prep tracks the live train." },
+    ],
+    keywords: ["what if train is late food delivery", "late train delivery timing", "train delay order policy", "delayed train essentials"],
+    relatedOrderSlugs: ["masala-chai-on-train", "maggi-cuppa-on-train", "power-bank-on-train", "bisleri-water-on-train"],
+  },
+  {
+    slug: "train-charging-socket-rules-11pm-5am",
+    h1: "Indian Railways 11 PM to 5 AM Charging Socket Rules",
+    metaTitle: "Train Charging Socket Rules (11 PM to 5 AM) India | RailQuick",
+    metaDescription: "Why mobile charging sockets turn off overnight on Indian Railways trains and smart ways to keep your phone powered for tickets, alarms & maps.",
+    badge: "Safety Rules",
+    answerFirst: "To prevent overnight electrical short-circuits and fire hazards, Indian Railways zones routinely switch off passenger coach charging points between 11:00 PM and 5:00 AM. Charge phones early or carry a backup power bank.",
+    sections: [
+      {
+        heading: "Practical Ways to Stay Powered",
+        body: "Dead phones create stress when showing m-tickets, calling cabs, or tracking morning arrival.",
+        bullets: ["Top up to 90%+ before 10:30 PM", "Switch to battery saver overnight and dim display", "Carry a fast Type-C cable and charged power bank"],
+      },
+    ],
+    faqs: [
+      { q: "Do all trains switch off charging after 11 PM?", a: "Policies are enforced across most mail, express, and AC coaches between 11 PM and 5 AM for passenger safety." },
+      { q: "Can I order a charging cable or power bank at ANVT?", a: "Yes, USB Type-C cables, chargers, and power banks are available live on railquick.in/app at ANVT." },
+    ],
+    keywords: ["train charging socket off 11pm 5am", "charging rules indian railways", "phone charger power bank train", "overnight train phone battery"],
+    relatedOrderSlugs: ["power-bank-on-train", "usb-type-c-charger-on-train", "type-c-cable-on-train", "charger-on-train"],
+  },
+  {
+    slug: "cash-on-delivery-upi-train-orders",
+    h1: "UPI & Payment Options for Train Essentials Delivery",
+    metaTitle: "UPI & Payment Guide for Train Orders | RailQuick",
+    metaDescription: "Tips for smooth UPI and digital payments while traveling on moving trains with patchy mobile networks near tunnels or rural stretches.",
+    badge: "Payments",
+    answerFirst: "Online UPI payments are quick on RailQuick when station signal is strong. Because moving trains drop 4G/5G briefly between towns, complete checkout 15+ minutes ahead of station halts when connectivity is steady.",
+    sections: [
+      {
+        heading: "Avoid Failed Payments on Moving Trains",
+        body: "Low signal between stations causes pending UPI debits right before arrival.",
+        bullets: ["Place orders near towns or approaching stations with steady bars", "Keep your transaction reference until status shows confirmed", "Check exact payment options live inside the checkout screen on railquick.in/app"],
+      },
+    ],
+    faqs: [
+      { q: "When is the best time to complete checkout?", a: "Complete your order 15–30 minutes before arrival so confirmation finishes well before your halt." },
+    ],
+    keywords: ["upi payment train delivery", "cash on delivery train essentials", "pay online on train india", "train order checkout tips"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "kurkure-on-train", "dolo-650-on-train", "food-on-train"],
+  },
+  {
+    slug: "whatsapp-train-essentials-updates",
+    h1: "WhatsApp Support & Journey Updates for Train Passengers",
+    metaTitle: "WhatsApp Updates & Support for Train Travel | RailQuick",
+    metaDescription: "Get RailQuick station launch updates, passenger travel tips, and direct support links via our official WhatsApp Channel and railquick.in/app.",
+    badge: "Support & Updates",
+    answerFirst: "Follow RailQuick's official WhatsApp Channel for new station launch alerts (NDLS, NZM, DLI, DEE and major hubs), live catalog updates at ANVT, and passenger travel tips — and use railquick.in/app to place orders.",
+    sections: [
+      {
+        heading: "Where to Get Official Updates",
+        body: "Stick only to verified links published on railquick.in to avoid lookalike accounts.",
+        bullets: ["Official website & web app: railquick.in / railquick.in/app", "Official contact inbox: railquick.in/contact", "Indian Railways emergency helpline: 139"],
+      },
+    ],
+    faqs: [
+      { q: "How do I find out when my city's station goes live?", a: "Join the waitlist on railquick.in/#download and follow our official WhatsApp Channel linked in the footer." },
+    ],
+    keywords: ["whatsapp train order updates", "railquick whatsapp channel", "train delivery support india", "station launch alerts"],
+    relatedOrderSlugs: ["bisleri-water-on-train", "charger-on-train", "medicine-on-train", "sanitary-pads-on-train"],
+  },
 ];
 
 export const GUIDE_SEO_MAP = Object.fromEntries(GUIDE_SEO_PAGES.map((g) => [g.slug, g]));
