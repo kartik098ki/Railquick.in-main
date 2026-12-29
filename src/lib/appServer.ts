@@ -649,7 +649,6 @@ export async function handleAppHealth(): Promise<Response> {
     storeStatusSource: storeRow ? 'supabase' : 'unavailable',
     storeOpen: storeRow ? Boolean(storeRow.is_open) : false,
     railkitConfigured: Boolean(key),
-    railkitKeyPrefix: key ? `${key.slice(0, 10)}...` : null,
   });
 }
 

@@ -1,3 +1,11 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(self), payment=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
 /
   Cache-Control: public, max-age=0, must-revalidate
   CDN-Cache-Control: no-store
