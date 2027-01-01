@@ -16,13 +16,36 @@ import {
   ArrowLeft,
   Building2,
   Globe,
+  Layers,
   Mail,
   MapPin,
+  Megaphone,
   Package,
   ShieldCheck,
   Train,
   User,
 } from "lucide-react";
+
+const PARTNERSHIP_OPTIONS = [
+  {
+    value: "List Brand / Sell Products",
+    label: "List & Sell Products",
+    subtitle: "Onboard SKUs for train passenger delivery",
+    icon: Package,
+  },
+  {
+    value: "App Sponsorship & Ads",
+    label: "App Sponsorship & Ads",
+    subtitle: "Run sponsored placements inside RailQuick App",
+    icon: Megaphone,
+  },
+  {
+    value: "Both (List Products + App Ads)",
+    label: "Both (List + App Ads)",
+    subtitle: "Sell products on trains + in-app ads",
+    icon: Layers,
+  },
+] as const;
 
 const ROLE_CHIPS = [
   "Founder / CEO",
@@ -40,6 +63,15 @@ const CATEGORY_CHIPS = [
   "Comfort & Sleep",
   "Baby Care",
   "City Specials / Sweets",
+  "Lifestyle / Consumer Brand",
+] as const;
+
+const AD_FORMAT_CHIPS = [
+  "Homepage Featured Banner",
+  "Category Spotlight",
+  "PNR & Live Train Card",
+  "Order Tracker Screen",
+  "Sampling / Combo Inserts",
 ] as const;
 
 const STATION_CHIPS = [
@@ -61,6 +93,13 @@ const CAPACITY_CHIPS = [
   "Sampling / Pilot first",
   "1,000+ units / month",
   "5,000+ units / month",
+] as const;
+
+const SPONSORSHIP_PLAN_CHIPS = [
+  "Ready to launch immediately",
+  "Monthly App Sponsorship",
+  "Peak Season / Route Takeover",
+  "Sampling + In-App Ads",
 ] as const;
 
 function sanitizePhoneInput(val: string): string {
@@ -85,8 +124,10 @@ export default function PartnerPage() {
     partnerId: string;
     brandName: string;
     phone: string;
+    partnershipType: string;
   } | null>(null);
 
+  const [partnershipType, setPartnershipType] = useState<string>("List Brand / Sell Products");
   const [brandName, setBrandName] = useState("");
   const [contactName, setContactName] = useState("");
   const [designation, setDesignation] = useState("");
@@ -96,11 +137,15 @@ export default function PartnerPage() {
   const [city, setCity] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedPacks, setSelectedPacks] = useState<string[]>([]);
+  const [selectedAdFormats, setSelectedAdFormats] = useState<string[]>([]);
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [selectedStations, setSelectedStations] = useState<string[]>(["ANVT (Live Now)"]);
   const [monthlyCapacity, setMonthlyCapacity] = useState("Ready to start immediately");
   const [gstin, setGstin] = useState("");
   const [notes, setNotes] = useState("");
+
+  const wantsListing = partnershipType !== "App Sponsorship & Ads";
+  const wantsSponsorship = partnershipType !== "List Brand / Sell Products";
 
   const toggleItem = (list: string[], setList: (v: string[]) => void, item: string) => {
     setStepError(null);
@@ -146,7 +191,11 @@ export default function PartnerPage() {
 
     if (step === 3) {
       if (selectedCategories.length === 0) {
-        setStepError("Please select at least one product category.");
+        setStepError(
+          wantsSponsorship && !wantsListing
+            ? "Please select at least one brand industry or category."
+            : "Please select at least one product category."
+        );
         return;
       }
       goToStep(4);
@@ -163,6 +212,7 @@ export default function PartnerPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          partnershipType,
           brandName: brandName.trim(),
           contactName: contactName.trim(),
           designation: designation.trim(),
@@ -172,7 +222,8 @@ export default function PartnerPage() {
           city: city.trim(),
           websiteUrl: websiteUrl.trim(),
           categories: selectedCategories.join(", "),
-          packFormats: selectedPacks.join(", "),
+          packFormats: wantsListing ? selectedPacks.join(", ") : "",
+          adFormats: wantsSponsorship ? selectedAdFormats.join(", ") : "",
           targetStations: selectedStations.join(", ") || "ANVT (Live Now)",
           monthlyCapacity,
           gstin: gstin.trim(),
@@ -186,8 +237,10 @@ export default function PartnerPage() {
           partnerId: data.partner_id || "RQ-BRD",
           brandName: brandName.trim(),
           phone: `+91 ${phone}`,
+          partnershipType,
         });
         setShowSuccess(true);
+        setPartnershipType("List Brand / Sell Products");
         setBrandName("");
         setContactName("");
         setDesignation("");
@@ -197,6 +250,7 @@ export default function PartnerPage() {
         setCity("");
         setSelectedCategories([]);
         setSelectedPacks([]);
+        setSelectedAdFormats([]);
         setWebsiteUrl("");
         setSelectedStations(["ANVT (Live Now)"]);
         setMonthlyCapacity("Ready to start immediately");
@@ -240,7 +294,7 @@ export default function PartnerPage() {
           </h1>
 
           <p className="text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-medium">
-            Put your brand inside running Indian Railways trains. Onboard your snacks, drinks, hygiene, wellness, comfort, or tech products — we deliver straight to passenger coach doors.
+            Sell your products to train passengers OR run high-impact sponsorships and ads inside the RailQuick App across Indian Railways.
           </p>
         </div>
       </section>
@@ -269,12 +323,12 @@ export default function PartnerPage() {
 
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#15803d] flex items-center justify-center shrink-0">
-                    <Package className="w-4.5 h-4.5" />
+                    <Megaphone className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <p className="text-sm font-extrabold text-slate-900">Fair Printed MRP + Trial</p>
+                    <p className="text-sm font-extrabold text-slate-900">List Products &amp; Run App Ads</p>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Zero clutter — sell single-serve packs, full MRP essentials, or curated journey sampling combos.
+                      Sell single-serve or MRP packs for passenger delivery, OR sponsor banners, PNR screens, and spotlights inside the RailQuick App.
                     </p>
                   </div>
                 </div>
@@ -334,21 +388,27 @@ export default function PartnerPage() {
                 <div>
                   <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {step === 1
-                      ? "Tell us about your brand"
+                      ? "How do you want to partner?"
                       : step === 2
                       ? "Where should we call & email?"
                       : step === 3
-                      ? "What products do you offer?"
-                      : "Station rollout & final details"}
+                      ? wantsSponsorship && !wantsListing
+                        ? "Sponsorship & ad preferences"
+                        : wantsSponsorship
+                        ? "Products & app ad preferences"
+                        : "What products do you offer?"
+                      : "Rollout & final details"}
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
                     {step === 1
-                      ? "Start with your brand name and point of contact."
+                      ? "Choose product listing, RailQuick App sponsorship / ads, or both."
                       : step === 2
                       ? "So our team can call and send onboarding details."
                       : step === 3
-                      ? "Pick categories your brand supplies for train travelers."
-                      : `Brand: ${brandName || "Your Brand"}`}
+                      ? wantsSponsorship && !wantsListing
+                        ? "Select your category and where you'd like to advertise in our app."
+                        : "Pick categories, pack formats, or sponsorship options for your brand."
+                      : `${brandName || "Your Brand"} · ${partnershipType}`}
                   </p>
                 </div>
 
@@ -384,6 +444,56 @@ export default function PartnerPage() {
                       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                       className="space-y-4"
                     >
+                      <div>
+                        <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 pl-1">
+                          Partnership Goal *
+                        </label>
+                        <div className="grid sm:grid-cols-3 gap-2.5">
+                          {PARTNERSHIP_OPTIONS.map((opt) => {
+                            const Icon = opt.icon;
+                            const active = partnershipType === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                  setPartnershipType(opt.value);
+                                  if (opt.value === "App Sponsorship & Ads") {
+                                    setMonthlyCapacity("Ready to launch immediately");
+                                  } else {
+                                    setMonthlyCapacity("Ready to start immediately");
+                                  }
+                                  if (stepError) setStepError(null);
+                                }}
+                                className={`text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                                  active
+                                    ? "bg-emerald-50/80 border-[#16a34a] ring-1 ring-[#16a34a] shadow-2xs"
+                                    : "bg-slate-50/70 border-slate-200 hover:border-emerald-300 hover:bg-white"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span
+                                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                      active
+                                        ? "bg-[#16a34a] text-white"
+                                        : "bg-white border border-slate-200 text-slate-600"
+                                    }`}
+                                  >
+                                    <Icon className="w-3.5 h-3.5" />
+                                  </span>
+                                  <span className="text-xs font-black text-slate-900 leading-tight">
+                                    {opt.label}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] font-medium text-slate-600 leading-snug">
+                                  {opt.subtitle}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
                       <div>
                         <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 pl-1">
                           Brand / Company Name *
@@ -580,7 +690,9 @@ export default function PartnerPage() {
                     >
                       <div>
                         <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 pl-1">
-                          Product Categories * (Select one or more)
+                          {wantsSponsorship && !wantsListing
+                            ? "Brand Industry / Category * (Select one or more)"
+                            : "Product Categories * (Select one or more)"}
                         </label>
                         <div className="flex flex-wrap gap-2">
                           {CATEGORY_CHIPS.map((cat) => {
@@ -603,30 +715,59 @@ export default function PartnerPage() {
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 pl-1">
-                          Pack Formats Available
-                        </label>
-                        <div className="flex flex-wrap gap-2">
-                          {PACK_CHIPS.map((pack) => {
-                            const active = selectedPacks.includes(pack);
-                            return (
-                              <button
-                                key={pack}
-                                type="button"
-                                onClick={() => toggleItem(selectedPacks, setSelectedPacks, pack)}
-                                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                                  active
-                                    ? "bg-slate-900 text-white border-slate-900"
-                                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
-                                }`}
-                              >
-                                {pack}
-                              </button>
-                            );
-                          })}
+                      {wantsListing && (
+                        <div>
+                          <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 pl-1">
+                            Pack Formats Available
+                          </label>
+                          <div className="flex flex-wrap gap-2">
+                            {PACK_CHIPS.map((pack) => {
+                              const active = selectedPacks.includes(pack);
+                              return (
+                                <button
+                                  key={pack}
+                                  type="button"
+                                  onClick={() => toggleItem(selectedPacks, setSelectedPacks, pack)}
+                                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                                    active
+                                      ? "bg-slate-900 text-white border-slate-900"
+                                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                                  }`}
+                                >
+                                  {pack}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
+                      )}
+
+                      {wantsSponsorship && (
+                        <div>
+                          <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 pl-1">
+                            App Ad &amp; Sponsorship Placements
+                          </label>
+                          <div className="flex flex-wrap gap-2">
+                            {AD_FORMAT_CHIPS.map((slot) => {
+                              const active = selectedAdFormats.includes(slot);
+                              return (
+                                <button
+                                  key={slot}
+                                  type="button"
+                                  onClick={() => toggleItem(selectedAdFormats, setSelectedAdFormats, slot)}
+                                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                                    active
+                                      ? "bg-slate-900 text-white border-slate-900"
+                                      : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400"
+                                  }`}
+                                >
+                                  {slot}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
 
                       <div>
                         <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 pl-1">
@@ -695,10 +836,10 @@ export default function PartnerPage() {
 
                       <div>
                         <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 pl-1">
-                          Supply Readiness
+                          {wantsSponsorship && !wantsListing ? "Campaign Timeline & Plan" : "Supply Readiness"}
                         </label>
                         <div className="flex flex-wrap gap-2">
-                          {CAPACITY_CHIPS.map((cap) => {
+                          {(wantsSponsorship && !wantsListing ? SPONSORSHIP_PLAN_CHIPS : CAPACITY_CHIPS).map((cap) => {
                             const active = monthlyCapacity === cap;
                             return (
                               <button
@@ -733,11 +874,21 @@ export default function PartnerPage() {
 
                       <div>
                         <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 pl-1">
-                          Key Products / MRP Range (Optional)
+                          {wantsSponsorship && !wantsListing
+                            ? "Campaign Goals / Ad Brief (Optional)"
+                            : wantsSponsorship
+                            ? "Key Products & Sponsorship Goals (Optional)"
+                            : "Key Products / MRP Range (Optional)"}
                         </label>
                         <Textarea
                           rows={3}
-                          placeholder="List your hero SKUs, MRP price points (e.g. ₹20–₹199), or any note for our team..."
+                          placeholder={
+                            wantsSponsorship && !wantsListing
+                              ? "Share target audience, campaign dates, preferred app screens, or sponsorship goals..."
+                              : wantsSponsorship
+                              ? "List hero SKUs, MRP price points (e.g. ₹20–₹199), plus app ad / sponsorship goals..."
+                              : "List your hero SKUs, MRP price points (e.g. ₹20–₹199), or any note for our team..."
+                          }
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           className="w-full px-4 py-3 text-sm font-semibold bg-slate-50/70 focus:bg-white border-slate-200 rounded-2xl resize-none"
@@ -773,9 +924,15 @@ export default function PartnerPage() {
       <TopSuccessBanner
         open={showSuccess}
         onClose={() => setShowSuccess(false)}
-        title="Brand Details Received!"
+        title="Partner Request Received!"
         badge={submittedInfo?.partnerId || "Onboarded"}
-        message={`Thanks for registering ${submittedInfo?.brandName || "your brand"}. Our team will call you shortly to onboard your SKUs.`}
+        message={
+          submittedInfo?.partnershipType === "App Sponsorship & Ads"
+            ? `Thanks for registering ${submittedInfo?.brandName || "your brand"} for RailQuick App Sponsorship & Ads. Our partnerships team will call you shortly.`
+            : submittedInfo?.partnershipType === "Both (List Products + App Ads)"
+            ? `Thanks for registering ${submittedInfo?.brandName || "your brand"} to list products & run app ads on RailQuick. Our team will call you shortly.`
+            : `Thanks for registering ${submittedInfo?.brandName || "your brand"}. Our team will call you shortly to onboard your SKUs.`
+        }
         highlightDetail={submittedInfo?.phone ? `Callback to: ${submittedInfo.phone}` : undefined}
         actionLabel="Done"
       />

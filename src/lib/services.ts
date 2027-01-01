@@ -145,10 +145,12 @@ export interface SubmissionPayload {
   payout_details?: string;
   language?: string;
   brand_name?: string;
+  partnership_type?: string;
   designation?: string;
   website_url?: string;
   target_stations?: string;
   pack_formats?: string;
+  ad_formats?: string;
   monthly_capacity?: string;
   gstin?: string;
   source?: string;
@@ -331,7 +333,9 @@ export async function insertSubmission(payload: SubmissionPayload) {
     console.error('[Supabase vendor insert failure]:', firstErr?.reason, { localSaved });
     throw firstErr?.reason || new Error('Vendor application insertion failed');
   } else if (payload.form_type === 'brand_partner') {
-    const brandPartnerData = {
+    const partnershipType = payload.partnership_type || 'List Brand / Sell Products';
+    const adFormats = payload.ad_formats || '';
+    const basePartnerData = {
       partner_id: payload.partner_id || `RQ-BRD-${Date.now()}`,
       brand_name: payload.brand_name || payload.shop_name || payload.name || '',
       contact_name: payload.name || '',
@@ -351,6 +355,12 @@ export async function insertSubmission(payload: SubmissionPayload) {
       status: 'pending',
     };
 
+    const brandPartnerData = {
+      ...basePartnerData,
+      partnership_type: partnershipType,
+      ad_formats: adFormats,
+    };
+
     const results = await Promise.allSettled([
       supabasePostRequest(`${p1.url}/rest/v1/brand_partners`, p1.key, brandPartnerData),
       supabasePostRequest(`${p2.url}/rest/v1/brand_partners`, p2.key, brandPartnerData),
@@ -366,6 +376,33 @@ export async function insertSubmission(payload: SubmissionPayload) {
       return { success: true };
     }
 
+    // Compatibility retry if brand_partners table exists from the initial migration without partnership_type/ad_formats
+    const hasMissingColumnError = results.some((r) => {
+      if (r.status !== 'rejected') return false;
+      const msg = String(r.reason?.message || r.reason || '');
+      return /PGRST204|42703|Could not find the|column/i.test(msg);
+    });
+
+    if (hasMissingColumnError) {
+      const prefixParts = [
+        `[Partnership Type: ${partnershipType}]`,
+        adFormats ? `[Ad Placements: ${adFormats}]` : '',
+      ].filter(Boolean);
+      const legacyPartnerData = {
+        ...basePartnerData,
+        notes: [prefixParts.join(' '), basePartnerData.notes].filter(Boolean).join('\n'),
+      };
+
+      const legacyResults = await Promise.allSettled([
+        supabasePostRequest(`${p1.url}/rest/v1/brand_partners`, p1.key, legacyPartnerData),
+        supabasePostRequest(`${p2.url}/rest/v1/brand_partners`, p2.key, legacyPartnerData),
+      ]);
+
+      if (legacyResults.some((r) => r.status === 'fulfilled')) {
+        return { success: true, fallback: 'brand_partners_legacy' };
+      }
+    }
+
     // Fallback: if brand_partners SQL migration has not been applied yet, store cleanly into contact_messages
     // so zero brand onboarding leads are ever dropped.
     const fallbackMessage = {
@@ -373,6 +410,7 @@ export async function insertSubmission(payload: SubmissionPayload) {
       email: brandPartnerData.email,
       message: [
         `[BRAND PARTNER ${brandPartnerData.partner_id}]`,
+        `Partnership Type: ${partnershipType}`,
         `Brand: ${brandPartnerData.brand_name}`,
         `Contact: ${brandPartnerData.contact_name}${brandPartnerData.designation ? ` (${brandPartnerData.designation})` : ''}`,
         `Phone: +91${brandPartnerData.phone}`,
@@ -380,6 +418,7 @@ export async function insertSubmission(payload: SubmissionPayload) {
         `Categories: ${brandPartnerData.categories}`,
         `Stations: ${brandPartnerData.target_stations}`,
         brandPartnerData.pack_formats ? `Pack Formats: ${brandPartnerData.pack_formats}` : null,
+        adFormats ? `Ad Placements: ${adFormats}` : null,
         brandPartnerData.monthly_capacity ? `Capacity: ${brandPartnerData.monthly_capacity}` : null,
         brandPartnerData.website_url ? `Website: ${brandPartnerData.website_url}` : null,
         brandPartnerData.gstin ? `GSTIN: ${brandPartnerData.gstin}` : null,
