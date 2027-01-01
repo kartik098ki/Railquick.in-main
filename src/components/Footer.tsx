@@ -101,9 +101,9 @@ export function Footer() {
                 <Link href="/test-phase" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Test Phases</Link>
                 <Link href="/hiring" className="block text-emerald-400 hover:text-emerald-300 font-semibold transition-colors text-[10px] sm:text-sm">Join Team</Link>
                 <Link href="/contact" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Contact</Link>
-                <Link href="/partner" className="flex flex-wrap items-center gap-1 text-emerald-400 hover:text-emerald-300 font-bold transition-colors text-[10px] sm:text-sm">
+                <Link href="/partner" className="flex items-center gap-1 sm:gap-1.5 text-emerald-400 hover:text-emerald-300 font-bold transition-colors text-[9.5px] sm:text-sm whitespace-nowrap">
                   <span>Partner with RailQuick</span>
-                  <span className="bg-emerald-500/20 text-emerald-300 text-[9px] px-1.5 py-0.2 rounded-full uppercase border border-emerald-500/30 leading-tight">New</span>
+                  <span className="bg-emerald-500/20 text-emerald-300 text-[8px] sm:text-[9px] px-1 sm:px-1.5 py-0.2 rounded-full uppercase border border-emerald-500/30 leading-tight shrink-0">New</span>
                 </Link>
                 <Link href="/vendor" className="block text-emerald-400 hover:text-emerald-300 font-semibold transition-colors text-[10px] sm:text-sm">Become a Vendor</Link>
               </div>

@@ -559,13 +559,13 @@ export default function PartnerPage() {
                   <p className="text-sm sm:text-base font-black text-slate-900">1.50L+</p>
                   <p className="text-[10px] font-bold text-emerald-800 leading-tight mt-0.5">Waitlist Demand</p>
                 </div>
-                <div className="rounded-2xl bg-emerald-50/75 border border-emerald-200/70 px-2.5 py-2.5 text-center">
-                  <p className="text-sm sm:text-base font-black text-slate-900">100% MRP</p>
-                  <p className="text-[10px] font-bold text-emerald-800 leading-tight mt-0.5">Sealed Products</p>
+                <div className="rounded-2xl bg-emerald-50/75 border border-emerald-200/70 px-2 py-2.5 text-center">
+                  <p className="text-xs sm:text-sm font-black text-slate-900 leading-tight pt-0.5">Sales + Ads</p>
+                  <p className="text-[10px] font-bold text-emerald-800 leading-tight mt-1">Dual Brand Growth</p>
                 </div>
                 <div className="rounded-2xl bg-emerald-50/75 border border-emerald-200/70 px-2.5 py-2.5 text-center">
-                  <p className="text-sm sm:text-base font-black text-slate-900">10-Min</p>
-                  <p className="text-[10px] font-bold text-emerald-800 leading-tight mt-0.5">Coach Delivery</p>
+                  <p className="text-sm sm:text-base font-black text-slate-900">Pan-India</p>
+                  <p className="text-[10px] font-bold text-emerald-800 leading-tight mt-0.5">Rail Corridors</p>
                 </div>
               </div>
 
@@ -611,9 +611,9 @@ export default function PartnerPage() {
                     <ShieldCheck className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <p className="text-sm font-extrabold text-slate-900">Printed MRP &amp; Fast Onboarding</p>
+                    <p className="text-sm font-extrabold text-slate-900">Direct Onboarding &amp; Support</p>
                     <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
-                      Zero guesswork — submit your brand details in 4 steps and our partnerships team connects directly by phone.
+                      Share your brand goals in 4 simple steps — our partnerships team calls you directly to finalize launch &amp; placements.
                     </p>
                   </div>
                 </div>
@@ -1431,7 +1431,7 @@ export default function PartnerPage() {
                 <div>
                   <p className="text-sm font-extrabold text-slate-900">Station &amp; Coach-Door Fulfillment</p>
                   <p className="text-xs sm:text-sm text-slate-600">
-                    Verified station partners dispatch sealed printed-MRP products straight to the passenger&apos;s coach door during halts and active routes.
+                    Verified station partners dispatch sealed brand products straight to the passenger&apos;s coach door during halts and active routes.
                   </p>
                 </div>
               </div>
@@ -1477,24 +1477,24 @@ export default function PartnerPage() {
                 Coach-Door Delivery
               </span>
             </div>
-            <div className="col-span-5 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[3/4] bg-emerald-950 relative">
+            <div className="col-span-5 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[3/4] bg-slate-900 relative">
               <img
-                src="/images/app-screenshot-hq.webp"
-                alt="RailQuick App Interface for Brand Listings & Ads"
-                className="w-full h-full object-cover object-top"
+                src="/images/partner-app-ads.jpg"
+                alt="RailQuick App Ads — Featured Brand Sponsorship Placement Inside Train Seat View"
+                className="w-full h-full object-cover object-center"
               />
-              <span className="absolute bottom-2.5 left-2.5 right-2.5 text-center px-2 py-1 rounded-full bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-extrabold">
+              <span className="absolute bottom-2.5 left-2.5 right-2.5 text-center px-2 py-1 rounded-full bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-extrabold">
                 RailQuick App Ads
               </span>
             </div>
             <div className="col-span-12 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[21/8] bg-slate-900 relative">
               <img
                 src="/images/anvt-station-real.jpg"
-                alt="Anand Vihar Terminal Operations — ANVT Live"
+                alt="RailQuick Station Hub & Platform Dispatch Network"
                 className="w-full h-full object-cover"
               />
               <span className="absolute bottom-2.5 left-3 px-3 py-1 rounded-full bg-emerald-600/95 text-white text-[10px] font-black uppercase tracking-wider">
-                Live Operations · Anand Vihar Terminal (ANVT)
+                Station Hub &amp; Platform Dispatch Network
               </span>
             </div>
           </div>
