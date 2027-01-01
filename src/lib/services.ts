@@ -346,7 +346,7 @@ export async function insertSubmission(payload: SubmissionPayload) {
       city: payload.city || '',
       website_url: payload.website_url || '',
       categories: payload.categories || '',
-      target_stations: payload.target_stations || 'ANVT (Live)',
+      target_stations: payload.target_stations || '',
       pack_formats: payload.pack_formats || '',
       monthly_capacity: payload.monthly_capacity || '',
       gstin: payload.gstin || '',
@@ -416,7 +416,7 @@ export async function insertSubmission(payload: SubmissionPayload) {
         `Phone: +91${brandPartnerData.phone}`,
         `City: ${brandPartnerData.city}`,
         `Categories: ${brandPartnerData.categories}`,
-        `Stations: ${brandPartnerData.target_stations}`,
+        brandPartnerData.target_stations ? `Stations: ${brandPartnerData.target_stations}` : null,
         brandPartnerData.pack_formats ? `Pack Formats: ${brandPartnerData.pack_formats}` : null,
         adFormats ? `Ad Placements: ${adFormats}` : null,
         brandPartnerData.monthly_capacity ? `Capacity: ${brandPartnerData.monthly_capacity}` : null,
@@ -547,7 +547,7 @@ export function buildRailQuickEmailHtml({
                 Have a question, suggestion, or partnership opportunity? Feel free to connect directly with our Founder &amp; CEO.
               </p>
               <div style="border-top:1px solid #27272a;padding-top:16px;text-align:center;font-size:12px;color:#a1a1aa;">
-                &copy; 2026 RailQuick Private Limited. All rights reserved.
+                &copy; 2027 RailQuick Private Limited. All rights reserved.
               </div>
             </td>
           </tr>

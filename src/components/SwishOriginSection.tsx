@@ -152,22 +152,6 @@ export default function SwishOriginSection() {
               <span className="text-[#16a34a] text-[22px] sm:text-[34px] leading-none ml-1">&rdquo;</span>
             </p>
           </blockquote>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-5 sm:mt-7">
-            {[
-              "100% Printed MRP",
-              "In Running Train",
-              "Direct Coach Handoff",
-            ].map((pill) => (
-              <span
-                key={pill}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f6fbf8] border border-emerald-200/80 text-[11px] sm:text-xs font-extrabold text-slate-700 shadow-2xs"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
-                <span>{pill}</span>
-              </span>
-            ))}
-          </div>
       </div>
     </section>
   );

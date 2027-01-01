@@ -7,10 +7,42 @@ import {
   sanitizeHeaderInput,
   sendEmail,
 } from '@/lib/services';
-import { guardApiRequest } from '@/lib/apiSecurity';
+import { guardApiRequest, STRICT_API_SECURITY_HEADERS } from '@/lib/apiSecurity';
 import { parseEmailOrIndianPhone } from '@/lib/contactInput';
+import { verifyCityExists } from '@/lib/cityCheck';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isMeaningfulName(val: string): boolean {
+  const clean = val.trim();
+  if (clean.length < 2) return false;
+  if (!/[a-zA-Z]/.test(clean)) return false;
+  if (/^([a-zA-Z])\1{3,}$/i.test(clean.replace(/\s+/g, ''))) return false;
+  return true;
+}
+
+export async function GET(request: NextRequest) {
+  const denied = guardApiRequest(request, { scope: 'partner:city', limitPerMinute: 45 });
+  if (denied) return denied;
+
+  const { searchParams } = new URL(request.url);
+  const city = sanitizeHeaderInput(searchParams.get('city') || '', 120);
+  if (!city) {
+    return NextResponse.json(
+      {
+        exists: false,
+        normalized: '',
+        display: '',
+        message: 'Please enter a city name to verify.',
+        suggestions: [],
+      },
+      { status: 400, headers: STRICT_API_SECURITY_HEADERS }
+    );
+  }
+
+  const result = await verifyCityExists(city);
+  return NextResponse.json(result, { headers: STRICT_API_SECURITY_HEADERS });
+}
 
 const PARTNERSHIP_OPTIONS = [
   'List Brand / Sell Products',
@@ -49,18 +81,18 @@ export async function POST(request: NextRequest) {
     const rawEmail = sanitizeHeaderInput(body.email, 254);
     const city = sanitizeHeaderInput(body.city, 120);
     const websiteUrl = sanitizeHeaderInput(body.websiteUrl ?? body.website_url, 250);
-    const categories = sanitizeHeaderInput(body.categories, 250);
-    const targetStations = sanitizeHeaderInput(body.targetStations ?? body.target_stations ?? 'ANVT (Live Now)', 200);
-    const packFormats = sanitizeHeaderInput(body.packFormats ?? body.pack_formats, 200);
+    const categories = sanitizeHeaderInput(body.categories, 300);
+    const targetStations = sanitizeHeaderInput(body.targetStations ?? body.target_stations, 200);
+    const packFormats = sanitizeHeaderInput(body.packFormats ?? body.pack_formats, 250);
     const adFormats = sanitizeHeaderInput(body.adFormats ?? body.ad_formats, 250);
     const monthlyCapacity = sanitizeHeaderInput(body.monthlyCapacity ?? body.monthly_capacity, 150);
     const gstin = sanitizeHeaderInput(body.gstin, 60);
     const notes = String(body.notes ?? body.description ?? '').trim().slice(0, 3000);
 
     const parsedPhone = parseEmailOrIndianPhone(rawPhone);
-    if (!brandName || !contactName) {
+    if (!isMeaningfulName(brandName) || !isMeaningfulName(contactName)) {
       return NextResponse.json(
-        { success: false, message: 'Brand name and contact person name are required.' },
+        { success: false, message: 'Please enter a valid brand name and contact person name.' },
         { status: 400 }
       );
     }
@@ -83,6 +115,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const cityCheck = await verifyCityExists(city);
+    if (!cityCheck.exists) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: cityCheck.message || 'Please enter a valid existing city name.',
+          suggestions: cityCheck.suggestions,
+        },
+        { status: 400 }
+      );
+    }
+
+    const verifiedCity = cityCheck.display || cityCheck.normalized || city;
     const parsedWa = rawWhatsapp ? parseEmailOrIndianPhone(rawWhatsapp) : null;
     const whatsappClean = parsedWa?.isPhone ? parsedWa.tenDigitPhone : parsedPhone.tenDigitPhone;
     const partnerId = sanitizeHeaderInput(body.partner_id || `RQ-BRD-${Date.now()}`, 64);
@@ -97,7 +142,7 @@ export async function POST(request: NextRequest) {
       phone: parsedPhone.tenDigitPhone,
       whatsapp_number: whatsappClean,
       email: rawEmail,
-      city,
+      city: verifiedCity,
       website_url: websiteUrl,
       categories,
       target_stations: targetStations,
@@ -123,11 +168,10 @@ Contact Person: ${contactName}${designation ? ` (${designation})` : ''}
 Mobile: ${safeDisplayPhone}
 WhatsApp: ${safeDisplayWa}
 Work Email: ${rawEmail}
-City / HQ: ${city}
+City / HQ: ${verifiedCity}
 Website / Link: ${websiteUrl || 'Not provided'}
 Categories: ${categories}
-Target Stations / Corridors: ${targetStations}
-${wantsListing || packFormats ? `Pack Formats: ${packFormats || 'Not specified'}\n` : ''}${wantsSponsorship || adFormats ? `App Ad / Sponsorship Placements: ${adPlacementsDisplay}\n` : ''}Readiness / Scale: ${monthlyCapacity || 'Not specified'}
+${targetStations ? `Target Stations: ${targetStations}\n` : ''}${wantsListing || packFormats ? `Pack Formats: ${packFormats || 'Not specified'}\n` : ''}${wantsSponsorship || adFormats ? `App Ad / Sponsorship Placements: ${adPlacementsDisplay}\n` : ''}Readiness / Scale: ${monthlyCapacity || 'Not specified'}
 GSTIN / FSSAI: ${gstin || 'Not provided'}
 
 Notes / Brief:
@@ -145,10 +189,10 @@ ${notes || '—'}`;
           <div><strong style="color:#09090b;">Contact:</strong> ${escapeHtml(contactName)}${designation ? ` (${escapeHtml(designation)})` : ''}</div>
           <div><strong style="color:#09090b;">Call / Mobile:</strong> <a href="tel:${escapeHtml(parsedPhone.tenDigitPhone)}" style="color:#15803d;font-weight:700;text-decoration:none;">${escapeHtml(safeDisplayPhone)}</a> &middot; <strong style="color:#09090b;">WhatsApp:</strong> ${escapeHtml(safeDisplayWa)}</div>
           <div><strong style="color:#09090b;">Email:</strong> <a href="mailto:${escapeHtml(rawEmail)}" style="color:#15803d;font-weight:600;text-decoration:none;">${escapeHtml(rawEmail)}</a></div>
-          <div><strong style="color:#09090b;">City / HQ:</strong> ${escapeHtml(city)}</div>
+          <div><strong style="color:#09090b;">City / HQ:</strong> ${escapeHtml(verifiedCity)}</div>
           <div><strong style="color:#09090b;">Website:</strong> ${websiteUrl ? escapeHtml(websiteUrl) : 'Not provided'}</div>
           <div><strong style="color:#09090b;">Categories:</strong> ${escapeHtml(categories)}</div>
-          <div><strong style="color:#09090b;">Target Stations:</strong> ${escapeHtml(targetStations)}</div>
+          ${targetStations ? `<div><strong style="color:#09090b;">Target Stations:</strong> ${escapeHtml(targetStations)}</div>` : ''}
           ${wantsListing || packFormats ? `<div><strong style="color:#09090b;">Pack Formats:</strong> ${packFormats ? escapeHtml(packFormats) : 'Not specified'}</div>` : ''}
           ${wantsSponsorship || adFormats ? `<div><strong style="color:#09090b;">Ad Placements:</strong> ${escapeHtml(adPlacementsDisplay)}</div>` : ''}
           <div><strong style="color:#09090b;">Readiness / Scale:</strong> ${monthlyCapacity ? escapeHtml(monthlyCapacity) : 'Not specified'}</div>
@@ -185,8 +229,9 @@ We have received your partnership details:
 Partner ID: ${partnerId}
 Partnership Type: ${partnershipType}
 Brand: ${brandName}
+City / HQ: ${verifiedCity}
 Categories: ${categories}
-Target Stations: ${targetStations}${adPlacementsDisplay ? `\nAd Placements: ${adPlacementsDisplay}` : ''}
+${adPlacementsDisplay ? `Ad Placements: ${adPlacementsDisplay}\n` : ''}Readiness: ${monthlyCapacity || 'Not specified'}
 
 ${nextStepLine}
 
@@ -205,8 +250,8 @@ https://railquick.in`;
           <div><strong style="color:#09090b;">Reference ID:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(partnerId)}</span></div>
           <div><strong style="color:#09090b;">Partnership Type:</strong> ${escapeHtml(partnershipType)}</div>
           <div><strong style="color:#09090b;">Brand:</strong> ${escapeHtml(brandName)}</div>
+          <div><strong style="color:#09090b;">City / HQ:</strong> ${escapeHtml(verifiedCity)}</div>
           <div><strong style="color:#09090b;">Categories:</strong> ${escapeHtml(categories)}</div>
-          <div><strong style="color:#09090b;">Rollout Focus:</strong> ${escapeHtml(targetStations)}</div>
           ${adPlacementsDisplay ? `<div><strong style="color:#09090b;">Ad Placements:</strong> ${escapeHtml(adPlacementsDisplay)}</div>` : ''}
         </div>
         <p style="margin:0 0 14px 0;">${escapeHtml(nextStepLine)}</p>

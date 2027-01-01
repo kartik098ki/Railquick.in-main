@@ -8,7 +8,7 @@ import { POST as contactHandler } from "./app/api/contact/route";
 import { POST as waitlistHandler } from "./app/api/waitlist/route";
 import { POST as hiringHandler } from "./app/api/hiring/route";
 import { POST as vendorsHandler } from "./app/api/vendors/route";
-import { POST as partnerHandler } from "./app/api/partner/route";
+import { GET as partnerCityCheckHandler, POST as partnerHandler } from "./app/api/partner/route";
 import { POST as trainAlertHandler } from "./app/api/train-alert/route";
 import { POST as summarizeHandler } from "./app/api/blog/summarize/route";
 import { guardApiRequest, STRICT_API_SECURITY_HEADERS } from "./lib/apiSecurity";
@@ -397,6 +397,16 @@ export default {
     }
 
     if (pathname === "/api/partner") {
+      if (method === "GET") {
+        try {
+          return await partnerCityCheckHandler(request as any);
+        } catch (err: any) {
+          return new Response(
+            JSON.stringify({ exists: false, message: "City check temporarily unavailable." }),
+            { status: 500, headers: { "Content-Type": "application/json" } }
+          );
+        }
+      }
       if (method !== "POST") {
         return new Response(JSON.stringify({ error: "Method not allowed" }), {
           status: 405,

@@ -73,7 +73,7 @@ export default async function DelhiStationCategoryPage({
       q: `Can I order ${cat.title.toLowerCase()} on my train at ${st.name} (${st.code})?`,
       a: isLive
         ? `Yes. ${st.name} (${st.code}) is live daily on railquick.in/app (06:00 AM – 11:30 PM). Enter your PNR or train number 15 minutes before arrival to check live stock and order straight to your seat.`
-        : `Live PNR and train running status are active 24/7 for ${st.code}. On-seat delivery of ${cat.title.toLowerCase()} at ${st.name} is launching next — join the 1.30L+ passenger waitlist at railquick.in/#download.`,
+        : `Live PNR and train running status are active 24/7 for ${st.code}. On-seat delivery of ${cat.title.toLowerCase()} at ${st.name} is launching next — join the 1.50L+ passenger waitlist at railquick.in/#download.`,
     },
     {
       q: `Which ${cat.shortTitle.toLowerCase()} items are popular at ${st.code}?`,

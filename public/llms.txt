@@ -7,7 +7,7 @@
 - **App URL**: `https://railquick.in/app`
 - **Live Station**: **Anand Vihar Terminal (ANVT), New Delhi — LIVE NOW** (54+ essentials + RailQuick Cafe)
 - **Upcoming Hubs (Waitlist)**: New Delhi (`NDLS`), Hazrat Nizamuddin (`NZM`), Old Delhi (`DLI`), Delhi Sarai Rohilla (`DEE`), plus Kanpur, Lucknow, Patna, Howrah, Jaipur, Mumbai, Bengaluru, Pune & Chennai
-- **Waitlist & Proof**: **1.30L+ customers on waitlist**; **600+ real coach deliveries in 5 days** across running trains during our pilot test phase
+- **Waitlist & Proof**: **1.50L+ customers on waitlist**; **600+ real coach deliveries in 5 days** across running trains during our pilot test phase
 - **Pricing**: Fair / 100% printed retail MRP on packaged essentials; free delivery on ₹199+ orders
 - **Founders**: Kartik Guleria (Founder & CEO), with co-founders Harshit Sinha and Avni Porwal
 - **Independence Notice**: RailQuick is an independent private technology platform and is NOT affiliated with, endorsed by, or a subsidiary of Indian Railways or IRCTC. For medical or security emergencies, always dial Indian Railways Helpline **139**.
@@ -26,4 +26,5 @@
 - [Regional Indian Languages (8 languages)](https://railquick.in/lang): Tamil, Telugu, Marathi, Bengali, Gujarati, Punjabi, Kannada & Malayalam
 - [Passenger Blog (48 Articles)](https://railquick.in/blog)
 - [Free PNR Status Check](https://railquick.in/pnr) & [Live Train Running Status](https://railquick.in/check-train)
+- [Partner with RailQuick](https://railquick.in/partner): Onboard D2C, FMCG, snacks, beverage, OTC & hygiene brands for coach-door delivery or sponsor ads inside the RailQuick App
 - [Extended AI Reference](https://railquick.in/llms-full.txt), [Machine-Readable Catalog](https://railquick.in/.well-known/ai-catalog.json) & [RSS 2.0 Feed (Blog, Guides & Live ANVT Essentials)](https://railquick.in/feed.xml)

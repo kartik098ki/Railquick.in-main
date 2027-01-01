@@ -155,7 +155,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[11px] font-extrabold text-[#0C831F] shadow-sm border border-emerald-950/5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
-            <span>1,30,000+ Waitlisted</span>
+            <span>1,50,000+ Waitlisted</span>
           </div>
         </div>
       </div>
@@ -267,7 +267,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
             <p className="mt-2.5 text-center text-[11px] font-semibold text-slate-400 inline-flex w-full items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#0C831F] shrink-0" />
-              <span>1,30,000+ customers waitlisted across India</span>
+              <span>1,50,000+ customers waitlisted across India</span>
             </p>
           </form>
         ) : (
@@ -369,7 +369,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
             <p className="mt-2.5 text-center text-[11px] font-semibold text-slate-400 inline-flex w-full items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#0C831F] shrink-0" />
-              <span>1,30,000+ customers waitlisted across India</span>
+              <span>1,50,000+ customers waitlisted across India</span>
             </p>
           </form>
         )}

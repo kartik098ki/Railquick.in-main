@@ -291,7 +291,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({
           <span className="text-[9.5px] font-black uppercase tracking-wider text-amber-700">
             Waitlist Community
           </span>
-          <p className="text-[13px] font-black text-slate-900 mt-1">1,30,000+ Waitlisted</p>
+          <p className="text-[13px] font-black text-slate-900 mt-1">1,50,000+ Waitlisted</p>
           <p className="text-[10px] font-bold text-slate-500 mt-0.5">
             Travel Essentials on Seat
           </p>

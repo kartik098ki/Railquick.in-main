@@ -574,7 +574,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
           </p>
           <div className="inline-flex items-center gap-1.5 bg-emerald-50/95 border border-emerald-200/80 text-[#0C831F] px-2.5 py-0.5 rounded-full text-[9.5px] font-black tracking-wide shadow-2xs">
             <Users className="w-2.5 h-2.5 shrink-0" />
-            <span>1,30,000+ customers waitlisted</span>
+            <span>1,50,000+ customers waitlisted</span>
           </div>
         </div>
 
@@ -1001,7 +1001,7 @@ export const PnrEntryScreen: React.FC<PnrEntryScreenProps> = ({
                 Passenger Reviews
               </p>
               <p className="text-[12.5px] font-black text-slate-900 mt-0.5">
-                1,30,000+ Waitlisted Customers
+                1,50,000+ Waitlisted Customers
               </p>
             </div>
             <div className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-[#0C831F] px-2.5 py-1 rounded-full text-[11px] font-black">

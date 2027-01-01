@@ -41,7 +41,7 @@ const HERO_ORDER_ITEMS = [
 const stats = [
   { value: "Express", numericValue: 0, suffix: "", displayText: "Fast Delivery", label: "Platform, Coach & Running Trains", hasRunnerCartoon: true, isHundredthsLakh: false, isLiveAnvt: false },
   { value: "600+", numericValue: 600, suffix: "+", displayText: "", label: "Orders in 5 Days", hasRunnerCartoon: false, isHundredthsLakh: false, isLiveAnvt: false },
-  { value: "1.30L+", numericValue: 130, suffix: "L+", displayText: "", label: "Customers Waitlist", hasRunnerCartoon: false, isHundredthsLakh: true, isLiveAnvt: false },
+  { value: "1.50L+", numericValue: 150, suffix: "L+", displayText: "", label: "Customers Waitlist", hasRunnerCartoon: false, isHundredthsLakh: true, isLiveAnvt: false },
   { value: "Live at ANVT", numericValue: 0, suffix: "", displayText: "Live at ANVT", label: "Anand Vihar Terminal", hasRunnerCartoon: false, isHundredthsLakh: false, isLiveAnvt: true },
 ];
 
@@ -432,7 +432,7 @@ export default function HomePage() {
                   <>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/90 group-hover:bg-white/20 text-[#15803d] group-hover:text-white text-[9.5px] sm:text-[10.5px] font-black uppercase tracking-wider mb-1.5 sm:mb-2 transition-colors">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] group-hover:bg-white animate-pulse" />
-                      <span>Active Service</span>
+                      <span>Coach-Door Delivery</span>
                     </span>
                     <div className="text-[21px] sm:text-[26px] lg:text-[30px] font-black text-slate-900 group-hover:text-white tracking-tight leading-tight mb-1 sm:mb-1.5 transition-colors">
                       {stat.displayText}

@@ -97,15 +97,15 @@ export function Footer() {
                 <Link href="/faq" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">FAQ</Link>
                 <Link href="/check-train" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm font-medium text-amber-400 hover:text-amber-300">Check Train</Link>
                 <Link href="/pnr" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">PNR Status</Link>
-                <Link href="/cities" className="block text-emerald-400 hover:text-emerald-300 font-medium transition-colors text-[10px] sm:text-sm">Cities &amp; Stations</Link>
+                <Link href="/cities" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Cities &amp; Stations</Link>
                 <Link href="/test-phase" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Test Phases</Link>
                 <Link href="/hiring" className="block text-emerald-400 hover:text-emerald-300 font-semibold transition-colors text-[10px] sm:text-sm">Join Team</Link>
                 <Link href="/contact" className="block text-slate-400 hover:text-white transition-colors text-[10px] sm:text-sm">Contact</Link>
-                <Link href="/partner" className="block text-emerald-400 hover:text-emerald-300 font-semibold transition-colors text-[10px] sm:text-sm">Partner with RailQuick</Link>
-                <Link href="/vendor" className="block text-emerald-400 hover:text-emerald-300 font-bold transition-colors text-[10px] sm:text-sm flex items-center gap-1">
-                  <span>Become a Vendor</span>
-                  <span className="bg-emerald-500/20 text-emerald-300 text-[9px] px-1.5 py-0.2 rounded-full uppercase border border-emerald-500/30">New</span>
+                <Link href="/partner" className="flex flex-wrap items-center gap-1 text-emerald-400 hover:text-emerald-300 font-bold transition-colors text-[10px] sm:text-sm">
+                  <span>Partner with RailQuick</span>
+                  <span className="bg-emerald-500/20 text-emerald-300 text-[9px] px-1.5 py-0.2 rounded-full uppercase border border-emerald-500/30 leading-tight">New</span>
                 </Link>
+                <Link href="/vendor" className="block text-emerald-400 hover:text-emerald-300 font-semibold transition-colors text-[10px] sm:text-sm">Become a Vendor</Link>
               </div>
             </div>
 
@@ -143,7 +143,7 @@ export function Footer() {
         {/* Bottom bar with Copyright & Red Heart Signature */}
         <div className="border-t border-slate-900 pt-6 flex flex-col items-center justify-center gap-2.5 text-center">
           <p className="text-slate-400 text-xs sm:text-sm font-medium">
-            © 2026 RailQuick Private Limited. All rights reserved.
+            © 2027 RailQuick Private Limited. All rights reserved.
           </p>
           <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-300 tracking-wide">
             <span>Made with</span>

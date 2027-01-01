@@ -489,10 +489,10 @@ export const STATION_SEO_PAGES: StationSeoPage[] = RAW_STATIONS.map((st) => {
       : `Train Essentials & Delivery in ${st.city} — ${st.name} (${st.code}) | RailQuick`,
     metaDescription: isLive
       ? `LIVE NOW in ${st.city} at ${st.name} (${st.code}): Order sealed water, chargers, OTC medicines, snacks, hygiene & RailQuick Cafe straight to your train seat at printed MRP.`
-      : `Track live trains and PNR in ${st.city} at ${st.name} (${st.code}) 24/7. Explore travel essentials and join the 1.30L+ waitlist for seat delivery in ${st.city}.`,
+      : `Track live trains and PNR in ${st.city} at ${st.name} (${st.code}) 24/7. Explore travel essentials and join the 1.50L+ waitlist for seat delivery in ${st.city}.`,
     answerFirst: isLive
       ? `RailQuick is live daily at ${st.name} (${st.code}), ${st.city}. Enter your 10-digit PNR or 5-digit train number on railquick.in/app to order sealed Bisleri water, USB Type-C chargers, power banks, OTC medicines (Dolo 650, ORS, Digene), snacks (Kurkure, Lay's), hygiene care, and hot RailQuick Cafe items directly to your coach seat.`
-      : `Live PNR lookup and live train running status are active 24/7 for ${st.name} (${st.code}) in ${st.city}. On-seat delivery of essentials, medicines, chargers, hygiene items, and snacks at ${st.code} is launching soon — join the 1.30L+ passenger waitlist on RailQuick so ${st.city} opens faster.`,
+      : `Live PNR lookup and live train running status are active 24/7 for ${st.name} (${st.code}) in ${st.city}. On-seat delivery of essentials, medicines, chargers, hygiene items, and snacks at ${st.code} is launching soon — join the 1.50L+ passenger waitlist on RailQuick so ${st.city} opens faster.`,
     popularItems: [
       "bisleri-water-on-train",
       "usb-type-c-charger-on-train",
@@ -549,7 +549,7 @@ export const GUIDE_SEO_PAGES: GuideSeoPage[] = [
     answerFirst: "RailQuick brings fast 10-minute essentials delivery exclusively to Indian Railways passengers. Verified runners stage sealed products near your exact coach position using live train tracking and deliver straight to your seat during the scheduled station halt (live now at Anand Vihar Terminal, ANVT).",
     sections: [
       { heading: "Why City Delivery Apps Cannot Serve Moving Trains", body: "Street delivery riders cannot enter railway platforms, match shifting coach positions, or time delayed trains. RailQuick solves this with live PNR sync, station-side inventory, and runner handoffs timed 15 minutes before arrival.", bullets: ["Live train delay adjustment", "Exact coach & berth handoff", "Zero platform rush or missed trains", "100% printed retail MRP on packaged items"] },
-      { heading: "Categories Available Today at ANVT", body: "Order sealed water, cold drinks, snacks, OTC first-aid, fast charging cables, power banks, earphones, baby care, sanitary pads, wet wipes, and hot RailQuick Cafe items.", bullets: ["54+ live catalog items", "600+ real coach deliveries validated in 5 days", "1.30L+ passengers on waitlist"] },
+      { heading: "Categories Available Today at ANVT", body: "Order sealed water, cold drinks, snacks, OTC first-aid, fast charging cables, power banks, earphones, baby care, sanitary pads, wet wipes, and hot RailQuick Cafe items.", bullets: ["54+ live catalog items", "600+ real coach deliveries validated in 5 days", "1.50L+ passengers on waitlist"] },
     ],
     faqs: [
       { q: "Where is 10-minute train delivery live today?", a: "Service is live right now at Anand Vihar Terminal (ANVT) in New Delhi, with NDLS, NZM, DLI, and DEE launching next." },
