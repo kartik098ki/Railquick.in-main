@@ -124,7 +124,7 @@ async function supabasePatchRequest(
 }
 
 export interface SubmissionPayload {
-  form_type: 'waitlist' | 'contact' | 'hiring' | 'vendor';
+  form_type: 'waitlist' | 'contact' | 'hiring' | 'vendor' | 'brand_partner';
   name: string;
   email: string;
   phone?: string;
@@ -144,6 +144,14 @@ export interface SubmissionPayload {
   fssai_gstin?: string;
   payout_details?: string;
   language?: string;
+  brand_name?: string;
+  designation?: string;
+  website_url?: string;
+  target_stations?: string;
+  pack_formats?: string;
+  monthly_capacity?: string;
+  gstin?: string;
+  source?: string;
 }
 
 export async function insertSubmission(payload: SubmissionPayload) {
@@ -322,6 +330,77 @@ export async function insertSubmission(payload: SubmissionPayload) {
     const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult;
     console.error('[Supabase vendor insert failure]:', firstErr?.reason, { localSaved });
     throw firstErr?.reason || new Error('Vendor application insertion failed');
+  } else if (payload.form_type === 'brand_partner') {
+    const brandPartnerData = {
+      partner_id: payload.partner_id || `RQ-BRD-${Date.now()}`,
+      brand_name: payload.brand_name || payload.shop_name || payload.name || '',
+      contact_name: payload.name || '',
+      designation: payload.designation || '',
+      phone: payload.phone || '',
+      whatsapp_number: payload.whatsapp_number || payload.phone || '',
+      email: payload.email,
+      city: payload.city || '',
+      website_url: payload.website_url || '',
+      categories: payload.categories || '',
+      target_stations: payload.target_stations || 'ANVT (Live)',
+      pack_formats: payload.pack_formats || '',
+      monthly_capacity: payload.monthly_capacity || '',
+      gstin: payload.gstin || '',
+      notes: payload.inquiry || payload.reason || '',
+      source: payload.source || 'partner_with_railquick',
+      status: 'pending',
+    };
+
+    const results = await Promise.allSettled([
+      supabasePostRequest(`${p1.url}/rest/v1/brand_partners`, p1.key, brandPartnerData),
+      supabasePostRequest(`${p2.url}/rest/v1/brand_partners`, p2.key, brandPartnerData),
+    ]);
+
+    results.forEach((res, idx) => {
+      if (res.status === 'rejected') {
+        console.warn(`[Supabase brand_partners P${idx + 1} notice]:`, res.reason?.message || res.reason);
+      }
+    });
+
+    if (results.some((r) => r.status === 'fulfilled')) {
+      return { success: true };
+    }
+
+    // Fallback: if brand_partners SQL migration has not been applied yet, store cleanly into contact_messages
+    // so zero brand onboarding leads are ever dropped.
+    const fallbackMessage = {
+      name: `${brandPartnerData.brand_name} (${brandPartnerData.contact_name})`,
+      email: brandPartnerData.email,
+      message: [
+        `[BRAND PARTNER ${brandPartnerData.partner_id}]`,
+        `Brand: ${brandPartnerData.brand_name}`,
+        `Contact: ${brandPartnerData.contact_name}${brandPartnerData.designation ? ` (${brandPartnerData.designation})` : ''}`,
+        `Phone: +91${brandPartnerData.phone}`,
+        `City: ${brandPartnerData.city}`,
+        `Categories: ${brandPartnerData.categories}`,
+        `Stations: ${brandPartnerData.target_stations}`,
+        brandPartnerData.pack_formats ? `Pack Formats: ${brandPartnerData.pack_formats}` : null,
+        brandPartnerData.monthly_capacity ? `Capacity: ${brandPartnerData.monthly_capacity}` : null,
+        brandPartnerData.website_url ? `Website: ${brandPartnerData.website_url}` : null,
+        brandPartnerData.gstin ? `GSTIN: ${brandPartnerData.gstin}` : null,
+        brandPartnerData.notes ? `Notes: ${brandPartnerData.notes}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    };
+
+    const fallbackResults = await Promise.allSettled([
+      supabasePostRequest(`${p1.url}/rest/v1/contact_messages`, p1.key, fallbackMessage),
+      supabasePostRequest(`${p2.url}/rest/v1/contact_messages`, p2.key, fallbackMessage),
+    ]);
+
+    if (fallbackResults.some((r) => r.status === 'fulfilled')) {
+      return { success: true, fallback: 'contact_messages' };
+    }
+
+    const firstErr = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    console.error('[Supabase brand_partner insert failure]:', firstErr?.reason, { localSaved });
+    throw firstErr?.reason || new Error('Brand partner submission failed');
   } else {
     throw new Error('Invalid form type');
   }
