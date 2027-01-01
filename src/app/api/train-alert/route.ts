@@ -193,11 +193,16 @@ https://railquick.in`;
 
       const htmlBody = buildRailQuickEmailHtml({
         bodyHtml: `
-          <p style="margin:0 0 14px 0;">Hi,</p>
-          <p style="margin:0 0 14px 0;">Your <strong style="color:#09090b;">RailQuick Train Availability Alert</strong> has been successfully activated!</p>
-          <p style="margin:0 0 10px 0;">Here are your train details:</p>
-          <div style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:13px 16px;margin:0 0 16px 0;">
-            <div style="font-size:14.5px;color:#09090b;"><strong>Train Number:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(trainDisplay)}</span></div>
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+            Train Availability Alert &middot; Activated
+          </div>
+          <p style="margin:0 0 12px 0;">Hi,</p>
+          <p style="margin:0 0 14px 0;">Your <strong style="color:#09090b;">RailQuick Train Availability Alert</strong> has been activated with the following details:</p>
+          <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 16px 0;font-size:14px;line-height:1.7;">
+            <div><strong style="color:#09090b;">Train Number:</strong> <span style="color:#15803d;font-weight:800;">${escapeHtml(trainDisplay)}</span></div>
+            ${alertPayload.pnr ? `<div><strong style="color:#09090b;">PNR:</strong> ${escapeHtml(alertPayload.pnr)}</div>` : ''}
+            ${alertPayload.journey_date ? `<div><strong style="color:#09090b;">Journey Date:</strong> ${escapeHtml(alertPayload.journey_date)}</div>` : ''}
+            <div><strong style="color:#09090b;">Alert Mobile:</strong> +91${escapeHtml(cleanMobile)}</div>
           </div>
           <p style="margin:0 0 14px 0;">We'll notify you as soon as RailQuick's on-seat essentials delivery service becomes available along your train's route.</p>
           <p style="margin:0 0 16px 0;">Our goal is to make your train journey more convenient by bringing everyday essentials closer to your seat.</p>

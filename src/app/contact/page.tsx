@@ -286,6 +286,10 @@ export default function ContactPage() {
         name: snap.name,
         email: snap.rawContact,
         inquiry: enrichedInquiry,
+        topic: snap.topic,
+        subReason: snap.subReason,
+        orderRef: formData.orderRef.trim(),
+        rawMessage: formData.inquiry.trim(),
       });
       if (result.ok) {
         setSubmittedSnapshot(snap);

@@ -639,20 +639,16 @@ export async function sendEmail({ to, subject, body, html, replyTo }: EmailOptio
       ].filter(Boolean)
     )
   );
-  const ownerFallback = getRuntimeEnv('SECONDARY_RESEND_OWNER_EMAIL', 'kartikgularia1@gmail.com');
 
   let lastResult: any = { ok: false, error: 'Email delivery failed' };
 
   for (const apiKey of orderedKeys) {
     const isSecondary = Boolean(secondaryKey && apiKey === secondaryKey && apiKey !== primaryKey);
     const senderList = isSecondary ? secondarySenders : [primaryFrom];
-    let hitQuota = false;
-    let sawDomainUnverified = false;
 
     for (const fromAddr of senderList) {
       const cacheKey = `${apiKey.slice(-6)}:${fromAddr}`;
       if ((resendUnverifiedUntil.get(cacheKey) || 0) > now) {
-        sawDomainUnverified = true;
         continue;
       }
 
@@ -672,40 +668,13 @@ export async function sendEmail({ to, subject, body, html, replyTo }: EmailOptio
       lastResult = result;
       if (result.quotaExceeded) {
         resendQuotaCooldownUntil.set(apiKey, Date.now() + RESEND_QUOTA_COOLDOWN_MS);
-        hitQuota = true;
         break;
       }
       if (result.domainUnverified) {
         resendUnverifiedUntil.set(cacheKey, Date.now() + UNVERIFIED_SENDER_COOLDOWN_MS);
-        sawDomainUnverified = true;
         continue;
       }
       break;
-    }
-
-    // If backup key lacks verified domain yet and this is an internal/owner inbox email,
-    // route safely through Resend's onboarding sender to the verified owner inbox so leads aren't lost.
-    if (
-      !hitQuota &&
-      sawDomainUnverified &&
-      isSecondary &&
-      ownerFallback &&
-      (cleanTo.toLowerCase() === 'contact@railquick.in' ||
-        cleanTo.toLowerCase() === ownerFallback.toLowerCase())
-    ) {
-      const ownerResult = await postResendEmail(apiKey, {
-        from: 'RailQuick <onboarding@resend.dev>',
-        to: [ownerFallback],
-        subject: cleanSubject,
-        text: body,
-        ...(html ? { html } : {}),
-        ...(cleanReplyTo ? { reply_to: cleanReplyTo } : {}),
-      });
-      if (ownerResult.ok) {
-        console.log(`[Resend] sent via=secondary_owner_fallback to=${ownerFallback} id=${ownerResult.id || 'ok'}`);
-        return { ...ownerResult, via: 'secondary_owner_fallback', from: 'onboarding@resend.dev', to: ownerFallback };
-      }
-      lastResult = ownerResult;
     }
   }
 

@@ -156,56 +156,8 @@ export async function POST(request: NextRequest) {
 
     const safeDisplayPhone = `+91${parsedPhone.tenDigitPhone}`;
     const safeDisplayWa = `+91${whatsappClean}`;
-    const safeNotesHtml = notes ? escapeHtml(notes).replace(/\n/g, '<br/>') : '—';
+    const safeNotesHtml = notes ? escapeHtml(notes).replace(/\n/g, '<br/>') : '';
     const adPlacementsDisplay = adFormats || (wantsSponsorship ? 'Open to RailQuick recommendations' : '');
-
-    const adminEmailBody = `New Brand Partnership Submission on RailQuick
-
-Partner ID: ${partnerId}
-Partnership Type: ${partnershipType}
-Brand Name: ${brandName}
-Contact Person: ${contactName}${designation ? ` (${designation})` : ''}
-Mobile: ${safeDisplayPhone}
-WhatsApp: ${safeDisplayWa}
-Work Email: ${rawEmail}
-City / HQ: ${verifiedCity}
-Website / Link: ${websiteUrl || 'Not provided'}
-Categories: ${categories}
-${targetStations ? `Target Stations: ${targetStations}\n` : ''}${wantsListing || packFormats ? `Pack Formats: ${packFormats || 'Not specified'}\n` : ''}${wantsSponsorship || adFormats ? `App Ad / Sponsorship Placements: ${adPlacementsDisplay}\n` : ''}Readiness / Scale: ${monthlyCapacity || 'Not specified'}
-GSTIN / FSSAI: ${gstin || 'Not provided'}
-
-Notes / Brief:
-${notes || '—'}`;
-
-    const adminHtmlBody = buildRailQuickEmailHtml({
-      bodyHtml: `
-        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
-          ${escapeHtml(partnershipType)}
-        </div>
-        <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 14px 0;font-size:14px;line-height:1.7;">
-          <div><strong style="color:#09090b;">Partner ID:</strong> <span style="color:#15803d;font-weight:800;">${escapeHtml(partnerId)}</span></div>
-          <div><strong style="color:#09090b;">Partnership Type:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(partnershipType)}</span></div>
-          <div><strong style="color:#09090b;">Brand Name:</strong> ${escapeHtml(brandName)}</div>
-          <div><strong style="color:#09090b;">Contact:</strong> ${escapeHtml(contactName)}${designation ? ` (${escapeHtml(designation)})` : ''}</div>
-          <div><strong style="color:#09090b;">Call / Mobile:</strong> <a href="tel:${escapeHtml(parsedPhone.tenDigitPhone)}" style="color:#15803d;font-weight:700;text-decoration:none;">${escapeHtml(safeDisplayPhone)}</a> &middot; <strong style="color:#09090b;">WhatsApp:</strong> ${escapeHtml(safeDisplayWa)}</div>
-          <div><strong style="color:#09090b;">Email:</strong> <a href="mailto:${escapeHtml(rawEmail)}" style="color:#15803d;font-weight:600;text-decoration:none;">${escapeHtml(rawEmail)}</a></div>
-          <div><strong style="color:#09090b;">City / HQ:</strong> ${escapeHtml(verifiedCity)}</div>
-          <div><strong style="color:#09090b;">Website:</strong> ${websiteUrl ? escapeHtml(websiteUrl) : 'Not provided'}</div>
-          <div><strong style="color:#09090b;">Categories:</strong> ${escapeHtml(categories)}</div>
-          ${targetStations ? `<div><strong style="color:#09090b;">Target Stations:</strong> ${escapeHtml(targetStations)}</div>` : ''}
-          ${wantsListing || packFormats ? `<div><strong style="color:#09090b;">Pack Formats:</strong> ${packFormats ? escapeHtml(packFormats) : 'Not specified'}</div>` : ''}
-          ${wantsSponsorship || adFormats ? `<div><strong style="color:#09090b;">Ad Placements:</strong> ${escapeHtml(adPlacementsDisplay)}</div>` : ''}
-          <div><strong style="color:#09090b;">Readiness / Scale:</strong> ${monthlyCapacity ? escapeHtml(monthlyCapacity) : 'Not specified'}</div>
-          <div><strong style="color:#09090b;">GSTIN / FSSAI:</strong> ${gstin ? escapeHtml(gstin) : 'Not provided'}</div>
-        </div>
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#0f172a;line-height:1.6;">
-          <strong>Products / Campaign Brief:</strong><br/>${safeNotesHtml}
-        </div>
-      `,
-      signoffHtml: `
-        <div style="color:#52525b;font-size:13px;">Automated Alert &middot; Partner with RailQuick &middot; <a href="https://railquick.in/partner" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in/partner</a></div>
-      `,
-    });
 
     const goalIntro =
       partnershipType === PARTNERSHIP_OPTIONS[1]
@@ -216,23 +168,25 @@ ${notes || '—'}`;
 
     const nextStepLine =
       partnershipType === PARTNERSHIP_OPTIONS[1]
-        ? `Our partnerships team will call you on ${safeDisplayPhone} shortly to share sponsorship slots, RailQuick App ad placements, and reach numbers across Indian Railways passengers.`
+        ? `Our partnerships team will review your campaign goals and call you on ${safeDisplayPhone} shortly to share sponsorship slots and in-app placement reach across Indian Railways passengers.`
         : partnershipType === PARTNERSHIP_OPTIONS[2]
-        ? `Our partnerships team will call you on ${safeDisplayPhone} shortly to finalize both your SKU onboarding and high-visibility in-app sponsorship campaigns for train passengers.`
-        : `Our partnerships team will call you on ${safeDisplayPhone} shortly to discuss SKU selection, cold-chain / dry-stock placement, and onboard your products directly for Indian Railways passengers.`;
+        ? `Our partnerships team will review both your product catalog and sponsorship goals, then call you on ${safeDisplayPhone} shortly to finalize SKU onboarding and app ad placements.`
+        : `Our partnerships team will review your submission and call you on ${safeDisplayPhone} shortly to discuss SKU selection, fulfillment placement, and onboarding for Indian Railways passengers.`;
 
     const brandBody = `Hi ${contactName},
 
 Thank you for connecting with RailQuick to ${goalIntro}!
 
-We have received your partnership details:
+Here is a copy of the details you submitted:
 Partner ID: ${partnerId}
-Partnership Type: ${partnershipType}
-Brand: ${brandName}
+Partnership Goal: ${partnershipType}
+Brand Name: ${brandName}
+Contact: ${contactName}${designation ? ` (${designation})` : ''}
+Mobile: ${safeDisplayPhone}${safeDisplayWa !== safeDisplayPhone ? ` | WhatsApp: ${safeDisplayWa}` : ''}
+Email: ${rawEmail}
 City / HQ: ${verifiedCity}
-Categories: ${categories}
-${adPlacementsDisplay ? `Ad Placements: ${adPlacementsDisplay}\n` : ''}Readiness: ${monthlyCapacity || 'Not specified'}
-
+${websiteUrl ? `Website / Social: ${websiteUrl}\n` : ''}Categories: ${categories}
+${wantsListing && packFormats ? `Pack Formats: ${packFormats}\n` : ''}${wantsSponsorship || adFormats ? `App Ad / Sponsorship Placements: ${adPlacementsDisplay}\n` : ''}${monthlyCapacity ? `Readiness / Scale: ${monthlyCapacity}\n` : ''}${gstin ? `GSTIN / FSSAI: ${gstin}\n` : ''}${notes ? `\nYour Brief / Notes:\n${notes}\n` : ''}
 ${nextStepLine}
 
 Connect with our Founder & CEO, Kartik Guleria:
@@ -240,46 +194,55 @@ https://www.linkedin.com/in/kartikguleria1/
 
 Warm Regards,
 RailQuick Partnerships Team
+RailQuick Private Limited
 https://railquick.in`;
 
     const brandHtml = buildRailQuickEmailHtml({
       bodyHtml: `
-        <p style="margin:0 0 14px 0;">Hi ${escapeHtml(contactName)},</p>
-        <p style="margin:0 0 14px 0;">Thank you for reaching out to ${escapeHtml(goalIntro)} on <strong style="color:#09090b;">RailQuick</strong>!</p>
-        <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 16px 0;font-size:14px;line-height:1.65;">
-          <div><strong style="color:#09090b;">Reference ID:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(partnerId)}</span></div>
-          <div><strong style="color:#09090b;">Partnership Type:</strong> ${escapeHtml(partnershipType)}</div>
-          <div><strong style="color:#09090b;">Brand:</strong> ${escapeHtml(brandName)}</div>
-          <div><strong style="color:#09090b;">City / HQ:</strong> ${escapeHtml(verifiedCity)}</div>
-          <div><strong style="color:#09090b;">Categories:</strong> ${escapeHtml(categories)}</div>
-          ${adPlacementsDisplay ? `<div><strong style="color:#09090b;">Ad Placements:</strong> ${escapeHtml(adPlacementsDisplay)}</div>` : ''}
+        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+          ${escapeHtml(partnershipType)} &middot; Confirmed
         </div>
-        <p style="margin:0 0 14px 0;">${escapeHtml(nextStepLine)}</p>
-        <p style="margin:0;">Looking forward to putting <strong style="color:#09090b;">${escapeHtml(brandName)}</strong> in front of train passengers across India.</p>
+        <p style="margin:0 0 12px 0;">Hi <strong style="color:#09090b;">${escapeHtml(contactName)}</strong>,</p>
+        <p style="margin:0 0 14px 0;">Thank you for connecting with <strong style="color:#09090b;">RailQuick</strong> to ${escapeHtml(goalIntro)}. Below is a complete summary of what you submitted:</p>
+        <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 14px 0;font-size:14px;line-height:1.7;">
+          <div><strong style="color:#09090b;">Partner ID:</strong> <span style="color:#15803d;font-weight:800;">${escapeHtml(partnerId)}</span></div>
+          <div><strong style="color:#09090b;">Partnership Goal:</strong> <span style="color:#15803d;font-weight:700;">${escapeHtml(partnershipType)}</span></div>
+          <div><strong style="color:#09090b;">Brand Name:</strong> ${escapeHtml(brandName)}</div>
+          <div><strong style="color:#09090b;">Contact:</strong> ${escapeHtml(contactName)}${designation ? ` (${escapeHtml(designation)})` : ''}</div>
+          <div><strong style="color:#09090b;">Mobile:</strong> <a href="tel:${escapeHtml(parsedPhone.tenDigitPhone)}" style="color:#15803d;font-weight:700;text-decoration:none;">${escapeHtml(safeDisplayPhone)}</a>${safeDisplayWa !== safeDisplayPhone ? ` &middot; <strong style="color:#09090b;">WhatsApp:</strong> ${escapeHtml(safeDisplayWa)}` : ''}</div>
+          <div><strong style="color:#09090b;">Email:</strong> <a href="mailto:${escapeHtml(rawEmail)}" style="color:#15803d;font-weight:600;text-decoration:none;">${escapeHtml(rawEmail)}</a></div>
+          <div><strong style="color:#09090b;">City / HQ:</strong> ${escapeHtml(verifiedCity)}</div>
+          ${websiteUrl ? `<div><strong style="color:#09090b;">Website / Link:</strong> ${escapeHtml(websiteUrl)}</div>` : ''}
+          <div><strong style="color:#09090b;">Categories:</strong> ${escapeHtml(categories)}</div>
+          ${wantsListing && packFormats ? `<div><strong style="color:#09090b;">Pack Formats:</strong> ${escapeHtml(packFormats)}</div>` : ''}
+          ${wantsSponsorship || adFormats ? `<div><strong style="color:#09090b;">Ad Placements:</strong> ${escapeHtml(adPlacementsDisplay)}</div>` : ''}
+          ${monthlyCapacity ? `<div><strong style="color:#09090b;">Readiness / Scale:</strong> ${escapeHtml(monthlyCapacity)}</div>` : ''}
+          ${gstin ? `<div><strong style="color:#09090b;">GSTIN / FSSAI:</strong> ${escapeHtml(gstin)}</div>` : ''}
+        </div>
+        ${
+          safeNotesHtml
+            ? `<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin:0 0 16px 0;font-size:13.5px;color:#0f172a;line-height:1.6;">
+                <strong>Your Brief / Products:</strong><br/>${safeNotesHtml}
+              </div>`
+            : ''
+        }
+        <p style="margin:0 0 12px 0;">${escapeHtml(nextStepLine)}</p>
+        <p style="margin:0;">We look forward to putting <strong style="color:#09090b;">${escapeHtml(brandName)}</strong> in front of train passengers across India.</p>
       `,
       signoffHtml: `
         <div style="margin-bottom:4px;">Warm Regards,</div>
         <div style="font-weight:800;color:#09090b;">RailQuick Partnerships Team</div>
-        <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited &middot; <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in</a></div>
+        <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited &middot; <a href="https://railquick.in/partner" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in/partner</a></div>
       `,
     });
 
-    await Promise.allSettled([
-      sendEmail({
-        to: 'contact@railquick.in',
-        subject: `[RailQuick Brand Partner] ${brandName} — ${partnershipType} (${partnerId})`,
-        body: adminEmailBody,
-        html: adminHtmlBody,
-        replyTo: rawEmail,
-      }),
-      sendEmail({
-        to: rawEmail,
-        subject: `We Received Your ${partnershipType} Request | RailQuick`,
-        body: brandBody,
-        html: brandHtml,
-        replyTo: 'contact@railquick.in',
-      }),
-    ]);
+    await sendEmail({
+      to: rawEmail,
+      subject: `Partnership Request Confirmed (${partnerId}) | RailQuick`,
+      body: brandBody,
+      html: brandHtml,
+      replyTo: 'contact@railquick.in',
+    });
 
     return NextResponse.json({
       success: true,

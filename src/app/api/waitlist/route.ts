@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildRailQuickEmailHtml, getSafeDbErrorMessage, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
+import { buildRailQuickEmailHtml, escapeHtml, getSafeDbErrorMessage, insertSubmission, sanitizeHeaderInput, sendEmail } from '@/lib/services';
 import { guardApiRequest } from '@/lib/apiSecurity';
 import { parseEmailOrIndianPhone } from '@/lib/contactInput';
 
@@ -49,57 +49,41 @@ export async function POST(request: NextRequest) {
 
     // 2. Send automatic email via Resend (failsafe for valid email addresses)
     if (!parsedContact.isPhone) {
-      const emailBody = `Hi,
+      const cleanName = sanitizeHeaderInput(name, 120);
+      const cleanCityDisplay = sanitizeHeaderInput(finalCity, 120);
+      const emailBody = `Hi${cleanName ? ` ${cleanName}` : ''},
 
-Thank you for registering with RailQuick!
+Thank you for joining the RailQuick Early Access Waitlist!
 
-We're glad to have you with us.
+Registration Details:
+Email: ${parsedContact.emailForStorage}${cleanCityDisplay ? `\nPreferred Hub / City: ${cleanCityDisplay}` : ''}
 
-RailQuick is building a more convenient way for train passengers to access essential products directly at their seats, making everyday train journeys a little easier.
-
-We've successfully received your registration. We're currently conducting pilot operations and improving the experience as we prepare for our wider launch.
-
-You'll be among the first to hear about our launch, new services, and important updates.
-
-In the meantime, stay connected with us:
-
-- Website: https://railquick.in
-- Instagram: https://www.instagram.com/railquick/
-
-Have a question or want to connect directly? Feel free to reach out to me on LinkedIn: https://www.linkedin.com/in/kartikguleria1/
-
-Thank you for being part of our journey. We look forward to serving you soon!
+You'll be among the first to hear when RailQuick seat-side essentials launch across your corridor.
 
 Warm Regards,
-Kartik Guleria
-Founder & CEO
+Team RailQuick
 RailQuick Private Limited
-India's Train Delivery App
 https://railquick.in`;
 
       const htmlBody = buildRailQuickEmailHtml({
         bodyHtml: `
-          <p style="margin:0 0 14px 0;">Hi,</p>
-          <p style="margin:0 0 14px 0;">Thank you for registering with <strong style="color:#09090b;">RailQuick!</strong></p>
-          <p style="margin:0 0 14px 0;">We're glad to have you with us.</p>
-          <p style="margin:0 0 14px 0;">RailQuick is building a more convenient way for train passengers to access essential products directly at their seats, making everyday train journeys a little easier.</p>
-          <p style="margin:0 0 14px 0;">We've successfully received your registration. We're currently conducting pilot operations and improving the experience as we prepare for our wider launch.</p>
-          <p style="margin:0 0 16px 0;">You'll be among the first to hear about our launch, new services, and important updates.</p>
-          <p style="margin:0 0 8px 0;">In the meantime, stay connected with us:</p>
-          <ul style="margin:0 0 16px 0;padding-left:20px;color:#27272a;">
-            <li style="margin-bottom:6px;">Website: <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://railquick.in</a></li>
-            <li>Instagram: <a href="https://www.instagram.com/railquick/" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">https://www.instagram.com/railquick/</a></li>
-          </ul>
-          <p style="margin:0 0 14px 0;">Have a question or want to connect directly? Feel free to reach out to me on LinkedIn: <a href="https://www.linkedin.com/in/kartikguleria1/" target="_blank" style="color:#0a66c2;font-weight:600;text-decoration:none;">https://www.linkedin.com/in/kartikguleria1/</a></p>
-          <p style="margin:0;">Thank you for being part of our journey. We look forward to serving you soon!</p>
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">
+            Early Access Waitlist &middot; Confirmed
+          </div>
+          <p style="margin:0 0 12px 0;">Hi${cleanName ? ` <strong style="color:#09090b;">${escapeHtml(cleanName)}</strong>` : ''},</p>
+          <p style="margin:0 0 14px 0;">Thank you for joining <strong style="color:#09090b;">RailQuick</strong>! Your early-access registration has been confirmed:</p>
+          <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin:0 0 16px 0;font-size:14px;line-height:1.7;">
+            ${cleanName ? `<div><strong style="color:#09090b;">Name:</strong> ${escapeHtml(cleanName)}</div>` : ''}
+            <div><strong style="color:#09090b;">Registered Email:</strong> <span style="color:#15803d;font-weight:600;">${escapeHtml(parsedContact.emailForStorage)}</span></div>
+            ${cleanCityDisplay ? `<div><strong style="color:#09090b;">Selected Hub / City:</strong> ${escapeHtml(cleanCityDisplay)}</div>` : ''}
+          </div>
+          <p style="margin:0 0 12px 0;">You&apos;ll be first in line for launch updates across Indian Railways stations and onboard essential deliveries.</p>
+          <p style="margin:0;">We look forward to serving you right at your train seat!</p>
         `,
         signoffHtml: `
           <div style="margin-bottom:4px;">Warm Regards,</div>
-          <div style="font-weight:800;color:#09090b;">Kartik Guleria</div>
-          <div style="color:#52525b;font-size:13.5px;">Founder &amp; CEO</div>
-          <div style="font-weight:800;color:#09090b;margin-top:2px;">RailQuick Private Limited</div>
-          <div style="color:#15803d;font-weight:600;font-size:13.5px;">India's Train Delivery App</div>
-          <div><a href="https://railquick.in" target="_blank" style="color:#52525b;font-size:13px;text-decoration:none;">https://railquick.in</a></div>
+          <div style="font-weight:800;color:#09090b;">Team RailQuick</div>
+          <div style="color:#52525b;font-size:13.5px;">RailQuick Private Limited &middot; <a href="https://railquick.in" target="_blank" style="color:#15803d;font-weight:600;text-decoration:none;">railquick.in</a></div>
         `,
       });
 
