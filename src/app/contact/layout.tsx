@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact RailQuick Support & Partnerships",
+  title: "Contact RailQuick Support, Brands & Partnerships | RailQuick",
   description:
-    "Get in touch with RailQuick Private Limited for passenger questions, pilot feedback, station vendor partnerships, or regulatory inquiries.",
+    "Reach RailQuick Private Limited in Delhi NCR for passenger support, order complaints, vendor onboarding, brand sponsorships, or direct founder inquiries.",
   alternates: {
     canonical: "https://railquick.in/contact",
   },
   openGraph: {
     title: "Contact RailQuick Support & Partnerships",
     description:
-      "Reach out to Team RailQuick in Delhi, India for customer support, pilot inquiries, or vendor onboarding.",
+      "Direct support inbox, founder access, vendor & brand partnership contact for RailQuick in India.",
     url: "https://railquick.in/contact",
     type: "website",
   },

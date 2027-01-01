@@ -1466,35 +1466,41 @@ export default function PartnerPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 grid grid-cols-12 gap-3">
-            <div className="col-span-7 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[4/3] bg-slate-900 relative">
-              <img
-                src="/images/running-train-delivery.jpg"
-                alt="RailQuick Coach-Door Train Delivery"
-                className="w-full h-full object-cover"
-              />
-              <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-extrabold">
-                Coach-Door Delivery
-              </span>
+          <div className="lg:col-span-6 grid grid-cols-12 gap-3 items-stretch">
+            <div className="col-span-12 sm:col-span-7 flex flex-col gap-3">
+              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[16/9] bg-slate-900 relative">
+                <img
+                  src="/images/running-train-delivery.jpg"
+                  alt="RailQuick Coach-Door Train Delivery"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/75 to-transparent pointer-events-none" />
+                <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-extrabold">
+                  Coach-Door Delivery
+                </span>
+              </div>
+              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[16/9] bg-slate-900 relative">
+                <img
+                  src="/images/anvt-station-real.jpg"
+                  alt="RailQuick Station Hub & Platform Dispatch Network"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/80 to-transparent pointer-events-none" />
+                <span className="absolute bottom-2.5 left-2.5 right-2.5 sm:right-auto px-3 py-1 rounded-full bg-[#16a34a]/95 text-white text-[10px] font-black tracking-wide truncate shadow-xs">
+                  Station Hub &amp; Dispatch Network
+                </span>
+              </div>
             </div>
-            <div className="col-span-5 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[3/4] bg-slate-900 relative">
+
+            <div className="col-span-12 sm:col-span-5 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[3/4] sm:aspect-auto sm:h-full bg-slate-900 relative">
               <img
                 src="/images/partner-app-ads.jpg"
                 alt="RailQuick App Ads — Featured Brand Sponsorship Placement Inside Train Seat View"
                 className="w-full h-full object-cover object-center"
               />
-              <span className="absolute bottom-2.5 left-2.5 right-2.5 text-center px-2 py-1 rounded-full bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-extrabold">
+              <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/75 to-transparent pointer-events-none" />
+              <span className="absolute bottom-2.5 left-2.5 right-2.5 text-center px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-extrabold">
                 RailQuick App Ads
-              </span>
-            </div>
-            <div className="col-span-12 rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[21/8] bg-slate-900 relative">
-              <img
-                src="/images/anvt-station-real.jpg"
-                alt="RailQuick Station Hub & Platform Dispatch Network"
-                className="w-full h-full object-cover"
-              />
-              <span className="absolute bottom-2.5 left-3 px-3 py-1 rounded-full bg-emerald-600/95 text-white text-[10px] font-black uppercase tracking-wider">
-                Station Hub &amp; Platform Dispatch Network
               </span>
             </div>
           </div>
